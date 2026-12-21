@@ -2,13 +2,15 @@
 
 <img align="right" src="web/public/books.png" width="190" alt="Illustrated stack of books and notes" />
 
-Enter completed and in-progress coursework, compare UC Davis majors and choose a quarter plan. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
+Enter course attempts, grades, AP scores and posted outside credit. Compare major-switch timelines, check GE and degree progress, and build a quarter plan through graduation. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
 
 This is an **independent local planning aid** for the 2026–27 catalog. An empty personal draft opens in **My Courses**. You can browse courses and professors immediately. Save your history or select **I haven’t taken any courses yet** to start personalized planning.
 
 Confirm degree requirements and petition eligibility with an advisor through [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Check actual meetings, restrictions, seats and registration in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
 
 ## Run locally
+
+For an existing checkout, keep the SQLite file and run `make run` here. The clone instructions below are for a fresh installation.
 
 **Keep this single-user app on your own computer.** It has no accounts or authentication. Exposing either server to a network would give others access to the same draft.
 
@@ -54,7 +56,27 @@ AGGIE_DB="$scratch/walkthrough.sqlite3" make run
 
 Use Tab and Enter to navigate. The course picker supports the arrow keys and Enter. Escape closes dialogs. On a phone, use the list view for full meeting details.
 
+## Try a grade correction
+
+In an isolated personal workspace, enter a Fall 2026 C− in MAT 021A and a posted 2026 AP English Language and Composition score of 4. In **Admission & requirements**, review the default first-year pathway, admission date, certifications, writing, advising and standing. Select Computer Science B.S. as the current major and Statistics B.S. as the target, using Applied Statistics. Leave the 16-unit cap, Winter 2027 start, Spring 2030 target and summers off.
+
+The preparation-first option suggests MAT 021B, ECN 001A, ECN 001B and ECS 032A in Winter 2027. Only MAT 021B has meetings in the local snapshot. After applying the route, open **General education** and **Credit breakdown** to inspect the allocation and net credit. Use **Schedule quarter** and then **Schedule 1 timed course** to inspect its linked lecture and discussion.
+
+| View | C− on record | After changing the grade to D+ |
+| --- | --- | --- |
+| Next courses | MAT 021B prerequisite met | MAT 021B blocked. A repeat of MAT 021A needs placement confirmation. |
+| Preparation | Fall 2027, subject to grades | Winter 2028 with a successful repeat |
+| Petition | Winter 2028, conditional | Spring 2028, conditional |
+| Decision | Department and college approval pending | Same approval steps, no promised date |
+| Graduation | Spring 2030 projected | Spring 2030 projected after applying the revised route |
+
+Each applied suggestion has 12 earned units (4 UC Davis and 8 AP), 0 in progress, 168 planned and 0 additional units needed toward 180. A D+ still earns four units. The planned repeat occupies four registration units and adds zero degree units. The original plan remains editable after a grade change. Blocked courses lose their projected credit until the prerequisites are addressed. The new suggestion only replaces the original plan when accepted.
+
+The [worked example and verification notes](docs/full-degree-checks.md) explain the assumptions and unconfirmed information.
+
 ## Drafts, upgrades and reset
+
+Existing version 2 drafts retain attempts, grades, settings, locks, selected quarters, schedule preferences and revision numbers. New AP, transfer and exception fields start empty. Existing quarter maps can omit summers and later years. The local API supplies defaults without rewriting older drafts on read.
 
 Drafts live in a single-user, unencrypted SQLite file, `planner.sqlite3`. To use a different file, set `AGGIE_DB` to the same writable path for every server and maintenance command. No transcript upload is needed. Keep both servers on loopback. Wait for the save indicator before refreshing. Revision checks prevent a stale tab from overwriting newer changes.
 
@@ -74,11 +96,13 @@ The following maintenance commands replace the specified workspace immediately, 
 | Data | Coverage in this local snapshot |
 | --- | --- |
 | [General Catalog](docs/catalog-import.md) | 230 subject pages, 10,372 distinct codes across all levels, 5,602 numbered 001–199. The 125 degree entries include 51 A.B., 72 B.S. and two integrated B.S./M.S. programs. Three are closed or suspended. |
-| [Degree routes](docs/routes.md) | Seven scoped models cover Computer Science, Computer Science & Engineering, Computer Engineering, Electrical Engineering, Statistics A.B., Statistics B.S. (Applied Statistics) and Data Science B.S. (Foundations). The other 118 entries require rule review. |
-| [Sections](docs/sections.md) | 418 published CRNs covering 59 courses across Fall 2026, Winter 2027 and Spring 2027. Of these, 405 bundles covering 51 courses have complete times. Six courses with 128 of those bundles require manual prerequisite review and can only be browsed. No complete ECS or EEC schedules are included. Later quarters have no section records. |
+| [Degree routes](docs/routes.md) | Seven scoped models cover Computer Science, Computer Science & Engineering, Computer Engineering, Electrical Engineering, Statistics A.B., Statistics B.S. (Applied, General, Machine Learning and Statistical Data Science tracks) and Data Science B.S. (Foundations). The other 118 entries require rule review. |
+| [GE and other requirements](docs/breadth.md) | 6,290 dated course versions across 5,602 undergraduate codes. Checks include topical breadth, core literacies, writing, AHI, residence, scholarship, college rules and posted IGETC or Cal-GETC. |
+| [Credit rules](docs/credits.md) | Separate UC Davis, non-UC, dual-enrollment, AP, IB and other posted credit. AP charts cover 2022–2026 exam years, with 37 chart options and two additional writing-only exams. |
+| [Sections](docs/sections.md) | 418 published CRNs covering 59 courses across Fall 2026, Winter 2027 and Spring 2027. Of these, 405 bundles covering 51 courses have complete times. Six timed courses need manual prerequisite evidence. Section and pass restrictions can require additional clearance. No complete ECS or EEC schedules are included. Later quarters have no section records. |
 | [Instructors](docs/sections.md#what-a-professor-comparison-means) | 86 instructor labels, 46 matched profile links, 29 uncertain identities and 11 unverified matches. Ten evidence records cover nine instructors, including three course-specific grading policies. |
 
-A route can span 15 Fall, Winter and Spring quarters through Spring 2031. **Petition coursework** estimates when the modeled preparation could be finished. **Modeled core** estimates completion of the selected degree groups. Neither date certifies approval or graduation. Future offerings, placement, transfer credit, petitions, electives, minimum grades, GPA, residence and exceptions still require confirmation. Read [the evidence and counting guide](docs/sources.md) for the distinction between published data, manually modeled rules and fictional examples.
+The horizon covers 24 quarters from Fall 2026 through Summer 2032. Summer is optional. Add breaks, lock individual courses or freeze a quarter, and set your maximum registration load. Later years project 2026–27 rules and flag any unconfirmed course offerings. **Finish preparation**, **Apply to switch**, **Switch decision** and **Finish degree** are separate estimates. Large searches report the best route found. A degree date is conditional on future grades, course access, catalog rights and outstanding approvals. Consult the [evidence and counting guide](docs/sources.md) and your college before relying on it.
 
 The app has no live seats, campus login, transcript import or registration. Student reviews were not imported. Automated review summaries require a permitted feed or explicit permission. No verified same-course, same-instructor historical grade distributions with sample sizes were available. Published policies apply to their cited terms.
 
@@ -119,6 +143,7 @@ Read the [worked interval example, backtracking trace, complexity analysis, two 
 | --- | --- |
 | `GET /api/bootstrap?workspace=personal` | Read the draft, revision, evaluation, recommendations and weekly results. Other workspace keys are `demo` and `legacy` when available. |
 | `GET /api/catalog` | Read the catalog, modeled program IDs, sections, professors and coverage. Append `?demo=true` for the sample timetable. |
+| `POST /api/eligibility` | Check up to 16 possible additions independently for the requested quarter. Include the plan, declared major and target for the same context as a saved draft. |
 | `POST /api/routes` | Preview comparisons and route alternatives for a confirmed plan and settings without changing the draft. |
 | `POST /api/evaluate` | Evaluate a plan against the CS model without saving. |
 | `POST /api/schedules` | Run an independent search with no assumed personal history. Append `?demo=true` for fictional sections. The saved-draft flow checks the supplied history and plan. |
