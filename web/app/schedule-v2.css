@@ -1,0 +1,296 @@
+.scheduler .controls,
+.scheduler .course-section,
+.schedule-item,
+.scheduler .section-title h2,
+.scheduler .output {
+  min-width: 0;
+}
+.scheduler .section-title {
+  gap: 5px;
+}
+.scheduler .section-title h2 {
+  font-size: 1.08rem;
+}
+.scheduler .subtle-link {
+  flex-shrink: 0;
+}
+.scheduler .course-text > span {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.scheduler .course-row:has(+ .compare-course) {
+  padding-bottom: 2px;
+}
+.compare-course {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 17px;
+  padding-bottom: 4px;
+}
+.compare-course .link {
+  min-width: 0;
+  font-size: 0.85rem;
+  padding-block: 5px;
+  text-align: left;
+}
+.compare-course .link span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.compare-course .clear-pin {
+  width: 26px;
+  height: 26px;
+}
+.quarter-selection {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+}
+.quarter-selection small,
+.preference-open small {
+  font-size: 0.86rem;
+}
+.preference-open span,
+.preference-open small {
+  text-align: left;
+}
+.preference-open small {
+  display: block;
+  margin-top: 2px;
+  color: var(--blue);
+  font-weight: 500;
+}
+.policy-priority,
+.pin-instructions,
+.scheduled-teacher {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.policy-priority {
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.policy-priority input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+.policy-priority small {
+  display: block;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.scheduled-teacher {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.see-instructors {
+  justify-self: start;
+  padding-block: 8px;
+}
+.modal:has(.schedule-comparison) {
+  width: min(94vw, 660px);
+}
+.modal:has(.schedule-comparison) .modal-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+  padding-block: 14px;
+  margin: -10px 0 8px;
+}
+.pin-instructions {
+  border-radius: 10px;
+  color: var(--navy);
+  background: #eef5fc;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.pin-instructions svg {
+  margin-top: 3px;
+}
+.schedule-comparison {
+  overflow-wrap: anywhere;
+}
+.schedule-comparison .professor-panel > .flex-between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schedule-comparison .professor-panel .secondary,
+.schedule-comparison .professor-panel .primary {
+  padding-block: 7px;
+}
+.week-instructors {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.week-instructor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 0.9rem;
+  margin-bottom: 9px;
+}
+.week-instructor-heading strong,
+.week-instructor-choices button span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.week-instructor-heading .link {
+  font-size: 0.84rem;
+}
+.week-instructor-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+}
+.week-instructor-choices button {
+  background: #f7f9fc;
+  border-radius: 7px;
+  border-left: 3px solid var(--accent);
+  padding: 7px 11px;
+  text-align: left;
+  min-width: 0;
+  line-height: 1.45;
+}
+.week-instructor-choices button:hover {
+  background: var(--wash);
+}
+.week-instructor-choices button span:first-child {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.week-instructor-choices button b {
+  color: var(--ink);
+}
+.week-instructor-choices button span + span {
+  color: var(--blue);
+  font-weight: 620;
+  font-size: 0.875rem;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  gap: 3px;
+}
+.week-instructor-choices button span svg:last-child {
+  margin-left: auto;
+}
+.week-instructors > small {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 9px;
+}
+.list-row .meeting-instructor {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.event small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event .event-instructor {
+  margin-top: 2px;
+}
+.scheduler .empty .coverage-line {
+  font-size: 0.9rem;
+}
+.timed-subset {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  max-width: 480px;
+  border: 1px solid #d8e5f3;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 0.94rem;
+}
+.timed-subset strong {
+  color: var(--ink);
+}
+.timed-subset button {
+  margin-top: 3px;
+  padding-block: 8px;
+}
+@media (max-width: 1060px) and (min-width: 921px) {
+  .scheduler .section-title h2 {
+    font-size: 1rem;
+  }
+  .scheduler .section-title {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 920px) and (min-width: 621px) {
+  .scheduler .controls {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .week-instructor-choices {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 139px), 1fr));
+  }
+  .week-instructor-choices button {
+    padding-inline: 8px;
+  }
+  .week-instructor-heading {
+    margin-bottom: 7px;
+  }
+  .week-instructor-heading strong {
+    font-size: 0.86rem;
+  }
+  .week-instructor-heading .link {
+    font-size: 0.825rem;
+    min-height: 26px;
+  }
+  .week-instructor-choices button span:first-child {
+    font-size: 0.76rem;
+  }
+  .scheduler .list-row span:first-child {
+    min-width: 0;
+  }
+  .scheduler .list-row span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .scheduler .empty p {
+    overflow-wrap: anywhere;
+  }
+  .scheduler .compact-setup > button {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .scheduler .compact-setup > button strong {
+    font-size: 0.965rem;
+  }
+}
+@media (max-width: 365px) {
+  .scheduler .toolbar {
+    flex-wrap: wrap;
+  }
+  .scheduler .view-tabs {
+    margin-left: auto;
+  }
+}

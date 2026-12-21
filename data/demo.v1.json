@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "year": "2026–27",
+  "status": "Fictional coursework for a sample student",
+  "name": "Jamie Lee",
+  "draft": {
+    "demo": true,
+    "screen": "schedule",
+    "view": "calendar",
+    "option": 0,
+    "generated": true,
+    "schedule": {
+      "term": "Fall 2026",
+      "courses": ["ECS 036C", "MAT 022A", "STA 013", "UWP 001"],
+      "blocked": [{"label":"Lunch break","days":[0,1,2,3,4],"start":720,"end":780}],
+      "preferences": {"later":4,"gaps":3,"days":1}
+    },
+    "plan": {
+      "history": [
+        {"course":"ECS 036A","status":"completed","grade":"A-"},
+        {"course":"ECS 036B","status":"completed","grade":"B+"},
+        {"course":"ECS 020","status":"completed","grade":"B"},
+        {"course":"MAT 021A","status":"completed","grade":"A"},
+        {"course":"MAT 021B","status":"completed","grade":"B+"},
+        {"course":"MAT 021C","status":"in_progress","grade":null}
+      ],
+      "quarters": {
+        "Fall 2026":["ECS 036C","MAT 022A","STA 013","UWP 001"],
+        "Winter 2027":["ECS 050","ECS 122A","PHY 009A"],
+        "Spring 2027":["ECS 154A","ECS 132","PHY 009B"],
+        "Fall 2027":[], "Winter 2028":[], "Spring 2028":[]
+      }
+    }
+  }
+}
