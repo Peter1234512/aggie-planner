@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import routes, workspaces
+from . import ge_picker, gpa as gpa_tools, routes, workspaces
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -400,8 +400,53 @@ def snapshot(draft: Draft, revision: int):
                  current=plan.get("currentMajor"), tracks=plan.get("tracks")) if draft.generated else None
     if draft.option and (not result or draft.option >= len(result["schedules"])):
         draft = draft.model_copy(update={"option": 0})
+    gpa = gpa_tools.summary(CATALOG, plan, evaluation["ledger"], plan.get("currentMajor") or major)
     return dict(draft=draft, revision=revision, evaluation=evaluation,
-                recommendations=comparison, result=result)
+                recommendations=comparison, result=result, gpa=gpa)
+
+
+class WhatIf(Model):
+    plan: Plan
+    major: str | None = None
+    guesses: dict[str, str] = Field(default_factory=dict, max_length=300)
+
+
+@app.post("/api/gpa/whatif")
+def gpa_what_if(request: WhatIf):
+    """GPA if each planned course in `guesses` ends with the guessed grade."""
+    if request.major and request.major not in CATALOG["majors"]:
+        raise HTTPException(422, "Choose a catalog major.")
+    if any(g not in gpa_tools.CHOICES for g in request.guesses.values()):
+        raise HTTPException(422, "Pick a letter grade from A+ to F.")
+    plan = request.plan.model_dump()
+    return {"gpa": gpa_tools.what_if(CATALOG, plan, request.major or "", request.guesses)}
+
+
+class GeRequest(Model):
+    plan: Plan
+    major: str | None = None
+    tracks: dict[str, str] = Field(default_factory=dict, max_length=5)
+    area: str
+    term: str
+    query: str = Field(default="", max_length=80)
+    limit: int = Field(default=40, ge=1, le=200)
+
+
+@app.post("/api/ge")
+def ge_options(request: GeRequest):
+    """GE classes for one area, best double-dippers first, plus what is still needed."""
+    if request.term not in TERMS:
+        raise HTTPException(422, "Choose a quarter in the planning horizon.")
+    if request.major and request.major not in CATALOG["majors"]:
+        raise HTTPException(422, "Choose a catalog major.")
+    record = dict(request.plan.model_dump(), currentMajor=request.major, tracks=request.tracks)
+    evaluation = routes.evaluate_selected(CATALOG, record, request.major or "")
+    try:
+        result = ge_picker.options(CATALOG, record, evaluation, request.area, request.term,
+                                   request.query, request.limit)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {**result, "areas": list(ge_picker.needs(evaluation).values())}
 
 
 @lru_cache(maxsize=2)
