@@ -1,0 +1,103 @@
+"""Plain words for everything the app shows. No jargon on screen."""
+from __future__ import annotations
+
+from backend.degree import term_rank
+from backend.ge_picker import AREAS
+
+from .engine import CATALOG, TERMS
+
+SEASONS = ("Fall", "Winter", "Spring", "Summer")
+SEASON_ICONS = {"Fall": ":material/eco:", "Winter": ":material/ac_unit:",
+                "Spring": ":material/local_florist:", "Summer": ":material/sunny:"}
+LETTERS = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"]
+OTHER_GRADES = {"P": "P (passed)", "NP": "NP (not passed)", "I": "I (incomplete)", "W": "W (withdrew)"}
+TAKING_NOW = "Taking it now"
+GRADE_OPTIONS = [*LETTERS, *OTHER_GRADES, TAKING_NOW]
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+CORE = ("WE", "OL", "VL", "ACGH", "DD", "WC", "QL", "SL")
+TOPICAL = ("AH", "SE", "SS")
+
+
+def grade_label(grade):
+    if grade is None:
+        return TAKING_NOW
+    return OTHER_GRADES.get(grade, grade)
+
+
+def major_name(major_id):
+    major = CATALOG["majors"].get(major_id) or {}
+    return " ".join(filter(None, [major.get("title"), major.get("degree")])) or major_id or "No major yet"
+
+
+def major_ids():
+    return sorted(CATALOG["majors"], key=major_name)
+
+
+def course_title(code):
+    return (CATALOG["courses"].get(code) or {}).get("title", "")
+
+
+def course_label(code):
+    title = course_title(code)
+    return f"{code} · {title}" if title else code
+
+
+def units(code):
+    return (CATALOG["courses"].get(code) or {}).get("units") or 0
+
+
+def gpa_text(value):
+    return "—" if value is None else f"{value:.2f}"
+
+
+def area_name(code):
+    return AREAS[code][0] if code in AREAS else code
+
+
+def short_year(fall_term):
+    """Fall 2026 -> 2026–27."""
+    start = int(fall_term.split()[1])
+    return f"{start}–{str(start + 1)[-2:]}"
+
+
+def history_terms():
+    """Past and current quarters a student may have taken classes in."""
+    terms = []
+    for year in range(2019, 2028):
+        for season in SEASONS:
+            label = f"{season} {year}"
+            if term_rank(label) >= term_rank("Fall 2019") and term_rank(label) <= term_rank("Spring 2027"):
+                terms.append(label)
+    return sorted(terms, key=term_rank, reverse=True)
+
+
+def future_terms(start, summers=True):
+    """Planning quarters from `start` on, optionally without summers."""
+    index = TERMS.index(start) if start in TERMS else 0
+    return [t for t in TERMS[index:] if summers or not t.startswith("Summer")]
+
+
+def minutes_text(value):
+    hour, minute = divmod(int(value), 60)
+    suffix = "am" if hour < 12 else "pm"
+    hour = hour % 12 or 12
+    return f"{hour}:{minute:02d}{suffix}" if minute else f"{hour}{suffix}"
+
+
+def days_text(days):
+    return ", ".join(DAYS[d] for d in sorted(days))
+
+
+def plural(count, word, many=None):
+    return f"{count} {word if count == 1 else (many or word + 's')}"
+
+
+def average_words(points):
+    """3.0 -> 'a B'; 3.02 -> 'a little better than a B'; 3.9 -> 'a little better than an A-'."""
+    from backend.credits import POINTS
+    below = max((g for g in LETTERS if POINTS[g] <= points + 1e-9), key=lambda g: POINTS[g], default="F")
+    article = "an" if below[0] in "AF" else "a"
+    if abs(POINTS[below] - points) < 0.05:
+        return f"{article} {below}"
+    return f"a little better than {article} {below}"

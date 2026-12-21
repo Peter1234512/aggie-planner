@@ -1,0 +1,96 @@
+# shadcn/ui-style theme with light and dark modes (from the Streamlit skill templates).
+
+[client]
+toolbarMode = "viewer"
+
+[server]
+maxUploadSize = 2
+
+
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+codeFontSize = "0.875rem"
+baseFontSize = 14
+baseFontWeight = 400
+# Section headings are h2 (so screen readers see no skipped levels) at the size of an h3.
+headingFontSizes = ["36px", "24px", "20px", "16px", "14px", "14px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+linkUnderline = true
+
+[theme.light]
+primaryColor = "#18181B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FAFAFA"
+codeBackgroundColor = "#F4F4F5"
+textColor = "#09090B"
+linkColor = "#18181B"
+borderColor = "#E4E4E7"
+codeTextColor = "#18181B"
+grayColor = "#71717A"
+blueColor = "#3B82F6"
+greenColor = "#22C55E"
+redColor = "#EF4444"
+yellowColor = "#EAB308"
+orangeColor = "#F97316"
+violetColor = "#8B5CF6"
+# Darker text on tinted badges and alerts, so it passes 4.5:1 contrast.
+redTextColor = "#B91C1C"
+orangeTextColor = "#C2410C"
+yellowTextColor = "#A16207"
+blueTextColor = "#1D4ED8"
+greenTextColor = "#15803D"
+violetTextColor = "#6D28D9"
+grayTextColor = "#52525B"
+chartCategoricalColors = ["#18181B", "#71717A", "#A1A1AA", "#D4D4D8", "#3B82F6", "#EF4444", "#22C55E"]
+dataframeBorderColor = "#E4E4E7"
+dataframeHeaderBackgroundColor = "#FAFAFA"
+
+[theme.dark]
+# Streamlit always puts white text on primary buttons, so this stays mid-gray (4.8:1).
+# Selected pills use it as text too, at 3.8:1 here: no gray reaches 4.5:1 for both.
+primaryColor = "#71717A"
+backgroundColor = "#09090B"
+secondaryBackgroundColor = "#18181B"
+codeBackgroundColor = "#27272A"
+textColor = "#FAFAFA"
+linkColor = "#E4E4E7"
+borderColor = "#27272A"
+codeTextColor = "#E4E4E7"
+grayColor = "#A1A1AA"
+blueColor = "#60A5FA"
+greenColor = "#4ADE80"
+redColor = "#F87171"
+yellowColor = "#FACC15"
+orangeColor = "#FB923C"
+violetColor = "#A78BFA"
+chartCategoricalColors = ["#E4E4E7", "#A1A1AA", "#71717A", "#52525B", "#60A5FA", "#F87171", "#4ADE80"]
+dataframeBorderColor = "#27272A"
+dataframeHeaderBackgroundColor = "#18181B"
+dataframeHeaderTextColor = "#FAFAFA"
+
+[theme.light.sidebar]
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F4F4F5"
+codeBackgroundColor = "#E4E4E7"
+textColor = "#09090B"
+borderColor = "#E4E4E7"
+primaryColor = "#18181B"
+linkColor = "#18181B"
+dataframeHeaderBackgroundColor = "#F4F4F5"
+dataframeBorderColor = "#E4E4E7"
+
+[theme.dark.sidebar]
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#18181B"
+codeBackgroundColor = "#27272A"
+textColor = "#FAFAFA"
+borderColor = "#27272A"
+primaryColor = "#71717A"
+linkColor = "#E4E4E7"
+dataframeHeaderBackgroundColor = "#18181B"
+dataframeBorderColor = "#27272A"
