@@ -89,6 +89,46 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIn("isn't a saved plan", at.session_state.bad)
         self.assertTrue(at.session_state.broken)
 
+    def test_plan_edits_are_checked(self):
+        def script():
+            import streamlit as st
+
+            from planner_app import state
+
+            state.init()
+            state.load_sample()
+            out = {}
+            out["dup"] = state.add_class("MAT 021B", "Fall 2028")
+            out["unknown"] = state.add_class("NOPE 999", "Fall 2028")
+            out["add"] = state.add_class("STA 160", "Spring 2029")
+            out["move"] = state.move_class("STA 160", "Winter 2029")
+            out["where"] = state.planned_term("STA 160")
+            out["swap"] = state.swap_class("STA 160", "STA 141C")
+            out["swapped"] = (state.planned_term("STA 160"), state.planned_term("STA 141C"))
+            out["kept"] = list(st.session_state.kept)
+            out["remove"] = state.remove_class("STA 141C")
+            out["gone"] = state.planned_term("STA 141C")
+            out["clear"] = state.clear_future("Winter 2027")
+            out["left"] = sum(len(v) for v in state.plan()["quarters"].values())
+            st.session_state.out = out
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        out = at.session_state.out
+        self.assertIn("already in", out["dup"])
+        self.assertIn("isn't in the UC Davis catalog", out["unknown"])
+        self.assertIsNone(out["add"])
+        self.assertIsNone(out["move"])
+        self.assertEqual(out["where"], "Winter 2029")
+        self.assertIsNone(out["swap"])
+        self.assertEqual(out["swapped"], (None, "Winter 2029"))
+        self.assertIn("STA 141C", out["kept"])
+        self.assertNotIn("STA 160", out["kept"])
+        self.assertIsNone(out["remove"])
+        self.assertIsNone(out["gone"])
+        self.assertIsNone(out["clear"])
+        self.assertEqual(out["left"], 0)
+
     def test_major_switch_page_answers_for_statistics(self):
         at = start()
         button(at, "Try a sample student").click().run()

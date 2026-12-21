@@ -150,7 +150,7 @@ def options_view(locked):
 
 
 if not done["quarters"] and modeled:
-    st.subheader("Here's a plan that gets you there", anchor=False)
+    st.header("Here's a plan that gets you there", anchor=False)
     st.caption("Pick a style you like, then press Use this plan. You can change any class after.")
     options_view(kept)
     st.stop()
@@ -158,11 +158,11 @@ if not done["quarters"] and modeled:
 if st.session_state.get("choosing") and modeled:
     mode = st.session_state["choosing"]
     if mode == "fill":
-        st.subheader("Fill the gaps", anchor=False)
+        st.header("Fill the gaps", anchor=False)
         st.caption("Keeps every class in your plan and adds what's still missing.")
         locked = [c for codes in plan["quarters"].values() for c in codes]
     else:
-        st.subheader("Remake my plan", anchor=False)
+        st.header("Remake my plan", anchor=False)
         st.caption("Classes you picked yourself stay where they are.")
         locked = kept
     options_view(locked)
@@ -225,7 +225,7 @@ for term in shown:
     years.setdefault(fall, []).append(term)
 
 for fall, terms in years.items():
-    st.subheader(f"School year {words.short_year(fall)}", anchor=False)
+    st.header(f"School year {words.short_year(fall)}", anchor=False)
     cols = st.columns(max(3, len(terms)))
     for col, term in zip(cols, terms):
         codes = plan["quarters"].get(term, [])

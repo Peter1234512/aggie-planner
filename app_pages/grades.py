@@ -18,7 +18,7 @@ start = engine.start_term(plan, profile["summers"])
 
 # ---- Add a class
 with st.container(border=True):
-    st.subheader("Add a class you took", anchor=False)
+    st.header("Add a class you took", anchor=False)
     code = ui.course_picker("Which class?", "w_add_history")
     terms = words.history_terms()
     left, right = st.columns(2)
@@ -35,7 +35,7 @@ with st.container(border=True):
 # ---- Everything taken so far
 history = sorted(enumerate(plan["history"]), key=lambda pair: (-term_rank(pair[1].get("term")),
                                                               pair[1]["course"]))
-st.subheader("Classes you've taken", anchor=False)
+st.header("Classes you've taken", anchor=False)
 if not history:
     st.caption("No classes yet. Add your first one above.")
 else:
@@ -78,7 +78,7 @@ else:
 
 # ---- Failed and low grades
 gpa = engine.gpa(plan, profile)
-st.subheader("Classes to fix", anchor=False)
+st.header("Classes to fix", anchor=False)
 if not gpa["problems"]:
     st.caption("Nothing to fix. No failed, incomplete or dropped classes.")
 else:
@@ -107,7 +107,7 @@ else:
                     st.rerun()
 
 # ---- GPA
-st.subheader("Your GPA", anchor=False)
+st.header("Your GPA", anchor=False)
 with st.container(horizontal=True):
     st.metric("Overall GPA", words.gpa_text(gpa["overall"]), border=True,
               help="All UC Davis letter grades, with retakes replacing old grades.")
@@ -134,7 +134,7 @@ elif gpa["terms"]:
     st.caption(f"{t['term']}: {words.gpa_text(t['gpa'])} GPA. A chart shows up after your second quarter.")
 
 # ---- What grade do I need?
-st.subheader("What grades do I need?", anchor=False)
+st.header("What grades do I need?", anchor=False)
 if gpa["overall"] is None:
     st.caption("Add a class with a letter grade first.")
 elif not gpa["plannedUnits"]:
@@ -154,7 +154,7 @@ else:
 
 # ---- What if?
 upcoming = [c for c in plan["quarters"].get(start, [])]
-st.subheader(f"What if? Guess your {start} grades", anchor=False)
+st.header(f"What if? Guess your {start} grades", anchor=False)
 if not upcoming:
     st.caption(f"Nothing planned for {start} yet.")
 else:

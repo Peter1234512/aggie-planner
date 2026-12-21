@@ -18,6 +18,7 @@ STATUS = {
     "infeasible": ("Classes overlap", "red", ":material/error:"),
     "missing_data": ("Some times missing", "orange", ":material/schedule:"),
     "error": ("Something went wrong", "red", ":material/error:"),
+    "done": ("Already done", "gray", ":material/history:"),
 }
 
 ui.flash()
@@ -93,20 +94,43 @@ with st.spinner("Finding schedules that fit..."):
 
 # ---- The year at a glance
 rows = {row["term"]: row for row in result["terms"]}
+taken = {}
+for item in plan["history"]:
+    if item.get("term"):
+        taken.setdefault(item["term"], []).append(item["course"])
+
+
+def is_done(term):
+    """A quarter before the first one we plan has already happened."""
+    return TERMS.index(term) < TERMS.index(start)
+
+
 with st.container(horizontal=True):
     for row in result["terms"]:
-        label, color, icon = STATUS.get(row["status"], STATUS["error"])
+        done = is_done(row["term"])
+        status = row["status"]
+        if status == "complete" and row["untimed"]:
+            status = "partial"  # The classes we know fit, but some have no times yet.
+        label, color, icon = STATUS["done"] if done else STATUS.get(status, STATUS["error"])
+        count = len(taken.get(row["term"], [])) if done else len(row["courses"])
         with st.container(border=True):
             st.markdown(f"{words.SEASON_ICONS[row['term'].split()[0]]} **{row['term']}**")
             st.badge(label, color=color, icon=icon)
-            st.caption(f"{words.plural(len(row['courses']), 'class', 'classes')}")
+            st.caption(words.plural(count, "class", "classes") + (" taken" if done else ""))
 
 terms = list(rows)
 default = next((t for t in terms if rows[t]["courses"] and TERMS.index(t) >= TERMS.index(start)),
                next((t for t in terms if rows[t]["courses"]), terms[0]))
 term = st.segmented_control("Quarter", terms, default=default, required=True, key=f"w_week_term_{fall}")
 row = rows[term]
-st.subheader(term, anchor=False)
+st.header(term, anchor=False)
+
+if is_done(term):
+    names = taken.get(term, [])
+    st.caption("This quarter is over. " + (f"You took {', '.join(names)}." if names else
+                                            "You didn't list any classes for it."))
+    st.page_link("app_pages/grades.py", label="See your grades", icon=":material/arrow_forward:")
+    st.stop()
 
 if not row["courses"]:
     st.caption("No classes planned this quarter.")
@@ -152,6 +176,9 @@ if row["options"]:
                           "Room": meeting.get("location", ""), "Section": bundle["id"], "Professor": who})
     calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}",
                            dark=st.context.theme.type == "dark")
+    if row["untimed"]:
+        st.caption(f"Not on the calendar yet: {', '.join(row['untimed'])}. We don't have their times. "
+                   "You can add them under **Add class times yourself** below.")
     st.dataframe(pd.DataFrame(table), hide_index=True, alt=f"Class meetings for {term}, option {choice + 1}")
 elif row["status"] == "infeasible":
     st.error("These classes overlap no matter which sections you pick. Try removing a busy time or "
@@ -162,7 +189,7 @@ elif not row["timed"]:
 
 # ---- Professors
 timed = row["timed"]
-st.subheader("Professors", anchor=False)
+st.header("Professors", anchor=False)
 st.caption("Ratings come from Rate My Professors. We only show a rating when the name is an exact match at UC Davis.")
 
 
@@ -212,7 +239,7 @@ for code in timed:
             st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin)
 
 # ---- Typed-in class times
-st.subheader("Add class times yourself", anchor=False)
+st.header("Add class times yourself", anchor=False)
 untimed = [c for c in row["untimed"]]
 if untimed:
     st.write("We don't have times for " + ", ".join(f"**{c}**" for c in untimed) + ". Look them up in "

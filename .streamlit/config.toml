@@ -17,7 +17,8 @@ codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+
 codeFontSize = "0.875rem"
 baseFontSize = 14
 baseFontWeight = 400
-headingFontSizes = ["36px", "30px", "24px", "20px", "16px", "14px"]
+# Section headings are h2 (so screen readers see no skipped levels) at the size of an h3.
+headingFontSizes = ["36px", "24px", "20px", "16px", "14px", "14px"]
 headingFontWeights = [600, 600, 600, 600, 600, 600]
 linkUnderline = true
 
@@ -37,11 +38,21 @@ redColor = "#EF4444"
 yellowColor = "#EAB308"
 orangeColor = "#F97316"
 violetColor = "#8B5CF6"
+# Darker text on tinted badges and alerts, so it passes 4.5:1 contrast.
+redTextColor = "#B91C1C"
+orangeTextColor = "#C2410C"
+yellowTextColor = "#A16207"
+blueTextColor = "#1D4ED8"
+greenTextColor = "#15803D"
+violetTextColor = "#6D28D9"
+grayTextColor = "#52525B"
 chartCategoricalColors = ["#18181B", "#71717A", "#A1A1AA", "#D4D4D8", "#3B82F6", "#EF4444", "#22C55E"]
 dataframeBorderColor = "#E4E4E7"
 dataframeHeaderBackgroundColor = "#FAFAFA"
 
 [theme.dark]
+# Streamlit always puts white text on primary buttons, so this stays mid-gray (4.8:1).
+# Selected pills use it as text too, at 3.8:1 here: no gray reaches 4.5:1 for both.
 primaryColor = "#71717A"
 backgroundColor = "#09090B"
 secondaryBackgroundColor = "#18181B"

@@ -16,7 +16,7 @@ plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 needs = engine.ge_needs(plan, profile)
 
-st.subheader("What you still need", anchor=False)
+st.header("What you still need", anchor=False)
 order = [c for c in (*words.TOPICAL, *words.CORE) if c in needs]
 grid = st.grid(4, min_column_width=200)
 for code in order:
@@ -39,7 +39,7 @@ if topical:
                f"{topical['target']:g} units. You have {topical['done'] + topical['planned']:g}, "
                "counting your major classes.")
 
-st.subheader("Find a class you'll like", anchor=False)
+st.header("Find a class you'll like", anchor=False)
 st.caption("One class can count for one big area and one skill area at the same time, so classes that "
            "also count for something else come first.")
 missing = [c for c in order if needs[c]["need"] > 0]
@@ -87,7 +87,7 @@ if area:
             ui.show_message(errors[0] if errors else None, f"Added to {term}.")
             st.rerun()
 
-st.subheader("GE classes in your plan", anchor=False)
+st.header("GE classes in your plan", anchor=False)
 st.caption("Don't like a GE we picked for you? Remove it here, then pick one you like above.")
 roles = progress.roles(engine.evaluate(plan, profile))
 mine = [(t, c) for t in words.future_terms(start) for c in plan["quarters"].get(t, [])

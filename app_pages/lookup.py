@@ -36,7 +36,7 @@ if kind == "Classes":
         st.caption("Try STA 35A, MAT 21B or a word like ocean.")
         st.stop()
     course = engine.course(code)
-    st.subheader(f"{code} · {course.get('title', '')}", anchor=False)
+    st.header(f"{code} · {course.get('title', '')}", anchor=False)
     areas = [words.area_name(a) for a in breadth.designations(code, start)]
     with st.container(horizontal=True):
         st.metric("Units", course.get("unitsText") or course.get("units") or "—", border=True)
@@ -90,7 +90,7 @@ else:
         st.stop()
     name = st.selectbox("Matching professors", matches, key=f"w_lookup_prof_{query}", label_visibility="collapsed")
     info = known.get(name, {})
-    st.subheader(name, anchor=False)
+    st.header(name, anchor=False)
     if info.get("department"):
         st.caption(info["department"])
     st.markdown(rating_text(engine.ratings([name]).get(name)))

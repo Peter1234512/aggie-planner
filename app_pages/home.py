@@ -13,11 +13,11 @@ if not profile.get("ready"):
         ui.goals_form("start", "Let's go")
     with right:
         with st.container(border=True):
-            st.subheader("Just looking?", anchor=False)
+            st.header("Just looking?", anchor=False)
             st.write("See how everything works with a made-up Data Science student.")
             ui.try_sample("home")
         with st.container(border=True):
-            st.subheader("Already have a plan?", anchor=False)
+            st.header("Already have a plan?", anchor=False)
             ui.save_controls("home")
     st.stop()
 
@@ -52,7 +52,7 @@ with st.container(horizontal=True):
     st.metric("Classes to fix", len(fix), border=True, height="stretch",
               help="Failed or low grades that don't have a retake planned yet.")
 
-st.subheader("What to do next", anchor=False)
+st.header("What to do next", anchor=False)
 
 steps = [
     (bool(plan["history"]), "Add the classes you've already taken",
@@ -80,7 +80,7 @@ for finished, label, detail, target in steps:
         st.page_link(target, label="Open" if finished else "Start", icon=":material/arrow_forward:")
 
 upcoming = plan["quarters"].get(start, [])
-st.subheader(f"Your classes for {start}", anchor=False)
+st.header(f"Your classes for {start}", anchor=False)
 if upcoming:
     total = sum(words.units(c) for c in upcoming)
     st.caption(f"{words.plural(len(upcoming), 'class', 'classes')} · {total:g} units")

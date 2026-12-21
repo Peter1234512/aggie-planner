@@ -38,7 +38,7 @@ _CSS = """
   color: var(--st-text-color);
   text-decoration: none;
 }
-.fc .fc-timegrid-slot { height: 1.6em; }
+.fc .fc-timegrid-slot { height: 2.5em; }
 .fc .fc-timegrid-event {
   background: var(--st-secondary-background-color);
   border: 1px solid var(--st-border-color);
@@ -88,7 +88,9 @@ export default function (component) {
       nowIndicator: false,
       editable: false,
       height: "auto",
-      expandRows: true,
+      expandRows: false,
+      slotMinTime: data.min,
+      slotMaxTime: data.max,
       slotDuration: "00:30:00",
       slotLabelInterval: "01:00",
       dayHeaderFormat: { weekday: "long" },
@@ -147,7 +149,8 @@ def events(meetings, busy, dark=False):
 def week_calendar(meetings, busy, *, key, dark=False):
     starts = [m["start"] for m in meetings] + [b["start"] for b in busy]
     ends = [m["end"] for m in meetings] + [b["end"] for b in busy]
-    low = min([8 * 60, *starts]) // 60
-    high = -(-max([17 * 60, *ends]) // 60)
+    # Show the hours that have something in them, so the classes are on screen right away.
+    low = min(starts) // 60 if starts else 8
+    high = max(-(-max(ends) // 60) if ends else 17, low + 4)
     _CALENDAR(key=key, data={"weekOf": WEEK_OF, "events": events(meetings, busy, dark),
                              "min": f"{low:02d}:00:00", "max": f"{min(high, 24):02d}:00:00"})

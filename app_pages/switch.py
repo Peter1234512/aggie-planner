@@ -60,7 +60,7 @@ def describe(course):
 
 courses = [c for g in info["groups"] for c in g["courses"]]
 ready = sum(c["state"] == "done" for c in courses)
-st.subheader(info["name"], anchor=False)
+st.header(info["name"], anchor=False)
 st.caption(info["college"])
 
 with st.container(horizontal=True):
@@ -85,7 +85,7 @@ if not info["modeled"]:
     st.info("We have this major's prep class list from the UC Davis catalog, but not its GPA minimums or "
             "deadlines. Ask the department's advisors before you apply.", icon=":material/info:")
 
-st.subheader("Prep classes", anchor=False)
+st.header("Prep classes", anchor=False)
 missing = []
 for group in info["groups"]:
     with st.container(border=True):
@@ -112,7 +112,7 @@ if missing:
         st.rerun()
 
 if info["gpa"]:
-    st.subheader("Grades you need", anchor=False)
+    st.header("Grades you need", anchor=False)
     for rule in info["gpa"]:
         with st.container(border=True, horizontal=True, vertical_alignment="center"):
             have = words.gpa_text(rule["value"]) if rule["value"] is not None else "no grades yet"
@@ -132,7 +132,7 @@ if info["gpa"]:
                 st.badge("Not met", color="red", icon=":material/close:")
 
 if info["steps"]:
-    st.subheader("Steps to switch", anchor=False)
+    st.header("Steps to switch", anchor=False)
     for number, step in enumerate(info["steps"], 1):
         st.markdown(f"{number}. **{step['label']}**: {step['detail']}")
 if info.get("source"):
