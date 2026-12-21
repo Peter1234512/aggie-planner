@@ -5,8 +5,7 @@ from backend import breadth
 from planner_app import engine, state, ui, words
 
 ui.flash()
-st.title("Look up", anchor=False)
-st.caption("Find any UC Davis class or professor.")
+ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and ratings.")
 
 kind = st.segmented_control("What are you looking for?", ["Classes", "Professors"], default="Classes",
                             required=True, key="w_lookup_kind")
@@ -38,11 +37,10 @@ if kind == "Classes":
     course = engine.course(code)
     st.header(f"{code} · {course.get('title', '')}", anchor=False)
     areas = [words.area_name(a) for a in breadth.designations(code, start)]
-    with st.container(horizontal=True):
-        st.metric("Units", course.get("unitsText") or course.get("units") or "—", border=True)
-        st.metric("Counts for GE", ", ".join(areas) if areas else "None", border=True)
-        where = state.planned_term(code)
-        st.metric("In your plan", where or "Not yet", border=True)
+    where = state.planned_term(code)
+    units = course.get("unitsText") or course.get("units") or "—"
+    st.markdown(f"**{units} units** · GE: {', '.join(areas) if areas else 'none'} · "
+                + (f"in your plan for **{where}**" if where else "not in your plan yet"))
     st.markdown("**Before you take it:** " + (course.get("prerequisiteText") or "Nothing"))
     if course.get("creditLimit"):
         st.caption(course["creditLimit"])
@@ -69,7 +67,7 @@ if kind == "Classes":
         st.caption("We don't have section times for this class yet. Check Schedule Builder.")
 
     if not where:
-        with st.container(border=True, horizontal=True, vertical_alignment="bottom"):
+        with st.container(horizontal=True, vertical_alignment="bottom"):
             term = st.selectbox("Add it to", words.future_terms(start, profile["summers"]), key="w_lookup_term")
             if st.button("Add to my plan", icon=":material/add:", type="primary"):
                 ui.show_message(state.add_class(code, term), f"Added {code} to {term}.")
@@ -98,9 +96,5 @@ else:
     if rows:
         st.markdown("**Teaching:** " + ", ".join(f"{c} ({t})" for c, t in rows))
     for item in info.get("evidence", []):
-        with st.container(border=True):
-            st.markdown(f"**{item['course']}, {item['term']}**")
-            st.write(item["summary"])
-            if item.get("grading"):
-                st.caption(f"Grading: {item['grading']}")
-            st.caption(f"[Source]({item['source']})")
+        st.markdown(f"**{item['course']}, {item['term']}**  \n{item['summary']}")
+        st.caption((f"Grading: {item['grading']} · " if item.get("grading") else "") + f"[Source]({item['source']})")

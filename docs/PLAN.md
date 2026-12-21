@@ -55,24 +55,28 @@ Your plan stays in your browser on that device and in the file from **Save my pl
 
 ## 3. Design rules for the simple UI
 
-1. **One question per page.** Home: "Am I on track, and what next?" My grades: "How am I doing?" Graduation plan: "What will I take?" Pick GEs: "Which GE classes do I like?" Weekly schedule: "When are my classes?" Switch major: "What if I change majors?" Look up: "What is this class or professor like?"
+1. **One question per page, answered in the first line.** Home: "Am I on track, and what next?" ("You're on track to graduate in Spring 2030"). My grades: "How am I doing?" Graduation plan: "What will I take?" Pick GEs: "Which GE classes do I like?" Weekly schedule: "When are my classes?" Switch major: "What if I change majors?" Look up: "What is this class or professor like?"
 2. **Plain words.** Use "Classes you still need", not "Remaining requirement groups". Use "Some times missing", not "Offering unverified".
-3. **Big numbers first, details on tap.** Each page leads with a few numbers or a status badge. Explanations sit in (?) tooltips and closed sections.
-4. **Words, not just colors.** Every status badge has an icon and a label, and the calendar labels each class with its code. Light mode passes 4.5:1 text contrast (axe-core). One known exception is dark mode's selected pills (3.8:1), because Streamlit uses the same color for button backgrounds.
-5. **Never a dead end.** Every empty state has one link or button that fixes it.
+3. **Answer, then evidence, then details.** Each page title is the answer where it can be, with the numbers behind it on the next line. Explanations sit in (?) tooltips and closed sections. No rows of metric cards, no boxes around ordinary lists.
+4. **Time maps to position.** Home shows the quarters from the first one to graduation as a path. The graduation plan is a board: school years down, quarters across. Press a class to move, swap or remove it; the dialog shows how both quarters' units change and any prerequisite a change would break or fix, before anything is saved.
+5. **Words, not just colors.** Every class says its role in words (Major, GE, Writing, Retake, Free choice), problems have a red outline and a sentence, and the calendar labels each class with its code. Light mode passes axe-core with no violations. One known exception is dark mode's selected pills (3.7:1), because Streamlit uses the same color for button backgrounds with white text.
+6. **One look.** Figtree (SIL Open Font License, served from `static/fonts`), navy ink on white, Aggie gold only as a shape (the next quarter), never as text. Role colors are the first three slots of a palette checked for color-blind separation.
+7. **Never a dead end.** Every empty state has one link or button that fixes it.
 
 ## 4. Architecture
 
 ```
-streamlit_app.py       navigation, sidebar (save, open, sample, start over), password gate
+streamlit_app.py       top navigation and the password gate
 app_pages/             one file per page: home, grades, plan, ge, schedule, switch, lookup
 planner_app/
   engine.py            cached calls into the backend engine
   state.py             the plan in session state, with checked edits, save and open
   device.py            remembers the plan in this browser (localStorage)
   calendar.py          FullCalendar week view (Streamlit custom component)
+  pictures.py          Home's path and the graduation plan board (Streamlit custom components)
   gate.py              optional APP_PASSWORD screen
-  words.py, ui.py, progress.py   plain-language labels and shared widgets
+  words.py, ui.py, progress.py   plain-language labels, the page header with the "Your plan" menu
+                       (save, open, sample, start over), shared widgets
   vendor/              FullCalendar 6.1.22 (MIT)
 backend/ (Python 3.12+)
   gpa.py               GPA summary, per-term, major GPA, target calculator   (new)

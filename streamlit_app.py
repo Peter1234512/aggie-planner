@@ -1,9 +1,10 @@
 """Aggie Course Planner: plan your UC Davis classes, grades and graduation."""
 import streamlit as st
 
-from planner_app import device, gate, state, ui
+from planner_app import gate, state
 
-st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide")
+st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide",
+                   initial_sidebar_state="collapsed")
 
 pages = [
     st.Page("app_pages/home.py", title="Home", icon=":material/home:", default=True,
@@ -28,14 +29,8 @@ if not gate.unlocked():
 state.init()
 page = st.navigation(pages, position="top")
 
-with st.sidebar:
-    st.subheader("Your plan", anchor=False)
-    st.caption("Your plan stays in your browser. Nothing is stored on our server.")
-    ui.save_controls("sidebar")
-    ui.try_sample("sidebar")
-    if st.button("Start over", icon=":material/restart_alt:", width="stretch"):
-        ui.start_over()
-    device.remember()
+# Save, open, sample and start over live in the "Your plan" menu in each page's header
+# (ui.page_head), which also keeps the plan in this browser (device.remember).
 
 note = st.session_state.pop("device_note", None)
 if note:

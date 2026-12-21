@@ -22,6 +22,7 @@ COPY app_pages app_pages
 COPY planner_app planner_app
 COPY backend backend
 COPY data data
+COPY static static
 
 RUN useradd --create-home --uid 10001 aggie \
     && mkdir -p /data/cache \

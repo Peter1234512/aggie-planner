@@ -22,9 +22,11 @@ STATUS = {
 }
 
 ui.flash()
-st.title("Weekly schedule", anchor=False)
-st.caption("See when your classes meet, for every quarter of the school year.")
-if ui.need_setup():
+top = st.container()
+if not state.profile().get("ready"):
+    with top:
+        ui.page_head("Weekly schedule", "See when your classes meet, for every quarter of the school year.")
+    ui.need_setup()
     st.stop()
 
 profile = state.profile()
@@ -45,9 +47,6 @@ def save_week(new, success=None):
 first, last = year_of(start), year_of(profile["graduation"])
 years = [t for t in TERMS if t.startswith("Fall")
          and TERMS.index(first) <= TERMS.index(t) <= max(TERMS.index(first), TERMS.index(last))]
-fall = st.segmented_control("School year", years, default=first, required=True, key="w_week_year",
-                            format_func=words.short_year)
-summer = profile["summers"] or bool(plan["quarters"].get(f"Summer {int(fall.split()[1]) + 1}"))
 
 state.bind("w_week_likes", list(week["likes"]))
 
@@ -58,9 +57,9 @@ def save_likes():
     save_week(new)
 
 
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    st.pills("I like", list(LIKES), selection_mode="multi", format_func=LIKES.get, key="w_week_likes",
-             on_change=save_likes, help="We'll show schedules with these first.")
+with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
+    fall = st.selectbox("School year", years, index=years.index(first) if first in years else 0,
+                        key="w_week_year", format_func=words.short_year, width=160)
     with st.popover("Busy times", icon=":material/work:", help="Work, practice or anything else you can't miss"):
         st.caption("We'll keep classes out of these times.")
         with st.form("busy_form", border=False):
@@ -88,11 +87,14 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
                     new["blocked"].pop(index)
                     save_week(new, "Removed.")
                     st.rerun()
+st.pills("I like", list(LIKES), selection_mode="multi", format_func=LIKES.get, key="w_week_likes",
+         on_change=save_likes, help="We'll show schedules with these first.")
+summer = profile["summers"] or bool(plan["quarters"].get(f"Summer {int(fall.split()[1]) + 1}"))
 
 with st.spinner("Finding schedules that fit..."):
     result = engine.year_schedule(plan["quarters"], week, fall, summer)
 
-# ---- The year at a glance
+# ---- Pick a quarter. Each one says how it went in its label.
 rows = {row["term"]: row for row in result["terms"]}
 taken = {}
 for item in plan["history"]:
@@ -105,47 +107,97 @@ def is_done(term):
     return TERMS.index(term) < TERMS.index(start)
 
 
-with st.container(horizontal=True):
-    for row in result["terms"]:
-        done = is_done(row["term"])
-        status = row["status"]
-        if status == "complete" and row["untimed"]:
-            status = "partial"  # The classes we know fit, but some have no times yet.
-        label, color, icon = STATUS["done"] if done else STATUS.get(status, STATUS["error"])
-        count = len(taken.get(row["term"], [])) if done else len(row["courses"])
-        with st.container(border=True):
-            st.markdown(f"{words.SEASON_ICONS[row['term'].split()[0]]} **{row['term']}**")
-            st.badge(label, color=color, icon=icon)
-            st.caption(words.plural(count, "class", "classes") + (" taken" if done else ""))
+def status_of(term):
+    row = rows[term]
+    if is_done(term):
+        return "done"
+    if row["status"] == "complete" and row["untimed"]:
+        return "partial"  # The classes we know fit, but some have no times yet.
+    return row["status"] if row["status"] in STATUS else "error"
+
 
 terms = list(rows)
 default = next((t for t in terms if rows[t]["courses"] and TERMS.index(t) >= TERMS.index(start)),
                next((t for t in terms if rows[t]["courses"]), terms[0]))
-term = st.segmented_control("Quarter", terms, default=default, required=True, key=f"w_week_term_{fall}")
+term = st.segmented_control(
+    "Quarter", terms, default=default, required=True, key=f"w_week_term_{fall}",
+    format_func=lambda t: f"{STATUS[status_of(t)][2]} {t}",
+    help="The icon says how each quarter looks: fits, times missing, overlaps or already done.")
 row = rows[term]
-st.header(term, anchor=False)
+label, _, _ = STATUS[status_of(term)]
+
+
+def head(line):
+    with top:
+        ui.page_head("Weekly schedule", line)
+
 
 if is_done(term):
     names = taken.get(term, [])
-    st.caption("This quarter is over. " + (f"You took {', '.join(names)}." if names else
-                                            "You didn't list any classes for it."))
+    head(f"**{term}** is over. " + (f"You took {', '.join(names)}." if names else
+                                     "You didn't list any classes for it."))
     st.page_link("app_pages/grades.py", label="See your grades", icon=":material/arrow_forward:")
     st.stop()
 
 if not row["courses"]:
-    st.caption("No classes planned this quarter.")
+    head(f"Nothing is planned for **{term}**.")
     st.page_link("app_pages/plan.py", label="Add classes on your graduation plan", icon=":material/arrow_forward:")
     st.stop()
 
 for message in row["messages"]:
     st.caption(message)
 
-# ---- Pick a schedule and see it
 ratings = engine.ratings([n for n in result["professors"]])
+
+
+def rating_line(name):
+    r = ratings.get(name)
+    if not r:
+        return "No rating"
+    if r["status"] == "found" and r["rating"] is not None:
+        parts = [f"★ {r['rating']:.1f} of 5", words.plural(r["count"], "rating")]
+        if r["difficulty"] is not None:
+            parts.append(f"difficulty {r['difficulty']:.1f}")
+        if r["again"] is not None:
+            parts.append(f"{r['again']}% would take again")
+        return " · ".join(parts) + f" · [Reviews]({r['url']})"
+    if r["status"] == "found":
+        return f"No ratings yet · [Profile]({r['url']})"
+    return f"{r['note']} [Search Rate My Professors]({r['url']})"
+
+
+pins = week["pins"].get(term, {})
+
+
+def pin_picker(code):
+    custom = week["custom"].get(term, {}).get(code, [])
+    bundles = custom or REAL_OFFERINGS.get(term, {}).get(code, [])
+    names = sorted({b.get("instructor") for b in bundles if b.get("instructor") and b.get("instructor") != "TBA"})
+    if len(names) < 2:
+        return
+    key = f"w_pin_{term}_{code}"
+    state.bind(key, pins.get(code, "Any"))
+
+    def save_pin(code=code, key=key):
+        new = copy.deepcopy(week)
+        chosen = st.session_state[key]
+        term_pins = new["pins"].setdefault(term, {})
+        if chosen == "Any":
+            term_pins.pop(code, None)
+        else:
+            term_pins[code] = chosen
+        new["picks"][term] = 0
+        st.session_state.pop(f"w_pick_{term}", None)
+        save_week(new)
+
+    st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin,
+                 format_func=lambda n: n if n == "Any" else f"{n} · {rating_line(n).split(' · [')[0]}")
+
+
+# ---- Pick a schedule and see it, with the classes pinned beside the week
 if row["options"]:
     picks = week["picks"]
     count = len(row["options"])
-
     pick_key = f"w_pick_{term}"
     if st.session_state.get(pick_key) not in range(count):
         st.session_state[pick_key] = min(picks.get(term, 0), count - 1)
@@ -155,12 +207,18 @@ if row["options"]:
         new["picks"][term] = st.session_state[pick_key]
         save_week(new)
 
-    choice = st.segmented_control("Pick a schedule", list(range(count)), format_func=lambda i: f"Option {i + 1}",
-                                  required=True, key=pick_key, on_change=save_pick)
-    option = row["options"][choice or 0]
+    option = row["options"][st.session_state[pick_key] or 0]
     m = option["metrics"]
-    st.caption(f"{words.plural(m['days'], 'day')} on campus · first class at {words.minutes_text(m['earliest'])} · "
-               f"{m['gaps']} minutes of gaps a week")
+    week_line = (f"**{words.plural(m['days'], 'day')}** on campus, first class at "
+                 f"**{words.minutes_text(m['earliest'])}**, "
+                 + ("no gaps between classes." if not m["gaps"] else f"{m['gaps']} minutes of gaps a week."))
+    if row["untimed"]:
+        timed_count = len(row["courses"]) - len(row["untimed"])
+        head(f"In **{term}**, the {words.plural(timed_count, 'class', 'classes')} we have times for "
+             f"{'fits' if timed_count == 1 else 'fit'}: "
+             f"{week_line} We don't have times for {', '.join(row['untimed'])} yet.")
+    else:
+        head(f"Your **{term}** classes fit: {week_line}")
 
     meetings, table = [], []
     for slot, bundle in enumerate(option["bundles"]):
@@ -174,123 +232,101 @@ if row["options"]:
             table.append({"Class": bundle["course"], "Type": meeting.get("kind", ""),
                           "Days": words.days_text(meeting["days"]), "Time": when,
                           "Room": meeting.get("location", ""), "Section": bundle["id"], "Professor": who})
-    calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}",
-                           dark=st.context.theme.type == "dark")
-    if row["untimed"]:
-        st.caption(f"Not on the calendar yet: {', '.join(row['untimed'])}. We don't have their times. "
-                   "You can add them under **Add class times yourself** below.")
-    st.dataframe(pd.DataFrame(table), hide_index=True, alt=f"Class meetings for {term}, option {choice + 1}")
+
+    side, main = st.columns([2, 5], gap="large")
+    with main:
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.segmented_control("Pick a schedule", list(range(count)), format_func=lambda i: f"Option {i + 1}",
+                                 required=True, key=pick_key, on_change=save_pick, label_visibility="collapsed")
+            st.caption(f"{words.plural(count, 'option')} that fit. The first fits what you like best.")
+        calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}",
+                               dark=st.context.theme.type == "dark")
+        with st.expander("See as a table", icon=":material/table:"):
+            st.dataframe(pd.DataFrame(table), hide_index=True,
+                         alt=f"Class meetings for {term}, option {st.session_state[pick_key] + 1}")
+    with side:
+        st.header("Your classes", anchor=False)
+        for bundle in option["bundles"]:
+            code = bundle["course"]
+            who = bundle.get("instructor") or "TBA"
+            times = "; ".join(f"{mt.get('kind', '')} {words.days_text(mt['days'])} "
+                              f"{words.minutes_text(mt['start'])}–{words.minutes_text(mt['end'])}"
+                              for mt in bundle["meetings"])
+            lines = [f"**{code}** {words.course_title(code)}", f":gray[Section {bundle['id']} · {times}]"]
+            if who != "TBA":
+                lines.append(f"{who} · {rating_line(who)}")
+            st.markdown("  \n".join(lines))
+            pin_picker(code)
+        if row["untimed"]:
+            st.markdown(":orange[:material/schedule:] **No times yet:** " + ", ".join(row["untimed"]))
+            st.caption("We don't have their times. Add them under **Add class times yourself** below.")
+        st.caption("Ratings come from Rate My Professors. We only show one when the name is an exact match "
+                   "at UC Davis.")
 elif row["status"] == "infeasible":
-    st.error("These classes overlap no matter which sections you pick. Try removing a busy time or "
-             "moving a class to another quarter.", icon=":material/error:")
-elif not row["timed"]:
-    st.info("We don't have class times for this quarter yet. Copy them from Schedule Builder below "
-            "and we'll fit them together.", icon=":material/schedule:")
-
-# ---- Professors
-timed = row["timed"]
-st.header("Professors", anchor=False)
-st.caption("Ratings come from Rate My Professors. We only show a rating when the name is an exact match at UC Davis.")
-
-
-def rating_line(name):
-    r = ratings.get(name)
-    if not r:
-        return "No rating"
-    if r["status"] == "found" and r["rating"] is not None:
-        parts = [f"★ {r['rating']:.1f} of 5", words.plural(r["count"], "rating")]
-        if r["difficulty"] is not None:
-            parts.append(f"difficulty {r['difficulty']:.1f} of 5")
-        if r["again"] is not None:
-            parts.append(f"{r['again']}% would take again")
-        return " · ".join(parts) + f" · [See reviews]({r['url']})"
-    if r["status"] == "found":
-        return f"No ratings yet · [See profile]({r['url']})"
-    return f"{r['note']} [Search Rate My Professors]({r['url']})"
-
-
-pins = week["pins"].get(term, {})
-for code in timed:
-    custom = week["custom"].get(term, {}).get(code, [])
-    bundles = custom or REAL_OFFERINGS.get(term, {}).get(code, [])
-    names = sorted({b.get("instructor") for b in bundles if b.get("instructor") and b.get("instructor") != "TBA"})
-    if not names:
-        continue
-    with st.container(border=True):
+    head(f"Your **{term}** classes overlap no matter which sections you pick.")
+    st.error("Try removing a busy time or moving a class to another quarter.", icon=":material/error:")
+    for code in row["timed"]:
         st.markdown(f"**{code}** {words.course_title(code)}")
-        for name in names:
-            st.markdown(f"{name}: {rating_line(name)}")
-        if len(names) > 1:
-            key = f"w_pin_{term}_{code}"
-            state.bind(key, pins.get(code, "Any"))
-
-            def save_pin(code=code, key=key):
-                new = copy.deepcopy(week)
-                chosen = st.session_state[key]
-                term_pins = new["pins"].setdefault(term, {})
-                if chosen == "Any":
-                    term_pins.pop(code, None)
-                else:
-                    term_pins[code] = chosen
-                new["picks"][term] = 0
-                st.session_state.pop(f"w_pick_{term}", None)
-                save_week(new)
-
-            st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin)
+        pin_picker(code)
+elif not row["timed"]:
+    head(f"We don't have class times for **{term}** yet.")
+    st.info("Copy them from Schedule Builder below and we'll fit them together.", icon=":material/schedule:")
+else:
+    head(f"**{term}**: {label}.")
 
 # ---- Typed-in class times
-st.header("Add class times yourself", anchor=False)
 untimed = [c for c in row["untimed"]]
-if untimed:
-    st.write("We don't have times for " + ", ".join(f"**{c}**" for c in untimed) + ". Look them up in "
-             "Schedule Builder, then type them here.")
-else:
-    st.caption("Know a section that isn't listed? Type it here and we'll use it.")
+with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
+    if untimed:
+        st.write("We don't have times for " + ", ".join(f"**{c}**" for c in untimed) + ". Look them up in "
+                 "Schedule Builder, then type them here.")
+    else:
+        st.caption("Know a section that isn't listed? Type it here and we'll use it.")
 
-with st.form(f"custom_{term}", border=True):
-    a, b, c = st.columns(3)
-    code = a.selectbox("Class", untimed + [x for x in row["courses"] if x not in untimed])
-    section = b.text_input("Section", placeholder="A01", max_chars=24)
-    who = c.text_input("Professor (optional)", max_chars=80)
-    meeting_rows = []
-    for label, kind in (("Lecture", "Lecture"), ("Discussion or lab (optional)", "Discussion")):
-        st.markdown(f"**{label}**")
-        d, e, f = st.columns([2, 1, 1])
-        days = d.pills("Days", range(5), selection_mode="multi", format_func=lambda x: words.DAYS[x],
-                       key=f"w_custom_days_{term}_{kind}")
-        begin = e.time_input("Starts", value=dt.time(10, 0) if kind == "Lecture" else dt.time(14, 10),
-                             step=300, key=f"w_custom_start_{term}_{kind}")
-        end = f.time_input("Ends", value=dt.time(10, 50) if kind == "Lecture" else dt.time(15, 0),
-                           step=300, key=f"w_custom_end_{term}_{kind}")
-        if days:
-            meeting_rows.append(dict(kind=kind, days=sorted(days), start=begin.hour * 60 + begin.minute,
-                                     end=end.hour * 60 + end.minute))
-    if st.form_submit_button("Add these times", type="primary", icon=":material/add:"):
-        if not meeting_rows:
-            ui.show_message("Pick at least one day for the lecture.")
-        else:
-            new = copy.deepcopy(week)
-            entries = new["custom"].setdefault(term, {}).setdefault(code, [])
-            entry = dict(id=section.strip() or f"Mine {len(entries) + 1}", meetings=meeting_rows)
-            if who.strip():
-                entry["instructor"] = who.strip()
-            entries.append(entry)
-            save_week(new, f"Added times for {code}.")
-        st.rerun()
-
-for code, entries in week["custom"].get(term, {}).items():
-    for index, entry in enumerate(entries):
-        with st.container(border=True, horizontal=True, vertical_alignment="center"):
-            times = "; ".join(f"{m['kind']} {words.days_text(m['days'])} {words.minutes_text(m['start'])}–"
-                              f"{words.minutes_text(m['end'])}" for m in entry["meetings"])
-            st.markdown(f"**{code}** section {entry['id']}" + (f" · {entry['instructor']}" if entry.get("instructor") else "")
-                        + f"  \n:gray[{times}]", width="stretch")
-            if st.button("Remove", key=f"custom_remove_{term}_{code}_{index}", type="tertiary", icon=":material/delete:"):
+    with st.form(f"custom_{term}", border=True):
+        a, b, c = st.columns(3)
+        code = a.selectbox("Class", untimed + [x for x in row["courses"] if x not in untimed])
+        section = b.text_input("Section", placeholder="A01", max_chars=24)
+        who = c.text_input("Professor (optional)", max_chars=80)
+        meeting_rows = []
+        for label, kind in (("Lecture", "Lecture"), ("Discussion or lab (optional)", "Discussion")):
+            st.markdown(f"**{label}**")
+            d, e, f = st.columns([2, 1, 1])
+            days = d.pills("Days", range(5), selection_mode="multi", format_func=lambda x: words.DAYS[x],
+                           key=f"w_custom_days_{term}_{kind}")
+            begin = e.time_input("Starts", value=dt.time(10, 0) if kind == "Lecture" else dt.time(14, 10),
+                                 step=300, key=f"w_custom_start_{term}_{kind}")
+            end = f.time_input("Ends", value=dt.time(10, 50) if kind == "Lecture" else dt.time(15, 0),
+                               step=300, key=f"w_custom_end_{term}_{kind}")
+            if days:
+                meeting_rows.append(dict(kind=kind, days=sorted(days), start=begin.hour * 60 + begin.minute,
+                                         end=end.hour * 60 + end.minute))
+        if st.form_submit_button("Add these times", type="primary", icon=":material/add:"):
+            if not meeting_rows:
+                ui.show_message("Pick at least one day for the lecture.")
+            else:
                 new = copy.deepcopy(week)
-                new["custom"][term][code].pop(index)
-                if not new["custom"][term][code]:
-                    del new["custom"][term][code]
-                if not new["custom"][term]:
-                    del new["custom"][term]
-                save_week(new, "Removed.")
-                st.rerun()
+                entries = new["custom"].setdefault(term, {}).setdefault(code, [])
+                entry = dict(id=section.strip() or f"Mine {len(entries) + 1}", meetings=meeting_rows)
+                if who.strip():
+                    entry["instructor"] = who.strip()
+                entries.append(entry)
+                save_week(new, f"Added times for {code}.")
+            st.rerun()
+
+    for code, entries in week["custom"].get(term, {}).items():
+        for index, entry in enumerate(entries):
+            with st.container(horizontal=True, vertical_alignment="center"):
+                times = "; ".join(f"{m['kind']} {words.days_text(m['days'])} {words.minutes_text(m['start'])}–"
+                                  f"{words.minutes_text(m['end'])}" for m in entry["meetings"])
+                st.markdown(f"**{code}** section {entry['id']}" + (f" · {entry['instructor']}" if entry.get("instructor") else "")
+                            + f"  \n:gray[{times}]", width="stretch")
+                if st.button("Remove", key=f"custom_remove_{term}_{code}_{index}", type="tertiary", icon=":material/delete:"):
+                    new = copy.deepcopy(week)
+                    new["custom"][term][code].pop(index)
+                    if not new["custom"][term][code]:
+                        del new["custom"][term][code]
+                    if not new["custom"][term]:
+                        del new["custom"][term]
+                    save_week(new, "Removed.")
+                    st.rerun()

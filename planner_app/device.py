@@ -13,11 +13,15 @@ from . import state
 _HTML = """<p class="note" role="status" aria-live="polite"></p>"""
 
 _CSS = """
-.note {
+/* The component has no visible size: it sits in the page header. The note is for screen readers. */
+:host, .note {
+  display: block;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--st-text-color);
-  opacity: 0.75;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 """
 
@@ -79,6 +83,15 @@ def _restore():
         st.session_state.device_note = (
             "Welcome back! We opened the plan this device remembered." if not error else
             "This device had a plan we couldn't open, so we started fresh.")
+
+
+def status():
+    """A short line for the plan menu: where the plan is kept."""
+    if not st.session_state.restored:
+        return "Checking this browser for a saved plan..."
+    if not state.has_data() and not state.profile().get("ready"):
+        return "Your plan will be kept in this browser."
+    return "Kept in this browser. Nothing is stored on our server."
 
 
 def remember():
