@@ -2,3 +2,4 @@
 enableAgentApi = true
 agentMaxSessions = 20
 agentSessionTTL = 300
+trustedUserHeaders = { "X-Planner-OAuth-Subject" = "planner_subject" }
