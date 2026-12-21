@@ -101,9 +101,9 @@ Dockerfile, compose.yaml                                                     (ne
 - [x] Docker self-hosting and optional password
 - [x] Plain-language README
 
-### Phase 2: needs live data (the sites are blocked in the build environment)
+### Phase 2: needs live data
 
-- [ ] **Check Rate My Professors against the live site.** The request format follows the public site's GraphQL API and is unit-tested with recorded responses. It has not yet been run live.
+- [x] **Check Rate My Professors against the live site.** Checked December 21, 2026: hand-checked profiles return their ratings, other names are accepted only on an exact full-name match at UC Davis, surname-only labels stay unrated, and uncertain names are never looked up. The Weekly schedule page shows the live numbers.
 - [ ] **Import real section times for STA, ECS and every other subject** from the Registrar's public class search (`registrar-apps.ucdavis.edu/courses/search`). Until then, type times in from Schedule Builder. The app saves them and schedules around them.
 - [ ] **Refresh the catalog** for 2027–28 when it is published (`docs/catalog-import.md`).
 
