@@ -1,0 +1,282 @@
+"""The planning engine for the Streamlit app, with caching.
+
+This is the same Python code the FastAPI server runs: importing backend.api
+loads the catalog with its structured prerequisite rules. Every function here
+takes plain data and returns plain data, so results can be cached and shared
+safely between visitors (no visitor's data is stored outside their session).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+
+import streamlit as st
+from pydantic import ValidationError
+
+from backend import ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
+from backend.api import CATALOG, Plan, YearRequest
+from backend.degree import term_rank
+from backend.sections import PROFESSORS, REAL_OFFERINGS
+from backend.seed import TERMS
+
+DS = "data-science-bs"
+TOTAL_UNITS = 180
+# About when each quarter's classes begin, used to find "next quarter".
+STARTS = {"Fall": (9, 22), "Winter": (1, 5), "Spring": (3, 29), "Summer": (6, 22)}
+
+
+def _key(*parts):
+    return json.dumps(parts, sort_keys=True, separators=(",", ":"))
+
+
+def tracks_for(major):
+    return routes.tracks().get(major, {})
+
+
+def modeled(major):
+    return major in routes.PROGRAMS
+
+
+def quarter_start(term):
+    season, year = term.split()
+    month, day = STARTS[season]
+    return dt.date(int(year), month, day)
+
+
+def next_quarter(today=None):
+    """The first planning quarter that has not started yet."""
+    today = today or dt.date.today()
+    for term in TERMS:
+        if quarter_start(term) > today:
+            return term
+    return TERMS[-1]
+
+
+def start_term(plan, summers, today=None):
+    """Where new planning begins: next quarter, after every recorded class."""
+    start = TERMS.index(next_quarter(today))
+    latest = max((term_rank(h.get("term")) for h in plan.get("history", []) if h.get("term")), default=None)
+    for index in range(start, len(TERMS)):
+        term = TERMS[index]
+        if latest is not None and term_rank(term) <= latest:
+            continue
+        if not summers and term.startswith("Summer"):
+            continue
+        return term
+    return TERMS[-1]
+
+
+def plain_error(error):
+    """The first validation message, without Pydantic's wording."""
+    if isinstance(error, ValidationError):
+        message = error.errors()[0].get("msg", "")
+    else:
+        message = str(error)
+    return re.sub(r"^(Value error|Assertion failed),\s*", "", message) or "That didn't work. Check and try again."
+
+
+def validate(plan):
+    """None when the plan is valid, else one plain sentence."""
+    try:
+        Plan.model_validate(plan)
+    except ValidationError as error:
+        return plain_error(error)
+    return None
+
+
+def record(plan, profile):
+    major = profile["major"]
+    return dict(plan, currentMajor=major, tracks=profile_tracks(profile))
+
+
+def profile_tracks(profile):
+    major = profile["major"]
+    track = (profile.get("tracks") or {}).get(major)
+    return {major: track} if track and track in tracks_for(major) else {}
+
+
+@st.cache_data(max_entries=256, show_spinner=False)
+def _evaluate(key):
+    plan, major, tracks = json.loads(key)
+    return routes.evaluate_selected(CATALOG, dict(plan, currentMajor=major, tracks=tracks), major)
+
+
+def evaluate(plan, profile):
+    return _evaluate(_key(plan, profile["major"], profile_tracks(profile)))
+
+
+@st.cache_data(max_entries=256, show_spinner=False)
+def _gpa(key):
+    plan, major, tracks = json.loads(key)
+    ledger = _evaluate(key)["ledger"]
+    return gpa_tools.summary(CATALOG, dict(plan, currentMajor=major, tracks=tracks), ledger, major)
+
+
+def gpa(plan, profile):
+    return _gpa(_key(plan, profile["major"], profile_tracks(profile)))
+
+
+@st.cache_data(max_entries=256, show_spinner=False)
+def _what_if(key):
+    plan, major, guesses = json.loads(key)
+    return gpa_tools.what_if(CATALOG, plan, major, guesses)
+
+
+def what_if(plan, profile, guesses):
+    return _what_if(_key(plan, profile["major"], guesses))
+
+
+def settings(plan, profile, kept=(), targets=()):
+    planned = {c for codes in plan.get("quarters", {}).values() for c in codes}
+    start = start_term(plan, profile["summers"])
+    graduation = profile["graduation"]
+    if TERMS.index(graduation) < TERMS.index(start):
+        graduation = start
+    return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
+                current=profile["major"], targets=list(targets), year=CATALOG["year"], start=start,
+                graduation=graduation, load=int(profile["load"]),
+                lockedCourses=sorted(c for c in kept if c in planned), lockedTerms=[])
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _routes(key):
+    plan, goals = json.loads(key)
+    return routes.generate(CATALOG, plan, goals)
+
+
+def make_routes(plan, profile, kept=()):
+    """Route options for the current major. Kept classes stay where they are."""
+    goals = settings(plan, profile, kept)
+    result = _routes(_key(plan, goals))
+    mine = [r for r in result["routes"] if r["major"] == profile["major"]]
+    comparison = next((c for c in result["comparisons"] if c["id"] == profile["major"]), None)
+    return dict(routes=mine, comparison=comparison, messages=result["messages"], start=goals["start"],
+                graduation=goals["graduation"])
+
+
+@st.cache_data(max_entries=128, show_spinner=False)
+def _ge(key):
+    plan, major, tracks, area, term, query = json.loads(key)
+    rec = dict(plan, currentMajor=major, tracks=tracks)
+    evaluation = _evaluate(_key(plan, major, tracks))
+    return ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60)
+
+
+def ge_options(plan, profile, area, term, query=""):
+    return _ge(_key(plan, profile["major"], profile_tracks(profile), area, term, query))
+
+
+def ge_needs(plan, profile):
+    return ge_picker.needs(evaluate(plan, profile))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _switch(key):
+    plan, current, target, goals = json.loads(key)
+    return switch.summary(CATALOG, plan, current, target, goals)
+
+
+def switch_summary(plan, profile, target, track=None):
+    goals = settings(plan, profile)
+    tracks = dict(goals["tracks"])
+    if track and track in tracks_for(target):
+        tracks[target] = track
+    goals.update(tracks=tracks, lockedCourses=[])
+    return _switch(_key(plan, profile["major"], target, goals))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _year(key):
+    quarters, custom, blocked, prefs, pins, fall, summer = json.loads(key)
+    return year_tools.build(quarters, REAL_OFFERINGS, custom, blocked, prefs, pins, fall, summer)
+
+
+def year_schedule(quarters, week, fall, summer):
+    return _year(_key(quarters, week["custom"], week["blocked"], preferences(week["likes"]),
+                      week["pins"], fall, summer))
+
+
+def preferences(likes):
+    """Plain choices -> solver weights (0-5)."""
+    return {"later": 5 if "later" in likes else 1, "gaps": 5 if "gaps" in likes else 1,
+            "days": 5 if "days" in likes else 1}
+
+
+def check_week(week):
+    """None when typed-in sections and busy times are valid, else a sentence."""
+    try:
+        YearRequest.model_validate({"quarters": {}, "custom": week["custom"], "blocked": week["blocked"],
+                                    "pins": week["pins"]})
+    except ValidationError as error:
+        return plain_error(error)
+    return None
+
+
+@st.cache_data(max_entries=512, show_spinner=False)
+def search_courses(query, limit=40):
+    """Courses whose code or title contains every word, best matches first."""
+    query = query.upper().strip()
+    # "sta 35a" and "STA35A" both mean STA 035A.
+    shaped = re.fullmatch(r"([A-Z]{2,4})\s*(\d{1,3})([A-Z]{0,2})", query)
+    if shaped:
+        query = f"{shaped[1]} {int(shaped[2]):03d}{shaped[3]}"
+    words = [w for w in re.split(r"\s+", query) if w]
+    if not words:
+        return []
+    compact = query.replace(" ", "")
+    found = []
+    for code, course in CATALOG["courses"].items():
+        if course.get("undergraduate") is False:
+            continue
+        hay = (code + " " + course.get("title", "")).upper()
+        squeezed = code.replace(" ", "")
+        if not (all(w in hay for w in words) or squeezed.startswith(compact)):
+            continue
+        title = course.get("title", "").upper()
+        number = int(re.sub(r"\D", "", code.split()[-1])[:3] or 0)
+        rank = (squeezed != compact, not squeezed.startswith(compact),
+                not (title.startswith(words[0]) or code.startswith(words[0])),
+                number >= 100, code)
+        found.append((rank, code))
+    found.sort()
+    return [code for _, code in found[:limit]]
+
+
+def course(code):
+    return CATALOG["courses"].get(code) or {}
+
+
+def sections(code):
+    """Published sections for a course in each quarter we have times for."""
+    return {term: rows[code] for term, rows in REAL_OFFERINGS.items() if code in rows}
+
+
+def professors():
+    return PROFESSORS
+
+
+def instructors():
+    """Everyone teaching in the published sections, with what they teach."""
+    teaching = {}
+    for term, rows in REAL_OFFERINGS.items():
+        for code, bundles in rows.items():
+            for bundle in bundles:
+                name = bundle.get("instructor")
+                if name and name != "TBA":
+                    teaching.setdefault(name, set()).add((code, term))
+    return {name: sorted(rows, key=lambda r: (term_rank(r[1]), r[0])) for name, rows in sorted(teaching.items())}
+
+
+@st.cache_data(ttl=24 * 3600, max_entries=512, show_spinner=False)
+def _ratings(names):
+    return rmp.lookup(list(names))
+
+
+def ratings(names):
+    names = tuple(sorted({n for n in names if n and n != "TBA"}))
+    return _ratings(names) if names else {}
+
+
+def ratings_on():
+    return rmp.enabled()

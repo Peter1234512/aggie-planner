@@ -30,3 +30,9 @@ web/next-env.d.ts
 /data/ucdavis.v2.json.gz
 /data/*.partial
 /.catalog-cache/
+
+# Rate My Professors answers cached on disk
+/.cache/
+
+# Streamlit secrets stay local
+.streamlit/secrets.toml

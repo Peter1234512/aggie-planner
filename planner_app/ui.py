@@ -1,0 +1,178 @@
+"""Small building blocks shared by every page."""
+from __future__ import annotations
+
+import streamlit as st
+
+from . import engine, state, words
+from .engine import TERMS
+
+STATE_BADGES = {
+    "done": ("Done", "green", ":material/check_circle:"),
+    "in_progress": ("Taking now", "blue", ":material/pending:"),
+    "planned": ("Planned", "blue", ":material/event:"),
+    "low": ("Needs a retake", "red", ":material/error:"),
+    "needed": ("Still needed", "orange", ":material/radio_button_unchecked:"),
+}
+
+
+def show_message(error, success=None):
+    """Errors stay on screen; successes are a short toast."""
+    if error:
+        st.session_state.flash = error
+    elif success:
+        st.toast(success, icon=":material/check:")
+
+
+def flash():
+    message = st.session_state.pop("flash", None)
+    if message:
+        st.error(message, icon=":material/error:")
+
+
+def badge(kind):
+    label, color, icon = STATE_BADGES[kind]
+    st.badge(label, color=color, icon=icon)
+
+
+def graduation_options():
+    return [t for t in TERMS if t.startswith("Spring") or t.startswith("Winter") or t.startswith("Fall")
+            or t.startswith("Summer")]
+
+
+def goals_form(where, submit=None):
+    """Major, track, graduation quarter, units per quarter and summers.
+
+    Each answer saves as soon as it changes, so the track list always matches
+    the major. `submit` adds a button that marks setup as finished.
+    """
+    p = state.profile()
+    keys = {name: f"w_goal_{name}_{where}" for name in ("major", "graduation", "load", "summers")}
+    state.seed(keys["major"], p["major"])
+    state.seed(keys["graduation"], p["graduation"])
+    state.seed(keys["load"], min(max(p["load"], 12), 20))
+    state.seed(keys["summers"], p["summers"])
+
+    def save(**changes):
+        ui_error = state.set_profile(**changes)
+        show_message(ui_error)
+
+    def save_major():
+        major = st.session_state[keys["major"]]
+        tracks = dict(state.profile().get("tracks") or {})
+        choices = engine.tracks_for(major)
+        if choices and tracks.get(major) not in choices:
+            tracks[major] = next(iter(choices))
+        save(major=major, tracks=tracks)
+
+    major = st.selectbox("What's your major?", words.major_ids(), key=keys["major"], on_change=save_major,
+                         format_func=words.major_name,
+                         help="Pick the major you're in now. You can explore other majors on the Switch major page.")
+    choices = engine.tracks_for(major)
+    if len(choices) > 1:
+        track_key = f"w_goal_track_{where}_{major}"
+        current = (p.get("tracks") or {}).get(major)
+        state.seed(track_key, current if current in choices else next(iter(choices)))
+
+        def save_track():
+            tracks = dict(state.profile().get("tracks") or {})
+            tracks[major] = st.session_state[track_key]
+            save(tracks=tracks)
+
+        st.segmented_control("Which track?", list(choices), format_func=choices.get, required=True,
+                             key=track_key, on_change=save_track)
+    st.selectbox("When do you want to graduate?", graduation_options(), key=keys["graduation"],
+                 on_change=lambda: save(graduation=st.session_state[keys["graduation"]]),
+                 help="Most students finish in the Spring of their fourth year.")
+    st.select_slider("How many units do you want to take each quarter?", options=list(range(12, 21)),
+                     key=keys["load"], on_change=lambda: save(load=int(st.session_state[keys["load"]])),
+                     help="Full time is 12 or more. 15 units every quarter finishes 180 units in 4 years.")
+    st.toggle("I'm okay taking summer classes", key=keys["summers"],
+              on_change=lambda: save(summers=bool(st.session_state[keys["summers"]])))
+    if submit and st.button(submit, type="primary", icon=":material/check:", key=f"goals_done_{where}"):
+        show_message(state.set_profile(ready=True))
+        st.rerun()
+
+
+def goal_line():
+    p = state.profile()
+    parts = [words.major_name(p["major"])]
+    track = engine.profile_tracks(p).get(p["major"])
+    if track and len(engine.tracks_for(p["major"])) > 1:
+        parts.append(engine.tracks_for(p["major"])[track])
+    parts += [f"graduate by {p['graduation']}", f"{p['load']} units a quarter",
+              "summers okay" if p["summers"] else "no summer classes"]
+    return " · ".join(parts)
+
+
+def goals_popover():
+    with st.popover("Change my goals", icon=":material/tune:"):
+        goals_form("popover")
+        st.caption("Changes save right away.")
+
+
+def save_controls(where):
+    """Save to a file, open a file, or start over."""
+    st.download_button("Save my plan", state.export_text(), file_name="my-aggie-plan.json",
+                       mime="application/json", icon=":material/download:", on_click="ignore",
+                       key=f"save_{where}", width="stretch",
+                       help="Downloads a small file. Open it here later to pick up where you left off.")
+    upload = st.file_uploader("Open a saved plan", type=["json"], key=f"open_{where}_{st.session_state.revision}",
+                              help="Pick a file you saved with Save my plan.")
+    if upload is not None:
+        error = state.import_text(upload.getvalue().decode("utf-8", errors="replace"))
+        show_message(error, "Opened your saved plan.")
+        st.rerun()
+
+
+@st.dialog("Start over?")
+def start_over():
+    st.write("This clears your classes, grades and plan from this tab and this device. "
+             "Save your plan first if you might want it back.")
+    cols = st.container(horizontal=True)
+    if cols.button("Yes, start over", type="primary", icon=":material/delete:"):
+        state.reset()
+        st.rerun()
+    if cols.button("Keep my plan"):
+        st.rerun()
+
+
+@st.dialog("Try a sample student?")
+def sample_dialog():
+    st.write("This shows a made-up Data Science student who failed one class, so you can see how "
+             "everything works. It replaces what's in this tab now.")
+    cols = st.container(horizontal=True)
+    if cols.button("Show the sample", type="primary", icon=":material/person:"):
+        state.load_sample()
+        st.rerun()
+    if cols.button("Cancel"):
+        st.rerun()
+
+
+def try_sample(where, label="Try a sample student"):
+    if st.button(label, icon=":material/person:", key=f"sample_{where}", width="stretch"):
+        if state.has_data():
+            sample_dialog()
+        else:
+            state.load_sample()
+            st.rerun()
+
+
+def need_setup():
+    """Stop a page politely until the student has set goals."""
+    if state.profile().get("ready"):
+        return False
+    st.info("First, tell us your major and when you want to graduate.", icon=":material/flag:")
+    st.page_link("app_pages/home.py", label="Go to Home to get started", icon=":material/arrow_forward:")
+    return True
+
+
+def course_picker(label, key, placeholder="Type a class like STA 35A or a word like statistics"):
+    """Search box + list of matches. Returns a course code or None."""
+    query = st.text_input(label, key=f"{key}_query", placeholder=placeholder, type="search")
+    matches = engine.search_courses(query) if len(query.strip()) >= 2 else []
+    if query.strip() and not matches and len(query.strip()) >= 2:
+        st.caption("No classes match. Try the subject and number, like MAT 21A.")
+    if not matches:
+        return None
+    return st.selectbox("Matching classes", matches, key=f"{key}_pick_{query}", format_func=words.course_label,
+                        label_visibility="collapsed")

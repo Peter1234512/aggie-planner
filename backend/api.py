@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import ge_picker, gpa as gpa_tools, routes, switch as switching, workspaces, year as year_tools
+from . import ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -568,6 +568,18 @@ def year_schedule(request: YearRequest):
     return year_tools.build(request.quarters, OFFERINGS if request.demo else REAL_OFFERINGS, custom,
                             [b.model_dump() for b in request.blocked], request.preferences.model_dump(),
                             request.pins, request.year, request.summer)
+
+
+class RatingsRequest(Model):
+    names: list[str] = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/ratings")
+def professor_ratings(request: RatingsRequest):
+    """Rate My Professors numbers for exact, unambiguous UC Davis matches only."""
+    if any(not 1 <= len(n) <= 80 for n in request.names):
+        raise HTTPException(422, "Use 1–80 characters for each name.")
+    return ratings.lookup(request.names)
 
 
 @lru_cache(maxsize=2)

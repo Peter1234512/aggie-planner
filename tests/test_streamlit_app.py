@@ -1,0 +1,104 @@
+"""The Streamlit front end, run headless with Streamlit's own test runner."""
+import json
+import os
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
+PAGES = ["home", "grades", "plan", "ge", "schedule", "switch", "lookup"]
+
+
+def start():
+    return AppTest.from_file(APP, default_timeout=120).run()
+
+
+def button(at, label):
+    return next(b for b in at.button if b.label == label)
+
+
+class StreamlitAppTest(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off"})  # Never reach the network in tests.
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_every_page_runs_before_setup(self):
+        at = start()
+        self.assertFalse(at.exception)
+        for page in PAGES:
+            at.switch_page(f"app_pages/{page}.py").run()
+            self.assertFalse(at.exception, page)
+
+    def test_setup_defaults_to_data_science_and_finishes(self):
+        at = start()
+        self.assertEqual(at.selectbox(key="w_goal_major_start").value, "data-science-bs")
+        button(at, "Let's go").click().run()
+        self.assertTrue(at.session_state.profile["ready"])
+        self.assertIn("Hi, Aggie!", [t.value for t in at.title])
+
+    def test_sample_student_fills_every_page(self):
+        at = start()
+        button(at, "Try a sample student").click().run()
+        self.assertFalse(at.exception)
+        plan = at.session_state.plan
+        self.assertIn("STA 035A", plan["quarters"]["Winter 2027"])  # The failed class is retaken.
+        for page in PAGES:
+            at.switch_page(f"app_pages/{page}.py").run()
+            self.assertFalse(at.exception, page)
+            self.assertFalse(at.error, page)
+
+    def test_adding_a_failed_class_offers_a_retake(self):
+        at = start()
+        button(at, "Let's go").click().run()
+        at.switch_page("app_pages/grades.py").run()
+        at.text_input(key="w_add_history_query").input("sta 35a").run()
+        picker = next(s for s in at.selectbox if s.key and s.key.startswith("w_add_history_pick"))
+        self.assertEqual(picker.value, "STA 035A")
+        at.selectbox(key="w_add_grade").select("F").run()
+        button(at, "Add class").click().run()
+        self.assertEqual(at.session_state.plan["history"][0]["grade"], "F")
+        retake = next(b for b in at.button if b.label.startswith("Retake it in"))
+        retake.click().run()
+        planned = [c for codes in at.session_state.plan["quarters"].values() for c in codes]
+        self.assertIn("STA 035A", planned)
+
+    def test_saved_plan_round_trips(self):
+        def script():
+            import streamlit as st
+
+            from planner_app import state
+
+            state.init()
+            state.load_sample()
+            text = state.export_text()
+            state.reset()
+            st.session_state.cleared = state.has_data()
+            st.session_state.error = state.import_text(text)
+            st.session_state.same = state.export_text() == text
+            st.session_state.bad = state.import_text('{"app": "something-else"}')
+            st.session_state.broken = state.import_text(text.replace('"STA 035A"', '"NOPE 999"'))
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        self.assertFalse(at.session_state.cleared)
+        self.assertIsNone(at.session_state.error)
+        self.assertTrue(at.session_state.same)
+        self.assertIn("isn't a saved plan", at.session_state.bad)
+        self.assertTrue(at.session_state.broken)
+
+    def test_major_switch_page_answers_for_statistics(self):
+        at = start()
+        button(at, "Try a sample student").click().run()
+        at.switch_page("app_pages/switch.py").run()
+        at.selectbox(key="w_switch_target").select("statistics-bs").run()
+        self.assertFalse(at.exception)
+        labels = [m.label for m in at.metric]
+        self.assertIn("Prep classes done", labels)
+        self.assertIn("You'd graduate", labels)
+
+
+if __name__ == "__main__":
+    unittest.main()
