@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "year": "2026–27",
   "checked": "2026-12-20",
   "status": "Verified subset. Recheck petition policy when applying.",
@@ -14,7 +14,11 @@
     "courses": "https://catalog.ucdavis.edu/courses-subject-code/",
     "statistics": "https://statistics.ucdavis.edu/undergrad/advising/change-of-major/statistics",
     "lottery": "https://statistics.ucdavis.edu/undergrad/advising/change-of-major/data-science",
-    "letters": "https://catalog.ucdavis.edu/undergraduate-education/college-degree-requirements/letters-science/"
+    "letters": "https://catalog.ucdavis.edu/undergraduate-education/college-degree-requirements/letters-science/",
+    "domainAb": "https://statistics.ucdavis.edu/undergrad/ab-applied-track/electives",
+    "domainApplied": "https://statistics.ucdavis.edu/undergrad/bs-applied-track/electives",
+    "domainGeneral": "https://statistics.ucdavis.edu/undergrad/bs-general-track/electives",
+    "domainDs": "https://statistics.ucdavis.edu/undergrad/data-science/bs-foundations-track/electives"
   },
   "programs": {
     "computer-science-bs": {
@@ -52,7 +56,8 @@
           1,
           "MAT 022A",
           "MAT 027A",
-          "MAT 067"
+          "MAT 067",
+          "BIS 027A"
         ],
         [
           "Laboratory science · selected options",
@@ -76,9 +81,29 @@
           "ECS 132",
           "MAT 135A",
           "STA 131A"
+        ],
+        [
+          "Computer science electives · selected ECS options",
+          6,
+          "ECS 152A",
+          "ECS 153A",
+          "ECS 160",
+          "ECS 165A",
+          "ECS 170",
+          "ECS 175",
+          "ECS 154B",
+          "ECS 188"
+        ],
+        [
+          "Mathematics elective",
+          1,
+          "MAT 145",
+          "MAT 108",
+          "MAT 167"
         ]
       ],
-      "review": "Confirm 103 major units, upper-division composition, other laboratory sequences and seven approved electives. At least four electives must be ECS and one MAT or STA. Required courses cannot also count as electives. Confirm the 032/034 substitution with advising."
+      "review": "The suggested seven electives include six ECS and one mathematics course. Confirm substitutions, the laboratory combination, composition, and the 103-unit major minimum. Required courses cannot also count as electives.",
+      "minimum": 103
     },
     "computer-science-engineering-bs": {
       "label": "Computer Science & Engineering B.S.",
@@ -142,13 +167,15 @@
           1,
           "MAT 022A",
           "MAT 027A",
-          "MAT 067"
+          "MAT 067",
+          "BIS 027A"
         ],
         [
           "Differential equations",
           1,
           "MAT 022B",
-          "MAT 027B"
+          "MAT 027B",
+          "BIS 027B"
         ],
         [
           "Additional science",
@@ -173,9 +200,20 @@
           1,
           "ECS 122A",
           "ECS 120"
+        ],
+        [
+          "Engineering electives · 15 units minimum",
+          4,
+          "ECS 165A",
+          "ECS 170",
+          "ECS 175",
+          "ECS 127",
+          "EEC 171",
+          "EEC 180"
         ]
       ],
-      "review": "Verify the catalog’s stated 144-unit minimum, composition, four approved electives totaling at least 15 units, capstone standing and exclusions. The catalog subtotal range starts at 143. Confirm the applicable minimum with advising."
+      "review": "Confirm 144 major units against the 143–154 catalog table, composition, elective exclusions and standing for both capstone quarters.",
+      "minimum": 144
     },
     "computer-engineering-bs": {
       "label": "Computer Engineering B.S.",
@@ -224,6 +262,17 @@
           "EEC 161",
           "EEC 170",
           "EEC 172"
+        ],
+        [
+          "Introduction, design and ethics",
+          "EEC 010",
+          "EEC 196",
+          "ENG 190"
+        ],
+        [
+          "Internet of Things senior design sequence",
+          "EEC 175A",
+          "EEC 175B"
         ]
       ],
       "choices": [
@@ -244,9 +293,28 @@
           1,
           "EEC 173A",
           "ECS 152A"
+        ],
+        [
+          "Upper-division EEC or ECS electives",
+          4,
+          "ECS 154B",
+          "ECS 165A",
+          "ECS 170",
+          "ECS 175",
+          "EEC 171",
+          "ECS 127"
+        ],
+        [
+          "Technical electives · 8 units",
+          2,
+          "ENG 035",
+          "MAT 145",
+          "MAT 108",
+          "MAT 167"
         ]
       ],
-      "review": "Verify 152 major units, EEC 001 and 010 or the change-of-major substitutions, EEC 196, ethics, composition, design sequence, four upper-division EEC/ECS electives and eight technical elective units. Confirm restrictions and the MAT 022A/022B unit discrepancy."
+      "review": "Confirm the EEC 001 catalog unit discrepancy, composition, restrictions and the design pair. For transfers and students switching in, use two additional upper-division elective units instead of EEC 001. Omitting EEC 010 needs another four elective units.",
+      "minimum": 152
     },
     "electrical-engineering-bs": {
       "label": "Electrical Engineering B.S.",
@@ -289,6 +357,28 @@
           "EEC 130A",
           "EEC 150",
           "EEC 161"
+        ],
+        [
+          "Introduction, design and ethics",
+          "EEC 010",
+          "EEC 196",
+          "ENG 190"
+        ],
+        [
+          "Internet of Things senior design sequence",
+          "EEC 175A",
+          "EEC 175B"
+        ],
+        [
+          "Additional upper-division electives",
+          "EEC 140B",
+          "EEC 151",
+          "EEC 160"
+        ],
+        [
+          "Technical electives · 9 units",
+          "CHE 002B",
+          "ENG 035"
         ]
       ],
       "choices": [
@@ -309,9 +399,24 @@
           1,
           "EEC 140A",
           "EEC 140AV"
+        ],
+        [
+          "Core electives",
+          2,
+          "EEC 110B",
+          "EEC 130B",
+          "EEC 180"
+        ],
+        [
+          "Design laboratory electives",
+          2,
+          "EEC 112",
+          "EEC 113",
+          "EEC 116"
         ]
       ],
-      "review": "Verify 147 major units, EEC 001 and 010 or the change-of-major substitutions, EEC 196, writing, ethics, electives, labs and project requirements. Confirm the MAT 022A/022B unit discrepancy."
+      "review": "Confirm the EEC 001 catalog unit discrepancy, composition, restrictions and the design pair. For transfers and students switching in, use two additional upper-division elective units instead of EEC 001. Omitting EEC 010 needs another four elective units. Confirm eight distinct upper-division courses totaling 32 units, two core, two design labs and one senior project.",
+      "minimum": 147
     },
     "statistics-ab": {
       "label": "Statistics A.B.",
@@ -370,9 +475,28 @@
           1,
           "STA 141A",
           "STA 137"
+        ],
+        [
+          "Advanced statistics electives",
+          3,
+          "STA 104",
+          "STA 135",
+          "STA 145",
+          "STA 144",
+          "STA 141B",
+          "STA 160"
+        ],
+        [
+          "Quantitative economics domain",
+          3,
+          "ECN 122",
+          "ECN 140",
+          "ECN 116",
+          "ECN 132"
         ]
       ],
-      "review": "A.B. path. Confirm 69 major units and three approved upper-division courses outside Statistics. Check three advanced electives, exclusions and 2.0 minimum GPAs in major and upper-division major work."
+      "review": "Confirm the economics domain, elective exclusions and 2.0 GPAs in all major and upper-division major work. Advisor-approved alternatives require individual review.",
+      "minimum": 69
     },
     "statistics-bs": {
       "label": "Statistics B.S. · Applied Statistics",
@@ -388,6 +512,15 @@
           "STA 130B",
           "STA 138",
           "STA 141A"
+        ],
+        [
+          "Economics domain preparation",
+          "ECN 001A",
+          "ECN 001B"
+        ],
+        [
+          "Additional domain elective",
+          "ECN 100A"
         ]
       ],
       "choices": [
@@ -426,9 +559,28 @@
           "ECS 032A",
           "ECS 032AV",
           "ECS 036A"
+        ],
+        [
+          "Advanced statistics electives",
+          3,
+          "STA 104",
+          "STA 135",
+          "STA 145",
+          "STA 144",
+          "STA 141B",
+          "STA 160"
+        ],
+        [
+          "Quantitative economics domain",
+          3,
+          "ECN 122",
+          "ECN 140",
+          "ECN 116",
+          "ECN 132"
         ]
       ],
-      "review": "Applied Statistics track only. Confirm the track unit minimum and four approved upper-division courses outside Statistics. Check three advanced electives, exclusions and 2.0 minimum GPAs in major and upper-division major work."
+      "review": "Confirm the economics domain, elective exclusions and 2.0 GPAs in all major and upper-division major work. Advisor-approved alternatives require individual review.",
+      "minimum": 79
     },
     "data-science-bs": {
       "label": "Data Science B.S. · Foundations",
@@ -521,12 +673,245 @@
           1,
           "MAT 168",
           "MAT 168V"
+        ],
+        [
+          "Statistics domain electives",
+          3,
+          "STA 104",
+          "STA 137",
+          "STA 141B",
+          "STA 145",
+          "STA 160"
         ]
       ],
-      "review": "Foundations track. Confirm at least 92 major units, three related domain electives separate from core courses, major and upper-division major GPAs of at least 2.0, restrictions and credit substitutions."
+      "review": "Foundations track. Confirm the statistics domain, credit substitutions, enrollment restrictions and 2.0 GPAs in all major and upper-division major work.",
+      "minimum": 92
+    }
+  },
+  "statisticsTracks": {
+    "general": {
+      "label": "Statistics B.S. · General Statistics",
+      "minimum": 83,
+      "groups": [
+        [
+          "Calculus sequence",
+          "MAT 021A",
+          "MAT 021B",
+          "MAT 021C",
+          "MAT 021D"
+        ],
+        [
+          "Statistics core",
+          "STA 106",
+          "STA 108",
+          "STA 131A",
+          "STA 131B",
+          "STA 131C",
+          "STA 138"
+        ],
+        [
+          "Real analysis",
+          "MAT 127A",
+          "MAT 127B"
+        ]
+      ],
+      "choices": [
+        [
+          "Linear algebra",
+          1,
+          "MAT 022A",
+          "MAT 067",
+          "MAT 027A",
+          "BIS 027A"
+        ],
+        [
+          "Programming",
+          1,
+          "ECS 032A",
+          "ECS 032AV",
+          "ECS 036A"
+        ],
+        [
+          "Proofs or analysis",
+          1,
+          "MAT 108",
+          "MAT 108V",
+          "MAT 127C"
+        ],
+        [
+          "Applied linear algebra",
+          1,
+          "MAT 167",
+          "MAT 167V"
+        ],
+        [
+          "Advanced statistics electives",
+          3,
+          "STA 104",
+          "STA 135",
+          "STA 137",
+          "STA 141A",
+          "STA 145",
+          "STA 144"
+        ],
+        [
+          "Related elective",
+          1,
+          "MAT 145",
+          "MAT 150A"
+        ]
+      ],
+      "review": "Confirm the General Statistics track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
+    },
+    "machine_learning": {
+      "label": "Statistics B.S. · Machine Learning",
+      "minimum": 80,
+      "groups": [
+        [
+          "Calculus sequence",
+          "MAT 021A",
+          "MAT 021B",
+          "MAT 021C",
+          "MAT 021D"
+        ],
+        [
+          "Statistics core",
+          "STA 106",
+          "STA 108",
+          "STA 131A",
+          "STA 131B",
+          "STA 131C",
+          "STA 141A",
+          "STA 142A",
+          "STA 142B"
+        ]
+      ],
+      "choices": [
+        [
+          "Linear algebra",
+          1,
+          "MAT 022A",
+          "MAT 067",
+          "MAT 027A",
+          "BIS 027A"
+        ],
+        [
+          "Programming",
+          1,
+          "ECS 032A",
+          "ECS 032AV",
+          "ECS 036A"
+        ],
+        [
+          "Sampling or Bayesian inference",
+          1,
+          "STA 144",
+          "STA 145"
+        ],
+        [
+          "Applied mathematics",
+          1,
+          "MAT 167",
+          "MAT 167V",
+          "MAT 168",
+          "MAT 168V"
+        ],
+        [
+          "Advanced statistics electives",
+          3,
+          "STA 104",
+          "STA 135",
+          "STA 137",
+          "STA 138",
+          "STA 141B"
+        ]
+      ],
+      "review": "Confirm the Machine Learning track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
+    },
+    "statistical_data_science": {
+      "label": "Statistics B.S. · Statistical Data Science",
+      "minimum": 80,
+      "groups": [
+        [
+          "Calculus sequence",
+          "MAT 021A",
+          "MAT 021B",
+          "MAT 021C",
+          "MAT 021D"
+        ],
+        [
+          "Statistics core",
+          "STA 106",
+          "STA 108",
+          "STA 135",
+          "STA 141A",
+          "STA 141B",
+          "STA 141C",
+          "STA 160"
+        ]
+      ],
+      "choices": [
+        [
+          "Linear algebra",
+          1,
+          "MAT 022A",
+          "MAT 067",
+          "MAT 027A",
+          "BIS 027A"
+        ],
+        [
+          "Programming",
+          1,
+          "ECS 032A",
+          "ECS 032AV",
+          "ECS 036A"
+        ],
+        [
+          "Probability",
+          1,
+          "STA 131A",
+          "STA 130A"
+        ],
+        [
+          "Inference",
+          1,
+          "STA 131B",
+          "STA 130B"
+        ],
+        [
+          "Machine learning",
+          1,
+          "STA 142A",
+          "STA 142B",
+          "ECS 111",
+          "ECS 171"
+        ],
+        [
+          "Applied mathematics",
+          1,
+          "MAT 167",
+          "MAT 167V",
+          "MAT 168",
+          "MAT 168V"
+        ],
+        [
+          "Advanced statistics electives",
+          2,
+          "STA 104",
+          "STA 137",
+          "STA 138",
+          "STA 144",
+          "STA 145"
+        ]
+      ],
+      "review": "Confirm the Statistical Data Science track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
     }
   },
   "prerequisites": {
+    "SPA 002": {"any": [{"course": "SPA 001"}, {"review": "Confirm prior SPA 001S"}, {"course": "SPA 001V"}, {"course": "SPA 001Y"}]},
+    "SPA 003": {"any": [{"course": "SPA 002"}, {"review": "Confirm prior SPA 002S"}, {"course": "SPA 002V"}, {"course": "SPA 002Y"}]},
+    "EEC 113": {"any": [{"course": "EEC 110A"}, {"all": [{"course": "EEC 111"}, {"any": [{"course": "EEC 157A"}, {"course": "EEC 157AV"}]}]}]},
+    "EEC 116": {"any": [{"course": "EEC 110A"}, {"course": "EEC 111"}]},
     "MAT 017B": {"any": [{"course": "MAT 017A", "min_grade": "C-"}, {"course": "MAT 019A", "min_grade": "C-"}, {"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 021AH", "min_grade": "C-"}, {"review": "Check legacy MAT 016A credit of C- or higher with advising."}]},
     "MAT 017C": {"course": "MAT 017B", "min_grade": "C-"},
     "MAT 019B": {"any": [{"course": "MAT 017A", "min_grade": "C-"}, {"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 021AH", "min_grade": "C-"}, {"course": "MAT 019A", "min_grade": "C-"}]},
@@ -603,6 +988,40 @@
     "ECS 111": {"all": [{"any": [{"course": "ECS 032B"}, {"course": "ECS 036C"}]}, {"any": [{"course": "MAT 022A"}, {"course": "MAT 067"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}]}, {"any": [{"course": "MAT 135A"}, {"course": "STA 035B"}, {"course": "STA 131A"}, {"course": "MAT 107"}]}]},
     "MAT 167": {"any": [{"course": "MAT 022A"}, {"course": "MAT 067"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}]},
     "MAT 168": {"all": [{"course": "MAT 021C"}, {"any": [{"all": [{"any": [{"course": "MAT 022A"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}]}, {"any": [{"course": "MAT 108"}, {"course": "MAT 108V"}]}]}, {"course": "MAT 067"}]}]},
-    "MAT 170": {"any": [{"course": "MAT 167"}, {"course": "MAT 128B"}, {"course": "ECS 130"}]}
+    "MAT 170": {"any": [{"course": "MAT 167"}, {"course": "MAT 128B"}, {"course": "ECS 130"}]},
+    "STA 104": {"any": [{"course": "STA 013", "min_grade": "C-"}, {"course": "STA 013Y", "min_grade": "C-"}, {"course": "STA 032", "min_grade": "C-"}, {"course": "STA 035B", "min_grade": "C-"}, {"course": "STA 100", "min_grade": "C-"}]},
+    "STA 135": {"all": [{"any": [{"course": "STA 130B", "min_grade": "C-"}, {"course": "STA 131B", "min_grade": "C-"}]}, {"any": [{"course": "MAT 022A", "min_grade": "C-"}, {"course": "MAT 027A", "min_grade": "C-"}, {"course": "BIS 027A", "min_grade": "C-"}, {"course": "MAT 067", "min_grade": "C-"}]}]},
+    "STA 144": {"any": [{"course": "STA 130B", "min_grade": "C-"}, {"course": "STA 131B", "min_grade": "C-"}, {"all": [{"course": "STA 106", "min_grade": "C-"}, {"course": "STA 108", "min_grade": "C-"}]}]},
+    "STA 145": {"any": [{"course": "STA 130A", "min_grade": "C-"}, {"course": "STA 131A", "min_grade": "C-"}, {"course": "MAT 135A", "min_grade": "C-"}]},
+    "STA 141B": {"course": "STA 141A", "min_grade": "C-"},
+    "STA 141C": {"any": [{"course": "STA 141B", "min_grade": "C-"}, {"all": [{"course": "STA 141A", "min_grade": "C-"}, {"any": [{"course": "ECS 032A", "min_grade": "C-"}, {"course": "ECS 032AV", "min_grade": "C-"}, {"review": "Confirm legacy ECS 010 credit with advising."}]}]}]},
+    "STA 160": {"course": "STA 141A", "min_grade": "C-"},
+    "STA 142A": {"all": [{"course": "STA 141A", "min_grade": "C-"}, {"any": [{"course": "STA 130A", "min_grade": "C-"}, {"course": "STA 131A", "min_grade": "C-"}, {"course": "MAT 135A", "min_grade": "C-"}]}, {"any": [{"course": "MAT 022A", "min_grade": "C-"}, {"course": "MAT 027A", "min_grade": "C-"}, {"course": "BIS 027A", "min_grade": "C-"}, {"course": "MAT 067", "min_grade": "C-"}]}]},
+    "STA 142B": {"all": [{"course": "STA 141A", "min_grade": "C-"}, {"any": [{"course": "STA 130A", "min_grade": "C-"}, {"course": "STA 131A", "min_grade": "C-"}, {"course": "MAT 135A", "min_grade": "C-"}]}, {"any": [{"course": "MAT 022A", "min_grade": "C-"}, {"course": "MAT 027A", "min_grade": "C-"}, {"course": "BIS 027A", "min_grade": "C-"}, {"course": "MAT 067", "min_grade": "C-"}]}, {"review": "Confirm the linear algebra grouping with Statistics."}]},
+    "STA 131B": {"all": [{"any": [{"course": "STA 131A", "min_grade": "C-"}, {"course": "MAT 135A", "min_grade": "C-"}]}, {"review": "Confirm instructor consent."}]},
+    "STA 131C": {"course": "STA 131B", "min_grade": "C-"},
+    "ECS 165A": {"any": [{"course": "ECS 034"}, {"course": "ECS 036C"}]},
+    "ECS 170": {"any": [{"course": "ECS 032B"}, {"course": "ECS 036C"}, {"review": "Confirm legacy ECS 060 credit with advising."}]},
+    "ECS 175": {"all": [{"any": [{"course": "ECS 034"}, {"course": "ECS 036C"}, {"review": "Confirm legacy ECS 060 credit with advising."}]}, {"any": [{"course": "MAT 022A"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}, {"course": "MAT 067"}]}]},
+    "ECS 127": {"all": [{"any": [{"course": "ECS 020"}, {"course": "MAT 108"}, {"course": "MAT 108V"}]}, {"any": [{"course": "ECS 032A"}, {"course": "ECS 032AV"}, {"course": "ECS 036A"}, {"review": "Confirm legacy ECS 010/030 credit with advising."}]}]},
+    "EEC 175A": {"all": [{"course": "EEC 018"}, {"any": [{"course": "EEC 111"}, {"course": "EEC 110A"}]}]},
+    "EEC 175B": {"course": "EEC 175A"},
+    "EEC 110B": {"course": "EEC 110A"},
+    "EEC 130B": {"course": "EEC 130A"},
+    "EEC 140B": {"any": [{"course": "EEC 140A"}, {"course": "EEC 140AV"}]},
+    "EEC 151": {"course": "EEC 100"},
+    "EEC 160": {"course": "EEC 150"},
+    "EEC 112": {"all": [{"course": "EEC 110A"}, {"course": "EEC 150"}]},
+    "EEC 171": {"any": [{"course": "EEC 170"}, {"course": "ECS 154B"}]},
+    "EEC 001": {"any": [{"course": "EEC 007"}, {"course": "ECS 036A"}, {"course": "ENG 006", "concurrent": true}, {"review": "Confirm instructor consent."}]},
+    "EEC 196": {"review": "Requires senior standing in electrical or computer engineering."},
+    "ENG 035": {"all": [{"any": [{"course": "PHY 009A", "min_grade": "C-"}, {"course": "PHY 009HA", "min_grade": "C-"}]}, {"course": "MAT 021D", "min_grade": "C-", "concurrent": true}]},
+    "CHE 002B": {"course": "CHE 002A", "min_grade": "C-"},
+    "ECN 100A": {"all": [{"any": [{"course": "ECN 001A", "min_grade": "C-"}, {"course": "ECN 001AV", "min_grade": "C-"}, {"course": "ECN 001AY", "min_grade": "C-"}]}, {"any": [{"course": "ECN 001B", "min_grade": "C-"}, {"course": "ECN 001BV", "min_grade": "C-"}]}, {"any": [{"all": [{"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 021B", "min_grade": "C-"}]}, {"all": [{"course": "MAT 017A", "min_grade": "C-"}, {"course": "MAT 017B", "min_grade": "C-"}]}, {"all": [{"course": "MAT 019A", "min_grade": "C-"}, {"course": "MAT 019B", "min_grade": "C-"}, {"course": "MAT 019C", "min_grade": "C-"}]}, {"review": "Confirm legacy MAT 016A/B/C credit with advising."}]}]},
+    "ECN 100B": {"any": [{"course": "ECN 100A"}, {"course": "ECN 100AV"}]},
+    "ECN 116": {"all": [{"any": [{"any": [{"course": "ECN 100A"}, {"course": "ECN 100AV"}, {"course": "ARE 100A"}]}, {"review": "Confirm legacy ECN 100 credit with advising."}]}, {"any": [{"course": "ECN 100B"}, {"course": "ARE 100B"}]}]},
+    "ECN 122": {"any": [{"any": [{"all": [{"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 021B", "min_grade": "C-"}]}, {"all": [{"course": "MAT 017A", "min_grade": "C-"}, {"course": "MAT 017B", "min_grade": "C-"}]}, {"all": [{"course": "MAT 019A", "min_grade": "C-"}, {"course": "MAT 019B", "min_grade": "C-"}, {"course": "MAT 019C", "min_grade": "C-"}]}, {"review": "Confirm legacy MAT 016A/B/C credit with advising."}]}, {"review": "Confirm instructor consent."}]},
+    "ECN 140": {"any": [{"all": [{"any": [{"course": "ECN 100A"}, {"course": "ECN 100AV"}, {"review": "Confirm legacy ECN 100AY credit with advising."}, {"course": "ARE 100A"}]}, {"any": [{"course": "ECN 102"}, {"course": "STA 108"}]}]}, {"review": "Confirm instructor consent."}]},
+    "ECN 132": {"any": [{"all": [{"any": [{"any": [{"course": "ECN 100A"}, {"course": "ECN 100AV"}, {"course": "ARE 100A"}]}, {"review": "Confirm legacy ECN 100 credit with advising."}]}, {"any": [{"course": "ECN 102"}, {"course": "ECN 140"}, {"course": "ARE 106"}, {"course": "STA 108"}]}, {"course": "ECN 100B"}]}, {"review": "Confirm instructor consent."}]}
   }
 }

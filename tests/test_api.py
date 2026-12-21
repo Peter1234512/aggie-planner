@@ -116,7 +116,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
     async def test_demo_reset_preserves_personal_data_and_revision(self):
         personal = self.initial["draft"]
         personal.update(confirmed=True)
-        personal["plan"]["history"] = [history(), history("AAS 199", grade=None, units=2.5)]
+        personal["plan"]["history"] = [history(), history("AAS 099", grade=None, units=2.5)]
         saved = await self.save(personal, 0)
         self.assertEqual(saved["evaluation"]["units"]["completed"], 6.5)
         sample = await self.bootstrap("demo")
@@ -168,7 +168,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(current["petition"][0]["id"], "stay")
         self.assertEqual(target["carry"], ["MAT 021A"])
         self.assertEqual(target["petition"][0]["status"], "remaining")
-        self.assertEqual({r["area"] for r in target["degree"]}, {"major", "college", "university"})
+        self.assertEqual({r["area"] for r in target["degree"]}, {"major", "ge", "college", "university"})
         self.assertFalse(other["supported"])
         self.assertFalse(any(r["major"] == other["id"] for r in result["routes"]))
         self.assertTrue(any("review" in s for s in other["messages"]))
@@ -176,7 +176,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         route = next(r for r in result["routes"] if r["major"] == CSE and "MAT 021B" in r["quarters"]["Winter 2027"])
         self.assertTrue(route["petitionTerm"] and route["finishTerm"])
         self.assertTrue(any("unverified" in s for s in route["messages"]))
-        selected = {k: route[k] for k in ("id", "label", "major", "reasons")}
+        selected = {k: route[k] for k in ("id", "label", "major", "reasons", "swaps")}
         draft["selected"] = selected
         draft["plan"]["quarters"] = deepcopy(route["quarters"])
         applied = await self.save(draft, 2)
@@ -312,5 +312,5 @@ class SnapshotCoverageTest(unittest.TestCase):
             result = api.routes.generate(CATALOG, plan, goals(current=major, targets=[]))
             item = result["comparisons"][0]
             self.assertTrue(item["petition"], major)
-            self.assertEqual({r["area"] for r in item["degree"]}, {"major", "college", "university"})
+            self.assertEqual({r["area"] for r in item["degree"]}, {"major", "ge", "college", "university"})
             self.assertEqual(bool(result["routes"]), major in api.routes.covered(), major)

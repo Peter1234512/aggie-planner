@@ -12,13 +12,14 @@ from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import routes, workspaces
-from .degree import GRADES
+from .degree import GRADES, term_rank
+from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
 from .sections import PROFESSORS, REAL_OFFERINGS, SECTION_STATS
 from .solver import MAX_BLOCKS, MAX_COURSES, solve, validate_request
 
 DB = Path(os.getenv("AGGIE_DB", Path(__file__).resolve().parents[1] / "planner.sqlite3"))
-app = FastAPI(title="Aggie Course Planner", version="2.0")
+app = FastAPI(title="Aggie Course Planner", version="3.0")
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=3)
 N_OPTIONS = 3
 CATALOG.update(availability(REAL_OFFERINGS))
@@ -72,7 +73,50 @@ class Schedule(Model):
         return self
 
 
+Quarter = str  # Dates outside the planning horizon are allowed in academic history.
+DATE = r"^(Fall|Winter|Spring|Summer) (19|20)\d{2}$"
+
+
+class Exam(Model):
+    name: str = Field(min_length=1, max_length=120)
+    year: int = Field(ge=1950, le=2099)
+    score: int = Field(ge=1, le=5)
+    posted: bool
+
+
+class External(Model):
+    kind: Literal["transfer", "dual", "ib", "other"]
+    label: str = Field(min_length=1, max_length=160)
+    units: float = Field(ge=0, le=300)
+    posted: bool
+    course: str | None = None
+    approved: bool = False
+    term: Quarter | None = Field(default=None, pattern=DATE)
+    grade: str | None = None
+
+    @model_validator(mode="after")
+    def check_credit(self):
+        if self.course:
+            known([self.course])
+        if self.approved and not self.course:
+            raise ValueError("Choose the exact course on the articulation decision.")
+        if self.grade not in GRADES + ["P", "NP", "I", "W", None]:
+            raise ValueError("Choose the grade on the transcript.")
+        if self.kind == "ib" and self.grade:
+            raise ValueError("IB exams do not have course grades.")
+        return self
+
+
+class Approval(Model):
+    kind: Literal["placement", "equivalency", "restriction"]
+    course: str
+    term: Quarter | None = Field(default=None, pattern=DATE)
+    note: str = Field(min_length=1, max_length=300)
+
+
 class History(Model):
+    id: str | None = Field(default=None, max_length=80)
+    gradePostedTerm: Quarter | None = Field(default=None, pattern=DATE)
     course: str
     status: Literal["completed", "in_progress"]
     grade: str | None = None
@@ -81,16 +125,32 @@ class History(Model):
 
     @model_validator(mode="after")
     def grade_matches(self) -> Self:
+        if self.gradePostedTerm and (self.status == "in_progress" or not self.term or
+                                     not re.fullmatch(DATE, self.term) or
+                                     term_rank(self.gradePostedTerm) < term_rank(self.term)):
+            raise ValueError("A final grade must post in or after the completed course quarter.")
         if self.status == "in_progress" and self.grade is not None:
             raise ValueError("Leave in-progress grades blank.")
         if self.grade not in GRADES + ["P", "NP", "I", "W", None]:
             raise ValueError("Select a recognized grade or leave the grade blank.")
-        if self.term and not re.fullmatch(r"(Fall|Winter|Spring|Summer) (19|20)\d{2}", self.term):
+        if self.term and not re.fullmatch(DATE, self.term):
             raise ValueError("Choose a valid quarter and year.")
         return self
 
 
 class Plan(Model):
+    exams: list[Exam] = Field(default_factory=list, max_length=80)
+    external: list[External] = Field(default_factory=list, max_length=300)
+    approvals: list[Approval] = Field(default_factory=list, max_length=100)
+    pathway: Literal["first_year", "transfer"] = "first_year"
+    certification: Literal["none", "igetc", "cal_getc", "partial"] = "none"
+    certificationPosted: bool = False
+    certificationLote: bool = False
+    admissionTerm: Quarter | None = Field(default=None, pattern=DATE)
+    elwrTerm: str | None = Field(default=None, pattern=r"^(prior|(Fall|Winter|Spring|Summer) (19|20)\d{2})$")
+    ahiSatisfied: bool = False
+    standing: Literal["unknown", "good", "notice"] = "unknown"
+    advising: bool = False
     history: list[History] = Field(max_length=300)
     quarters: dict[str, list[str]] = Field(max_length=len(TERMS))
     exceptions: list[str] = Field(default_factory=list, max_length=12)
@@ -99,20 +159,30 @@ class Plan(Model):
     def valid(self) -> Self:
         if set(self.quarters) - set(TERMS):
             raise ValueError("Choose a quarter from the catalog.")
-        codes = [item.course for item in self.history]
+        known([h.course for h in self.history] + [a.course for a in self.approvals])
+        attempts = {(h.course, h.term or None) for h in self.history}
+        ids = [h.id for h in self.history if h.id]
+        if len(attempts) != len(self.history) or len(ids) != len(set(ids)):
+            raise ValueError("Use a distinct quarter for each attempt at the same course.")
+        latest = {h.course: h for h in sorted(self.history, key=lambda h: term_rank(h.term))}
+        codes = [c for c, h in latest.items() if h.status != "completed" or not retake_allowed(h.grade)]
         for term in self.quarters.values():
             if len(term) > 64:
                 raise ValueError("This quarter has too many entries.")
             codes.extend(term)
         known(codes)
         if len(set(codes)) != len(codes):
-            raise ValueError("Each course can appear only once. Move it or record an exception.")
+            raise ValueError("Already recorded or planned. Check the repeat grade or move the existing course.")
         if any(not 1 <= len(e) <= 300 for e in self.exceptions):
             raise ValueError("Use 1–300 characters for each exception.")
         return self
 
 
 class Settings(Model):
+    summers: bool = False
+    breaks: list[str] = Field(default_factory=list, max_length=len(TERMS))
+    searchLimit: int = Field(default=2000, ge=1, le=20000)
+    tracks: dict[str, str] = Field(default_factory=dict, max_length=5)
     current: str
     targets: list[str] = Field(max_length=4)
     year: str
@@ -124,12 +194,15 @@ class Settings(Model):
 
     @model_validator(mode="after")
     def validate_goals(self):
+        if any(m not in routes.tracks() or track not in routes.tracks()[m]
+               for m, track in self.tracks.items()):
+            raise ValueError("Select a supported track from this catalog.")
         majors = [self.current, *self.targets]
         if len(set(majors)) != len(majors) or any(m not in CATALOG["majors"] for m in majors):
             raise ValueError("Select distinct majors from this catalog.")
         if self.year != CATALOG["year"]:
             raise ValueError("This catalog year is unavailable.")
-        if any(t not in TERMS for t in [self.start, self.graduation, *self.lockedTerms]):
+        if any(t not in TERMS for t in [self.start, self.graduation, *self.lockedTerms, *self.breaks]):
             raise ValueError("Choose a quarter in the planning horizon.")
         if TERMS.index(self.graduation) < TERMS.index(self.start):
             raise ValueError("Graduation cannot be earlier than the first planned quarter.")
@@ -138,6 +211,7 @@ class Settings(Model):
 
 
 class Selected(Model):
+    swaps: dict[str, list[str]] = Field(default_factory=dict, max_length=300)
     id: str = Field(max_length=240)
     label: str = Field(max_length=120)
     major: str
@@ -191,18 +265,25 @@ def feedback(status, messages):
     return dict(status=status, visited=0, found=0, messages=messages, schedules=[])
 
 
-def scheduled_checks(request, plan, major):
+def scheduled_checks(request, plan, major, current=None, tracks=None):
     # Replace this term with the requested list. A different same-term course
     # cannot supply concurrent credit unless it is actually in the request.
-    record = plan.model_dump()
+    record = dict(plan.model_dump(), currentMajor=current, tracks=tracks or {})
     record["quarters"] = {t: [c for c in ids if c not in request.courses]
                           for t, ids in record["quarters"].items()}
     record["quarters"][request.term] = request.courses
     checks = routes.evaluate_selected(CATALOG, record, major)["checks"]
-    return [row for row in checks if row["term"] == request.term]
+    rows = {row["course"]: row for row in checks if row["term"] == request.term}
+    return [rows.get(c) or unavailable(c, request.term) for c in request.courses]
 
 
-def run(request: Schedule, *, sample=False, plan=None, major=CS):
+def unavailable(code, term):
+    return dict(course=code, term=term, status="review",
+                message="Already in your record or overlapping credit. Verify repeat eligibility.",
+                **metadata(code, CATALOG["courses"][code], term))
+
+
+def run(request: Schedule, *, sample=False, plan=None, major="", current=None, tracks=None):
     if not request.courses:
         raise HTTPException(422, "Choose at least one course before generating schedules.")
     source = OFFERINGS if sample else REAL_OFFERINGS
@@ -211,11 +292,8 @@ def run(request: Schedule, *, sample=False, plan=None, major=CS):
     if not sample:
         if plan is None:
             plan = Plan(history=[], quarters={})
-        repeats = sorted(set(request.courses) & {h.course for h in plan.history})
-        if repeats:
-            return feedback("prerequisites", ["Already in your record: " + ", ".join(repeats) +
-                            ". Review repeat credit with an advisor before scheduling."])
-        for row in scheduled_checks(request, plan, major):
+        checks = scheduled_checks(request, plan, major, current, tracks)
+        for row in checks:
             if row["status"] != "met":
                 warnings.append(row)
         blockers = [row["course"] + " · " + row["message"] for row in warnings
@@ -224,7 +302,7 @@ def run(request: Schedule, *, sample=False, plan=None, major=CS):
             missing = [c for c in request.courses if not offerings.get(c)]
             if missing:
                 blockers.append("No published sections in this snapshot for " + ", ".join(missing) + ".")
-            return feedback("prerequisites", blockers)
+            return {**feedback("prerequisites", blockers), "checks": checks}
     try:
         result = solve(request.courses, offerings, [b.model_dump() for b in request.blocked],
                        request.preferences.model_dump(), limit=N_OPTIONS,
@@ -233,6 +311,14 @@ def run(request: Schedule, *, sample=False, plan=None, major=CS):
         raise HTTPException(422, str(error)) from error
     result["messages"].extend(row["course"] + " · " + row["message"] for row in warnings)
     result["conditional"] = bool(warnings)
+    if not sample:
+        result["checks"] = checks
+        for row in checks:
+            if row["status"] == "met" and row.get("registrationRule") == "firstPass" and not any(
+                    a.kind == "restriction" and a.course == row["course"] and a.term in (None, row["term"])
+                    for a in plan.approvals):
+                result["messages"].append(row["course"] + " · Verify access during your registration pass.")
+                result["conditional"] = True
     return result
 
 
@@ -243,8 +329,11 @@ def schedules(request: Schedule, demo: bool = False):
 
 
 @app.post("/api/evaluate")
-def evaluate_plan(plan: Plan):
-    return routes.evaluate_selected(CATALOG, plan.model_dump(), CS)
+def evaluate_plan(plan: Plan, major: str = CS, current: str | None = None):
+    """The original stateless v1 endpoint defaults to its CS fixture."""
+    if major not in CATALOG["majors"] or (current and current not in CATALOG["majors"]):
+        raise HTTPException(422, "Choose a catalog major.")
+    return routes.evaluate_selected(CATALOG, dict(plan.model_dump(), currentMajor=current), major)
 
 
 @app.post("/api/routes")
@@ -252,12 +341,63 @@ def options(request: RouteRequest):
     return routes.generate(CATALOG, request.plan.model_dump(), request.settings.model_dump())
 
 
+@lru_cache(maxsize=8)
+def _routes(key):
+    # Navigating between views and changing section preferences leave all
+    # academic inputs unchanged. An edited grade always produces a new key.
+    plan, settings = json.loads(key)
+    return routes.generate(CATALOG, plan, settings)
+
+
+class Lookup(Model):
+    plan: Plan
+    courses: list[str] = Field(min_length=1, max_length=16)
+    term: str
+    major: str | None = None
+    current: str | None = None
+    tracks: dict[str, str] = Field(default_factory=dict, max_length=5)
+    replace: str | None = None
+
+
+@app.post("/api/eligibility")
+def lookup(request: Lookup):
+    """Test each possible addition independently, with only real co-enrollments."""
+    if request.term not in TERMS or any(c not in CATALOG["courses"] for c in request.courses):
+        raise HTTPException(422, "Choose a catalog course and a modeled quarter.")
+    if any(m and m not in CATALOG["majors"] for m in (request.current, request.major)):
+        raise HTTPException(422, "Choose a catalog major.")
+    record = dict(request.plan.model_dump(), currentMajor=request.current, tracks=request.tracks)
+    major = request.major or request.current or ""
+    baseline = routes.evaluate_selected(CATALOG, record, major) if request.replace else None
+    rows = []
+    for code in request.courses:
+        quarters = {t: [c for c in ids if c not in (code, request.replace)]
+                    for t, ids in record["quarters"].items()}
+        quarters.setdefault(request.term, []).append(code)
+        audit = routes.evaluate_selected(CATALOG, {**record, "quarters": quarters}, major)
+        row = next((r for r in audit["checks"] if r["course"] == code and r["term"] == request.term), None)
+        if baseline and row and row["status"] in ("met", "conditional"):
+            # Re-check saved alternatives after a student edits the route or a grade.
+            problems = set(audit["excludedCourses"]) - set(baseline["excludedCourses"])
+            previous = {r["id"] for r in baseline["requirements"] if r["status"] in ("completed", "planned")}
+            reopened = [r["label"] for r in audit["requirements"] if r["id"] in previous
+                        and r["status"] in ("remaining", "review")]
+            if problems or reopened:
+                row = dict(row, status="review", message=row["message"] +
+                           " This change would reopen " + ", ".join(sorted(problems) + reopened) + ".")
+        rows.append(row or unavailable(code, request.term))
+    return rows
+
+
 def snapshot(draft: Draft, revision: int):
     plan = draft.plan.model_dump()
-    major = draft.selected.major if draft.selected else draft.settings.current if draft.settings else CS
+    if draft.settings:
+        plan.update(currentMajor=draft.settings.current, tracks=draft.settings.tracks)
+    major = draft.selected.major if draft.selected else draft.settings.current if draft.settings else CS if draft.demo else ""
     evaluation = routes.evaluate_selected(CATALOG, plan, major)
-    comparison = routes.generate(CATALOG, plan, draft.settings.model_dump()) if draft.settings else None
-    result = run(draft.schedule, sample=draft.demo, plan=draft.plan, major=major) if draft.generated else None
+    comparison = _routes(json.dumps([plan, draft.settings.model_dump()], sort_keys=True)) if draft.settings else None
+    result = run(draft.schedule, sample=draft.demo, plan=draft.plan, major=major,
+                 current=plan.get("currentMajor"), tracks=plan.get("tracks")) if draft.generated else None
     if draft.option and (not result or draft.option >= len(result["schedules"])):
         draft = draft.model_copy(update={"option": 0})
     return dict(draft=draft, revision=revision, evaluation=evaluation,
@@ -266,8 +406,10 @@ def snapshot(draft: Draft, revision: int):
 
 @lru_cache(maxsize=2)
 def catalog_bytes(demo):
+    from . import credits
     groups = OFFERINGS if demo else REAL_OFFERINGS
     data = {**CATALOG, **availability(groups), "supported": routes.covered(),
+            "tracks": routes.tracks(), "examOptions": credits.exam_options(), "examYears": credits.EXAM_YEARS,
             "modelLabels": {code: rules["label"] for code, rules in routes.PROGRAMS.items()},
             "sections": groups, "professors": PROFESSORS, "sectionStats": SECTION_STATS,
             "published": REAL_OFFERINGS, "demo": demo}

@@ -193,7 +193,7 @@ def _requirement(rule, courses, grades, projected, uncertain):
 
     # Credit earned first, followed by projections that have no known blocker.
     completed = [c for c in pool if c in grades]
-    planned = sorted((c for c in pool if c in projected), key=uncertain.__contains__)
+    planned = sorted((c for c in pool if c in projected and c not in completed), key=uncertain.__contains__)
     if kind != "units":
         completed = completed[:target]
         planned = planned[:target - len(completed)]
@@ -232,6 +232,7 @@ def evaluate(catalog: dict, plan: dict) -> dict:
     A declared completion is credit evidence, but cannot prove a missing grade.
     Unverified offerings are advisory and never assert a class is unavailable.
     """
+    from . import eligibility
     courses, terms = catalog["courses"].copy(), catalog["terms"]
     adjustments = {}
     for record in plan.get("history", []):
@@ -263,10 +264,13 @@ def evaluate(catalog: dict, plan: dict) -> dict:
     grades, projected, uncertain = {}, {}, set()
     units = {"completed": 0, "in_progress": 0, "planned": 0, "by_term": {}}
 
+    history = {r["course"]: r for r in plan.get("history", [])}
+
     def available(code, term):
         if code not in courses:
             report(term, code, "review", "Unknown course. Confirm equivalency before counting credit.")
-        elif code in grades or code in projected:
+        elif code in projected or (code in grades and (term == "History" or
+                not eligibility.retake_allowed(grades[code]))):
             report(term, code, "review", "Repeated course. Credit counted only once.")
         elif not _valid_units(courses[code]):
             report(term, code, "review", "Course excluded until its units can be verified.")
@@ -294,7 +298,8 @@ def evaluate(catalog: dict, plan: dict) -> dict:
         units[status] += courses[code]["units"]
 
     quarters = plan.get("quarters", {})
-    recorded = {h["course"]: term_rank(h["term"]) for h in plan.get("history", []) if h.get("term")}
+    recorded = {c: term_rank(h.get("gradePostedTerm") or h.get("term")) for c, h in history.items()
+                if h.get("gradePostedTerm") or h.get("term")}
     for term in quarters:
         if term not in terms:
             report(term, "", "review", "Unknown term. Move these courses into a modeled quarter.")
@@ -306,11 +311,19 @@ def evaluate(catalog: dict, plan: dict) -> dict:
             elif available(code, term):
                 current.append(code)
         units["by_term"][term] = sum(courses[code]["units"] for code in current)
-        units["planned"] += units["by_term"][term]
+        units["planned"] += sum(courses[c]["units"] for c in current if c not in grades)
 
-        now = term_rank(term) if recorded else 0
+        now = term_rank(term) if recorded or plan.get("prerequisiteOnly") else 0
         earlier_grades = {c: g for c, g in grades.items() if recorded.get(c, -1) < now}
+        for c, proof in plan.get("prerequisiteOnly", {}).items():
+            if term_rank(proof.get("gradePostedTerm") or proof.get("term")) < now:
+                earlier_grades.setdefault(c, proof["grade"])
         earlier_work = {c: t for c, t in projected.items() if recorded.get(c, -1) < now}
+        # A future successful repeat can replace weak prerequisite evidence,
+        # but its units are already in the earned ledger.
+        for repeated in earlier_work:
+            if eligibility.retake_allowed(earlier_grades.get(repeated)):
+                earlier_grades.pop(repeated)
         concurrent = set(current) | {c for c in grades.keys() | projected.keys() if recorded.get(c) == now}
 
         def check(code):
@@ -318,10 +331,8 @@ def evaluate(catalog: dict, plan: dict) -> dict:
                 return "review", "Unsupported prerequisite version."
             if code in errors:
                 return "review", errors[code]
-            cutoff = courses[code].get("unavailableFrom")
-            if cutoff and term_rank(term) >= term_rank(cutoff):
-                return "missing", f"Discontinued as of {cutoff}. Find a replacement with an advisor."
-            return _check(courses[code].get("prereq"), earlier_grades, earlier_work, concurrent, uncertain)
+            return eligibility.decision(code, courses[code], term, plan, earlier_grades,
+                                        earlier_work, concurrent, uncertain, history.get(code))
 
         # Resolve concurrent dependency warnings independently of display order.
         while True:
@@ -331,7 +342,20 @@ def evaluate(catalog: dict, plan: dict) -> dict:
                 break
             uncertain.update(blocked)
         for code, (state, message) in checks.items():
-            evidence.append({"term": term, "course": code, "status": state, "message": message})
+            meta = eligibility.metadata(code, courses[code], term)
+            sources = []
+            if code in eligibility.LOWER_WRITING:
+                sources.append(eligibility.WRITING)
+            if code in eligibility.STANDING_MINIMUM:
+                sources.append(eligibility.STANDING)
+            if code in history:
+                sources.append(eligibility.REPEATS)
+            if code.startswith("ECS 036"):
+                sources.append(eligibility.MAJORS)
+            if code in plan.get("examPrereqs", {}):
+                sources.append("https://www.math.ucdavis.edu/undergrad/math_readiness")
+            evidence.append({"term": term, "course": code, "status": state, "message": message,
+                             "sources": sources, **meta})
             if state != "met":
                 report(term, code, state, message)
             offered = courses[code].get("offered", [])

@@ -39,8 +39,8 @@ def load_offerings(sections):
 DEMO = read("demo")
 SECTIONS = read("sections")
 OFFERINGS = load_offerings(SECTIONS)
-TERMS = [f"{season} {year + int(season != 'Fall')}" for year in range(2026, 2031)
-         for season in ("Fall", "Winter", "Spring")]
+TERMS = [f"{season} {year + int(season != 'Fall')}" for year in range(2026, 2032)
+         for season in ("Fall", "Winter", "Spring", "Summer")]
 CS = "computer-science-bs"
 
 
@@ -59,6 +59,9 @@ def load_catalog():
         entry["prereq"] = {"review": "Check the catalog prerequisite. " + text} if text else None
     for code, known in base["courses"].items():
         courses[code].update({key: known[key] for key in ("prereq", "status", "note") if key in known})
+    from .eligibility import RULES
+    for code, rule in RULES.items():
+        courses[code]["prereq"] = rule
     base.update(courses=dict(sorted(courses.items())), majors=imported["majors"],
                 terms=TERMS, version=imported["version"], coverage=imported["coverage"])
     return base

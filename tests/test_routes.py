@@ -150,7 +150,7 @@ class RouteTests(TestCase):
     def test_reduced_degree_credit_never_reduces_registration_load(self):
         self.plan["history"] = [done("STA 013")]
         for load in (10, 14, 18):
-            routes = [r for r in self.result(targets=[DS], load=load)["routes"] if r["major"] == DS]
+            routes = [r for r in self.result(targets=[DS], load=load, summers=True)["routes"] if r["major"] == DS]
             self.assertTrue(routes)
             for route in routes:
                 actual = {t: sum(CATALOG["courses"][c]["units"] for c in ids)
@@ -289,3 +289,149 @@ class RouteTests(TestCase):
             self.assertFalse([i for i in e["issues"] if i["term"] == "Catalog"], c)
             if c in manual:
                 self.assertEqual(e["checks"][0]["status"], "review")
+
+    def test_missed_target_full_degree_and_course_level_sources(self):
+        for major in covered():
+            with self.subTest(major=major):
+                r = self.result(current=major, targets=[], graduation="Winter 2028")["routes"][0]
+                self.assertIs(r["meetsTarget"], False)
+                self.assertTrue(r["finishTerm"])
+                self.assertGreaterEqual(r["tally"]["planned"], 180)
+                self.assertEqual(r["tally"]["remaining"], 0)
+                self.assertTrue(r["swaps"])
+                self.assertIn("UWP 101", r["reasons"])
+                self.assertTrue(all(i["source"].startswith("https://") and i["effective"] for i in r["checks"]))
+                self.assertTrue(all(i["status"] != "missing" for i in r["checks"]))
+                entered = {**self.plan, "currentMajor": major, "quarters": r["quarters"]}
+                e = evaluate_selected(CATALOG, entered, major)
+                self.assertEqual(e["checks"], r["checks"])
+                self.assertEqual(e["ledger"]["planned"], r["tally"]["planned"])
+                self.assertEqual(e["units"]["planned"], r["tally"]["planned"])
+                self.assertTrue(any(row["area"] == "ge" for row in e["requirements"]))
+                self.assertFalse([row for row in e["requirements"] if row["status"] == "remaining"])
+                self.assertIn("after", r["milestones"]["degree"]["detail"].lower())
+
+    def test_retake_and_grade_evidence_are_separate_from_degree_units(self):
+        self.plan["history"] = [done("MAT 021A", "D+", term="Fall 2026")]
+        r = self.result(targets=[STA_BS])["routes"][0]
+        checks = {c["course"]: c for c in r["checks"]}
+        self.assertEqual(checks["MAT 021A"]["term"], "Winter 2027")
+        self.assertGreater(CATALOG["terms"].index(checks["MAT 021B"]["term"]),
+                           CATALOG["terms"].index(checks["MAT 021A"]["term"]))
+        self.assertEqual(checks["MAT 021B"]["status"], "conditional")
+        self.assertIn("C-", checks["MAT 021B"]["message"])
+        self.assertIn("Retake", r["reasons"]["MAT 021A"])
+        self.assertEqual(sum(r["units"].values()), r["tally"]["planned"] + 4)
+        self.plan["history"].append(done("MAT 021A", "C-", term="Winter 2027"))
+        r = self.result(start="Spring 2027")["routes"][0]
+        self.assertNotIn("MAT 021A", r["reasons"])
+        self.assertEqual(r["tally"]["earned"], 4)
+        self.assertEqual(next(c for c in r["checks"] if c["course"] == "MAT 021B")["status"], "met")
+        self.plan["history"] = [done("MAT 021A", None, term="Fall 2026")]
+        result = self.result(targets=[STA_BS])
+        stats = result["comparisons"][1]
+        self.assertIsNone(stats["milestones"]["apply"]["term"])
+        self.assertEqual(stats["milestones"]["prep"]["status"], "review")
+        self.assertTrue(any(c["status"] == "review" and c["course"] == "MAT 021B"
+                            for r in result["routes"] for c in r["checks"]))
+
+    def test_breaks_summer_carryover_and_search_limit(self):
+        regular = self.result(targets=[DS])["routes"][0]
+        self.assertFalse(any(q for t, q in regular["quarters"].items() if t.startswith("Summer")))
+        summer = self.result(targets=[DS], breaks=["Fall 2027"], summers=True, searchLimit=1)
+        self.assertTrue(summer["routes"])
+        for r in summer["routes"]:
+            self.assertFalse(r["quarters"]["Fall 2027"])
+            self.assertTrue(any(q for t, q in r["quarters"].items() if t.startswith("Summer")))
+            self.assertEqual(r["search"]["status"], "best_found")
+            self.assertEqual(r["search"]["visited"], 1)
+            self.assertNotIn("earliest", r["label"].lower())
+        self.plan["quarters"]["Summer 2027"] = ["MAT 021A"]
+        none = self.result(lockedCourses=["MAT 021A"])
+        self.assertFalse(none["routes"])
+        self.assertEqual(none["comparisons"][0]["search"]["status"], "infeasible")
+        unmodeled = self.result(current="mathematics-bs", targets=[])["comparisons"][0]
+        self.assertEqual(unmodeled["search"]["status"], "insufficient_information")
+
+    def test_late_posting_pushes_lottery_to_next_regular_quarter(self):
+        self.plan["history"] = [done(c, term="Fall 2026") for c in
+            ("ECS 032A", "ECS 032B", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 022A", "STA 035A")]
+        def dates():
+            return self.result(targets=[DS], summers=True)["comparisons"][1]["milestones"]
+        self.assertEqual(dates()["apply"]["term"], "Winter 2027")
+        self.plan["history"][-1]["gradePostedTerm"] = "Spring 2027"
+        result = dates()
+        self.assertEqual(result["prep"]["term"], "Spring 2027")
+        self.assertIn("Later grade", result["prep"]["detail"])
+        self.assertEqual(result["apply"]["term"], "Fall 2027")
+        self.assertIn("10–20", result["apply"]["detail"])
+        self.assertIn("10 business days", result["decision"]["detail"])
+        self.assertNotEqual(result["decision"]["status"], "completed")
+        self.plan["standing"] = "notice"
+        self.assertIsNone(dates()["apply"]["term"])
+
+    def test_all_statistics_tracks_and_transfer_footnotes(self):
+        from backend.routes import tracks
+        self.assertEqual(len(tracks()[STA_BS]), 4)
+        for track, required in [("applied", "ECN 001A"), ("general", "MAT 127B"),
+                                ("machine_learning", "STA 142B"), ("statistical_data_science", "STA 141C")]:
+            result = self.result(targets=[STA_BS], tracks={STA_BS: track})
+            r = next(r for r in result["routes"] if r["major"] == STA_BS)
+            self.assertIn(required, r["reasons"])
+            self.assertGreaterEqual(r["tally"]["planned"], 180)
+            self.assertTrue(r["finishTerm"])
+        self.plan.update(pathway="transfer", certification="igetc", certificationPosted=True)
+        result = self.result(targets=[CE])
+        ce = next(r for r in result["routes"] if r["major"] == CE)
+        self.assertNotIn("EEC 001", ce["reasons"])
+        self.assertIn("EEC 116", ce["reasons"])
+        self.assertIsNone(ce["milestones"]["apply"]["term"])
+        self.assertIn("transfer", ce["milestones"]["apply"]["detail"])
+
+    def test_real_offerings_do_not_push_upper_division_fillers_into_first_quarter(self):
+        from backend.seed import availability
+        self.plan.update(history=[done("MAT 021A", "C-", term="Fall 2026")],
+                         exams=[dict(name="English Language and Composition", year=2026, score=4, posted=True)])
+        result = generate({**CATALOG, **availability(REAL_OFFERINGS)}, self.plan, {**self.goals, "targets": [STA_BS]})
+        options = [r for r in result["routes"] if r["major"] == STA_BS]
+        self.assertTrue(options)
+        for route in options:
+            self.assertTrue(all(c.split()[1].startswith("0") for c in route["quarters"]["Winter 2027"]))
+            self.assertEqual(route["tally"]["ucd"], 4)
+            self.assertEqual(route["tally"]["exam"], 8)
+            self.assertIn("3.33", route["milestones"]["prep"]["detail"])
+        self.assertEqual(options[0]["milestones"]["prep"]["term"], "Fall 2027")
+        self.assertEqual(options[0]["milestones"]["apply"]["term"], "Winter 2028")
+        self.assertTrue(any("elective" in r.lower() for r in options[0]["reasons"].values()))
+
+    def test_small_search_matches_independent_exhaustive_enum(self):
+        from itertools import product
+        from backend.search import schedule
+        terms = ["Q1", "Q2", "Q3", "Q4"]
+        loads = {"A": 4, "B": 3, "C": 3, "D": 2}
+        def ready(code, term, before, same):
+            return ((code != "B" or "A" in before) and
+                    (code != "C" or "A" in before or "A" in same) and
+                    (code != "D" or "B" in before))
+        for cap in (4, 5, 7, 9):
+            for breaks in ([], ["Q2"]):
+                valid = []
+                for dates in product(range(len(terms)), repeat=len(loads)):
+                    assignment = dict(zip(loads, dates))
+                    if any(terms[d] in breaks for d in dates):
+                        continue
+                    if not (assignment["A"] < assignment["B"] < assignment["D"]
+                            and assignment["A"] <= assignment["C"]):
+                        continue
+                    if all(sum(loads[c] for c, d in assignment.items() if d == i) <= cap for i in range(4)):
+                        valid.append((assignment["B"], max(dates)))
+                result, info = schedule(terms, loads, cap, ready, priority={"B"}, breaks=breaks, limit=20000)
+                if valid:
+                    self.assertEqual(info["status"], "optimal")
+                    dates = {c: i for i, ids in enumerate(result.values()) for c in ids}
+                    self.assertEqual((dates["B"], max(dates.values())), min(valid))
+                else:
+                    self.assertIsNone(result)
+                    self.assertEqual(info["status"], "infeasible")
+        _, limited = schedule(terms, loads, 7, ready, limit=1)
+        self.assertEqual(limited["status"], "best_found")
