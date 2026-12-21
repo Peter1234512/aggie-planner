@@ -2,13 +2,73 @@
 
 <img align="right" src="web/public/books.png" width="190" alt="Illustrated stack of books and notes" />
 
+Plan your UC Davis classes all the way to graduation. It was built for a Data Science B.S. student and works for any major.
+
+Not sure where to start? Open the app and click **Try a sample student**. It shows a made-up Data Science student who failed one class.
+
+## What it does
+
+| Page | What you can do there |
+| --- | --- |
+| **Home** | See your GPA, your units, whether you finish on time, and what to do next. |
+| **My grades** | Add the classes you took. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
+| **Graduation plan** | Get a quarter-by-quarter plan that finishes on time. Pick a style: Hard classes first, Even mix, or Keep options open. Move, swap or remove any class. |
+| **Pick GEs** | See which GE areas you still need and choose classes that sound fun. |
+| **Weekly schedule** | See class times for every quarter of the school year on a calendar, with Rate My Professors ratings. |
+| **Switch major** | Pick any major. See the prep classes and GPA you'd need, and when you could switch. |
+| **Look up** | Any class's prerequisites and sections, or any professor. |
+
+## Your plan stays with you
+
+Your plan is kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. The server doesn't store your classes or grades. It only asks Rate My Professors for the public ratings of professor names, and sends nothing about you.
+
+## Open it
+
+**On any phone or laptop (Streamlit Community Cloud).** Go to [share.streamlit.io](https://share.streamlit.io) and choose **Create app**. Pick this repository, the branch with the app (usually `main`), and `streamlit_app.py` as the main file. Under **Advanced settings**, choose Python 3.13, then **Deploy**. Every push to that branch updates the app by itself.
+
+**On your own computer.** You need Python 3.12 or 3.13.
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r requirements.txt
+```
+
+```bash
+make app
+```
+
+Then open <http://localhost:8501>.
+
+**With Docker.** Run `docker compose up -d --build` and open <http://localhost:8501>. [Running your own copy](docs/self-hosting.md) explains Docker, adding a password and sharing a copy safely.
+
+## Good to know
+
+- **This is a planning aid, not the official degree audit.** Check with your advisor and [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Register in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
+- **Seven majors have full degree rules**, including Data Science B.S. (Foundations track). For the other 118 majors, the app shows their prep classes from the catalog.
+- **Class times are known for Fall 2026 to Spring 2027 only, mostly for MAT and EDU classes.** For other classes, copy the times from Schedule Builder into **Weekly schedule**, and the app fits them in.
+- **A Rate My Professors rating appears only when the name matches exactly one UC Davis professor.** No rating means "not found", not "bad".
+- **Future quarters assume you pass** and that classes are offered when expected.
+
+To run the checks:
+
+```bash
+.venv/bin/python -m unittest discover
+```
+
+## The detailed planner
+
+The original, detailed planner (Next.js and FastAPI) is still here, for when you need every detail: AP, IB and transfer credit, approvals, locked quarters and the full audit. It keeps its own saved draft, separate from the simple app.
+
 Enter course attempts, grades, AP scores and posted outside credit. Compare major-switch timelines, check GE and degree progress, and build a quarter plan through graduation. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
 
 This is an **independent local planning aid** for the 2026–27 catalog. An empty personal draft opens in **My Courses**. You can browse courses and professors immediately. Save your history or select **I haven’t taken any courses yet** to start personalized planning.
 
 Confirm degree requirements and petition eligibility with an advisor through [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Check actual meetings, restrictions, seats and registration in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
 
-## Run locally
+### Run the detailed planner
 
 For an existing checkout, keep the SQLite file and run `make run` here. The clone instructions below are for a fresh installation.
 
@@ -37,7 +97,7 @@ npm --prefix web run dev
 
 For a production preview, keep FastAPI running, stop the Next.js development server, run `npm --prefix web run build`, then run `npm --prefix web start`.
 
-## Try a complete workflow
+### Try a complete workflow
 
 These steps use a fictional example on a fresh personal draft. To try them without changing an existing personal record, start the servers with an isolated database.
 
@@ -56,7 +116,7 @@ AGGIE_DB="$scratch/walkthrough.sqlite3" make run
 
 Use Tab and Enter to navigate. The course picker supports the arrow keys and Enter. Escape closes dialogs. On a phone, use the list view for full meeting details.
 
-## Try a grade correction
+### Try a grade correction
 
 In an isolated personal workspace, enter a Fall 2026 C− in MAT 021A and a posted 2026 AP English Language and Composition score of 4. In **Admission & requirements**, review the default first-year pathway, admission date, certifications, writing, advising and standing. Select Computer Science B.S. as the current major and Statistics B.S. as the target, using Applied Statistics. Leave the 16-unit cap, Winter 2027 start, Spring 2030 target and summers off.
 
@@ -74,7 +134,7 @@ Each applied suggestion has 12 earned units (4 UC Davis and 8 AP), 0 in progress
 
 The [worked example and verification notes](docs/full-degree-checks.md) explain the assumptions and unconfirmed information.
 
-## Drafts, upgrades and reset
+### Drafts, upgrades and reset
 
 Existing version 2 drafts retain attempts, grades, settings, locks, selected quarters, schedule preferences and revision numbers. New AP, transfer and exception fields start empty. Existing quarter maps can omit summers and later years. The local API supplies defaults without rewriting older drafts on read.
 
@@ -91,7 +151,7 @@ The following maintenance commands replace the specified workspace immediately, 
 | `make reset` | Clear only the personal draft, including goals, locks and schedule. |
 | `make demo` | Restore only Jamie’s demo. Open the demo URL to use it. |
 
-## What is covered
+### What is covered
 
 | Data | Coverage in this local snapshot |
 | --- | --- |
@@ -106,7 +166,7 @@ The horizon covers 24 quarters from Fall 2026 through Summer 2032. Summer is opt
 
 The app has no live seats, campus login, transcript import or registration. Student reviews were not imported. Automated review summaries require a permitted feed or explicit permission. No verified same-course, same-instructor historical grade distributions with sample sizes were available. Published policies apply to their cited terms.
 
-## Verification and data refresh
+### Verification and data refresh
 
 ```sh
 .venv/bin/python -m pip install -r requirements-import.txt
@@ -127,7 +187,7 @@ Backend tests use temporary databases. They exercise migration, revision conflic
 
 The bundled data requires no refresh to start. For a new snapshot, follow the [catalog rebuild and audit](docs/catalog-import.md) and [section import instructions](docs/sections.md#rebuild-or-audit). Check changed counts, page versions and exceptions before replacing local data. Instructor links and course policies need manual rechecking.
 
-## How the planner works
+### How the planner works
 
 The [Next.js interface](web/app/) proxies requests to [FastAPI](backend/api.py) on loopback. SQLite stores the draft inputs and selected plan. The API recalculates results on load. The [degree evaluator](backend/degree.py) checks structured prerequisites in quarter order. The [route generator](backend/routes.py) builds representative plans around locks. It can miss a feasible alternative. Try adjusting the load, dates, grade evidence or locks when no path appears.
 
@@ -135,7 +195,7 @@ The [weekly solver](backend/solver.py) treats a lecture and its required compone
 
 Read the [worked interval example, backtracking trace, complexity analysis, two exercises and measured benchmark](docs/benchmark.md). The recorded six-course fixture examined 7,422 choices and found 720 valid assignments. Both larger fixtures hit the 50,000-attempt cap. Their rankings cover only the explored candidates. A comparison with OR-Tools and broader verified planning rules remain follow-ups.
 
-### Local HTTP interface
+#### Local HTTP interface
 
 [Interactive API documentation](http://127.0.0.1:8000/docs) shows the full schemas. Use `GET /api/bootstrap` for a sample draft and `GET /api/catalog` for shared data.
 
@@ -146,6 +206,11 @@ Read the [worked interval example, backtracking trace, complexity analysis, two 
 | `POST /api/eligibility` | Check up to 16 possible additions independently for the requested quarter. Include the plan, declared major and target for the same context as a saved draft. |
 | `POST /api/routes` | Preview comparisons and route alternatives for a confirmed plan and settings without changing the draft. |
 | `POST /api/evaluate` | Evaluate a plan against the CS model without saving. |
+| `POST /api/gpa/whatif` | GPA if each planned course ends with a guessed grade. |
+| `POST /api/ge` | GE classes for one area, classes that count twice first, plus what is still needed. |
+| `POST /api/switch` | Prep classes, GPA minimums and timing for switching to one major. |
+| `POST /api/year` | Weekly schedules for every quarter of one school year, with typed-in section times. |
+| `POST /api/ratings` | Rate My Professors numbers for up to 40 names. Only exact, unambiguous UC Davis matches. |
 | `POST /api/schedules` | Run an independent search with no assumed personal history. Append `?demo=true` for fictional sections. The saved-draft flow checks the supplied history and plan. |
 | `PUT /api/draft?workspace=personal` | Save the complete draft and current revision. A stale revision returns HTTP 409. |
 | `POST /api/reset` | Supply the target revision and a `demo` boolean. True restores the demo. False clears the personal draft. |
