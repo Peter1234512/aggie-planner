@@ -1,4 +1,4 @@
-.PHONY: setup run check benchmark reset demo
+.PHONY: setup run app check benchmark reset demo
 PY = .venv/bin/python
 export NEXT_TELEMETRY_DISABLED := 1
 
@@ -11,6 +11,10 @@ run:
 	@$(PY) -m uvicorn backend.api:app --host 127.0.0.1 --port 8000 & api=$$!; \
 	trap 'kill "$$api" 2>/dev/null || true' EXIT; \
 	npm --prefix web run dev
+
+# The simple Streamlit app (see docs/self-hosting.md). Needs only the Python packages.
+app:
+	$(PY) -m streamlit run streamlit_app.py --browser.gatherUsageStats=false
 
 check:
 	$(PY) -m unittest discover -v

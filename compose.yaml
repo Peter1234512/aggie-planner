@@ -1,0 +1,26 @@
+# Run with:  docker compose up -d   then open http://localhost:8501
+# Optional password: put APP_PASSWORD=... in a .env file next to this one.
+services:
+  planner:
+    build: .
+    image: aggie-course-planner
+    ports:
+      # Only this computer can open it. See docs/self-hosting.md to share it safely.
+      - "127.0.0.1:8501:8501"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      AGGIE_RATINGS: ${AGGIE_RATINGS:-on}
+    volumes:
+      - planner-data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/aggie
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  planner-data:

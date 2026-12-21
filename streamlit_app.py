@@ -1,10 +1,9 @@
 """Aggie Course Planner: plan your UC Davis classes, grades and graduation."""
 import streamlit as st
 
-from planner_app import device, state, ui
+from planner_app import device, gate, state, ui
 
 st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide")
-state.init()
 
 pages = [
     st.Page("app_pages/home.py", title="Home", icon=":material/home:", default=True,
@@ -22,6 +21,11 @@ pages = [
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",
             help="Any UC Davis class or professor"),
 ]
+if not gate.unlocked():
+    st.navigation(pages, position="hidden")  # Keeps the link they opened, without showing pages.
+    st.stop()
+
+state.init()
 page = st.navigation(pages, position="top")
 
 with st.sidebar:

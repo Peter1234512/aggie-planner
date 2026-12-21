@@ -1,0 +1,17 @@
+# Only what the Dockerfile copies is needed. Keep the build context small and secret-free.
+.git
+.venv
+.cache
+.npm-cache
+.streamlit/secrets.toml
+**/__pycache__
+**/*.pyc
+*.sqlite3
+*.sqlite3-*
+web
+tests
+docs
+scripts
+benchmark.py
+.env
+.env.*

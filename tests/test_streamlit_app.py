@@ -21,7 +21,8 @@ def button(at, label):
 
 class StreamlitAppTest(unittest.TestCase):
     def setUp(self):
-        patch = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off"})  # Never reach the network in tests.
+        # Never reach the network in tests, and keep the password gate off unless a test sets it.
+        patch = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off", "APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -31,6 +32,23 @@ class StreamlitAppTest(unittest.TestCase):
         for page in PAGES:
             at.switch_page(f"app_pages/{page}.py").run()
             self.assertFalse(at.exception, page)
+
+    def test_password_gate_when_one_is_set(self):
+        with mock.patch.dict(os.environ, {"APP_PASSWORD": "aggies-2030"}), \
+                mock.patch("planner_app.gate.WAIT_AFTER_WRONG", 0):
+            at = start()
+            self.assertFalse(at.exception)
+            self.assertEqual([t.value for t in at.text_input], [""])
+            self.assertNotIn("profile", at.session_state)
+            at.text_input[0].input("go-ags")
+            button(at, "Open").click().run()
+            self.assertIn("That's not the password. Try again.", [e.value for e in at.error])
+            self.assertNotIn("profile", at.session_state)
+            at.text_input[0].input("aggies-2030")
+            button(at, "Open").click().run()
+            self.assertFalse(at.exception)
+            self.assertTrue(at.session_state.unlocked)
+            self.assertEqual(at.selectbox(key="w_goal_major_start").value, "data-science-bs")
 
     def test_setup_defaults_to_data_science_and_finishes(self):
         at = start()
