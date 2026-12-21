@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite3*
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+
+web/next-env.d.ts
+.npm-cache/
+
+# Student records, local configuration and build notes
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+*.log
+/AGENTS.md
+/web/AGENTS.md
+/ASTRA_6.3_PROMPT.md
+/PROJECT_BRIEF.md
+/docs/illustration.md
+
+# Optional full-text import and local source caches
+/data/ucdavis.v2.json.gz
+/data/*.partial
+/.catalog-cache/

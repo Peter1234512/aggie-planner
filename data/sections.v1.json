@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "year": "2026–27",
+  "status": "Fictional sections, meeting times and locations. Real offerings are unverified.",
+  "source": "Local demo fixture",
+  "format": "Each term maps a course to eligible bundles. Every row in one bundle is required. Rows are [component, section, weekdays, start, end, location], using R for Thursday.",
+  "terms": {
+    "Fall 2026": {
+      "ECS 036C": {
+        "A01": [["Lecture","A","MWF","09:00","09:50","California 1100"],["Discussion","A01","R","11:00","11:50","Olson 206"]],
+        "A02": [["Lecture","A","MWF","09:00","09:50","California 1100"],["Discussion","A02","T","14:00","14:50","Olson 206"]],
+        "B01": [["Lecture","B","TR","08:00","09:20","Wellman 2"],["Discussion","B01","W","14:00","14:50","Olson 101"]]
+      },
+      "MAT 022A": {
+        "A01": [["Lecture","A","TR","09:30","10:50","Young 198"],["Discussion","A01","W","13:00","13:50","Kerr 273"]],
+        "B01": [["Lecture","B","MWF","08:00","08:50","Wellman 26"],["Discussion","B01","T","11:00","11:50","Kerr 273"]],
+        "C01": [["Lecture","C","MWF","11:00","11:50","Young 198"],["Discussion","C01","R","12:00","12:50","Kerr 102"]]
+      },
+      "STA 013": {
+        "A01": [["Lecture","A","MWF","10:00","10:50","Rock Hall"],["Discussion","A01","T","11:00","11:50","Hutchison 115"]],
+        "A02": [["Lecture","A","MWF","10:00","10:50","Rock Hall"],["Discussion","A02","F","14:00","14:50","Hutchison 115"]],
+        "B01": [["Lecture","B","TR","11:00","12:20","Young 198"],["Discussion","B01","M","15:00","15:50","Kerr 102"]]
+      },
+      "UWP 001": {
+        "001": [["Seminar","001","TR","13:00","14:50","Olson 118"]],
+        "002": [["Seminar","002","MW","14:00","15:50","Voorhies 126"]],
+        "003": [["Seminar","003","MW","08:00","09:50","Olson 118"]]
+      },
+      "ECS 050": {
+        "A01": [["Lecture","A","TR","14:00","15:20","Giedt 1001"],["Lab","A01","F","11:00","12:50","Kemper 75"]],
+        "B01": [["Lecture","B","MWF","14:00","14:50","Giedt 1001"],["Lab","B01","T","15:00","16:50","Kemper 75"]]
+      },
+      "PHI 012": {
+        "001": [["Lecture","001","MW","11:00","11:50","Olson 250"]],
+        "002": [["Lecture","002","TR","15:00","16:20","Wellman 230"]]
+      },
+      "ECS 020": {"001":[["Lecture","001","MWF","09:00","09:50","Giedt 1002"]]},
+      "ECS 036A": {"A01":[["Lecture","A","MWF","10:00","10:50","Giedt 1002"],["Lab","A01","T","13:00","14:50","Kemper 75"]]},
+      "ECS 036B": {"A01":[["Lecture","A","MWF","11:00","11:50","Giedt 1003"],["Lab","A01","T","13:00","14:50","Kemper 75"]]},
+      "MAT 021A": {"001":[["Lecture","001","MWF","09:00","09:50","Young 198"]]},
+      "MAT 021B": {"001":[["Lecture","001","MWF","10:00","10:50","Young 198"]]},
+      "MAT 021C": {"001":[["Lecture","001","MWF","11:00","11:50","Young 198"]]},
+      "ECS 120": {"001":[["Lecture","001","",null,null,"TBA"]]}
+    },
+    "Winter 2027": {
+      "ECS 050": {
+        "A01":[["Lecture","A","MWF","09:00","09:50","Wellman 2"],["Lab","A01","T","13:00","14:50","Kemper 75"]],
+        "B01":[["Lecture","B","MWF","11:00","11:50","Wellman 2"],["Lab","B01","R","13:00","14:50","Kemper 75"]]
+      },
+      "ECS 122A": {
+        "001":[["Lecture","001","TR","09:30","10:50","Giedt 1002"]],
+        "002":[["Lecture","002","MWF","10:00","10:50","Rock Hall"]]
+      },
+      "PHY 009A": {
+        "A01":[["Lecture","A","MWF","13:00","13:50","Physics 185"],["Lab","A01","R","15:00","16:50","Physics 90"]],
+        "B01":[["Lecture","B","MWF","14:00","14:50","Physics 185"],["Lab","B01","T","10:00","11:50","Physics 90"]]
+      },
+      "ECS 036C": {"A01":[["Lecture","A","MWF","10:00","10:50","Giedt 1002"],["Lab","A01","R","13:00","14:50","Kemper 75"]]},
+      "MAT 022A": {"001":[["Lecture","001","TR","11:00","11:50","Young 198"]]},
+      "PHI 012": {"001":[["Lecture","001","TR","13:00","14:20","Wellman 2"]]}
+    },
+    "Spring 2027": {
+      "ECS 154A": {
+        "A01":[["Lecture","A","MWF","10:00","10:50","Wellman 2"],["Lab","A01","R","14:00","15:50","Kemper 75"]],
+        "B01":[["Lecture","B","MWF","13:00","13:50","Wellman 2"],["Lab","B01","T","14:00","15:50","Kemper 75"]]
+      },
+      "ECS 132": {
+        "001":[["Lecture","001","TR","09:30","10:50","California 1100"]],
+        "002":[["Lecture","002","MWF","09:00","09:50","Rock Hall"]]
+      },
+      "PHY 009B": {
+        "A01":[["Lecture","A","MWF","11:00","11:50","Physics 185"],["Lab","A01","T","13:00","14:50","Physics 90"]],
+        "B01":[["Lecture","B","MWF","14:00","14:50","Physics 185"],["Lab","B01","R","10:00","11:50","Physics 90"]]
+      }
+    }
+  }
+}

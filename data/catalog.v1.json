@@ -1,0 +1,853 @@
+{
+  "rule_version": 1,
+  "version": "1.0.0",
+  "year": "2026–27",
+  "program": "Computer Science B.S.",
+  "sources": {
+    "catalog": "https://catalog.ucdavis.edu/",
+    "major": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+    "college": "https://catalog.ucdavis.edu/undergraduate-education/college-degree-requirements/engineering/",
+    "university": "https://catalog.ucdavis.edu/undergraduate-education/university-degree-requirements/",
+    "units": "https://catalog.ucdavis.edu/undergraduate-education/university-degree-requirements/unit-requirements-limitations/",
+    "planning": "https://registrar.ucdavis.edu/registration/plan",
+    "scheduleBuilder": "https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder",
+    "classSearch": "https://registrar.ucdavis.edu/registration/schedule/class-search"
+  },
+  "terms": [
+    "Fall 2026",
+    "Winter 2027",
+    "Spring 2027",
+    "Fall 2027",
+    "Winter 2028",
+    "Spring 2028"
+  ],
+  "courses": {
+    "ECS 020": {
+      "title": "Discrete Mathematics for Computer Science",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021A",
+            "min_grade": "C-"
+          },
+          {
+            "review": "Other approved calculus routes include MAT 016A, 017A and 019A with C- or higher."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 036A": {
+      "title": "Programming & Problem Solving",
+      "units": 4,
+      "prereq": {
+        "review": "Confirm programming experience and CS placement or a C- or higher in ECS 032A or 032AV. Check credit limits for earlier programming courses."
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 036B": {
+      "title": "Software Development & Object-Oriented Programming",
+      "units": 4,
+      "prereq": {
+        "course": "ECS 036A",
+        "min_grade": "C-"
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "Fall 2026 includes “in C++” in the title and also lists ECS 030 with C- or higher. The Winter 2027 version adds a lab."
+    },
+    "ECS 036C": {
+      "title": "Data Structures & Algorithms",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "ECS 036B",
+            "min_grade": "C-"
+          },
+          {
+            "course": "ECS 020",
+            "min_grade": "C-"
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "Fall 2026 title is Data Structures, Algorithms, & Programming with a discussion. Ask about legacy ECS 040 credit. A lab replaces discussion in Winter 2027."
+    },
+    "ECS 050": {
+      "title": "Computer Organization & Machine-Dependent Programming",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "ECS 036B",
+            "min_grade": "C-"
+          },
+          {
+            "review": "ECS 032C or legacy ECS 040 with C- or higher may also qualify."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 120": {
+      "title": "Theory of Computation",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 108"
+          },
+          {
+            "all": [
+              {
+                "course": "ECS 020"
+              },
+              {
+                "course": "ECS 036C"
+              }
+            ]
+          },
+          {
+            "review": "Ask about the MAT 108V or ECS 032B pathways."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 122A": {
+      "title": "Algorithm Design & Analysis",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "ECS 020"
+          },
+          {
+            "any": [
+              {
+                "course": "ECS 036C"
+              },
+              {
+                "review": "ECS 032B or legacy ECS 060 can also meet the data structures prerequisite."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 122B": {
+      "title": "Algorithm Design & Analysis",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "ECS 122A"
+          },
+          {
+            "any": [
+              {
+                "course": "ECS 036C"
+              },
+              {
+                "review": "ECS 034 or legacy ECS 060 can also meet the programming prerequisite."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 132": {
+      "title": "Probability & Statistical Modeling for Computer Science",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "any": [
+              {
+                "course": "ECS 036B"
+              },
+              {
+                "review": "ECS 034 or legacy ECS 040 may also satisfy the programming requirement."
+              }
+            ]
+          },
+          {
+            "course": "ECS 020"
+          },
+          {
+            "course": "MAT 021C"
+          },
+          {
+            "any": [
+              {
+                "course": "MAT 022A"
+              },
+              {
+                "course": "MAT 027A"
+              },
+              {
+                "course": "MAT 067"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 140A": {
+      "title": "Programming Languages",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "ECS 050"
+          },
+          {
+            "course": "ECS 020"
+          },
+          {
+            "any": [
+              {
+                "course": "ECS 036C"
+              },
+              {
+                "review": "ECS 034 is an alternative to ECS 036C. ECS 150 is recommended."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 150": {
+      "title": "Operating Systems & System Programming",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "any": [
+              {
+                "course": "ECS 036C"
+              },
+              {
+                "review": "Review ECS 034 or legacy ECS 060 credit."
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "course": "ECS 154A"
+              },
+              {
+                "review": "Review EEC 170 credit."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "ECS 154A": {
+      "title": "Computer Architecture",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "ECS 050"
+          },
+          {
+            "review": "EEC 070 is another accepted prerequisite."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecs/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 021A": {
+      "title": "Calculus",
+      "units": 4,
+      "prereq": {
+        "review": "Confirm the mathematics placement requirement and prior high school math preparation."
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 021B": {
+      "title": "Calculus",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021A",
+            "min_grade": "C-"
+          },
+          {
+            "review": "Check MAT 021AH with C- or higher or MAT 017A or 019A with B or higher."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 021C": {
+      "title": "Calculus",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021B",
+            "min_grade": "C-"
+          },
+          {
+            "review": "Ask about alternatives from the MAT 016, 017, 019 and honors sequences."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 021D": {
+      "title": "Vector Analysis",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021C",
+            "min_grade": "C-"
+          },
+          {
+            "review": "Alternatives include MAT 021CH with C- or higher or MAT 017C with B or higher."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 022A": {
+      "title": "Linear Algebra",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021C",
+            "min_grade": "C-"
+          },
+          {
+            "review": "MAT 017C, 019C or 021CH with C- or higher may also qualify. Check credit overlap with MAT 067."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 027A": {
+      "title": "Linear Algebra with Applications to Biology",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021C",
+            "min_grade": "C-"
+          },
+          {
+            "review": "BIS 027A is the same course. Check MAT 017C or 021CH with C- or higher as prerequisites."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 067": {
+      "title": "Modern Linear Algebra",
+      "units": 4,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021C",
+            "min_grade": "C-"
+          },
+          {
+            "review": "MAT 021CH with C- or higher is another route. Check credit overlap with MAT 022A."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 108": {
+      "title": "Introduction to Abstract Mathematics",
+      "units": 4,
+      "prereq": {
+        "course": "MAT 021B"
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "MAT 135A": {
+      "title": "Probability",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "MAT 021C"
+          },
+          {
+            "any": [
+              {
+                "course": "MAT 108"
+              },
+              {
+                "course": "MAT 067"
+              },
+              {
+                "review": "MAT 108V is also accepted in place of MAT 108."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/mat/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "PHY 009A": {
+      "title": "Classical Physics",
+      "units": 5,
+      "prereq": {
+        "any": [
+          {
+            "course": "MAT 021B",
+            "min_grade": "C-"
+          },
+          {
+            "review": "Check alternative calculus prerequisites including MAT 021BH, 021M, 017C and 017B."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/phy/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "PHY 009B": {
+      "title": "Classical Physics",
+      "units": 5,
+      "prereq": {
+        "all": [
+          {
+            "any": [
+              {
+                "course": "PHY 009A",
+                "min_grade": "C-"
+              },
+              {
+                "review": "Review PHY 009HA with C- or higher."
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "course": "MAT 021C",
+                "min_grade": "C-"
+              },
+              {
+                "review": "Review MAT 017C or 021CH with C- or higher."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/phy/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "PHY 009C": {
+      "title": "Classical Physics",
+      "units": 5,
+      "prereq": {
+        "all": [
+          {
+            "any": [
+              {
+                "course": "PHY 009A",
+                "min_grade": "C-"
+              },
+              {
+                "review": "PHY 009HA with C- or higher can substitute for PHY 009A."
+              }
+            ]
+          },
+          {
+            "course": "PHY 009B",
+            "min_grade": "C-"
+          },
+          {
+            "course": "MAT 021D",
+            "min_grade": "C-"
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/phy/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "CHE 001": {
+      "title": "Preparation for General Chemistry",
+      "units": 3,
+      "prereq": null,
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/che/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "Do not take alongside CHE 004A. Check restrictions for prior chemistry credit."
+    },
+    "CHE 004A": {
+      "title": "General Chemistry for the Physical Sciences & Engineering",
+      "units": 5,
+      "prereq": {
+        "all": [
+          {
+            "course": "MAT 021A",
+            "concurrent": true
+          },
+          {
+            "any": [
+              {
+                "course": "CHE 001",
+                "min_grade": "C-"
+              },
+              {
+                "review": "Confirm chemistry placement of at least 28 or CHE 001V with C- or higher."
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/che/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "Complete CHE 001 before this course if using it for placement. Check restrictions for prior chemistry credit."
+    },
+    "CHE 004B": {
+      "title": "General Chemistry for the Physical Sciences & Engineering",
+      "units": 5,
+      "prereq": {
+        "any": [
+          {
+            "all": [
+              {
+                "course": "MAT 021B",
+                "concurrent": true
+              },
+              {
+                "course": "CHE 004A",
+                "min_grade": "C-"
+              }
+            ]
+          },
+          {
+            "review": "Confirm any CHE 002AH credit or instructor exception."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/che/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "PHI 012": {
+      "title": "Introduction to Symbolic Logic",
+      "units": 4,
+      "prereq": null,
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/phi/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "Check credit limits for prior upper-division logic courses."
+    },
+    "STA 013": {
+      "title": "Elementary Statistics",
+      "units": 4,
+      "prereq": {
+        "review": "Confirm two years of high school algebra or Mathematics D. Check for previous statistics credit."
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/sta/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "STA 131A": {
+      "title": "Introduction to Probability Theory",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "course": "MAT 021C",
+            "min_grade": "C-"
+          },
+          {
+            "any": [
+              {
+                "course": "MAT 022A",
+                "min_grade": "C-"
+              },
+              {
+                "course": "MAT 027A",
+                "min_grade": "C-"
+              },
+              {
+                "course": "MAT 067",
+                "min_grade": "C-"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/sta/",
+      "year": "2026–27",
+      "status": "verified",
+      "note": "MAT 021D is strongly recommended."
+    },
+    "UWP 001": {
+      "title": "Introduction to Academic Literacies",
+      "units": 4,
+      "prereq": {
+        "review": "Confirm satisfaction of the Entry Level Writing Requirement (ELWR)."
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/uwp/",
+      "year": "2026–27",
+      "status": "verified"
+    },
+    "UWP 104T": {
+      "title": "Writing in the Professions: Technical Writing",
+      "units": 4,
+      "prereq": {
+        "all": [
+          {
+            "any": [
+              {
+                "course": "UWP 001",
+                "min_grade": "C-"
+              },
+              {
+                "review": "Confirm another approved lower-division writing course with C- or higher."
+              }
+            ]
+          },
+          {
+            "review": "Confirm upper-division standing."
+          }
+        ]
+      },
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/uwp/",
+      "year": "2026–27",
+      "status": "verified"
+    }
+  },
+  "rules": [
+    {
+      "id": "calculus",
+      "label": "Calculus sequence",
+      "kind": "required",
+      "area": "major",
+      "courses": [
+        "MAT 021A",
+        "MAT 021B",
+        "MAT 021C"
+      ],
+      "note": "Complete MAT 021A, 021B and 021C.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "linear-algebra",
+      "label": "Linear algebra",
+      "kind": "any",
+      "area": "major",
+      "courses": [
+        "MAT 022A",
+        "MAT 027A",
+        "MAT 067"
+      ],
+      "note": "Choose one option. Record the BIS 027A cross-listing as MAT 027A only once.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "computing",
+      "label": "Programming foundations",
+      "kind": "required",
+      "area": "major",
+      "courses": [
+        "ECS 020",
+        "ECS 036A",
+        "ECS 036B"
+      ],
+      "note": "Complete discrete math and the first two programming courses.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "data-systems",
+      "label": "Data structures and organization",
+      "kind": "required",
+      "area": "major",
+      "courses": [
+        "ECS 036C",
+        "ECS 050"
+      ],
+      "note": "Complete ECS 036C and ECS 050.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "science",
+      "label": "Laboratory science",
+      "kind": "pick",
+      "area": "major",
+      "courses": [
+        "PHY 009A",
+        "PHY 009B",
+        "PHY 009C",
+        "CHE 004A",
+        "CHE 004B"
+      ],
+      "target": 3,
+      "note": "Choose three qualifying courses. This subset includes five physics and chemistry options. Review other sequences and paired labs with an advisor.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "depth",
+      "label": "Upper-division core",
+      "kind": "required",
+      "area": "major",
+      "courses": [
+        "ECS 122A",
+        "ECS 140A",
+        "ECS 150",
+        "ECS 154A"
+      ],
+      "note": "Complete algorithms, programming languages, operating systems and architecture.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "theory",
+      "label": "Computation or algorithms",
+      "kind": "any",
+      "area": "major",
+      "courses": [
+        "ECS 120",
+        "ECS 122B"
+      ],
+      "note": "Choose ECS 120 or ECS 122B.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "probability",
+      "label": "Probability",
+      "kind": "any",
+      "area": "major",
+      "courses": [
+        "ECS 132",
+        "MAT 135A",
+        "STA 131A"
+      ],
+      "note": "Choose one qualifying probability course. STA 013 does not meet this rule.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "verified"
+    },
+    {
+      "id": "electives",
+      "label": "CS electives and major units",
+      "kind": "review",
+      "area": "major",
+      "note": "Confirm seven or more approved electives, including four ECS courses and one MAT or STA course. Exclude required courses from elective credit. Check approvals and the 103-unit major minimum.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-bs/",
+      "status": "review"
+    },
+    {
+      "id": "composition",
+      "label": "English composition",
+      "kind": "review",
+      "area": "college",
+      "note": "Confirm entry-level writing first, then both composition requirements. Coursework needs C- or higher. Check approved courses, exam credit and exceptions.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/undergraduate-education/college-degree-requirements/engineering/",
+      "status": "review"
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering GPA and catalog rights",
+      "kind": "review",
+      "area": "college",
+      "note": "Verify the 2.000 Engineering GPA minimum and the applicable major rules from the graduation year or the preceding year.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/undergraduate-education/college-degree-requirements/engineering/",
+      "status": "review"
+    },
+    {
+      "id": "units",
+      "label": "Degree units",
+      "kind": "units",
+      "area": "university",
+      "target": 180,
+      "note": "Raw units from distinct courses in this sample. Confirm exclusions and credit limits with an advisor.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/undergraduate-education/university-degree-requirements/unit-requirements-limitations/",
+      "status": "verified"
+    },
+    {
+      "id": "campus",
+      "label": "University requirements",
+      "kind": "review",
+      "area": "university",
+      "note": "Review general education, entry-level writing, American history and institutions, residence, scholarship and transfer credit in the official audit.",
+      "year": "2026–27",
+      "source": "https://catalog.ucdavis.edu/undergraduate-education/university-degree-requirements/",
+      "status": "review"
+    }
+  ]
+}

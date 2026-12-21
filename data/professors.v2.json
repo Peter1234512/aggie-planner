@@ -1,0 +1,164 @@
+{
+  "version": 2,
+  "checked": "2026-12-20",
+  "school": "University of California Davis",
+  "department": "Mathematics",
+  "engineeringIds": {
+    "Aaron Anderson": 2488969,
+    "Marina Radulaski": 2625718
+  },
+  "profileIds": {
+    "Adam Jacob": 2121412,
+    "Albert Fannjiang": 741784,
+    "Alexander Soshnikov": 172594,
+    "Alexander Wein": 2874747,
+    "Andrew Alameda": 2870971,
+    "Andrew Waldron": 58851,
+    "Anna Zarkh": 3084125,
+    "Anne Schilling": 302406,
+    "Benjamin Morris": 808206,
+    "Bruno Nachtergaele": 833341,
+    "Chenchen Zhao": 3027356,
+    "Chris Jones": 3138947,
+    "Dan Romik": 1411087,
+    "Dowman Varn": 2151522,
+    "Elena Fuchs": 2172558,
+    "Evgeny Gorskiy": 2322462,
+    "Fu Liu": 956598,
+    "Gyivan Lopez Campos": 3125171,
+    "Janko Gravner": 26112,
+    "Jared Krandel": 3083791,
+    "Jennifer Schultens": 445384,
+    "Jesus De Loera": 36798,
+    "John Challenor": 2273631,
+    "Joseph Biello": 753030,
+    "Joseph Teran": 2750111,
+    "Junxian Li": 2935257,
+    "Kiseok Yeon": 3024405,
+    "Korana Burke": 2217649,
+    "Laura Starkston": 2429476,
+    "Maria Trnkova": 2107494,
+    "Martin Luu": 2172560,
+    "Matthias Koeppe": 1649049,
+    "Melissa Sherman-Bennett": 3025023,
+    "Melissa Zhang": 2890298,
+    "Monica Vazirani": 346407,
+    "Motohico Mulase": 222336,
+    "Niels Gronbech-Jensen": 2602471,
+    "Oliver Siebert": 3076254,
+    "Qinglan Xia": 876086,
+    "Rohit Thomas": 1464002,
+    "Sameer Iyer": 2753570,
+    "Weizhe Shen": 3127947,
+    "Yonggyu Lee": 2660983,
+    "Yunpeng Shi": 2985688
+  },
+  "uncertain": [
+    "Addie Chan",
+    "Ali Daddel",
+    "Francisco Arsuaga",
+    "Jialin Wang",
+    "Roger Casals Gutierrez",
+    "William Tavernetti"
+  ],
+  "evidence": {
+    "Benjamin Morris": [
+      {
+        "course": "MAT 021B",
+        "term": "Fall 2019",
+        "source": "https://www.math.ucdavis.edu/~morris/21B/",
+        "summary": "Seven discussion quizzes, ungraded homework and two in-class midterms. Exams barred calculators. Office hours were twice weekly and by appointment.",
+        "grading": "Quizzes 10%, two midterms 25% each and final 40%. Historical policy only.",
+        "sampleSize": 1
+      }
+    ],
+    "Janko Gravner": [
+      {
+        "course": "MAT 108",
+        "term": "Fall 2026",
+        "source": "https://www.math.ucdavis.edu/~gravner/MAT108/",
+        "summary": "Weekly homework, required discussion, closed-book exams and three in-person office hours per week. No makeup exams.",
+        "grading": "500 points. Homework and two midterms each counted 100, the final 200. Published bands were A 81–100%, B 66–80%, C 51–65%, D 41–50% and F 0–40%.",
+        "sampleSize": 1
+      },
+      {
+        "course": "MAT 135B",
+        "term": "Winter 2023",
+        "source": "https://www.math.ucdavis.edu/~gravner/MAT135B/",
+        "summary": "Weekly homework with no late credit, required discussion and three weekly office hours including one online. Closed-book exams.",
+        "grading": "450 points. Homework counted 50, two midterms 100 each and the final 200. The historical scale put A at 81–100%, B at 66–80% and C at 51–65%.",
+        "sampleSize": 1
+      }
+    ],
+    "Maria Trnkova": [
+      {
+        "course": "MAT 021B",
+        "term": "Winter 2027",
+        "source": "https://www.math.ucdavis.edu/courses/course_detail?select_reg_id=18415",
+        "summary": "The department lists office hours on Mondays from 1 to 3 pm and Fridays from 10 to 11:30 am. Confirm the times with the instructor.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "Isaac Neal": [
+      {
+        "course": "MAT 021A",
+        "term": "Winter 2027",
+        "source": "https://mass.math.ucdavis.edu/courses/course_detail?select_reg_id=18399&term=",
+        "summary": "The section page lists evening office hours on Monday, Wednesday and Friday, 5:30 to 6:30 pm. Confirm the times with the instructor.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "Addie Chan": [
+      {
+        "course": "MAT 022A",
+        "term": "Winter 2027",
+        "source": "https://www.math.ucdavis.edu/courses/course_detail?select_reg_id=18456&term=",
+        "summary": "The department lists morning and afternoon office hours on Monday, Wednesday and Friday. Confirm the times with the instructor.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "William Tavernetti": [
+      {
+        "course": "MAT 022A",
+        "term": "Winter 2027",
+        "source": "https://mass.math.ucdavis.edu/courses/course_detail?select_reg_id=18463&term=",
+        "summary": "The department lists office hours after class and Monday and Friday afternoons at El Centro. Confirm the times with the instructor.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "Amanda Schwartz": [
+      {
+        "course": "MAT 017A",
+        "term": "Winter 2027",
+        "source": "https://mass.math.ucdavis.edu/courses/course_detail?select_reg_id=18356&term=",
+        "summary": "The section page lists Monday and Friday office hours from 12:30 to 1:30 pm. Confirm the times with the instructor.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "Aaron Anderson": [
+      {
+        "course": "ENG 008",
+        "term": "Winter 2027",
+        "source": "https://startup.ucdavis.edu/courses/",
+        "summary": "Teams form in week one and work through customer research, pricing, prototype design and a pitch. Expect collaborative project work.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ],
+    "Nathan Sedlander": [
+      {
+        "course": "ECI 189C",
+        "term": "Winter 2027",
+        "source": "https://startup.ucdavis.edu/courses/",
+        "summary": "Team projects with industry mentors involve stakeholder interviews, weekly pitches and feedback-driven revisions.",
+        "grading": null,
+        "sampleSize": 1
+      }
+    ]
+  }
+}

@@ -1,15 +1,136 @@
 # Aggie Course Planner
 
-Aggie Course Planner is a planned course scheduling and degree planning platform for UC Davis undergraduates. It will help students choose class sections for one quarter and see how those choices fit into a plan for later quarters.
+<img align="right" src="web/public/books.png" width="190" alt="Illustrated stack of books and notes" />
 
-## What it will do
+Enter completed and in-progress coursework, compare UC Davis majors and choose a quarter plan. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
 
-- Generate conflict-free weekly schedules for selected courses, including required lectures, labs, and discussions.
-- Rank valid options by preferences such as later start times, shorter gaps, and fewer days on campus. Show why each option ranked where it did.
-- Track completed and planned coursework against a supported catalog-year checklist. Flag unmet prerequisites, missing requirements, and unconfirmed future offerings.
+This is an **independent local planning aid** for the 2026–27 catalog. An empty personal draft opens in **My Courses**. You can browse courses and professors immediately. Save your history or select **I haven’t taken any courses yet** to start personalized planning.
 
-## How it will work
+Confirm degree requirements and petition eligibility with an advisor through [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Check actual meetings, restrictions, seats and registration in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
 
-A Python solver will use recursive backtracking to rule out conflicting combinations before ranking valid schedules. A FastAPI service and SQLite will support the planner, and a Next.js interface will show weekly schedules and quarter-by-quarter plans.
+## Run locally
 
-**Status** · In development. The first release is planned around a small, labeled dataset. This independent project is designed for exploration. Use [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder) for registration and [UC Davis degree planning resources](https://registrar.ucdavis.edu/registration/plan) for official requirements.
+**Keep this single-user app on your own computer.** It has no accounts or authentication. Exposing either server to a network would give others access to the same draft.
+
+Use Python 3.11 or newer, Node.js 22, npm and Make on macOS or Linux. To get started with a new copy, run
+
+```sh
+git clone https://github.com/Peter1234512/aggie-course-planner.git
+cd aggie-course-planner
+make setup
+make run
+```
+
+Open [the personal workspace](http://127.0.0.1:3000). The first setup downloads packages. Later runs need only `make run`. The offline catalog index, rule sets, sections, fonts and artwork ship with the code. The index summarizes course references and links to the official rules. The [optional local import](docs/catalog-import.md) adds full prerequisite and credit-limit wording. No campus account or third-party key is needed. Leave ports 3000 and 8000 available. Ctrl+C stops both servers.
+
+To run the servers separately, use two terminals in the project directory after setup.
+
+```sh
+.venv/bin/python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000
+```
+
+```sh
+npm --prefix web run dev
+```
+
+For a production preview, keep FastAPI running, stop the Next.js development server, run `npm --prefix web run build`, then run `npm --prefix web start`.
+
+## Try a complete workflow
+
+These steps use a fictional example on a fresh personal draft. To try them without changing an existing personal record, start the servers with an isolated database.
+
+```sh
+scratch="$(mktemp -d)"
+AGGIE_DB="$scratch/walkthrough.sqlite3" make run
+```
+
+1. In **My Courses**, choose **Add courses**, search for `mat21a` and select MAT 021A. Record it as completed in Fall 2026 with an A− and 4 units. Choose **Save courses**. For bulk entry, set a default status and term, then select several courses before saving. Grades can be added later.
+2. Open **Degree Routes**. Set Computer Science B.S. as your current major and Computer Science & Engineering B.S. as a target. Use Winter 2027 through Spring 2030 with 16 units per quarter. Choose **Generate routes**.
+3. Open **Compare majors**. Expand the petition and graduation rows. MAT 021A carries over as completed credit. The other courses on a suggested route remain projections. Compare a second target such as Psychology B.S. to see how a program awaiting rule review is presented.
+4. In **Route options**, select the Computer Science & Engineering target and inspect the early, balanced and shared-course suggestions. Choose **Use this route**. In **My plan**, select a course to see its prerequisite evidence, move it or remove it. Lock a course or quarter, then choose **Regenerate routes**. The applied plan stays in place until you accept a replacement. Reload after **Saved locally** appears to check persistence.
+5. Choose **Schedule quarter** under Winter 2027. A proposed course can lack published meetings. Use the partial-quarter action to search just the courses with known times. For a reproducible single-course comparison, keep only MAT 021B in the weekly search and choose **Generate schedules**. These weekly edits leave the degree plan intact.
+6. With no blocks or instructor filters, MAT 021B has 26 eligible bundles. Compare the three top results in the calendar or list. Select an instructor to inspect linked meetings and source evidence. In **Preferences**, try **Prioritize documented grading policies**. The historical Benjamin Morris policy can change the ordering. It does not predict a future grade. Pinning Maria Trnkova leaves six bundles. Blocking Monday from 9:00 to 9:50 a.m. then rules out all six.
+7. Open **Course Catalog** to inspect course prerequisites, credit limits and applicable groups. **Majors & degrees** shows which entries support automatic routes. In **Professors**, search by name, department or course and filter by term or evidence. Direct Rate My Professors links appear only for matched identities.
+
+Use Tab and Enter to navigate. The course picker supports the arrow keys and Enter. Escape closes dialogs. On a phone, use the list view for full meeting details.
+
+## Drafts, upgrades and reset
+
+Drafts live in a single-user, unencrypted SQLite file, `planner.sqlite3`. To use a different file, set `AGGIE_DB` to the same writable path for every server and maintenance command. No transcript upload is needed. Keep both servers on loopback. Wait for the save indicator before refreshing. Revision checks prevent a stale tab from overwriting newer changes.
+
+- **Personal draft** opens at [the root URL](http://127.0.0.1:3000/). Use **My draft → Reset draft** to clear it after confirmation.
+- **Fictional demo** opens through **Try the demo**, **Open demo** or [the demo URL](http://127.0.0.1:3000/?workspace=demo). Jamie Lee’s sample history, quarter plan and fictional meetings are saved separately. The original Fall 2026 search checks 42 bundle choices and finds 14 valid weeks. Choose **Restore demo** to undo demo edits or **Return to my draft** to resume your personal work.
+- **Existing installations** can keep their SQLite file. On the first connection, the [migration](backend/workspaces.py) creates a new table alongside the original. Personal coursework, grades, plans, preferences, blocks and revisions are retained. A personal search must be run again because the old schedule used fictional meetings. An untouched old demo leaves the personal draft empty. If the previous demo's record or schedule was edited, **Previous draft** in the draft menu opens the recovered copy separately. Check it before relying on any credit.
+
+The following maintenance commands replace the specified workspace immediately, without a confirmation prompt. Reload a running browser afterward.
+
+| Command | Effect |
+| --- | --- |
+| `make reset` | Clear only the personal draft, including goals, locks and schedule. |
+| `make demo` | Restore only Jamie’s demo. Open the demo URL to use it. |
+
+## What is covered
+
+| Data | Coverage in this local snapshot |
+| --- | --- |
+| [General Catalog](docs/catalog-import.md) | 230 subject pages, 10,372 distinct codes across all levels, 5,602 numbered 001–199. The 125 degree entries include 51 A.B., 72 B.S. and two integrated B.S./M.S. programs. Three are closed or suspended. |
+| [Degree routes](docs/routes.md) | Seven scoped models cover Computer Science, Computer Science & Engineering, Computer Engineering, Electrical Engineering, Statistics A.B., Statistics B.S. (Applied Statistics) and Data Science B.S. (Foundations). The other 118 entries require rule review. |
+| [Sections](docs/sections.md) | 418 published CRNs covering 59 courses across Fall 2026, Winter 2027 and Spring 2027. Of these, 405 bundles covering 51 courses have complete times. Six courses with 128 of those bundles require manual prerequisite review and can only be browsed. No complete ECS or EEC schedules are included. Later quarters have no section records. |
+| [Instructors](docs/sections.md#what-a-professor-comparison-means) | 86 instructor labels, 46 matched profile links, 29 uncertain identities and 11 unverified matches. Ten evidence records cover nine instructors, including three course-specific grading policies. |
+
+A route can span 15 Fall, Winter and Spring quarters through Spring 2031. **Petition coursework** estimates when the modeled preparation could be finished. **Modeled core** estimates completion of the selected degree groups. Neither date certifies approval or graduation. Future offerings, placement, transfer credit, petitions, electives, minimum grades, GPA, residence and exceptions still require confirmation. Read [the evidence and counting guide](docs/sources.md) for the distinction between published data, manually modeled rules and fictional examples.
+
+The app has no live seats, campus login, transcript import or registration. Student reviews were not imported. Automated review summaries require a permitted feed or explicit permission. No verified same-course, same-instructor historical grade distributions with sample sizes were available. Published policies apply to their cited terms.
+
+## Verification and data refresh
+
+```sh
+.venv/bin/python -m pip install -r requirements-import.txt
+make check
+make benchmark
+```
+
+The [optional import requirements](requirements-import.txt) add the HTML parser for the catalog importer and its three parser tests. Without it the application, bundled snapshot checks and remaining tests still run. Stop the Next.js development server before producing a separate build in the same checkout.
+
+```sh
+.venv/bin/python -m unittest discover -v
+npm --prefix web run check
+npm --prefix web run build
+.venv/bin/python benchmark.py
+```
+
+Backend tests use temporary databases. They exercise migration, revision conflicts, demo isolation, route application and locks, petition and graduation evidence, variable units, missing grades, instructor identity, published sections, schedule conflicts and exhaustive comparisons. The walkthrough above also serves as a desktop and mobile smoke test.
+
+The bundled data requires no refresh to start. For a new snapshot, follow the [catalog rebuild and audit](docs/catalog-import.md) and [section import instructions](docs/sections.md#rebuild-or-audit). Check changed counts, page versions and exceptions before replacing local data. Instructor links and course policies need manual rechecking.
+
+## How the planner works
+
+The [Next.js interface](web/app/) proxies requests to [FastAPI](backend/api.py) on loopback. SQLite stores the draft inputs and selected plan. The API recalculates results on load. The [degree evaluator](backend/degree.py) checks structured prerequisites in quarter order. The [route generator](backend/routes.py) builds representative plans around locks. It can miss a feasible alternative. Try adjusting the load, dates, grade evidence or locks when no path appears.
+
+The [weekly solver](backend/solver.py) treats a lecture and its required components as one bundle. It rejects blocked, unknown or internally conflicting meetings and recursively tries the smallest sets of options first. On a collision, it backs up and tries another bundle. Half-open intervals allow one class to begin when another ends. Feasible schedules are scored by later starts, shorter weekly gaps and fewer campus days. Optional grading-policy priority runs before the time score. Stable bundle IDs break ties.
+
+Read the [worked interval example, backtracking trace, complexity analysis, two exercises and measured benchmark](docs/benchmark.md). The recorded six-course fixture examined 7,422 choices and found 720 valid assignments. Both larger fixtures hit the 50,000-attempt cap. Their rankings cover only the explored candidates. A comparison with OR-Tools and broader verified planning rules remain follow-ups.
+
+### Local HTTP interface
+
+[Interactive API documentation](http://127.0.0.1:8000/docs) shows the full schemas. Use `GET /api/bootstrap` for a sample draft and `GET /api/catalog` for shared data.
+
+| Endpoint | Operation |
+| --- | --- |
+| `GET /api/bootstrap?workspace=personal` | Read the draft, revision, evaluation, recommendations and weekly results. Other workspace keys are `demo` and `legacy` when available. |
+| `GET /api/catalog` | Read the catalog, modeled program IDs, sections, professors and coverage. Append `?demo=true` for the sample timetable. |
+| `POST /api/routes` | Preview comparisons and route alternatives for a confirmed plan and settings without changing the draft. |
+| `POST /api/evaluate` | Evaluate a plan against the CS model without saving. |
+| `POST /api/schedules` | Run an independent search with no assumed personal history. Append `?demo=true` for fictional sections. The saved-draft flow checks the supplied history and plan. |
+| `PUT /api/draft?workspace=personal` | Save the complete draft and current revision. A stale revision returns HTTP 409. |
+| `POST /api/reset` | Supply the target revision and a `demo` boolean. True restores the demo. False clears the personal draft. |
+
+A weekly search accepts 1–8 unique courses, 16 blocked times at most, 48 bundles per course and eight meetings per bundle. Days run from Monday (0) to Friday (4), with integer minutes from local midnight. Preference weights run from 0 to 5. The API retains up to three options and stops after 50,000 attempted choices.
+
+| Search status | Meaning |
+| --- | --- |
+| `complete` | All usable combinations were considered. Check notices for excluded unknown meetings. |
+| `partial` | The attempt cap ended the search. Zero results would still be inconclusive. |
+| `missing_data` | Absent or incomplete sections or an unmatched instructor filter prevent a conclusion. |
+| `prerequisites` | Resolve a missing prerequisite, uncertain evidence or repeat-credit issue before scheduling. |
+| `infeasible` | The known options cannot meet the selected time constraints. |
