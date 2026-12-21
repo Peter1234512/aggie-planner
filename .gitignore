@@ -30,3 +30,4 @@ web/next-env.d.ts
 /data/ucdavis.v2.json.gz
 /data/*.partial
 /.catalog-cache/
+/.streamlit/secrets.toml

@@ -1,0 +1,4 @@
+[server]
+enableAgentApi = true
+agentMaxSessions = 20
+agentSessionTTL = 300
