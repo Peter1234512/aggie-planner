@@ -49,7 +49,7 @@ fall = st.segmented_control("School year", years, default=first, required=True, 
                             format_func=words.short_year)
 summer = profile["summers"] or bool(plan["quarters"].get(f"Summer {int(fall.split()[1]) + 1}"))
 
-state.seed("w_week_likes", list(week["likes"]))
+state.bind("w_week_likes", list(week["likes"]))
 
 
 def save_likes():
@@ -222,7 +222,7 @@ for code in timed:
             st.markdown(f"{name}: {rating_line(name)}")
         if len(names) > 1:
             key = f"w_pin_{term}_{code}"
-            state.seed(key, pins.get(code, "Any"))
+            state.bind(key, pins.get(code, "Any"))
 
             def save_pin(code=code, key=key):
                 new = copy.deepcopy(week)

@@ -47,10 +47,10 @@ def goals_form(where, submit=None):
     """
     p = state.profile()
     keys = {name: f"w_goal_{name}_{where}" for name in ("major", "graduation", "load", "summers")}
-    state.seed(keys["major"], p["major"])
-    state.seed(keys["graduation"], p["graduation"])
-    state.seed(keys["load"], min(max(p["load"], 12), 20))
-    state.seed(keys["summers"], p["summers"])
+    state.bind(keys["major"], p["major"])
+    state.bind(keys["graduation"], p["graduation"])
+    state.bind(keys["load"], min(max(p["load"], 12), 20))
+    state.bind(keys["summers"], p["summers"])
 
     def save(**changes):
         ui_error = state.set_profile(**changes)
@@ -71,7 +71,7 @@ def goals_form(where, submit=None):
     if len(choices) > 1:
         track_key = f"w_goal_track_{where}_{major}"
         current = (p.get("tracks") or {}).get(major)
-        state.seed(track_key, current if current in choices else next(iter(choices)))
+        state.bind(track_key, current if current in choices else next(iter(choices)))
 
         def save_track():
             tracks = dict(state.profile().get("tracks") or {})
