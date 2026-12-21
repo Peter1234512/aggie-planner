@@ -49,3 +49,55 @@ def roles(evaluation):
 
 def to_fix(gpa):
     return [row for row in gpa["problems"] if row["state"] == "action"]
+
+
+def school_terms(first, last):
+    """Every quarter label from `first` to `last`, in order."""
+    out = []
+    for year in range(int(first.split()[1]), int(last.split()[1]) + 1):
+        for season in ("Winter", "Spring", "Summer", "Fall"):
+            term = f"{season} {year}"
+            if term_rank(first) <= term_rank(term) <= term_rank(last):
+                out.append(term)
+    return out
+
+
+def timeline(plan, profile, quarters=None):
+    """Quarters already taken (with their grades), then planned ones through graduation.
+
+    Returns (rows, start). Each row: term, past, history (past only) and codes
+    (future only). Summers show only when they have classes or summers are okay.
+    """
+    quarters = plan["quarters"] if quarters is None else quarters
+    start = engine.start_term(plan, profile["summers"])
+    taken = {}
+    for item in plan["history"]:
+        if item.get("term"):
+            taken.setdefault(item["term"], []).append(item)
+    planned = [t for t in TERMS[TERMS.index(start):] if quarters.get(t)]
+    last = max([profile["graduation"], start, *planned], key=term_rank)
+    first = min([start, *taken], key=term_rank)
+    rows = []
+    for term in school_terms(first, last):
+        summer = term.startswith("Summer")
+        if term_rank(term) < term_rank(start):
+            if summer and not taken.get(term):
+                continue
+            rows.append(dict(term=term, past=True, history=taken.get(term, []), codes=[]))
+        else:
+            codes = list(quarters.get(term, []))
+            if summer and not profile["summers"] and not codes:
+                continue
+            rows.append(dict(term=term, past=False, history=[], codes=codes))
+    return rows, start
+
+
+def quarter_state(row, start, goal):
+    """done, next, plan, empty or late: how a quarter looks in the pictures."""
+    if row["past"]:
+        return "done"
+    if row["term"] == start:
+        return "next"
+    if term_rank(row["term"]) > term_rank(goal):
+        return "late" if row["codes"] else "plan"
+    return "plan" if row["codes"] else "empty"

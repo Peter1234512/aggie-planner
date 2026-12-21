@@ -81,10 +81,16 @@ def forget_widgets():
         del st.session_state[key]
 
 
-def seed(key, value):
-    """Give a keyed widget its starting value from saved data, once."""
-    if key not in st.session_state:
-        st.session_state[key] = value
+def bind(key, value):
+    """Show saved data in a keyed widget. Call it on every run, before the widget.
+
+    Setting the value only on the first run isn't enough. When the page opens, the
+    device-memory component asks for a rerun, which can cut the first run short.
+    Streamlit then doesn't resend a value set in that earlier run, and the browser
+    shows the widget's first option instead. Use this only for widgets whose
+    on_change saves the value, so the saved data and the widget always agree.
+    """
+    st.session_state[key] = value
 
 
 # ---- Changes to the plan. Each returns None on success or a plain message.

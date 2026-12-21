@@ -55,7 +55,8 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertEqual(at.selectbox(key="w_goal_major_start").value, "data-science-bs")
         button(at, "Let's go").click().run()
         self.assertTrue(at.session_state.profile["ready"])
-        self.assertIn("Hi, Aggie!", [t.value for t in at.title])
+        # Home leads with the answer: when the student finishes.
+        self.assertIn("Let's make your graduation plan", [t.value for t in at.title])
 
     def test_sample_student_fills_every_page(self):
         at = start()
@@ -147,15 +148,41 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIsNone(out["clear"])
         self.assertEqual(out["left"], 0)
 
+    def test_timeline_puts_grades_before_the_plan(self):
+        def script():
+            import streamlit as st
+
+            from planner_app import progress, state
+
+            state.init()
+            state.load_sample()
+            rows, start = progress.timeline(state.plan(), state.profile())
+            st.session_state.first = rows[0]
+            st.session_state.looks = [progress.quarter_state(r, start, "Spring 2030") for r in rows]
+            st.session_state.terms = [r["term"] for r in rows]
+            st.session_state.start = start
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        first = at.session_state.first
+        self.assertEqual(first["term"], "Fall 2026")
+        self.assertTrue(first["past"])
+        self.assertEqual(len(first["history"]), 4)
+        looks = at.session_state.looks
+        self.assertEqual(looks[0], "done")
+        self.assertEqual(looks[at.session_state.terms.index(at.session_state.start)], "next")
+        self.assertEqual(at.session_state.terms[-1], "Spring 2030")
+        self.assertNotIn("late", looks)
+
     def test_major_switch_page_answers_for_statistics(self):
         at = start()
         button(at, "Try a sample student").click().run()
         at.switch_page("app_pages/switch.py").run()
         at.selectbox(key="w_switch_target").select("statistics-bs").run()
         self.assertFalse(at.exception)
-        labels = [m.label for m in at.metric]
-        self.assertIn("Prep classes done", labels)
-        self.assertIn("You'd graduate", labels)
+        answer = " ".join(m.value for m in at.markdown)
+        self.assertIn("prep classes", answer)
+        self.assertIn("you'd graduate in", answer)
 
 
 if __name__ == "__main__":

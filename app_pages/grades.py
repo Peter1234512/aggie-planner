@@ -4,21 +4,31 @@ import streamlit as st
 
 from backend import gpa as gpa_tools
 from backend.degree import term_rank
-from planner_app import engine, progress, state, ui, words
+from planner_app import engine, state, ui, words
 
 ui.flash()
-st.title("My grades", anchor=False)
-st.caption("Add the classes you've taken. We'll work out your GPA and help you fix low grades.")
+profile = state.profile()
+plan = state.plan()
+gpa = engine.gpa(plan, profile) if profile.get("ready") else None
+
+
+def answer():
+    if not gpa or gpa["overall"] is None:
+        return "Add the classes you've taken. We'll work out your GPA and help you fix low grades."
+    line = f"Your GPA is **{words.gpa_text(gpa['overall'])}**, {words.average_words(gpa['overall'])} average"
+    if gpa["major"] is not None:
+        line += f", and **{words.gpa_text(gpa['major'])}** in major classes"
+    return line + f". That's from {gpa['units']:g} units with letter grades."
+
+
+ui.page_head("My grades", answer())
 if ui.need_setup():
     st.stop()
 
-profile = state.profile()
-plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 
-# ---- Add a class
-with st.container(border=True):
-    st.header("Add a class you took", anchor=False)
+
+def add_form():
     code = ui.course_picker("Which class?", "w_add_history")
     terms = words.history_terms()
     left, right = st.columns(2)
@@ -32,12 +42,43 @@ with st.container(border=True):
         ui.show_message(error, f"Added {code}.")
         st.rerun()
 
+
+# ---- Failed and low grades come first: they're the thing to act on.
+if gpa["problems"]:
+    st.header("Classes to fix", anchor=False)
+    st.caption("At UC Davis you can retake a class you got a D+, D, D-, F or NP in. The new grade replaces "
+               "the old one in your GPA, for up to 16 units of retakes. Both still show on your transcript.")
+    for row in gpa["problems"]:
+        status = {"action": ":red[:material/error:] Needs a plan",
+                  "planned": ":blue[:material/event:] Retake planned",
+                  "in_progress": ":blue[:material/pending:] Retaking now"}.get(
+            row["state"], ":green[:material/check_circle:] Retaken")
+        text = (f"**{row['course']}** {words.course_title(row['course'])} · {status}  \n"
+                f"{row['label']} ({row['grade']}) in {row['term'] or 'an earlier quarter'}. {row['detail']}")
+        if row.get("gpaAfterB") is not None and gpa["overall"] is not None:
+            text += (f" A **B** on the retake takes your GPA from {words.gpa_text(gpa['overall'])} "
+                     f"to **{words.gpa_text(row['gpaAfterB'])}**.")
+        with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+            st.markdown(text, width="stretch")
+            if row["state"] == "action":
+                if st.button(f"Retake it in {start}", key=f"retake_{row['course']}_{row['term']}",
+                             icon=":material/add:", type="primary"):
+                    error = state.add_class(row["course"], start)
+                    ui.show_message(error, f"Added {row['course']} to {start}.")
+                    st.rerun()
+
 # ---- Everything taken so far
 history = sorted(enumerate(plan["history"]), key=lambda pair: (-term_rank(pair[1].get("term")),
                                                               pair[1]["course"]))
-st.header("Classes you've taken", anchor=False)
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    st.header("Classes you've taken", anchor=False, width="stretch")
+    if history:
+        with st.popover("Add a class", icon=":material/add:"):
+            add_form()
 if not history:
-    st.caption("No classes yet. Add your first one above.")
+    st.caption("No classes yet. Add your first one here.")
+    with st.container(border=True):
+        add_form()
 else:
     table = pd.DataFrame([{
         "Quarter": h.get("term") or "",
@@ -76,47 +117,9 @@ else:
         alt="Your classes, with the quarter and grade for each. Change a grade or quarter right in the table.")
     st.caption("Change a quarter or grade right in the table. To remove a class, select its row and press Delete.")
 
-# ---- Failed and low grades
-gpa = engine.gpa(plan, profile)
-st.header("Classes to fix", anchor=False)
-if not gpa["problems"]:
-    st.caption("Nothing to fix. No failed, incomplete or dropped classes.")
-else:
-    st.caption("At UC Davis you can retake a class you got a D+, D, D-, F or NP in. The new grade replaces "
-               "the old one in your GPA, for up to 16 units of retakes. Both still show on your transcript.")
-    for row in gpa["problems"]:
-        with st.container(border=True):
-            with st.container(horizontal=True, vertical_alignment="center"):
-                st.markdown(f"**{row['course']}** {words.course_title(row['course'])}", width="stretch")
-                if row["state"] == "action":
-                    st.badge("Needs a plan", color="red", icon=":material/error:")
-                elif row["state"] in ("planned", "in_progress"):
-                    st.badge("Retake planned" if row["state"] == "planned" else "Retaking now",
-                             color="blue", icon=":material/event:")
-                else:
-                    st.badge("Retaken", color="green", icon=":material/check_circle:")
-            st.write(f"{row['label']} ({row['grade']}) in {row['term'] or 'an earlier quarter'}. {row['detail']}")
-            if row.get("gpaAfterB") is not None and gpa["overall"] is not None:
-                st.write(f"If you get a **B** on the retake, your GPA goes from "
-                         f"**{words.gpa_text(gpa['overall'])}** to **{words.gpa_text(row['gpaAfterB'])}**.")
-            if row["state"] == "action":
-                if st.button(f"Retake it in {start}", key=f"retake_{row['course']}_{row['term']}",
-                             icon=":material/add:"):
-                    error = state.add_class(row["course"], start)
-                    ui.show_message(error, f"Added {row['course']} to {start}.")
-                    st.rerun()
-
-# ---- GPA
-st.header("Your GPA", anchor=False)
-with st.container(horizontal=True):
-    st.metric("Overall GPA", words.gpa_text(gpa["overall"]), border=True,
-              help="All UC Davis letter grades, with retakes replacing old grades.")
-    st.metric("GPA in major classes", words.gpa_text(gpa["major"]), border=True,
-              help=f"Only classes that count for {words.major_name(profile['major'])}.")
-    st.metric("Units with letter grades", f"{gpa['units']:g}", border=True,
-              help="P/NP classes don't count in your GPA.")
-
+# ---- GPA by quarter
 if len(gpa["terms"]) >= 2:
+    st.header("Your GPA by quarter", anchor=False)
     data = pd.DataFrame([{"Quarter": t["term"], "GPA": t["gpa"], "Units": t["units"]}
                          for t in gpa["terms"] if t["gpa"] is not None])
     order = list(data["Quarter"])
@@ -140,7 +143,7 @@ if gpa["overall"] is None:
 elif not gpa["plannedUnits"]:
     st.caption("Make your graduation plan first, then come back to see what grades you need.")
 else:
-    goal = st.number_input("My GPA goal", min_value=2.0, max_value=4.0, value=3.0, step=0.1, key="w_goal",
+    goal = st.number_input("My GPA goal", min_value=2.0, max_value=4.0, value=3.0, step=0.1, key="w_goal", width=220,
                            help="Many majors, internships and grad schools look for 3.0 or higher.")
     need = gpa_tools.needed_average(gpa["overall"], gpa["units"], goal, gpa["plannedUnits"])
     if gpa["overall"] >= goal and need is not None and need <= 0:
@@ -168,6 +171,9 @@ else:
     guesses = dict(zip(edited["Class"], edited["My guess"]))
     after = engine.what_if(plan, profile, guesses)
     if after is not None:
-        delta = None if gpa["overall"] is None else round(after - gpa["overall"], 2)
-        st.metric(f"Your GPA after {start}", words.gpa_text(after), delta=delta, border=True,
-                  width="content")
+        if gpa["overall"] is None:
+            st.markdown(f"With these grades, your GPA after {start} would be **{words.gpa_text(after)}**.")
+        else:
+            change = "stays at" if round(after, 2) == round(gpa["overall"], 2) else "goes from " + \
+                words.gpa_text(gpa["overall"]) + " to"
+            st.markdown(f"With these grades, your GPA {change} **{words.gpa_text(after)}** after {start}.")

@@ -23,6 +23,7 @@ _HTML = """<div class="frame"><div class="cal" role="region" aria-label="Weekly 
 
 _CSS = """
 .frame {
+  container-type: inline-size;
   color: var(--st-text-color);
   font-family: var(--st-font);
   font-size: 0.8rem;
@@ -50,6 +51,12 @@ _CSS = """
 .fc .busy { border-style: dashed; border-left-style: solid; }
 .block-title { font-weight: 600; line-height: 1.2; }
 .block-line { line-height: 1.2; opacity: 0.85; }
+/* On phones the blocks are narrow: keep the class name, drop the extra lines. */
+@container (max-width: 560px) {
+  .frame { font-size: 0.7rem; }
+  .block-line { display: none; }
+  .fc .fc-event-main { padding: 1px 2px; }
+}
 """
 
 _JS = _LIB + """
@@ -93,7 +100,7 @@ export default function (component) {
       slotMaxTime: data.max,
       slotDuration: "00:30:00",
       slotLabelInterval: "01:00",
-      dayHeaderFormat: { weekday: "long" },
+      dayHeaderFormat: { weekday: parentElement.clientWidth < 640 ? "short" : "long" },
       eventContent: blockContent,
       eventDidMount: (info) => {
         const p = info.event.extendedProps || {}

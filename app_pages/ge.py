@@ -5,34 +5,45 @@ from backend import breadth
 from planner_app import engine, progress, state, ui, words
 
 ui.flash()
-st.title("Pick GEs", anchor=False)
-st.caption("General education (GE) classes are the ones every Aggie takes outside their major. "
-           "Pick ones that sound fun!")
+profile = state.profile()
+plan = state.plan()
+needs = engine.ge_needs(plan, profile) if profile.get("ready") else {}
+order = [c for c in (*words.TOPICAL, *words.CORE) if c in needs]
+missing = [c for c in order if needs[c]["need"] > 0]
+
+
+def answer():
+    if not needs:
+        return "General education (GE) classes are the ones every Aggie takes outside their major."
+    if not missing:
+        return "Every GE area is covered by your classes and plan. Swap our picks for classes that sound fun."
+    names = [needs[c]["name"] for c in missing]
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return f"You still need classes in **{words.plural(len(missing), 'area')}**: {listed}. Pick ones that sound fun."
+
+
+ui.page_head("Pick GEs", answer())
 if ui.need_setup():
     st.stop()
 
-profile = state.profile()
-plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
-needs = engine.ge_needs(plan, profile)
 
-st.header("What you still need", anchor=False)
-order = [c for c in (*words.TOPICAL, *words.CORE) if c in needs]
-grid = st.grid(4, min_column_width=200)
-for code in order:
-    row = needs[code]
-    have = row["done"] + row["planned"]
-    with grid.container(border=True):
-        st.markdown(f"**{row['name']}**")
-        st.progress(min(1.0, have / row["target"]) if row["target"] else 1.0,
-                    text=f"{min(have, row['target']):g} of {row['target']:g} units")
-        if row["need"] <= 0:
-            if row["planned"] and row["done"] < row["target"]:
-                st.badge("Planned", color="blue", icon=":material/event:")
-            else:
-                st.badge("Done", color="green", icon=":material/check_circle:")
-        else:
-            st.badge(f"Need {row['need']:g} more units", color="orange", icon=":material/radio_button_unchecked:")
+if missing:
+    st.header("Still needed", anchor=False)
+    grid = st.grid(3, gap="large", min_column_width=220)
+    for code in missing:
+        row = needs[code]
+        have = row["done"] + row["planned"]
+        with grid.container(gap="xsmall"):
+            st.markdown(f"**{row['name']}** · {row['need']:g} more units")
+            st.progress(min(1.0, have / row["target"]) if row["target"] else 1.0,
+                        text=f"{min(have, row['target']):g} of {row['target']:g} units")
+finished = [needs[c]["name"] for c in order if needs[c]["need"] <= 0 and needs[c]["done"] >= needs[c]["target"]]
+planned = [needs[c]["name"] for c in order if needs[c]["need"] <= 0 and needs[c]["done"] < needs[c]["target"]]
+if finished:
+    st.markdown(":green[:material/check_circle:] **Done:** " + ", ".join(finished))
+if planned:
+    st.markdown(":blue[:material/event:] **In your plan:** " + ", ".join(planned))
 topical = needs.get("TOPICAL")
 if topical:
     st.caption(f"Arts & Humanities, Science & Engineering and Social Sciences together need "
@@ -42,7 +53,6 @@ if topical:
 st.header("Find a class you'll like", anchor=False)
 st.caption("One class can count for one big area and one skill area at the same time, so classes that "
            "also count for something else come first.")
-missing = [c for c in order if needs[c]["need"] > 0]
 areas = missing + [c for c in order if c not in missing]
 area = st.pills("Which area?", areas, default=areas[0] if areas else None, required=True, key="w_ge_area",
                 format_func=lambda c: needs[c]["name"] + ("" if needs[c]["need"] > 0 else " ✓"))
@@ -96,7 +106,7 @@ if not mine:
     st.caption("None yet.")
 for term, code in mine:
     areas_here = [words.area_name(a) for a in breadth.designations(code, term) if a in needs]
-    with st.container(border=True, horizontal=True, vertical_alignment="center"):
+    with st.container(horizontal=True, vertical_alignment="center", wrap=False):
         st.markdown(f"**{code}** {words.course_title(code)}  \n:gray[{term} · {', '.join(areas_here)}]",
                     width="stretch")
         if st.button("Remove", key=f"ge_remove_{code}", icon=":material/delete:", type="tertiary",

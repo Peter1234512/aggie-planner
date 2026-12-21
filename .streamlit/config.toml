@@ -1,96 +1,102 @@
-# shadcn/ui-style theme with light and dark modes (from the Streamlit skill templates).
+# Aggie course planner theme. Navy ink on white, a pale blue-gray for surfaces,
+# and Figtree, served from this app (static/fonts, SIL Open Font License).
+# Aggie gold is used only in pictures (the path on Home, the plan board), never as text.
 
 [client]
 toolbarMode = "viewer"
 
 [server]
 maxUploadSize = 2
+enableStaticServing = true
 
+[[theme.fontFaces]]
+family = "Figtree"
+url = "app/static/fonts/figtree-latin.woff2"
+weight = "300 900"
+style = "normal"
 
 [theme]
-showWidgetBorder = true
-showSidebarBorder = true
-baseRadius = "6px"
-buttonRadius = "6px"
-font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
-codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+font = "Figtree, sans-serif"
+headingFont = "Figtree, sans-serif"
+codeFont = "monospace"
 codeFontSize = "0.875rem"
-baseFontSize = 14
+baseFontSize = 15
 baseFontWeight = 400
-# Section headings are h2 (so screen readers see no skipped levels) at the size of an h3.
-headingFontSizes = ["36px", "24px", "20px", "16px", "14px", "14px"]
+# Section headings are h2 (so screen readers see no skipped levels).
+headingFontSizes = ["34px", "21px", "18px", "16px", "15px", "14px"]
 headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseRadius = "10px"
+buttonRadius = "9px"
+showWidgetBorder = true
+showSidebarBorder = false
+# Less empty space between the navigation and the page title.
+paddingTop = "1.75rem"
+# Links inside sentences are underlined, so they never rely on color alone.
 linkUnderline = true
 
 [theme.light]
-primaryColor = "#18181B"
+primaryColor = "#17396A"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#FAFAFA"
-codeBackgroundColor = "#F4F4F5"
-textColor = "#09090B"
-linkColor = "#18181B"
-borderColor = "#E4E4E7"
-codeTextColor = "#18181B"
-grayColor = "#71717A"
-blueColor = "#3B82F6"
-greenColor = "#22C55E"
-redColor = "#EF4444"
-yellowColor = "#EAB308"
-orangeColor = "#F97316"
-violetColor = "#8B5CF6"
+secondaryBackgroundColor = "#F3F5F8"
+codeBackgroundColor = "#F3F5F8"
+textColor = "#0F1B2D"
+linkColor = "#1B4F95"
+borderColor = "#DFE4EA"
+codeTextColor = "#0F1B2D"
+grayColor = "#5A6676"
+blueColor = "#2F6BC0"
+greenColor = "#1E8C4E"
+redColor = "#D0372F"
+yellowColor = "#D79A00"
+orangeColor = "#DD6A14"
+violetColor = "#7650C8"
 # Darker text on tinted badges and alerts, so it passes 4.5:1 contrast.
-redTextColor = "#B91C1C"
-orangeTextColor = "#C2410C"
-yellowTextColor = "#A16207"
-blueTextColor = "#1D4ED8"
-greenTextColor = "#15803D"
-violetTextColor = "#6D28D9"
-grayTextColor = "#52525B"
-chartCategoricalColors = ["#18181B", "#71717A", "#A1A1AA", "#D4D4D8", "#3B82F6", "#EF4444", "#22C55E"]
-dataframeBorderColor = "#E4E4E7"
-dataframeHeaderBackgroundColor = "#FAFAFA"
+redTextColor = "#A8231C"
+orangeTextColor = "#A9460A"
+yellowTextColor = "#875F00"
+blueTextColor = "#1B4F95"
+greenTextColor = "#14693A"
+violetTextColor = "#5B36A8"
+grayTextColor = "#4A5564"
+chartCategoricalColors = ["#17396A", "#D79A00", "#2F8F83", "#C2513A", "#7650C8", "#5A6676"]
+dataframeBorderColor = "#E6EAF0"
+dataframeHeaderBackgroundColor = "#F6F8FA"
 
 [theme.dark]
-# Streamlit always puts white text on primary buttons, so this stays mid-gray (4.8:1).
-# Selected pills use it as text too, at 3.8:1 here: no gray reaches 4.5:1 for both.
-primaryColor = "#71717A"
-backgroundColor = "#09090B"
-secondaryBackgroundColor = "#18181B"
-codeBackgroundColor = "#27272A"
-textColor = "#FAFAFA"
-linkColor = "#E4E4E7"
-borderColor = "#27272A"
-codeTextColor = "#E4E4E7"
-grayColor = "#A1A1AA"
-blueColor = "#60A5FA"
-greenColor = "#4ADE80"
-redColor = "#F87171"
-yellowColor = "#FACC15"
-orangeColor = "#FB923C"
-violetColor = "#A78BFA"
-chartCategoricalColors = ["#E4E4E7", "#A1A1AA", "#71717A", "#52525B", "#60A5FA", "#F87171", "#4ADE80"]
-dataframeBorderColor = "#27272A"
-dataframeHeaderBackgroundColor = "#18181B"
-dataframeHeaderTextColor = "#FAFAFA"
+# Streamlit always puts white text on primary buttons, so this stays mid-blue (4.5:1).
+# Selected pills use it as text too, at 3.7:1 here: no color reaches 4.5:1 for both.
+primaryColor = "#4A77BA"
+backgroundColor = "#0B1320"
+secondaryBackgroundColor = "#131D2C"
+codeBackgroundColor = "#131D2C"
+textColor = "#E6ECF3"
+linkColor = "#9DBCF0"
+borderColor = "#243146"
+codeTextColor = "#E6ECF3"
+grayColor = "#97A3B4"
+blueColor = "#6C9BE0"
+greenColor = "#4CC47F"
+redColor = "#F0706A"
+yellowColor = "#F2C14E"
+orangeColor = "#F59A52"
+violetColor = "#A88BF0"
+chartCategoricalColors = ["#9DBCF0", "#F2C14E", "#5CC2B4", "#F0866B", "#A88BF0", "#97A3B4"]
+dataframeBorderColor = "#243146"
+dataframeHeaderBackgroundColor = "#131D2C"
+dataframeHeaderTextColor = "#E6ECF3"
 
 [theme.light.sidebar]
-backgroundColor = "#FAFAFA"
-secondaryBackgroundColor = "#F4F4F5"
-codeBackgroundColor = "#E4E4E7"
-textColor = "#09090B"
-borderColor = "#E4E4E7"
-primaryColor = "#18181B"
-linkColor = "#18181B"
-dataframeHeaderBackgroundColor = "#F4F4F5"
-dataframeBorderColor = "#E4E4E7"
+backgroundColor = "#F6F8FA"
+secondaryBackgroundColor = "#EDF1F5"
+textColor = "#0F1B2D"
+borderColor = "#DFE4EA"
+primaryColor = "#17396A"
+linkColor = "#1B4F95"
 
 [theme.dark.sidebar]
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#18181B"
-codeBackgroundColor = "#27272A"
-textColor = "#FAFAFA"
-borderColor = "#27272A"
-primaryColor = "#71717A"
-linkColor = "#E4E4E7"
-dataframeHeaderBackgroundColor = "#18181B"
-dataframeBorderColor = "#27272A"
+backgroundColor = "#080F1A"
+secondaryBackgroundColor = "#131D2C"
+textColor = "#E6ECF3"
+borderColor = "#243146"
+primaryColor = "#4A77BA"
+linkColor = "#9DBCF0"

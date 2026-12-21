@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from . import engine, state, words
+from . import device, engine, state, words
 from .engine import TERMS
 
 STATE_BADGES = {
@@ -47,10 +47,10 @@ def goals_form(where, submit=None):
     """
     p = state.profile()
     keys = {name: f"w_goal_{name}_{where}" for name in ("major", "graduation", "load", "summers")}
-    state.seed(keys["major"], p["major"])
-    state.seed(keys["graduation"], p["graduation"])
-    state.seed(keys["load"], min(max(p["load"], 12), 20))
-    state.seed(keys["summers"], p["summers"])
+    state.bind(keys["major"], p["major"])
+    state.bind(keys["graduation"], p["graduation"])
+    state.bind(keys["load"], min(max(p["load"], 12), 20))
+    state.bind(keys["summers"], p["summers"])
 
     def save(**changes):
         ui_error = state.set_profile(**changes)
@@ -71,7 +71,7 @@ def goals_form(where, submit=None):
     if len(choices) > 1:
         track_key = f"w_goal_track_{where}_{major}"
         current = (p.get("tracks") or {}).get(major)
-        state.seed(track_key, current if current in choices else next(iter(choices)))
+        state.bind(track_key, current if current in choices else next(iter(choices)))
 
         def save_track():
             tracks = dict(state.profile().get("tracks") or {})
@@ -155,6 +155,33 @@ def try_sample(where, label="Try a sample student"):
         else:
             state.load_sample()
             st.rerun()
+
+
+def page_head(title, line=None, tools=None):
+    """Every page starts the same way: the answer first, with the plan menu at the right.
+
+    `tools` draws extra controls (like Change my goals) next to the menu.
+    """
+    with st.container(gap="small"):
+        with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+            st.title(title, anchor=False, width="stretch")
+            with st.container(horizontal=True, width="content", vertical_alignment="center", gap="small"):
+                if tools:
+                    tools()
+                plan_menu()
+                device.remember()
+        if line:
+            st.markdown(line)
+
+
+def plan_menu():
+    """Save, open, sample and start over, kept out of the way until needed."""
+    with st.popover("Your plan", icon=":material/folder_open:"):
+        st.caption(device.status())
+        save_controls("menu")
+        try_sample("menu")
+        if st.button("Start over", icon=":material/restart_alt:", key="start_over_menu", width="stretch"):
+            start_over()
 
 
 def need_setup():
