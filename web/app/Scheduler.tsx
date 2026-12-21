@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Evidence } from "./Progress";
 import {
   CalendarDays,
   CalendarOff,
@@ -526,6 +527,19 @@ export default function Scheduler({ catalog, draft, result, change, pending, loa
               </button>
             )}
           </div>
+          {!!result?.checks?.length && (
+            <details className="schedule-proof">
+              <summary>Prerequisite evidence</summary>
+              {result.checks.map((x) => (
+                <div key={x.course} className="count-row">
+                  <b>
+                    {x.course} · {x.status}
+                  </b>
+                  <Evidence row={x} />
+                </div>
+              ))}
+            </details>
+          )}
           <CoursePicker
             catalog={catalog}
             exclude={courses}

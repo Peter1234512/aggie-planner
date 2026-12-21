@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, ExternalLink, Info, Search } from "lucide-react";
 import { Modal } from "./Shared";
+import { Eligibility } from "./Progress";
 import { clock, dayText } from "./Week";
 import {
   type Catalog,
@@ -578,6 +579,9 @@ export function CatalogView({
             <small>
               Course references can include alternatives. Confirm counting rules with an advisor.
             </small>
+            {draft.confirmed && (
+              <Eligibility catalog={catalog} draft={draft} change={change} code={code} />
+            )}
             <Source href={course.source}>{catalog.year} catalog entry</Source>
             <div className="catalog-actions">
               <button

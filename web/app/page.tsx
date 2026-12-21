@@ -55,7 +55,7 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
 type Popup = "help" | "reset" | "profile" | null;
 export default function Home() {
   const [state, setState] = useState<Bootstrap | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ code: string; index?: number } | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -144,7 +144,11 @@ export default function Home() {
   function change(patch: Partial<Draft>, message = "") {
     if (!state) return;
     const draft = { ...state.draft, ...patch };
-    setState({ ...state, draft, result: draft.generated && !patch.schedule ? state.result : null });
+    setState({
+      ...state,
+      draft,
+      result: draft.generated && !patch.schedule && !patch.plan && !patch.settings ? state.result : null,
+    });
     persist({ draft }, message);
   }
   function reset(demo: boolean) {
@@ -184,7 +188,7 @@ export default function Home() {
     void serial.current.then(() => location.assign(key === "personal" ? "/" : "/?workspace=" + key));
   };
   const demo = () => switchDraft("demo");
-  const openEditor = (code = "") => setEditing(code);
+  const openEditor = (code = "", index?: number) => setEditing({ code, index });
   const props = { catalog, draft, evaluation, change };
   const needsHistory = !draft.confirmed && (draft.screen === "degree" || draft.screen === "schedule");
   const { term, courses } = draft.schedule;
@@ -387,7 +391,12 @@ export default function Home() {
           <Scheduler {...{ catalog, draft, result, change, pending }} loadDemo={demo} />
         )}
         {editing !== null && (
-          <RecordEditor {...props} initial={editing} close={() => setEditing(null)} />
+          <RecordEditor
+            {...props}
+            initial={editing.code}
+            index={editing.index}
+            close={() => setEditing(null)}
+          />
         )}
       </main>
       <footer className="wrap footer">

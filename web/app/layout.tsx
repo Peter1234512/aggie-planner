@@ -3,6 +3,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/source-serif-4";
 import "./globals.css";
 import "./upgrade.css";
+import "./graduation.css";
 
 export const metadata: Metadata = {
   title: "Aggie Course Planner",

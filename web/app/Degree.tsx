@@ -18,6 +18,7 @@ import {
   Route as RouteIcon,
   Snowflake,
   Sprout,
+  Sun,
   Trash2,
   TriangleAlert,
   X,
@@ -35,6 +36,7 @@ import {
   type Row,
   type Settings,
 } from "./model";
+import { Evidence, Progress, Milestones, useEligibility, repeatable } from "./Progress";
 import "./degree.css";
 
 type Props = PlannerProps & {
@@ -44,6 +46,10 @@ type Props = PlannerProps & {
 };
 const defaultSettings = (catalog: Catalog): Settings => ({
   current: "",
+  summers: false,
+  breaks: [],
+  searchLimit: 2000,
+  tracks: {},
   targets: [],
   year: catalog.year,
   start: "Winter 2027",
@@ -52,6 +58,12 @@ const defaultSettings = (catalog: Catalog): Settings => ({
   lockedCourses: [],
   lockedTerms: [],
 });
+function programLabel(catalog: Catalog, major: string, s: Settings | null) {
+  const track = catalog.tracks[major]?.[s?.tracks[major] || ""];
+  return track
+    ? majorName(catalog.majors[major]) + " · " + track
+    : catalog.modelLabels[major] || majorName(catalog.majors[major]);
+}
 function Goals({
   catalog,
   initial,
@@ -75,7 +87,7 @@ function Goals({
           .filter((m) => catalog.supported.includes(m.id) === verified && !exclude.includes(m.id))
           .map((m) => (
             <option key={m.id} value={m.id}>
-              {catalog.modelLabels[m.id] || majorName(m)}
+              {catalog.tracks[m.id] ? majorName(m) : catalog.modelLabels[m.id] || majorName(m)}
               {m.admissionStatus === "closed" ? " · Closed" : ""}
             </option>
           ))}
@@ -89,7 +101,12 @@ function Goals({
       className="card goals"
       onSubmit={(e) => {
         e.preventDefault();
-        save(s);
+        const tracks = Object.fromEntries(
+          [s.current, ...s.targets]
+            .filter((m) => catalog.tracks[m])
+            .map((m) => [m, s.tracks[m] || Object.keys(catalog.tracks[m])[0]]),
+        );
+        save({ ...s, tracks });
       }}
     >
       <div className="goal-title">
@@ -149,7 +166,7 @@ function Goals({
           </select>
         </label>
         <label>
-          Preferred units per quarter
+          Maximum units per quarter
           <input
             type="number"
             required
@@ -171,7 +188,63 @@ function Goals({
             {options}
           </select>
         </label>
+        {[s.current, ...s.targets]
+          .filter((m) => catalog.tracks[m])
+          .map((m) => (
+            <label key={m}>
+              {majorName(catalog.majors[m])} track
+              <select
+                value={s.tracks[m] || Object.keys(catalog.tracks[m])[0]}
+                onChange={(e) => patch({ tracks: { ...s.tracks, [m]: e.target.value } })}
+              >
+                {Object.entries(catalog.tracks[m]).map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        <label>
+          Search limit
+          <select value={s.searchLimit} onChange={(e) => patch({ searchLimit: Number(e.target.value) })}>
+            {[1, 3, 5, 2000, 10000].map((n) => (
+              <option key={n} value={n}>
+                {n.toLocaleString("en-US")} {n === 1 ? "state" : "states"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="tick">
+          <input
+            type="checkbox"
+            checked={s.summers}
+            onChange={(e) => patch({ summers: e.target.checked })}
+          />{" "}
+          Include summer quarters
+        </label>
       </div>
+      <details className="breaks">
+        <summary>Planned breaks · {s.breaks.length}</summary>
+        <p className="muted">
+          Exclude quarters when you’ll be away. Summer offerings need separate verification.
+        </p>
+        <div>
+          {catalog.terms
+            .slice(catalog.terms.indexOf(s.start))
+            .filter((t) => s.summers || !t.startsWith("Summer") || s.breaks.includes(t))
+            .map((t) => (
+              <label className="tick" key={t}>
+                <input
+                  type="checkbox"
+                  checked={s.breaks.includes(t)}
+                  onChange={() => patch({ breaks: toggle(s.breaks, t) })}
+                />
+                {t}
+              </label>
+            ))}
+        </div>
+      </details>
       {invalid && <p className="notice">Choose a graduation quarter on or after your first quarter.</p>}
       {!!unsupported.length && (
         <p className="notice">
@@ -217,6 +290,11 @@ function List({ name, rows, earned }: { name: string; rows: Row[]; earned: Set<s
               {statusText[r.status] || "Review"}
             </span>
           </summary>
+          {r.area === "ge" && r.target > 1 && (
+            <p>
+              {r.completed} earned + {r.planned} projected · {r.target} units required
+            </p>
+          )}
           <p>{r.detail}</p>
           {r.counted?.some((c) => earned.has(c)) && (
             <p>
@@ -225,7 +303,8 @@ function List({ name, rows, earned }: { name: string; rows: Row[]; earned: Set<s
           )}
           {r.counted?.some((c) => !earned.has(c)) && (
             <p>
-              <b>In progress or planned</b> · {r.counted.filter((c) => !earned.has(c)).join(", ")}
+              <b>Other credit or projected work</b> ·{" "}
+              {r.counted.filter((c) => !earned.has(c)).join(", ")}
             </p>
           )}
           {!!r.remaining?.length && (
@@ -233,7 +312,7 @@ function List({ name, rows, earned }: { name: string; rows: Row[]; earned: Set<s
               <b>Outstanding or alternative courses</b> · {r.remaining.join(", ")}
             </p>
           )}
-          {r.source && <Source href={r.source}>Check rule</Source>}
+          {r.source && <Source href={r.source}>Check rule · {r.effective || "2026–27"}</Source>}
         </details>
       ))}
     </section>
@@ -270,13 +349,19 @@ function Audit({
         {c.supported ? "Completed major matches" : "Possible carryover for review"} ·{" "}
         {c.carry.join(", ") || "None yet"}
       </p>
+      {c.supported && (
+        <p className="muted">
+          Dates reflect a suggested route. Checklists below use your saved record and quarter plan.
+        </p>
+      )}
+      <Milestones value={c} />
       <Warnings items={c.messages} />
       <List earned={earned} name="Petition to enter" rows={c.petition} />
-      {["major", "college", "university"].map((area) => (
+      {["major", "ge", "college", "university"].map((area) => (
         <List
           earned={earned}
           key={area}
-          name={"Graduation · " + area}
+          name={"Graduation · " + (area === "ge" ? "General education" : area)}
           rows={c.degree.filter((r) => r.area === area)}
         />
       ))}
@@ -305,10 +390,12 @@ function RouteCard({
         <h2>{r.label}</h2>
         <p className="muted">{r.summary}</p>
       </div>
+      <Milestones value={r} />
       <dl>
         {[
-          ["Petition coursework", r.petitionTerm || "Needs review"],
-          ["Modeled core", r.finishTerm || "Needs review"],
+          ["Earned + in progress", r.tally ? r.tally.earned + " + " + r.tally.inProgress : "—"],
+          ["Planned units", r.tally?.planned ?? "—"],
+          ["Units still needed", r.tally?.remaining ?? "—"],
           ["Active quarters", terms.length],
           ["Units per quarter", terms.length ? (low === high ? low : low + "–" + high) : "—"],
           ["Shared courses", r.shared],
@@ -342,6 +429,12 @@ function RouteCard({
                 <br />
                 {catalog.courses[c].title}
                 <p>{r.reasons[c]}</p>
+                {r.checks
+                  ?.filter((x) => x.course === c && x.term === term)
+                  .map((x) => (
+                    <Evidence key={c} row={x} />
+                  ))}
+                {!!r.swaps?.[c]?.length && <p>Swap candidates · {r.swaps[c].join(", ")}</p>}
                 <span className={catalog.published[term]?.[c] ? "has-section" : "flag"}>
                   {catalog.published[term]?.[c] ? "Published sections" : "Offering unknown"}
                 </span>
@@ -377,7 +470,7 @@ function PlanBoard({
   const { terms, courses } = catalog;
   const first = terms.findIndex((t) => plan.quarters[t]?.length);
   const [year, setYear] = useState(
-    Math.floor(Math.max(0, first === -1 ? terms.indexOf(s?.start || "") : first) / 3),
+    Math.floor(Math.max(0, first === -1 ? terms.indexOf(s?.start || "") : first) / 4),
   );
   const [add, setAdd] = useState("");
   const [edit, setEdit] = useState<Edit | null>(null);
@@ -386,13 +479,42 @@ function PlanBoard({
   const pin = (key: "lockedCourses" | "lockedTerms", item: string) => {
     if (s) change({ settings: { ...s, [key]: toggle(s[key], item) } });
   };
-  const excluded = [...plan.history.map((h) => h.course), ...Object.values(plan.quarters).flat()];
+  const excluded = [
+    ...plan.history.filter((h) => !repeatable(h)).map((h) => h.course),
+    ...Object.values(plan.quarters).flat(),
+  ];
+  const alternatives = edit
+    ? (selected?.swaps?.[edit.code] || [])
+        .filter((c) => !excluded.includes(c) && courses[c])
+        .slice(0, 12)
+    : [];
+  const swaps = useEligibility(draft, alternatives, edit?.from || s?.start || terms[0], edit?.code);
+  function swap(c: string) {
+    if (!edit || !selected) return;
+    const { from, code } = edit;
+    const quarters = { ...plan.quarters, [from]: plan.quarters[from].map((q) => (q === code ? c : q)) };
+    change(
+      {
+        plan: { ...plan, quarters },
+        selected: {
+          ...selected,
+          reasons: {
+            ...selected.reasons,
+            [c]: "Alternative for " + code + ". Review the updated checklist.",
+          },
+          swaps: { ...selected.swaps, [c]: [code, ...alternatives.filter((x) => x !== c)] },
+        },
+      },
+      c + " replaces " + code + ".",
+    );
+    setEdit(null);
+  }
   function place(c: string, to?: string, from?: string) {
     const quarters = { ...plan.quarters };
     if (from) quarters[from] = quarters[from].filter((code) => code !== c);
     if (to) {
       quarters[to] = [...(quarters[to] || []), c];
-      setYear(Math.floor(terms.indexOf(to) / 3));
+      setYear(Math.floor(terms.indexOf(to) / 4));
     }
     change({ plan: { ...plan, quarters } }, c + (to ? " planned for " + to + "." : " removed."));
     setAdd("");
@@ -407,14 +529,10 @@ function PlanBoard({
         <div>
           <h2>
             {selected
-              ? selected.label +
-                " · " +
-                (catalog.modelLabels[selected.major] || majorName(catalog.majors[selected.major]))
+              ? selected.label + " · " + programLabel(catalog, selected.major, s)
               : "Quarter plan"}
           </h2>
-          <p>
-            {units.completed} completed units · {units.in_progress} in progress · {units.planned} planned
-          </p>
+          <p>Changes here update eligibility and degree progress. Recheck route dates after editing.</p>
         </div>
         {s && (
           <button className="secondary" disabled={pending} onClick={regenerate}>
@@ -423,14 +541,15 @@ function PlanBoard({
           </button>
         )}
       </div>
+      <Progress evaluation={evaluation} major={selected?.major || s?.current} />
       <div className="dp-toolbar">
         <h2>Planned courses</h2>
         <div className="dp-years" role="group" aria-label="Academic year">
           {terms
-            .filter((_, i) => i % 3 === 0)
+            .filter((_, i) => i % 4 === 0)
             .map((t, i) => (
               <button key={t} aria-pressed={i === year} onClick={() => setYear(i)}>
-                {t.slice(-4)}–{terms[i * 3 + 2].slice(-2)}
+                {t.slice(-4)}–{terms[i * 4 + 2].slice(-2)}
               </button>
             ))}
         </div>
@@ -449,117 +568,127 @@ function PlanBoard({
           </p>
         ))}
       <div className="dp-board">
-        {terms.slice(year * 3, year * 3 + 3).map((t, i) => {
-          const Season = [Leaf, Snowflake, Sprout][i];
-          const ids = plan.quarters[t] || [];
-          const registrationUnits = ids.reduce((sum, c) => sum + courses[c].units, 0);
-          const unknown = ids.filter((c) => !catalog.available[t]?.includes(c));
-          return (
-            <section key={t} className="card dp-quarter">
-              <h3>
-                <Season size={18} className={"dp-season-" + i} />
-                {t}
-                <span>{registrationUnits} units</span>
-              </h3>
-              {s && (
-                <button
-                  className="link lock-term"
-                  aria-pressed={termLocked(t)}
-                  aria-label={(termLocked(t) ? "Unlock " : "Lock ") + t}
-                  onClick={() => pin("lockedTerms", t)}
-                >
-                  {termLocked(t) ? <LockKeyhole size={15} /> : <LockOpen size={15} />}
-                  {termLocked(t) ? "Quarter locked" : "Lock quarter"}
-                </button>
-              )}
-              <div className="dp-courses">
-                {ids.map((c) => {
-                  const status =
-                    checks.find((row) => row.course === c && row.term === t)?.status || "review";
-                  const { Icon, label } = states[status];
-                  return (
-                    <div key={c} className="planned-row">
-                      <button
-                        className="dp-course"
-                        aria-label={"Edit " + c + " in " + t}
-                        onClick={() => setEdit({ code: c, from: t, to: t })}
-                      >
-                        <span className="dp-line">
-                          <b>{c}</b>
-                          <span>{unitsText(courses[c])}</span>
-                          {!s && <Ellipsis size={17} />}
-                        </span>
-                        <span className="dp-title">{courses[c].title}</span>
-                        <span className={"dp-state dp-" + status}>
-                          <Icon size={14} />
-                          {label}
-                        </span>
-                      </button>
-                      {s && (
+        {terms
+          .slice(year * 4, year * 4 + 4)
+          .filter((t) => s?.summers || !t.startsWith("Summer") || plan.quarters[t]?.length)
+          .map((t, i) => {
+            const Season = [Leaf, Snowflake, Sprout, Sun][i];
+            const ids = plan.quarters[t] || [];
+            const registrationUnits = ids.reduce((sum, c) => sum + courses[c].units, 0);
+            const unknown = ids.filter((c) => !catalog.available[t]?.includes(c));
+            return (
+              <section key={t} className="card dp-quarter">
+                <h3>
+                  <Season size={18} className={"dp-season-" + i} />
+                  {t}
+                  <span>{registrationUnits} units</span>
+                </h3>
+                {s && (
+                  <button
+                    className="link lock-term"
+                    aria-pressed={termLocked(t)}
+                    aria-label={(termLocked(t) ? "Unlock " : "Lock ") + t}
+                    onClick={() => pin("lockedTerms", t)}
+                  >
+                    {termLocked(t) ? <LockKeyhole size={15} /> : <LockOpen size={15} />}
+                    {termLocked(t) ? "Quarter locked" : "Lock quarter"}
+                  </button>
+                )}
+                <div className="dp-courses">
+                  {ids.map((c) => {
+                    const status =
+                      checks.find((row) => row.course === c && row.term === t)?.status || "review";
+                    const { Icon, label } = states[status];
+                    return (
+                      <div key={c} className="planned-row">
                         <button
-                          className="icon pin"
-                          disabled={termLocked(t)}
-                          aria-pressed={locked(c)}
-                          aria-label={(locked(c) ? "Unlock " : "Lock ") + c}
-                          onClick={() => pin("lockedCourses", c)}
+                          className="dp-course"
+                          aria-label={"Edit " + c + " in " + t}
+                          onClick={() => setEdit({ code: c, from: t, to: t })}
                         >
-                          {locked(c) || termLocked(t) ? (
-                            <LockKeyhole size={16} />
-                          ) : (
-                            <LockOpen size={16} />
-                          )}
+                          <span className="dp-line">
+                            <b>{c}</b>
+                            <span>{unitsText(courses[c])}</span>
+                            {!s && <Ellipsis size={17} />}
+                          </span>
+                          <span className="dp-title">{courses[c].title}</span>
+                          <span className={"dp-state dp-" + status}>
+                            <Icon size={14} />
+                            {label}
+                          </span>
                         </button>
-                      )}
-                    </div>
-                  );
-                })}
-                {!ids.length && <p className="dp-empty">No courses planned yet</p>}
-                <button
-                  className="dp-add"
-                  disabled={termLocked(t) || ids.length >= 64}
-                  aria-label={"Add course to " + t}
-                  onClick={() => setAdd(t)}
-                >
-                  <Plus size={16} />
-                  Add course
-                </button>
-              </div>
-              <div className="dp-send">
-                {s && registrationUnits > s.load && (
-                  <p className="flag">
-                    Above your preferred {s.load}-unit load. Move a course or adjust your goals.
-                  </p>
-                )}
-                {registrationUnits !== (units.by_term[t] ?? 0) && (
-                  <p>{units.by_term[t] ?? 0} projected degree units after credit adjustments.</p>
-                )}
-                {evaluation.issues
-                  .filter((issue) => issue.term === t && issue.message.includes("degree credit"))
-                  .map((issue) => (
-                    <p key={issue.course}>
-                      {issue.course} · {issue.message}
+                        {s && (
+                          <button
+                            className="icon pin"
+                            disabled={termLocked(t)}
+                            aria-pressed={locked(c)}
+                            aria-label={(locked(c) ? "Unlock " : "Lock ") + c}
+                            onClick={() => pin("lockedCourses", c)}
+                          >
+                            {locked(c) || termLocked(t) ? (
+                              <LockKeyhole size={16} />
+                            ) : (
+                              <LockOpen size={16} />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {s?.breaks.includes(t) ? (
+                    <p className="dp-empty">Planned break{ids.length ? " · Move these courses" : ""}</p>
+                  ) : (
+                    !ids.length && <p className="dp-empty">No courses planned yet</p>
+                  )}
+                  <button
+                    className="dp-add"
+                    disabled={termLocked(t) || s?.breaks.includes(t) || ids.length >= 64}
+                    aria-label={"Add course to " + t}
+                    onClick={() => setAdd(t)}
+                  >
+                    <Plus size={16} />
+                    Add course
+                  </button>
+                </div>
+                <div className="dp-send">
+                  {s && registrationUnits > s.load && (
+                    <p className="flag">
+                      Above your preferred {s.load}-unit load. Move a course or adjust your goals.
                     </p>
-                  ))}
-                {!!unknown.length && (
-                  <p>
-                    Offerings unknown for {unknown.join(", ")}.{" "}
-                    <Source href={catalog.sources.classSearch}>Check Class Search</Source>
-                  </p>
-                )}
-                {ids.length > 8 && <p>Choose up to eight courses for a weekly schedule.</p>}
-                <button
-                  className="secondary"
-                  aria-label={"Schedule " + t}
-                  disabled={!ids.length || ids.length > 8}
-                  onClick={() => send(t)}
-                >
-                  <CalendarDays size={16} />
-                  Schedule quarter
-                </button>
-              </div>
-            </section>
-          );
-        })}
+                  )}
+                  {registrationUnits !== (evaluation.ledger.plannedByTerm[t] ?? 0) && (
+                    <p>
+                      {evaluation.ledger.plannedByTerm[t] ?? 0} projected degree units after credit
+                      adjustments.
+                    </p>
+                  )}
+                  {evaluation.issues
+                    .filter((issue) => issue.term === t && issue.message.includes("degree credit"))
+                    .map((issue) => (
+                      <p key={issue.course}>
+                        {issue.course} · {issue.message}
+                      </p>
+                    ))}
+                  {!!unknown.length && (
+                    <p>
+                      Offerings unknown for {unknown.join(", ")}.{" "}
+                      <Source href={catalog.sources.classSearch}>Check Class Search</Source>
+                    </p>
+                  )}
+                  {ids.length > 8 && <p>Choose up to eight courses for a weekly schedule.</p>}
+                  <button
+                    className="secondary"
+                    aria-label={"Schedule " + t}
+                    disabled={!ids.length || ids.length > 8}
+                    onClick={() => send(t)}
+                  >
+                    <CalendarDays size={16} />
+                    Schedule quarter
+                  </button>
+                </div>
+              </section>
+            );
+          })}
       </div>
       <p className="disclaimer">
         A plan is a projection. Open a quarter to check linked sections. Moving a course leaves any
@@ -568,7 +697,10 @@ function PlanBoard({
       {add && (
         <Modal title={"Add to " + add} onClose={() => setAdd("")}>
           <div className="dp-dialog">
-            <p>Courses in your history or plan are excluded.</p>
+            <p>
+              Select a new course or a repeatable attempt. Check the updated eligibility flag after
+              adding it.
+            </p>
             <CoursePicker catalog={catalog} exclude={excluded} onChoose={(c) => place(c, add)} />
           </div>
         </Modal>
@@ -584,7 +716,7 @@ function PlanBoard({
                   <b className={"dp-" + match.status}>
                     {states[match.status].label} · {edit.from}
                   </b>
-                  <p>{match.message}</p>
+                  <Evidence row={match} />
                 </>
               )}
               <p>{courses[edit.code].prerequisiteText}</p>
@@ -594,11 +726,50 @@ function PlanBoard({
               <p>Unlock this course or quarter to make changes.</p>
             ) : (
               <>
+                {!!alternatives.length && (
+                  <details className="swaps">
+                    <summary>Check swaps for {edit.from}</summary>
+                    <p>Recheck GE allocation, downstream prerequisites and units after a swap.</p>
+                    {swaps === undefined ? (
+                      <p>Checking eligibility…</p>
+                    ) : swaps === null ? (
+                      <p>Cannot verify these swaps yet.</p>
+                    ) : (
+                      swaps.map((x) => {
+                        const load =
+                          (units.by_term[edit.from] || 0) -
+                          courses[edit.code].units +
+                          courses[x.course].units;
+                        const over = !!s && load > s.load;
+                        return (
+                          <div key={x.course} className="count-row">
+                            <b>
+                              {x.course} · {courses[x.course].title}
+                            </b>
+                            <Evidence row={x} />
+                            <p>
+                              {over
+                                ? "Exceeds unit limit"
+                                : x.offered
+                                  ? "Section records available"
+                                  : "Offering unverified"}
+                            </p>
+                            {["met", "conditional"].includes(x.status) && !over && (
+                              <button className="secondary" onClick={() => swap(x.course)}>
+                                Swap for {x.course}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </details>
+                )}
                 <label className="dp-destination">
                   Move to
                   <select value={edit.to} onChange={(e) => setEdit({ ...edit, to: e.target.value })}>
                     {terms.map((t) => (
-                      <option key={t} disabled={termLocked(t)}>
+                      <option key={t} disabled={termLocked(t) || s?.breaks.includes(t)}>
                         {t}
                       </option>
                     ))}
@@ -657,7 +828,10 @@ export default function Degree(props: Props) {
   function apply(r: Route) {
     const { id, major, label, reasons } = r;
     change(
-      { selected: { id, major, label, reasons }, plan: { ...draft.plan, quarters: r.quarters } },
+      {
+        selected: { id, major, label, reasons, swaps: r.swaps || {} },
+        plan: { ...draft.plan, quarters: r.quarters },
+      },
       "Route applied. Your course history is unchanged.",
     );
     setFocus(major);
@@ -678,11 +852,12 @@ export default function Degree(props: Props) {
         <div className="goal-summary card flex-between">
           <div>
             <h2>
-              {catalog.modelLabels[s.current] || majorName(catalog.majors[s.current])}{" "}
-              <span className="tag blue">Current major</span>
+              {programLabel(catalog, s.current, s)} <span className="tag blue">Current major</span>
             </h2>
             <p>
-              {s.year} catalog · {s.start} to {s.graduation} · {s.load} units per quarter
+              {s.year} catalog · {s.start} to {s.graduation} · {s.load} units maximum
+              {s.summers ? " · Summers included" : ""}
+              {s.breaks.length ? " · Breaks " + s.breaks.join(", ") : ""}
             </p>
           </div>
           <button className="secondary" onClick={() => setEditing(true)}>
@@ -720,8 +895,27 @@ export default function Degree(props: Props) {
               review.
             </p>
             <p>
-              Targets assume first-year admission. Transfer rules, placement and degree exceptions need
-              separate review.
+              Your record uses {draft.plan.pathway === "transfer" ? "transfer" : "first-year"} entry.
+              Confirm admission, certification, standing and permission in My Courses. Later years
+              project {catalog.year} rules.
+            </p>
+            <details className="coverage-list">
+              <summary>Supported programs and tracks</summary>
+              {catalog.supported.map((m) => (
+                <p key={m}>
+                  <Source href={catalog.majors[m].source}>{majorName(catalog.majors[m])}</Source>
+                  {catalog.tracks[m] && " · " + Object.values(catalog.tracks[m]).join(", ")}
+                </p>
+              ))}
+              <p>
+                See Compare majors for petition evidence and open rules. AP charts cover{" "}
+                {Math.min(...catalog.examYears)}–{Math.max(...catalog.examYears)}. Other awards require
+                posted units and approved equivalencies.
+              </p>
+            </details>
+            <p>
+              GE projections use dated breadth and literacy designations. Confirm enrollment
+              restrictions, future offerings and catalog rights with advising.
             </p>
             <button className="link" onClick={() => change({ screen: "catalog" })}>
               Explore the catalog <ArrowRight size={16} />
@@ -782,7 +976,7 @@ export default function Degree(props: Props) {
           {choices.length ? (
             <>
               <p className="route-intro">
-                Dates cover selected coursework only. Check grades, electives and approvals in{" "}
+                Open each milestone to see its conditions. Check grades, electives and approvals in{" "}
                 <button
                   className="link"
                   aria-label="Review petition and graduation requirements"
@@ -808,6 +1002,7 @@ export default function Degree(props: Props) {
             <div className="card empty gate">
               <RouteIcon />
               <h2>No route to preview</h2>
+              {active && <Milestones value={active} />}
               <p>
                 {active?.supported
                   ? "Check the notices above, adjust your goals or release locked courses."

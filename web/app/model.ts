@@ -39,6 +39,9 @@ export type Rule = {
   target?: number;
 };
 export type Catalog = {
+  examOptions: string[];
+  examYears: number[];
+  tracks: Record<string, Record<string, string>>;
   program: string;
   year: string;
   version: string;
@@ -72,18 +75,56 @@ export type Catalog = {
   };
 };
 export type HistoryEntry = {
+  id?: string | null;
+  gradePostedTerm?: string | null;
   course: string;
   status: "completed" | "in_progress";
   grade: string | null;
   term?: string | null;
   units?: number | null;
 };
+export type Exam = { name: string; score: number; posted: boolean; year: number };
+export type External = {
+  kind: "transfer" | "dual" | "ib" | "other";
+  label: string;
+  units: number;
+  posted: boolean;
+  course: string | null;
+  approved: boolean;
+  term: string | null;
+  grade: string | null;
+};
+export type Approval = {
+  kind: "placement" | "equivalency" | "restriction";
+  course: string;
+  term: string | null;
+  note: string;
+};
 export type Plan = {
+  exams: Exam[];
+  external: External[];
+  approvals: Approval[];
+  pathway: "first_year" | "transfer";
+  certification: "none" | "igetc" | "cal_getc" | "partial";
+  certificationPosted: boolean;
+  certificationLote: boolean;
+  admissionTerm: string | null;
+  elwrTerm: string | null;
+  ahiSatisfied: boolean;
+  standing: "unknown" | "good" | "notice";
+  advising: boolean;
   history: HistoryEntry[];
   quarters: Record<string, string[]>;
   exceptions?: string[];
 };
 export type Issue = {
+  ge?: string[];
+  source?: string;
+  sources?: string[];
+  effective?: string;
+  ruleVersion?: string;
+  projected?: boolean;
+  offered?: boolean;
   term: string;
   course: string;
   status: "met" | "review" | "conditional" | "missing";
@@ -102,7 +143,32 @@ export type Requirement = {
   counted: string[];
   remaining: string[];
 };
+export type Tally = {
+  earned: number;
+  ucd: number;
+  transfer: number;
+  exam: number;
+  inProgress: number;
+  planned: number;
+  remaining: number;
+};
+export type Credit = {
+  label: string;
+  category: string;
+  units: number;
+  status: string;
+  source: string;
+  effective: string;
+  detail: string;
+};
 export type Evaluation = {
+  ledger: Tally & {
+    plannedByTerm: Record<string, number>;
+    enrolled: number;
+    entries: Credit[];
+    messages: string[];
+  };
+  breadth: { rows: Row[]; messages: string[] };
   requirements: Requirement[];
   coverage: Record<Area, Record<Status, number>>;
   issues: Issue[];
@@ -130,6 +196,7 @@ export type Option = {
   metrics: { days: number; gaps: number; earliest: number };
 };
 export type Results = {
+  checks?: Issue[];
   schedules: Option[];
   status: "complete" | "partial" | "missing_data" | "infeasible" | "prerequisites";
   conditional?: boolean;
@@ -177,6 +244,10 @@ export type Major = {
   groups: { label: string; courses: string[] }[];
 };
 export type Settings = {
+  summers: boolean;
+  breaks: string[];
+  tracks: Record<string, string>;
+  searchLimit: number;
   current: string;
   targets: string[];
   year: string;
@@ -186,18 +257,42 @@ export type Settings = {
   lockedCourses: string[];
   lockedTerms: string[];
 };
-export type Selection = { id: string; major: string; label: string; reasons: Record<string, string> };
-export type Route = Selection & {
-  summary: string;
-  quarters: Record<string, string[]>;
-  units: Record<string, number>;
-  petitionTerm: string | null;
-  finishTerm: string | null;
-  messages: string[];
-  shared: number;
+export type Selection = {
+  swaps?: Record<string, string[]>;
+  id: string;
+  major: string;
+  label: string;
+  reasons: Record<string, string>;
 };
-export type Row = Omit<Requirement, "area" | "kind"> & { area: string; source: string };
-export type Comparison = {
+export type Milestone = { term: string | null; status: string; detail: string; source: string };
+export type Projection = {
+  milestones?: Record<"prep" | "apply" | "decision" | "degree", Milestone>;
+  search?: {
+    status: "optimal" | "best_found" | "insufficient_information" | "infeasible";
+    visited: number;
+    limit: number;
+    detail: string;
+  };
+  meetsTarget?: boolean | null;
+};
+export type Route = Selection &
+  Projection & {
+    tally?: Tally;
+    checks?: Issue[];
+    summary: string;
+    quarters: Record<string, string[]>;
+    units: Record<string, number>;
+    petitionTerm: string | null;
+    finishTerm: string | null;
+    messages: string[];
+    shared: number;
+  };
+export type Row = Omit<Requirement, "area" | "kind"> & {
+  area: string;
+  source: string;
+  effective?: string;
+};
+export type Comparison = Projection & {
   id: string;
   label: string;
   current: boolean;

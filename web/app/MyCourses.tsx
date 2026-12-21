@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { CoursePicker, Modal } from "./Shared";
+import AcademicRecord, { grades, terms } from "./AcademicRecord";
+import { Eligibility, Progress, repeatable } from "./Progress";
 import {
   type Catalog,
   type Draft,
@@ -25,24 +27,29 @@ import {
   unitsText,
 } from "./model";
 
-const grades = "A+ A A- B+ B B- C+ C C- D+ D D- F P NP I W".split(" ");
-const years = Array.from({ length: 16 }, (_, i) => 2026 - i).concat([2027, 2028, 2029, 2030, 2031]);
-const terms = years.flatMap((y) => ["Fall", "Summer", "Spring", "Winter"].map((s) => s + " " + y));
+function date(term?: string | null) {
+  if (!term) return 0;
+  const [season, year] = term.split(" ");
+  return +year * 4 + ["Winter", "Spring", "Summer", "Fall"].indexOf(season);
+}
 export function RecordEditor({
   catalog,
   draft,
   change,
   close,
   initial,
+  index,
 }: {
   catalog: Catalog;
   draft: Draft;
   change: Update;
   close: () => void;
   initial?: string;
+  index?: number;
 }) {
   const { plan } = draft;
-  const record = plan.history.find((h) => h.course === initial);
+  const position = index ?? plan.history.findIndex((h) => h.course === initial);
+  const record = plan.history[position];
   const make = (course: string): HistoryEntry => ({
     course,
     status: "completed",
@@ -56,7 +63,7 @@ export function RecordEditor({
   const [error, setError] = useState("");
   const [status, setStatus] = useState<HistoryEntry["status"]>("completed");
   const [term, setTerm] = useState<string>("");
-  const existing = plan.history.map((h) => h.course);
+
   const planned = Object.values(plan.quarters).flat();
   const locked = Object.entries(plan.quarters).flatMap(([t, ids]) =>
     draft.settings?.lockedTerms.includes(t)
@@ -69,7 +76,15 @@ export function RecordEditor({
   };
   function save() {
     for (const h of entries) {
-      if (locked.includes(h.course))
+      if (
+        plan.history.some(
+          (r, j) => j !== position && r.course === h.course && (r.term || null) === (h.term || null),
+        )
+      )
+        return setError("Choose a different term for each attempt at " + h.course + ".");
+      if (h.gradePostedTerm && (!h.term || date(h.gradePostedTerm) < date(h.term)))
+        return setError("The grade cannot post before the course term.");
+      if (locked.includes(h.course) && !repeatable(h))
         return setError("Unlock " + h.course + " in Degree Routes before moving it to your record.");
       const info = catalog.courses[h.course];
       if (
@@ -80,10 +95,18 @@ export function RecordEditor({
       )
         return setError("Enter valid units for " + h.course + " (" + unitsText(info) + ").");
     }
-    const codes = entries.map((e) => e.course);
+    const saved = entries.map((e) => ({ ...e, id: e.id || crypto.randomUUID() }));
     const history = record
-      ? plan.history.map((h) => (h.course === record.course ? entries[0] : h))
-      : [...entries, ...plan.history];
+      ? plan.history.map((h, j) => (j === position ? saved[0] : h))
+      : [...saved, ...plan.history];
+    const codes = saved
+      .map((e) => e.course)
+      .filter((c) => {
+        const latest = history
+          .filter((h) => h.course === c)
+          .sort((a, b) => date(b.term) - date(a.term))[0];
+        return !repeatable(latest);
+      });
     const quarters = Object.fromEntries(
       Object.entries(plan.quarters).map(([t, list]) => [t, list.filter((c) => !codes.includes(c))]),
     );
@@ -101,7 +124,8 @@ export function RecordEditor({
         {!record && (
           <>
             <p className="muted">
-              Search by code or title. Select as many courses as you need, then save them together.
+              Search by code or title and save several courses together. To record a repeat, select the
+              same course again with a different term.
             </p>
             <div className="entry-defaults">
               <label>
@@ -127,7 +151,7 @@ export function RecordEditor({
             <CoursePicker
               multiple
               catalog={catalog}
-              exclude={[...existing, ...entries.map((h) => h.course)]}
+              exclude={entries.map((h) => h.course)}
               onChoose={(course) => {
                 setEntries((rows) => [{ ...make(course), status, term: term || null }, ...rows]);
                 setError("");
@@ -165,6 +189,7 @@ export function RecordEditor({
                           edit(h.course, {
                             status: e.target.value as HistoryEntry["status"],
                             grade: null,
+                            gradePostedTerm: null,
                           })
                         }
                       >
@@ -177,7 +202,9 @@ export function RecordEditor({
                       <select
                         aria-label={h.course + " term"}
                         value={h.term ?? ""}
-                        onChange={(e) => edit(h.course, { term: e.target.value || null })}
+                        onChange={(e) =>
+                          edit(h.course, { term: e.target.value || null, gradePostedTerm: null })
+                        }
                       >
                         <option value="">Unspecified</option>
                         {terms.map((t) => (
@@ -217,7 +244,24 @@ export function RecordEditor({
                       />
                     </label>
                   </div>
-                  {planned.includes(h.course) && (
+                  {h.status === "completed" && h.term && (
+                    <label>
+                      Grade posted
+                      <select
+                        aria-label={h.course + " grade posted"}
+                        value={h.gradePostedTerm || ""}
+                        onChange={(e) => edit(h.course, { gradePostedTerm: e.target.value || null })}
+                      >
+                        <option value="">End of {h.term}</option>
+                        {terms
+                          .filter((t) => date(t) > date(h.term))
+                          .map((t) => (
+                            <option key={t}>{t}</option>
+                          ))}
+                      </select>
+                    </label>
+                  )}
+                  {planned.includes(h.course) && !repeatable(h) && (
                     <p className="flag">Saving moves this course from the plan into your history.</p>
                   )}
                   {(info.variableUnits || h.units !== info.units) && (
@@ -259,7 +303,7 @@ function Exceptions({ plan, update }: { plan: Plan; update: (plan: Plan) => void
   const items = plan.exceptions || [];
   return (
     <details className="dp-exceptions exceptions">
-      <summary>Transfer credit and exceptions ({items.length})</summary>
+      <summary>Advising notes ({items.length})</summary>
       <p className="muted">
         Keep notes on substitutions and overlapping credit for your advisor. Notes do not count as units.
       </p>
@@ -308,10 +352,10 @@ export default function MyCourses({
   change,
   demo,
   openEditor,
-}: { demo: () => void; openEditor: (code?: string) => void } & PlannerProps) {
+}: { demo: () => void; openEditor: (code?: string, index?: number) => void } & PlannerProps) {
   const { plan, confirmed } = draft;
   const { history } = plan;
-  const [remove, setRemove] = useState("");
+  const [remove, setRemove] = useState(-1);
   const steps = [
     [BookOpen, "Record your courses", "Include completed classes and anything you’re taking now."],
     [
@@ -331,13 +375,16 @@ export default function MyCourses({
   return (
     <div className="my-layout">
       <div>
+        {confirmed && (
+          <Progress evaluation={evaluation} major={draft.selected?.major || draft.settings?.current} />
+        )}
         {!history.length ? (
           <section className="card welcome">
             <div className="book-art" aria-hidden="true" />
-            <h2>{confirmed ? "You’re starting with a clean slate" : "Start your course history"}</h2>
+            <h2>{confirmed ? "Plan your first courses" : "Start your course history"}</h2>
             <p>
               {confirmed
-                ? "You’ve confirmed that you have no previous courses. Choose your major and goals to start planning."
+                ? "Choose your major and goals or add more coursework to your record."
                 : "Add the courses you’ve taken or are taking now. You can enter several at once and add grades later."}
             </p>
             {confirmed ? (
@@ -372,37 +419,57 @@ export default function MyCourses({
             </div>
             <div className="history-summary">
               <span>
-                <b>{evaluation.units.completed}</b> completed units
+                <b>{evaluation.ledger.ucd}</b> UC Davis units
               </span>
               <span>
                 <b>{evaluation.units.in_progress}</b> units in progress
               </span>
             </div>
             <div className="history-table">
-              {history.map((h) => (
-                <div key={h.course} className="history-line">
-                  <button className="history-course" onClick={() => openEditor(h.course)}>
+              {history.map((h, i) => (
+                <div key={h.id || h.course + i} className="history-line">
+                  <button className="history-course" onClick={() => openEditor(h.course, i)}>
                     <strong>{h.course}</strong>
                     <small>{catalog.courses[h.course].title}</small>
                   </button>
-                  <span className={"tag " + (h.status === "completed" ? "good" : "blue")}>
-                    {h.status === "completed" ? "Completed" : "In progress"}
+                  <span
+                    className={
+                      "tag " +
+                      (h.status === "in_progress"
+                        ? "blue"
+                        : ["I", "W", "NP", "F"].includes(h.grade || "")
+                          ? ""
+                          : "good")
+                    }
+                  >
+                    {h.status === "in_progress"
+                      ? "In progress"
+                      : h.grade === "I"
+                        ? "Incomplete"
+                        : h.grade === "W"
+                          ? "Withdrawn"
+                          : h.grade === "NP" || h.grade === "F"
+                            ? "No credit"
+                            : "Completed"}
                   </span>
-                  <span>{h.term || "No term"}</span>
+                  <span>
+                    {h.term || "No term"}
+                    {h.gradePostedTerm && <small> · Grade posted {h.gradePostedTerm}</small>}
+                  </span>
                   <span>{h.units ?? catalog.courses[h.course].units} units</span>
                   <span>{h.grade || "—"}</span>
                   <div className="mini-actions">
                     <button
                       className="icon"
                       aria-label={"Edit " + h.course}
-                      onClick={() => openEditor(h.course)}
+                      onClick={() => openEditor(h.course, i)}
                     >
                       <PencilLine size={16} />
                     </button>
                     <button
                       className="icon"
                       aria-label={"Remove " + h.course}
-                      onClick={() => setRemove(h.course)}
+                      onClick={() => setRemove(i)}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -428,32 +495,36 @@ export default function MyCourses({
             <Exceptions plan={plan} update={(plan) => change({ plan })} />
           </div>
         )}
+        {confirmed && <Eligibility catalog={catalog} draft={draft} change={change} />}
         <p className="privacy">
           <LockKeyhole size={15} />
           Your record is stored on this computer. No campus login required.
         </p>
       </div>
       <aside className="next-side">
+        {confirmed && <AcademicRecord catalog={catalog} draft={draft} change={change} />}
         <section className="card next-card">
           <h2>{confirmed ? "Next steps" : "How it works"}</h2>
-          {steps.map(([Icon, title, body], i) => (
-            <div className="step" key={title}>
-              <span className={"step-icon step-" + i}>
-                {confirmed && i === 0 ? <CheckCircle2 /> : <Icon />}
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
+          {!confirmed &&
+            steps.map(([Icon, title, body], i) => (
+              <div className="step" key={title}>
+                <span className={"step-icon step-" + i}>
+                  {confirmed && i === 0 ? <CheckCircle2 /> : <Icon />}
+                </span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </div>
               </div>
-            </div>
-          ))}
-          {confirmed && history.length > 0 && (
+            ))}
+          {confirmed && (
             <button className="primary" onClick={startRoutes}>
               <Route size={18} />
               Explore degree routes
             </button>
           )}
         </section>
+        {!confirmed && <AcademicRecord catalog={catalog} draft={draft} change={change} />}
         {!draft.demo && (
           <section className="try-card">
             <Sparkles size={21} />
@@ -467,23 +538,26 @@ export default function MyCourses({
           </section>
         )}
       </aside>
-      {remove && (
-        <Modal title={"Remove " + remove + "?"} onClose={() => setRemove("")}>
+      {remove >= 0 && history[remove] && (
+        <Modal
+          title={"Remove " + history[remove].course + " · " + (history[remove].term || "undated") + "?"}
+          onClose={() => setRemove(-1)}
+        >
           <p className="muted">
             This removes the entry from course history. Prerequisite checks and unit totals will update.{" "}
             {history.length === 1 &&
               "Removing your last course confirms an empty history. Your plan will stay in place."}
           </p>
           <div className="actions">
-            <button className="secondary" onClick={() => setRemove("")}>
+            <button className="secondary" onClick={() => setRemove(-1)}>
               Cancel
             </button>
             <button
               className="primary"
               onClick={() => {
-                const history = plan.history.filter((h) => h.course !== remove);
+                const history = plan.history.filter((_, i) => i !== remove);
                 change({ plan: { ...plan, history }, option: 0, confirmed: true });
-                setRemove("");
+                setRemove(-1);
               }}
             >
               Remove course
