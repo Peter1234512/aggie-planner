@@ -396,7 +396,8 @@ def _gpa(label, records, threshold, catalog, source, minimum=False):
     if low:
         text += " Below C- in " + ", ".join(low) + "."
         status = "remaining"
-    return _row(label, label, text, source, status)
+    return _row(label, label, text, source, status, minimum=threshold,
+                value=round(total / units, 3) if units else None, gradeFloor=bool(minimum), low=low)
 
 
 def _letters_targets(major, codes):

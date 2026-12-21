@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import ge_picker, gpa as gpa_tools, routes, workspaces
+from . import ge_picker, gpa as gpa_tools, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -218,6 +218,61 @@ class Selected(Model):
     reasons: dict[str, str] = Field(default_factory=dict, max_length=300)
 
 
+class CustomMeeting(Model):
+    kind: Literal["Lecture", "Discussion", "Lab", "Seminar", "Other"] = "Lecture"
+    days: list[int] = Field(min_length=1, max_length=5)
+    start: int = Field(ge=0, le=1439)
+    end: int = Field(ge=1, le=1440)
+    location: str = Field(default="", max_length=60)
+
+    @model_validator(mode="after")
+    def valid(self) -> Self:
+        if any(d not in range(5) for d in self.days) or len(set(self.days)) != len(self.days):
+            raise ValueError("Pick weekdays from Monday to Friday, each once.")
+        if self.end <= self.start:
+            raise ValueError("A class must end after it starts.")
+        return self
+
+
+class CustomSection(Model):
+    id: str = Field(min_length=1, max_length=24)
+    instructor: str | None = Field(default=None, max_length=80)
+    meetings: list[CustomMeeting] = Field(min_length=1, max_length=8)
+
+
+Custom = dict[str, dict[str, list[CustomSection]]]
+
+
+def check_custom(custom):
+    for term, courses in custom.items():
+        if term not in TERMS:
+            raise ValueError("Choose a quarter in the planning horizon.")
+        known(list(courses))
+        if len(courses) > 16 or any(len(v) > 12 for v in courses.values()):
+            raise ValueError("Enter at most 12 sections for at most 16 classes per quarter.")
+        for sections in courses.values():
+            ids = [x.id for x in sections]
+            if len(set(ids)) != len(ids):
+                raise ValueError("Give each section a different name.")
+
+
+class YearPrefs(Model):
+    picks: dict[str, int] = Field(default_factory=dict, max_length=len(TERMS))
+    pins: dict[str, dict[str, str]] = Field(default_factory=dict, max_length=len(TERMS))
+
+    @model_validator(mode="after")
+    def valid(self) -> Self:
+        if set(self.picks) - set(TERMS) or set(self.pins) - set(TERMS):
+            raise ValueError("Choose a quarter in the planning horizon.")
+        if any(not 0 <= v < N_OPTIONS for v in self.picks.values()):
+            raise ValueError("Choose one of the schedule options.")
+        for pins in self.pins.values():
+            known(list(pins))
+            if any(not 0 < len(n) <= 150 for n in pins.values()):
+                raise ValueError("Choose an instructor for a selected course.")
+        return self
+
+
 class Draft(Model):
     demo: bool
     screen: Literal["courses", "degree", "schedule", "catalog", "professors"]
@@ -229,9 +284,12 @@ class Draft(Model):
     confirmed: bool = False
     settings: Settings | None = None
     selected: Selected | None = None
+    custom: Custom = Field(default_factory=dict, max_length=len(TERMS))
+    year: YearPrefs = Field(default_factory=YearPrefs)
 
     @model_validator(mode="after")
     def valid_draft(self):
+        check_custom(self.custom)
         if (self.settings or self.selected or self.generated) and not self.confirmed:
             raise ValueError("Save your course history or confirm that you have no courses yet.")
         if self.selected and self.selected.major not in CATALOG["majors"]:
@@ -447,6 +505,69 @@ def ge_options(request: GeRequest):
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     return {**result, "areas": list(ge_picker.needs(evaluation).values())}
+
+
+class SwitchRequest(Model):
+    plan: Plan
+    current: str | None = None
+    target: str
+    tracks: dict[str, str] = Field(default_factory=dict, max_length=5)
+    start: str = "Winter 2027"
+    graduation: str = "Spring 2030"
+    load: int = Field(default=16, ge=4, le=24)
+    summers: bool = False
+
+
+@app.post("/api/switch")
+def switch_major(request: SwitchRequest):
+    """Prep classes, GPA minimums and timing for switching to one major."""
+    if request.target not in CATALOG["majors"] or (request.current and request.current not in CATALOG["majors"]):
+        raise HTTPException(422, "Choose a catalog major.")
+    if request.start not in TERMS or request.graduation not in TERMS:
+        raise HTTPException(422, "Choose a quarter in the planning horizon.")
+    if TERMS.index(request.graduation) < TERMS.index(request.start):
+        raise HTTPException(422, "Graduation cannot be earlier than the first planned quarter.")
+    tracks = {m: t for m, t in request.tracks.items() if m in routes.tracks() and t in routes.tracks()[m]}
+    settings = dict(summers=request.summers, breaks=[], searchLimit=2000, tracks=tracks,
+                    current=request.current or request.target, targets=[], year=CATALOG["year"],
+                    start=request.start, graduation=request.graduation, load=request.load,
+                    lockedCourses=[], lockedTerms=[])
+    return switching.summary(CATALOG, request.plan.model_dump(), request.current, request.target, settings)
+
+
+class YearRequest(Model):
+    quarters: dict[str, list[str]] = Field(max_length=len(TERMS))
+    custom: Custom = Field(default_factory=dict, max_length=len(TERMS))
+    blocked: list[Block] = Field(default_factory=list, max_length=MAX_BLOCKS)
+    preferences: Weights = Field(default_factory=lambda: Weights(later=3, gaps=3, days=3))
+    pins: dict[str, dict[str, str]] = Field(default_factory=dict, max_length=len(TERMS))
+    year: str = "Fall 2026"
+    summer: bool = False
+    demo: bool = False
+
+    @model_validator(mode="after")
+    def valid(self) -> Self:
+        check_custom(self.custom)
+        if set(self.quarters) - set(TERMS):
+            raise ValueError("Choose a quarter from the catalog.")
+        known([c for codes in self.quarters.values() for c in codes])
+        return self
+
+
+@app.post("/api/year")
+def year_schedule(request: YearRequest):
+    """Weekly schedules for every quarter of one academic year."""
+    try:
+        terms = year_tools.academic_year(request.year, request.summer)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    if any(t not in TERMS for t in terms):
+        raise HTTPException(422, "That academic year is outside the planning horizon.")
+    custom = {t: {c: [x.model_dump() for x in v] for c, v in courses.items()}
+              for t, courses in request.custom.items()}
+    return year_tools.build(request.quarters, OFFERINGS if request.demo else REAL_OFFERINGS, custom,
+                            [b.model_dump() for b in request.blocked], request.preferences.model_dump(),
+                            request.pins, request.year, request.summer)
 
 
 @lru_cache(maxsize=2)
