@@ -1,7 +1,6 @@
 import streamlit as st
 
-from backend import deadlines
-from planner_app import ap, engine, pictures, progress, state, ui, words
+from planner_app import ap, engine, pictures, progress, state, ui, weekly, words
 
 ui.flash()
 profile = state.profile()
@@ -96,19 +95,8 @@ with left:
             continue
         icon = ":material/check_circle:" if finished else ":material/radio_button_unchecked:"
         st.page_link(target, label=label + (" (done)" if finished else ""), icon=icon, help=detail)
-    coming = deadlines.upcoming(due["items"], per_day=due["per_day"], within=3)
-    if coming:
-        st.space("small")
-        st.markdown("**Coming up in the next 3 days**")
-        lines = []
-        for row in coming[:4]:
-            item = row["item"]
-            what = f"{item.get('course', '')} {item['title']}".strip()
-            day = words.first_upper(words.date_text(row["date"]))
-            lines.append(f"{day}: **{what}** is due" if row["step"] is None else
-                         f"{day}{' :red[(late)]' if row['late'] else ''}: {row['what']} · **{what}**")
-        st.markdown("  \n".join(lines))
-        st.page_link("app_pages/due.py", label="See all due dates", icon=":material/event_upcoming:")
+    st.space("small")
+    weekly.card()
 
 with right:
     upcoming = plan["quarters"].get(start, [])

@@ -129,7 +129,7 @@ class DuePageTest(unittest.TestCase):
         next(b for b in at.button if b.label == "Try a sample student").click().run()
         at.switch_page("app_pages/due.py").run()
         self.assertFalse(at.exception)
-        self.assertEqual(len([i for i in at.session_state.due["items"] if not i["done"]]), 4)
+        self.assertEqual(len([i for i in at.session_state.due["items"] if not i["done"]]), 5)  # 4 ahead, 1 late
         self.assertTrue(at.markdown[0].value.startswith("**Next:**"))
         self.assertIn("Add steps to my calendar", [d.proto.label for d in at.get("download_button")])
         learned = " ".join(m.value for m in at.markdown)
