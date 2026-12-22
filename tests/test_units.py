@@ -1,0 +1,106 @@
+"""The unit counter: done, planned and still needed for the major, GE and everything."""
+import os
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from streamlit.testing.v1 import AppTest
+
+from backend import units
+
+APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
+
+
+def row(key, area, target, done, planned, status="planned", counted=(), label=None):
+    return dict(id=key, area=area, target=target, completed=done, planned=planned, status=status,
+                counted=list(counted), label=label or key, source="https://catalog.ucdavis.edu/")
+
+
+def evaluation(majors, ge, earned=20, progress=4, planned=100):
+    return dict(requirements=majors + ge, breadth=dict(rows=ge),
+                ledger=dict(earned=earned, inProgress=progress, planned=planned))
+
+
+GE = [row("ge-topical", "ge", 52, 13, 20, counted=["MAT 021A", "SOC 001"]),
+      row("ge-ah", "ge", 12, 0, 8, "remaining", label="Arts & humanities"), row("ge-se", "ge", 12, 8, 4),
+      row("ge-ss", "ge", 12, 5, 8), row("ge-ql", "ge", 3, 3, 0, counted=["STA 013"]),
+      row("ge-vl", "ge", 3, 0, 0, "remaining", label="Visual literacy")]
+CALCULUS = row("required-0", "major", 3, 1, 2, label="Calculus")
+
+
+class CountersTest(unittest.TestCase):
+    def test_three_counters_with_done_planned_and_needed(self):
+        found = units.counters(evaluation([CALCULUS, row("major-units", "major", 92, 8, 64)], GE))
+        self.assertEqual([(c["id"], c["done"], c["planned"], c["need"], c["target"]) for c in found],
+                         [("major", 8, 64, 20, 92), ("ge", 13, 20, 19, 52), ("all", 20, 104, 56, 180)])
+
+    def test_extra_units_never_make_the_need_negative(self):
+        found = units.counters(evaluation([row("major-units", "major", 92, 90, 10)],
+                                          [row("ge-topical", "ge", 52, 40, 20)], earned=170, planned=30))
+        self.assertEqual([c["need"] for c in found], [0, 0, 0])
+
+    def test_ge_names_what_is_open(self):
+        ge = units.ge(evaluation([], GE))
+        self.assertEqual(ge["open"], ["Arts & humanities", "Visual literacy"])
+        self.assertIn("Big areas covered: 2 of 3. Skills covered: 1 of 2.", ge["notes"])
+
+    def test_a_posted_transfer_certificate_covers_ge(self):
+        ge = units.ge(evaluation([], [row("ge-cert", "ge", 1, 1, 0, "completed", label="Posted IGETC")]))
+        self.assertEqual((ge["target"], ge["need"]), (0, 0))
+        self.assertTrue(ge["notes"][0].startswith("Posted IGETC covers lower-division GE."))
+
+    def test_enough_units_is_not_the_same_as_the_right_classes(self):
+        missing = dict(CALCULUS, planned=1, status="remaining")
+        enough = units.major(evaluation([missing, row("major-units", "major", 92, 50, 42)], GE))
+        self.assertEqual(enough["notes"], ["Enough units, but these still need classes: Calculus."])
+        short = units.major(evaluation([CALCULUS, row("major-units", "major", 92, 50, 38, "review")], GE))
+        self.assertIn("Ask an advisor", short["notes"][0])
+        both = units.major(evaluation([missing, row("major-units", "major", 92, 50, 38, "remaining")], GE))
+        self.assertEqual(both["notes"], [])
+
+    def test_unknown_major_total_has_no_counter(self):
+        self.assertEqual([c["id"] for c in units.counters(evaluation([CALCULUS], GE))], ["ge", "all"])
+
+    def test_shared_classes_are_only_those_in_both_counters(self):
+        data = evaluation([row("major-units", "major", 92, 8, 0, counted=["MAT 021A", "STA 013"])], GE)
+        self.assertEqual(units.shared(data), ["MAT 021A"])  # STA 013 covers a skill, not the 52 units.
+
+
+class PlanPageTest(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_sample_student_card(self):
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        next(b for b in at.button if b.label == "Try a sample student").click().run()
+        at.switch_page("app_pages/plan.py").run()
+        self.assertFalse(at.exception)
+        self.assertIn("Your units", [h.value for h in at.header])
+        html = next(h.proto.body for h in at.get("html") if 'class="units"' in h.proto.body)
+        for words in ("<b>8</b> of 92 units done", "<b>13</b> of 52 units done", "<b>13</b> of 180 units done",
+                      "<b>84</b> planned", "<b>167</b> planned", "Big areas covered: 3 of 3. Skills covered: 8 of 8.",
+                      "statistics/data-science-bs/"):
+            self.assertIn(words, html)
+        self.assertTrue(any("count for both your major and GE" in c.value and "only once in All together" in c.value
+                            for c in at.caption))
+
+    def test_major_without_a_unit_total_says_so(self):
+        def script():
+            from planner_app import engine, state, units
+
+            state.init()
+            state.load_sample()
+            profile = dict(state.profile(), major="economics-ab", tracks={})
+            units.card(engine.evaluate(state.plan(), profile), profile["major"])
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        self.assertTrue(any("We don't have the unit total for Economics A.B. yet" in m.value
+                            and "catalog.ucdavis.edu" in m.value for m in at.markdown))
+        self.assertFalse(any("both your major and GE" in c.value for c in at.caption))
+
+
+if __name__ == "__main__":
+    unittest.main()

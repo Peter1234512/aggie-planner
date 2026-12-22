@@ -127,3 +127,91 @@
   color: #586a81;
   color: light-dark(#586a81, #97a3b4);
 }
+
+/* The unit counter on Graduation plan (planner_app/units.py). Major and GE use the board's colors
+   (pictures.ROLES). Solid is done, striped is planned and empty is still needed. */
+.stApp .units {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px 36px;
+}
+.stApp .unit {
+  --hue: #123664;
+  --empty: #e4eaf2;
+}
+.stApp .unit-major {
+  --hue: #257de0;
+}
+.stApp .unit-ge {
+  --hue: #f47230;
+}
+@supports (color: light-dark(#fff, #000)) {
+  .stApp .unit {
+    --hue: light-dark(#123664, #9dbcf0);
+    --empty: light-dark(#e4eaf2, #26344a);
+  }
+  .stApp .unit-major {
+    --hue: light-dark(#257de0, #338ced);
+  }
+  .stApp .unit-ge {
+    --hue: light-dark(#f47230, #e76624);
+  }
+}
+.stApp .unit p {
+  margin: 0;
+}
+.stApp .unit .unit-name {
+  font-weight: 650;
+}
+.stApp .unit .unit-big b {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.stApp .unit-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 6px 0 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--empty);
+}
+.stApp .unit i.done {
+  background: var(--hue);
+}
+.stApp .unit i.planned {
+  background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 5px);
+}
+.stApp .unit i.need {
+  background: var(--empty);
+}
+.stApp .unit .unit-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.stApp .unit-key li {
+  margin: 0;
+  padding: 0;
+}
+.stApp .unit-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.stApp .unit .unit-note {
+  font-size: 14px;
+  color: #586a81;
+  color: light-dark(#586a81, #a9b6c7);
+}
+.stApp .unit-note a {
+  color: #215b9c;
+  color: light-dark(#215b9c, #9dbcf0);
+}
