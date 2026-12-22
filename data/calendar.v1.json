@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "year": "2026–27",
+  "source": "https://registrar.ucdavis.edu/calendar/master",
+  "status": "needs review",
+  "note": "Read from the registrar's 2026–27 master calendar through web search on 2026-12-22. This copy could not open the registrar's page directly, so check the dates there.",
+  "timezone": "America/Los_Angeles",
+  "terms": {
+    "Fall 2026": {
+      "instruction_begins": "2026-09-23",
+      "instruction_ends": "2026-12-04",
+      "holidays": [
+        {"date": "2026-11-11", "name": "Veterans Day"},
+        {"date": "2026-11-26", "name": "Thanksgiving"},
+        {"date": "2026-11-27", "name": "Thanksgiving"}
+      ]
+    },
+    "Winter 2027": {
+      "instruction_begins": "2027-01-04",
+      "instruction_ends": "2027-03-12",
+      "holidays": [
+        {"date": "2027-01-18", "name": "Martin Luther King, Jr. Day"},
+        {"date": "2027-02-15", "name": "Presidents' Day"}
+      ]
+    },
+    "Spring 2027": {
+      "instruction_begins": "2027-03-29",
+      "instruction_ends": "2027-06-03",
+      "holidays": [
+        {"date": "2027-05-31", "name": "Memorial Day"}
+      ]
+    }
+  }
+}

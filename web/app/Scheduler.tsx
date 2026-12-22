@@ -5,6 +5,7 @@ import { Evidence } from "./Progress";
 import {
   CalendarDays,
   CalendarOff,
+  CalendarPlus,
   ChevronDown,
   ChevronRight,
   CircleCheck,
@@ -42,6 +43,44 @@ import type {
   Results,
 } from "./model";
 import Week, { clock, weekdays, dayText, duration } from "./Week";
+
+/** Ask the server for this option as an .ics file and save it. Returns a sentence for the page. */
+export async function saveCalendar(term: string, option: Option, number: number): Promise<string> {
+  const sections = option.bundles.map((b) => ({
+    course: b.course,
+    id: b.id,
+    crn: b.crn ?? null,
+    instructor: b.instructor ?? null,
+    meetings: b.meetings.map((m) => ({
+      kind: m.kind ?? "",
+      days: m.days,
+      start: m.start,
+      end: m.end,
+      location: m.location ?? "",
+    })),
+  }));
+  const response = await fetch("/api/calendar", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ term, sections, option: number }),
+  }).catch(() => null);
+  if (!response?.ok) {
+    const detail = response ? (await response.json().catch(() => null))?.detail : null;
+    return typeof detail === "string" ? detail : "We couldn't make the calendar file. Try again.";
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1];
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name ?? "uc-davis-classes.ics";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return (
+    "Saved. Open the file to add your classes to Google, Apple or Outlook. Each class repeats weekly " +
+    "through the quarter and skips campus holidays. Quarter dates are from the registrar's calendar " +
+    "and need review."
+  );
+}
 
 type Props = {
   catalog: Catalog;
@@ -420,6 +459,7 @@ function Score({
 export default function Scheduler({ catalog, draft, result, change, pending, loadDemo }: Props) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [expanded, setExpanded] = useState(false);
+  const [calendarNote, setCalendarNote] = useState("");
   const { schedule, view, option: rank, generated } = draft;
   const { courses, term, blocked, preferences, instructors, preferGrading } = schedule;
   const option = result?.schedules[rank];
@@ -717,7 +757,27 @@ export default function Scheduler({ catalog, draft, result, change, pending, loa
                     <span>List</span>
                   </button>
                 </div>
+                {!sample && (
+                  <button
+                    className="secondary calendar-export"
+                    onClick={async () => {
+                      setCalendarNote("Making your calendar file…");
+                      setCalendarNote(await saveCalendar(term, option, rank + 1));
+                    }}
+                  >
+                    <CalendarPlus size={17} />
+                    Add to calendar
+                  </button>
+                )}
               </div>
+              {calendarNote && (
+                <p className="calendar-note" role="status">
+                  {calendarNote}{" "}
+                  <a href="https://registrar.ucdavis.edu/calendar/master" target="_blank" rel="noreferrer">
+                    Registrar's calendar
+                  </a>
+                </p>
+              )}
               <div className="metrics" aria-live="polite">
                 <span className="success">
                   <CircleCheck />
