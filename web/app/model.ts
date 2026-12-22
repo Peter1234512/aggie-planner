@@ -39,6 +39,9 @@ export type Rule = {
   target?: number;
 };
 export type Catalog = {
+  /** GE areas per course for the first quarter of the catalog year. */
+  ge: Record<string, string[]>;
+  geNames: Record<string, string>;
   examOptions: string[];
   examYears: number[];
   tracks: Record<string, Record<string, string>>;
@@ -338,4 +341,7 @@ export const normalizeSearch = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "")
     .replace(/([a-z])0+(?=[1-9])/g, "$1");
-export const unitsText = (course: Course) => (course.unitsText || course.units) + " units";
+export const unitsText = (course: Course) => {
+  const text = String(course.unitsText || course.units);
+  return text + (text === "1" ? " unit" : " units");
+};

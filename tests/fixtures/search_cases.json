@@ -1,0 +1,272 @@
+{
+ "about": "Shared search cases. backend/find.py and web/app/search.ts must both return exactly these top results, in this order, for the full catalog (data/ucdavis.index.v2.json.gz).",
+ "cases": [
+  {
+   "query": "winemaking",
+   "why": "A title word finds VEN 003 first.",
+   "top": [
+    "VEN 003",
+    "VEN 103",
+    "VEN 190X",
+    "VEN 224"
+   ],
+   "tiers": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "count": 4
+  },
+  {
+   "query": "wine",
+   "why": "A word that starts a title word.",
+   "top": [
+    "CLA 035",
+    "CLA 036V",
+    "ITA 040Y",
+    "VEN 003",
+    "ARE 137",
+    "VEN 124"
+   ],
+   "tiers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "count": 28
+  },
+  {
+   "query": "making",
+   "why": "A word inside a title word (Winemaking) still matches, after words that start one.",
+   "top": [
+    "CGS 107",
+    "ECN 106",
+    "ECN 106Y",
+    "ECN 107",
+    "FRE 107",
+    "FRE 107B"
+   ],
+   "tiers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "count": 43
+  },
+  {
+   "query": "intro wine",
+   "why": "Every word has to match.",
+   "top": [
+    "VEN 003"
+   ],
+   "tiers": [
+    2
+   ],
+   "count": 1
+  },
+  {
+   "query": "VEN 3",
+   "why": "Code without leading zeros.",
+   "top": [
+    "VEN 003",
+    "VEN 396"
+   ],
+   "tiers": [
+    0,
+    1
+   ],
+   "count": 2
+  },
+  {
+   "query": "ven 003",
+   "why": "Code in lowercase with zeros.",
+   "top": [
+    "VEN 003",
+    "VEN 396"
+   ],
+   "tiers": [
+    0,
+    1
+   ],
+   "count": 2
+  },
+  {
+   "query": "ven3",
+   "why": "Code with no space.",
+   "top": [
+    "VEN 003",
+    "VEN 396"
+   ],
+   "tiers": [
+    0,
+    1
+   ],
+   "count": 2
+  },
+  {
+   "query": "VEN003",
+   "why": "Code with zeros and no space.",
+   "top": [
+    "VEN 003",
+    "VEN 396"
+   ],
+   "tiers": [
+    0,
+    1
+   ],
+   "count": 2
+  },
+  {
+   "query": "v",
+   "why": "One letter: VEN classes near the top.",
+   "top": [
+    "VEN 002",
+    "VEN 003",
+    "VEN 090X",
+    "VEN 099",
+    "VMB 092",
+    "VME 057V"
+   ],
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "count": 337
+  },
+  {
+   "query": "ven",
+   "why": "A subject lists that subject, lower division first.",
+   "top": [
+    "VEN 002",
+    "VEN 003",
+    "VEN 090X",
+    "VEN 099",
+    "VEN 101A",
+    "VEN 101B"
+   ],
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "count": 66
+  },
+  {
+   "query": "cal",
+   "why": "cal finds calculus.",
+   "top": [
+    "COM 010G",
+    "MAT 017A",
+    "MAT 017B",
+    "MAT 017C",
+    "MAT 019A",
+    "MAT 019B"
+   ],
+   "tiers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "count": 1139
+  },
+  {
+   "query": "Calderon",
+   "why": "Accents never block a match (Calder\u00f3n).",
+   "top": [
+    "COM 010G"
+   ],
+   "tiers": [
+    2
+   ],
+   "count": 1
+  },
+  {
+   "query": "sta 35a",
+   "why": "Exact code.",
+   "top": [
+    "STA 035A"
+   ],
+   "tiers": [
+    0
+   ],
+   "count": 1
+  },
+  {
+   "query": "MAT 21",
+   "why": "Code prefix: every MAT 21 class.",
+   "top": [
+    "MAT 021A",
+    "MAT 021B",
+    "MAT 021C",
+    "MAT 021D",
+    "MAT 021M",
+    "MAT 021AH"
+   ],
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "count": 24
+  },
+  {
+   "query": "ECS 36C",
+   "why": "Exact code with a letter.",
+   "top": [
+    "ECS 036C"
+   ],
+   "tiers": [
+    0
+   ],
+   "count": 1
+  },
+  {
+   "query": "data science",
+   "why": "Two title words.",
+   "top": [
+    "BIS 015L",
+    "BIS 015LV",
+    "DSC 092",
+    "STA 015A",
+    "STA 015B",
+    "STA 015C"
+   ],
+   "tiers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "count": 27
+  },
+  {
+   "query": "zzzz",
+   "why": "No match.",
+   "top": [],
+   "tiers": [],
+   "count": 0
+  }
+ ]
+}

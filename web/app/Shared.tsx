@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useId, useRef, useState, type ReactNode } from "react";
 import { Plus, Search, X } from "lucide-react";
-import { type Catalog, normalizeSearch } from "./model";
+import { type Catalog, unitsText } from "./model";
+import { CourseIndex } from "./search";
+
+/** "GE: Science & Engineering, Social Sciences" for a course, or "". */
+export const geText = (catalog: Catalog, code: string) => {
+  const areas = catalog.ge?.[code] ?? [];
+  return areas.length ? "GE: " + areas.map((a) => catalog.geNames[a] ?? a).join(", ") : "";
+};
 
 export function Modal({
   title,
@@ -69,42 +76,13 @@ export function CoursePicker({
   const inline = !term;
   const shown = inline || open;
   const available = (code: string) => term && catalog.available[term]?.includes(code);
-  const index = useMemo(
-    () =>
-      Object.entries(catalog.courses).map(([code, c]) => ({
-        code,
-        key: normalizeSearch(code),
-        raw: code.toLowerCase().replace(/\s/g, ""),
-        title: normalizeSearch(c.title),
-        undergrad: c.undergraduate,
-      })),
-    [catalog],
-  );
-  const query = normalizeSearch(text);
-  const skip = new Set(exclude);
-  const matches = shown
-    ? index
-        .filter(
-          ({ code, key, title, raw }) =>
-            !skip.has(code) &&
-            (key.includes(query) ||
-              raw.includes(query) ||
-              title.includes(query) ||
-              (key + title).includes(query)),
-        )
-        .map(({ code, key, undergrad, title }) => ({
-          code,
-          score:
-            Number(key === query) * 15 +
-            Number(title === query) * 12 +
-            Number(key.startsWith(query)) * 6 +
-            Number(Boolean(available(code))) * 3 +
-            Number(Boolean(undergrad)),
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 40)
-        .map((item) => item.code)
-    : [];
+  const index = useMemo(() => new CourseIndex(catalog.courses), [catalog]);
+  const query = text.trim();
+  const matches = useMemo(() => {
+    if (!shown || !query) return [];
+    const skip = new Set(exclude);
+    return index.search(query, (code) => !skip.has(code), 40);
+  }, [index, query, exclude, shown]);
   function choose(code: string) {
     setOpen(false);
     setText("");
@@ -168,8 +146,13 @@ export function CoursePicker({
       </div>
       {shown && (
         <div className="choices" id={id} role="listbox" aria-label="Courses">
-          {matches.length === 0 && (
-            <p className="muted">No matching courses. Try a different code or title.</p>
+          {!query && (
+            <p className="muted">Type a code like VEN 3 or a word from the title, like wine.</p>
+          )}
+          {!!query && matches.length === 0 && (
+            <p className="muted">
+              No matches for “{query}”. Try a code like VEN 3 or one word from the title, like wine.
+            </p>
           )}
           {matches.map((code, index) => (
             <button
@@ -183,10 +166,11 @@ export function CoursePicker({
               onClick={() => choose(code)}
             >
               <span>
-                <b>{code}</b> · {catalog.courses[code].unitsText || catalog.courses[code].units} units
+                <b>{code}</b> · {unitsText(catalog.courses[code])}
                 {term && !available(code) && <em> · No sections</em>}
                 {term && catalog.tba[term]?.includes(code) && <em> · TBA</em>}
                 <small>{catalog.courses[code].title}</small>
+                {geText(catalog, code) && <small className="ge-areas">{geText(catalog, code)}</small>}
               </span>
               <Plus size={17} />
             </button>

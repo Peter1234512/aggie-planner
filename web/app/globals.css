@@ -89,6 +89,7 @@ svg {flex-shrink:0;vertical-align:middle;stroke-width:1.85}
   overflow:auto;overscroll-behavior:contain;padding:5px;border:1px solid #ced8e4;border-radius:11px;box-shadow:0 8px 32px #192d4424}
 .choices button {display:flex;align-items:center;width:100%;justify-content:space-between;gap:8px;padding:10px;text-align:left;font-size:.875rem;border-radius:7px}
 .choices small {display:block;font-size:.8125rem;color:var(--muted);margin-top:2px}
+.ge-areas {display:block;font-size:.8125rem;color:var(--muted);margin-top:2px;font-style:normal}
 .choices em,.flag {color:#8b5012;font-style:normal}
 .choices button[aria-selected=true],.choices button:hover {background:#edf4fc}
 .choices p {padding:8px}

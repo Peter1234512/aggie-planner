@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
+from backend import breadth, find, ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
 from backend.sections import PROFESSORS, REAL_OFFERINGS
@@ -213,34 +213,18 @@ def check_week(week):
     return None
 
 
-@st.cache_data(max_entries=512, show_spinner=False)
+COURSE_INDEX = find.Index(CATALOG["courses"])
+
+
 def search_courses(query, limit=40):
-    """Courses whose code or title contains every word, best matches first."""
-    query = query.upper().strip()
-    # "sta 35a" and "STA35A" both mean STA 035A.
-    shaped = re.fullmatch(r"([A-Z]{2,4})\s*(\d{1,3})([A-Z]{0,2})", query)
-    if shaped:
-        query = f"{shaped[1]} {int(shaped[2]):03d}{shaped[3]}"
-    words = [w for w in re.split(r"\s+", query) if w]
-    if not words:
-        return []
-    compact = query.replace(" ", "")
-    found = []
-    for code, course in CATALOG["courses"].items():
-        if course.get("undergraduate") is False:
-            continue
-        hay = (code + " " + course.get("title", "")).upper()
-        squeezed = code.replace(" ", "")
-        if not (all(w in hay for w in words) or squeezed.startswith(compact)):
-            continue
-        title = course.get("title", "").upper()
-        number = int(re.sub(r"\D", "", code.split()[-1])[:3] or 0)
-        rank = (squeezed != compact, not squeezed.startswith(compact),
-                not (title.startswith(words[0]) or code.startswith(words[0])),
-                number >= 100, code)
-        found.append((rank, code))
-    found.sort()
-    return [code for _, code in found[:limit]]
+    """Undergraduate courses for a search, best first (rules in backend/find.py)."""
+    return COURSE_INDEX.search(query, keep=lambda c: CATALOG["courses"][c].get("undergraduate") is not False,
+                               limit=limit)
+
+
+def ge_areas(code, term=None):
+    """GE areas a course counts for, in the given quarter or the catalog year."""
+    return [a for a in breadth.designations(code, term or TERMS[0]) if a in ge_picker.AREAS]
 
 
 def course(code):

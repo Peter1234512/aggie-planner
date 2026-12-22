@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, ExternalLink, Info, Search } from "lucide-react";
-import { Modal } from "./Shared";
+import { Modal, geText } from "./Shared";
+import { CourseIndex } from "./search";
 import { Eligibility } from "./Progress";
 import { clock, dayText } from "./Week";
 import {
@@ -343,23 +344,20 @@ export function CatalogView({
   const [major, setMajor] = useState<Major | null>(null);
   const [term, setTerm] = useState("");
   const search = normal(text);
-  const list = useMemo(
-    () =>
-      Object.keys(catalog.courses)
-        .filter((id) => {
-          const c = catalog.courses[id];
-          return (
-            (normal(id + c.title).includes(search) ||
-              id.toLowerCase().replace(/\s/g, "").includes(search)) &&
-            (!filter ||
-              (filter === "undergrad" && c.undergraduate) ||
-              (filter === "offered" && offeringsFor(catalog, id).length > 0) ||
-              !!catalog.published[filter]?.[id])
-          );
-        })
-        .sort((a, b) => Number(normal(b) === search) - Number(normal(a) === search)),
-    [catalog, search, filter],
-  );
+  const index = useMemo(() => new CourseIndex(catalog.courses), [catalog]);
+  const list = useMemo(() => {
+    const keep = (id: string) => {
+      const c = catalog.courses[id];
+      return (
+        !filter ||
+        (filter === "undergrad" && c.undergraduate) ||
+        (filter === "offered" && offeringsFor(catalog, id).length > 0) ||
+        (filter.startsWith("ge:") && !!catalog.ge?.[id]?.includes(filter.slice(3))) ||
+        !!catalog.published[filter]?.[id]
+      );
+    };
+    return text.trim() ? index.search(text, keep) : Object.keys(catalog.courses).filter(keep);
+  }, [catalog, index, text, filter]);
   const programs = majors(catalog).filter(
     (m) =>
       normal(majorName(m) + m.college).includes(search) &&
@@ -457,6 +455,13 @@ export function CatalogView({
                 {Object.keys(catalog.published).map((t) => (
                   <option key={t}>{t}</option>
                 ))}
+                <optgroup label="Counts for GE">
+                  {Object.entries(catalog.geNames ?? {}).map(([area, name]) => (
+                    <option key={area} value={"ge:" + area}>
+                      GE: {name}
+                    </option>
+                  ))}
+                </optgroup>
               </>
             ) : (
               <>
@@ -477,7 +482,10 @@ export function CatalogView({
               return (
                 <button className="catalog-row" key={id} onClick={() => show(id)}>
                   <b>{id}</b>
-                  <span>{c.title}</span>
+                  <span>
+                    {c.title}
+                    {geText(catalog, id) && <small className="ge-areas">{geText(catalog, id)}</small>}
+                  </span>
                   <small>{unitsText(c)}</small>
                   <small className={terms.length ? "has-section" : ""}>
                     {terms.length ? "Published sections" : "Availability unknown"}
@@ -500,7 +508,12 @@ export function CatalogView({
                 <ChevronRight size={17} />
               </button>
             ))}
-        {!hits && <p className="no-match">No matches. Try a shorter title or clear the filter.</p>}
+        {!hits && (
+          <p className="no-match">
+            No matches{text.trim() ? " for “" + text.trim() + "”" : ""}. Try a code like VEN 3, one
+            word from the title, or clear the filter.
+          </p>
+        )}
         {hits > limit && (
           <button className="secondary more" onClick={() => setLimit(limit + 36)}>
             Show more
@@ -524,6 +537,15 @@ export function CatalogView({
               <p>
                 {course.prerequisiteText ||
                   "No prerequisite text in this catalog entry. Check placement and enrollment restrictions."}
+              </p>
+            </div>
+            <div>
+              <b>General education</b>
+              <p>
+                {geText(catalog, code)
+                  ? geText(catalog, code).slice(4) + " in " + catalog.year + "."
+                  : "No GE credit listed for " + catalog.year + "."}{" "}
+                GE areas can change by quarter. Confirm with the catalog or an advisor.
               </p>
             </div>
             {course.creditLimit && (

@@ -19,6 +19,7 @@ app:
 check:
 	$(PY) -m unittest discover -v
 	npm --prefix web run check
+	npm --prefix web test
 	npm --prefix web run build
 
 benchmark:

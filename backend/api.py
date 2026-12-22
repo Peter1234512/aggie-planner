@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
+from . import breadth, ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -583,6 +583,16 @@ def professor_ratings(request: RatingsRequest):
 
 
 @lru_cache(maxsize=2)
+def catalog_ge():
+    """GE areas each course carries in the first quarter of the catalog year."""
+    found = {}
+    for code in breadth.COURSES:
+        areas = [a for a in breadth.designations(code, TERMS[0]) if a in ge_picker.AREAS]
+        if areas and code in CATALOG["courses"]:
+            found[code] = areas
+    return found
+
+
 def catalog_bytes(demo):
     from . import credits
     groups = OFFERINGS if demo else REAL_OFFERINGS
@@ -590,7 +600,8 @@ def catalog_bytes(demo):
             "tracks": routes.tracks(), "examOptions": credits.exam_options(), "examYears": credits.EXAM_YEARS,
             "modelLabels": {code: rules["label"] for code, rules in routes.PROGRAMS.items()},
             "sections": groups, "professors": PROFESSORS, "sectionStats": SECTION_STATS,
-            "published": REAL_OFFERINGS, "demo": demo}
+            "published": REAL_OFFERINGS, "demo": demo, "ge": catalog_ge(),
+            "geNames": {code: name for code, (name, _) in ge_picker.AREAS.items()}}
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
 
 

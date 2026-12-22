@@ -193,13 +193,20 @@ def need_setup():
     return True
 
 
+def course_label(code):
+    """VEN 003 · Introduction to Winemaking · GE: Science & Engineering, Social Sciences."""
+    areas = engine.ge_areas(code)
+    return words.course_label(code) + (" · GE: " + ", ".join(map(words.area_name, areas)) if areas else "")
+
+
 def course_picker(label, key, placeholder="Type a class like STA 35A or a word like statistics"):
     """Search box + list of matches. Returns a course code or None."""
     query = st.text_input(label, key=f"{key}_query", placeholder=placeholder, type="search")
-    matches = engine.search_courses(query) if len(query.strip()) >= 2 else []
-    if query.strip() and not matches and len(query.strip()) >= 2:
-        st.caption("No classes match. Try the subject and number, like MAT 21A.")
+    matches = engine.search_courses(query) if query.strip() else []
+    if query.strip() and not matches:
+        st.caption(f"No classes match “{query.strip()}”. Try the subject and number, like MAT 21A, "
+                   "or one word from the name, like wine.")
     if not matches:
         return None
-    return st.selectbox("Matching classes", matches, key=f"{key}_pick_{query}", format_func=words.course_label,
+    return st.selectbox("Matching classes", matches, key=f"{key}_pick_{query}", format_func=course_label,
                         label_visibility="collapsed")

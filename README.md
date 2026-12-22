@@ -13,7 +13,7 @@ Not sure where to start? Open the app and click **Try a sample student**. It sho
 | **Home** | See your GPA, your units, whether you finish on time, and what to do next. |
 | **My grades** | Add the classes you took. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
 | **Graduation plan** | Get a quarter-by-quarter plan that finishes on time. Pick a style: Hard classes first, Even mix, or Keep options open. Move, swap or remove any class. |
-| **Pick GEs** | See which GE areas you still need and choose classes that sound fun. |
+| **Pick GEs** | See which GE areas you still need and choose classes that sound fun. Type any class, like `wine` or `VEN 3`, to search every GE area at once. |
 | **Weekly schedule** | See class times for every quarter of the school year on a calendar, with Rate My Professors ratings. |
 | **Switch major** | Pick any major. See the prep classes and GPA you'd need, and when you could switch. |
 | **Look up** | Any class's prerequisites and sections, or any professor. |
@@ -51,11 +51,16 @@ Then open <http://localhost:8501>.
 - **Class times are known for Fall 2026 to Spring 2027 only, mostly for MAT and EDU classes.** For other classes, copy the times from Schedule Builder into **Weekly schedule**, and the app fits them in.
 - **A Rate My Professors rating appears only when the name matches exactly one UC Davis professor.** No rating means "not found", not "bad".
 - **Future quarters assume you pass** and that classes are offered when expected.
+- **Search finds a class however you type it.** `VEN 3`, `ven 003`, `ven3` and `winemaking` all find VEN 003 Introduction to Winemaking. Search results show the GE areas a class counts for in 2026–27. GE areas can change by quarter, so confirm with the catalog or an advisor.
 
 To run the checks:
 
 ```bash
 .venv/bin/python -m unittest discover
+```
+
+```bash
+npm --prefix web test
 ```
 
 ## The detailed planner
@@ -179,11 +184,12 @@ The [optional import requirements](requirements-import.txt) add the HTML parser 
 ```sh
 .venv/bin/python -m unittest discover -v
 npm --prefix web run check
+npm --prefix web test
 npm --prefix web run build
 .venv/bin/python benchmark.py
 ```
 
-Backend tests use temporary databases. They exercise migration, revision conflicts, demo isolation, route application and locks, petition and graduation evidence, variable units, missing grades, instructor identity, published sections, schedule conflicts and exhaustive comparisons. The walkthrough above also serves as a desktop and mobile smoke test.
+Course search follows one set of rules in [backend/find.py](backend/find.py) and [web/app/search.ts](web/app/search.ts). The shared cases in [tests/fixtures/search_cases.json](tests/fixtures/search_cases.json) run against both, and both test suites walk every GE course in the dataset through search. Backend tests use temporary databases. They exercise migration, revision conflicts, demo isolation, route application and locks, petition and graduation evidence, variable units, missing grades, instructor identity, published sections, schedule conflicts and exhaustive comparisons. The walkthrough above also serves as a desktop and mobile smoke test.
 
 The bundled data requires no refresh to start. For a new snapshot, follow the [catalog rebuild and audit](docs/catalog-import.md) and [section import instructions](docs/sections.md#rebuild-or-audit). Check changed counts, page versions and exceptions before replacing local data. Instructor links and course policies need manual rechecking.
 
