@@ -12,6 +12,8 @@ import json
 
 import streamlit as st
 
+from backend import deadlines
+
 from . import engine
 from .engine import CATALOG, DS, TERMS
 
@@ -23,6 +25,8 @@ DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 
                        summers=False, ready=False)
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"])
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={})
+DEFAULT_DUE = dict(items=[], per_day=2.0)  # Due dates (backend/deadlines.py) and hours a day for one piece.
+PER_DAY = (1.0, 6.0)
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
 SAMPLE_HISTORY = [
@@ -51,6 +55,8 @@ def init():
         ss.week = copy.deepcopy(DEFAULT_WEEK)
     if "meta" not in ss:
         ss.meta = copy.deepcopy(DEFAULT_META)
+    if "due" not in ss:
+        ss.due = copy.deepcopy(DEFAULT_DUE)
     if "revision" not in ss:
         ss.revision = 0
     if "restored" not in ss:
@@ -67,6 +73,10 @@ def plan():
 
 def week():
     return st.session_state.week
+
+
+def due():
+    return st.session_state.due
 
 
 def _bump():
@@ -262,6 +272,7 @@ def reset():
     st.session_state.locks = []
     st.session_state.week = copy.deepcopy(DEFAULT_WEEK)
     st.session_state.meta = copy.deepcopy(DEFAULT_META)
+    st.session_state.due = copy.deepcopy(DEFAULT_DUE)
     forget_widgets()
     _bump()
 
@@ -279,7 +290,80 @@ def load_sample():
     if best:
         apply_route(best, found["start"])
     st.session_state.week["likes"] = ["gaps", "later"]
+    st.session_state.due["items"] = sample_due()
     _bump()
+
+
+def sample_due(today=None):
+    """Made-up due dates for the sample student: three finished (to learn from) and four ahead."""
+    today = today or dt.date.today()
+    rows = [("pastproj1", "project", "ECS 032A", "Project 2", -40, 6, 9),
+            ("pastpaper1", "project", "SOC 001", "Final paper", -25, 5, 8),
+            ("pastexam1", "exam", "MAT 021A", "Final exam", -30, 8, 7),
+            ("upessay1", "project", "UWP 007", "Essay 1", 6, 4, None),
+            ("upprobset1", "homework", "ECS 032B", "Problem set 1", 4, 3, None),
+            ("upexam1", "exam", "MAT 021B", "Midterm 1", 9, 6, None),
+            ("upproj1", "project", "STA 035A", "Project 1", 16, 8, None)]
+    return [dict(id=i, kind=k, course=c, title=t, due=(today + dt.timedelta(days=d)).isoformat(), hours=float(h),
+                 actual=None if a is None else float(a), done=a is not None, steps_done=[])
+            for i, k, c, t, d, h, a in rows]
+
+
+# ---- Due dates. Each returns None on success or a plain message.
+
+def add_due(course, title, kind, when, hours):
+    import secrets
+    title = (title or "").strip()
+    item = dict(id=secrets.token_hex(4), kind=kind, course=(course or "").strip()[:16], title=title,
+                due=when.isoformat(), hours=float(hours) if hours else deadlines.KINDS[kind]["guess"],
+                actual=None, done=False, steps_done=[])
+    error = deadlines.check(due()["items"] + [item])
+    if error:
+        return error
+    due()["items"].append(item)
+    _bump()
+    return None
+
+
+def _due_item(item_id):
+    return next((i for i in due()["items"] if i["id"] == item_id), None)
+
+
+def set_due_step(item_id, index, on):
+    item = _due_item(item_id)
+    if item:
+        steps = set(item.get("steps_done") or [])
+        steps.add(index) if on else steps.discard(index)
+        item["steps_done"] = sorted(steps)
+
+
+def finish_due(item_id, actual):
+    item = _due_item(item_id)
+    if not item:
+        return "That due date is gone."
+    if actual is not None and not 0 < float(actual) <= deadlines.LIMITS["hours"]:
+        return "Use 0.5 to 200 hours."
+    item["done"] = True
+    item["actual"] = float(actual) if actual else None
+    _bump()
+    return None
+
+
+def reopen_due(item_id):
+    item = _due_item(item_id)
+    if item:
+        item["done"] = False
+        item["actual"] = None
+        _bump()
+
+
+def remove_due(item_id):
+    due()["items"] = [i for i in due()["items"] if i["id"] != item_id]
+    _bump()
+
+
+def set_per_day(hours):
+    due()["per_day"] = min(max(float(hours), PER_DAY[0]), PER_DAY[1])
 
 
 def snapshot():
@@ -288,7 +372,8 @@ def snapshot():
             "profile": profile(),
             "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
                      "exams": p.get("exams", [])},
-            "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta}
+            "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta,
+            "due": due()}
 
 
 def export_text():
@@ -336,6 +421,13 @@ def import_text(text):
     if error:
         return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
+    saved_due = {**DEFAULT_DUE, **(data.get("due") or {})}
+    error = deadlines.check(saved_due.get("items"))
+    if error:
+        return error
+    per_day = saved_due.get("per_day")
+    if isinstance(per_day, bool) or not isinstance(per_day, (int, float)) or not PER_DAY[0] <= per_day <= PER_DAY[1]:
+        return "That saved plan has due-date settings this app doesn't understand."
     kept = [c for c in data.get("kept") or [] if isinstance(c, str)]
     planned = {c for codes in new["quarters"].values() for c in codes}
     locked = [c for c in data.get("locks") or [] if isinstance(c, str) and c in planned]
@@ -347,6 +439,7 @@ def import_text(text):
     st.session_state.kept = kept
     st.session_state.locks = locked
     st.session_state.week = w
+    st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day)}
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
                                  swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
@@ -358,4 +451,4 @@ def import_text(text):
 
 def has_data():
     p = plan()
-    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()))
+    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()) or due()["items"])

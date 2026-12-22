@@ -107,3 +107,23 @@ def average_words(points):
     if abs(POINTS[below] - points) < 0.05:
         return f"{article} {below}"
     return f"a little better than {article} {below}"
+
+
+def date_text(day, today=None):
+    """today, tomorrow, or Mon Jan 18."""
+    import datetime as dt
+    today = today or dt.date.today()
+    if day == today:
+        return "today"
+    if day == today + dt.timedelta(days=1):
+        return "tomorrow"
+    return f"{day:%a %b} {day.day}"
+
+
+def hours_text(hours):
+    return plural(int(hours), "hour") if float(hours).is_integer() else f"{hours:g} hours"
+
+
+def first_upper(text):
+    """today -> Today, Sat Dec 26 stays as it is (str.capitalize would lowercase the month)."""
+    return text[:1].upper() + text[1:]
