@@ -180,3 +180,35 @@ class DuePageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewDeployTest(unittest.TestCase):
+    """Streamlit Cloud pulls new code into a running app: the old loaded copy must not stay."""
+
+    def setUp(self):
+        import sys
+        ours = lambda: {n: m for n, m in sys.modules.items() if n.split(".")[0] in ("planner_app", "backend")}
+        saved = ours()
+
+        def restore():  # Put the copies other tests imported back.
+            for name in ours():
+                del sys.modules[name]
+            sys.modules.update(saved)
+        self.addCleanup(restore)
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_code_newer_than_the_loaded_copy_is_loaded_again(self):
+        import sys
+
+        import planner_app
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        state_before = sys.modules["planner_app.state"]
+        at.run()
+        self.assertIs(sys.modules["planner_app.state"], state_before)  # Nothing changed: keep it.
+        del sys.modules["planner_app"].LOADED  # As if loaded by code from before a deploy.
+        at.run()
+        self.assertFalse(at.exception)
+        self.assertIsNot(sys.modules["planner_app.state"], state_before)
+        self.assertEqual(sys.modules["planner_app"].LOADED, planner_app.code_stamp())
