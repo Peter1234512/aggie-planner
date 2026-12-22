@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import breadth, fouryear, ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
+from . import breadth, fouryear, ge_picker, gpa as gpa_tools, ics, ratings, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -618,6 +618,44 @@ def professor_links(request: LinksRequest):
     if any(not 1 <= len(n) <= 80 for n in request.names):
         raise HTTPException(422, "Use 1–80 characters for each name.")
     return ratings.links(request.names, request.subject)
+
+
+class CalendarMeeting(Model):
+    kind: str = Field(default="", max_length=40)
+    days: list[int] = Field(min_length=1, max_length=7)
+    start: int = Field(ge=0, le=24 * 60)
+    end: int = Field(ge=0, le=24 * 60)
+    location: str = Field(default="", max_length=80)
+
+
+class CalendarSection(Model):
+    course: str = Field(min_length=1, max_length=16)
+    id: str = Field(default="", max_length=16)
+    crn: str | None = Field(default=None, max_length=12)
+    instructor: str | None = Field(default=None, max_length=80)
+    meetings: list[CalendarMeeting] = Field(min_length=1, max_length=12)
+
+
+class CalendarRequest(Model):
+    term: str = Field(min_length=1, max_length=20)
+    sections: list[CalendarSection] = Field(min_length=1, max_length=MAX_COURSES)
+    option: int | None = Field(default=None, ge=1, le=99)
+
+
+@app.post("/api/calendar")
+def calendar_file(request: CalendarRequest):
+    """An .ics file: each class repeats weekly through the quarter and skips campus holidays."""
+    if any(not 0 <= d <= 6 for s in request.sections for m in s.meetings for d in m.days):
+        raise HTTPException(422, "Days go from 0 (Monday) to 6 (Sunday).")
+    if not ics.dates(request.term):
+        raise HTTPException(404, f"We don't have the first and last days of {request.term} yet.")
+    try:
+        text = ics.build(request.term, [s.model_dump() for s in request.sections], title=lambda code: (CATALOG["courses"].get(code) or {}).get("title", ""))
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    name = ics.file_name(request.term, request.option)
+    return Response(text, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 @lru_cache(maxsize=2)

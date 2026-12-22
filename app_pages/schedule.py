@@ -4,6 +4,7 @@ import datetime as dt
 import pandas as pd
 import streamlit as st
 
+from backend import ics
 from backend.sections import REAL_OFFERINGS
 from backend.year import year_of
 from planner_app import calendar, engine, state, ui, words
@@ -153,6 +154,27 @@ def rmp_text(name, code):
     return f"[{link['label']} ↗]({link['url']})" if link["url"] else ""
 
 
+def calendar_file(term, bundles, number):
+    """One button that saves this option as a calendar file, with the quarter dates it uses."""
+    quarter = ics.dates(term)
+    if not quarter:
+        st.caption(f"We don't have the first and last days of {term} yet, so we can't make a calendar file.")
+        return
+    try:
+        text = ics.build(term, bundles, title=words.course_title)
+    except ValueError as error:
+        st.caption(str(error))
+        return
+    st.download_button("Add to my calendar", text.encode("utf-8"), file_name=ics.file_name(term, number),
+                       mime="text/calendar", icon=":material/event_available:", on_click="ignore",
+                       help="Saves a calendar file. Open it to add these classes to Google, Apple or Outlook.")
+    begins, ends = quarter["begins"], quarter["ends"]
+    st.caption(f"Each class repeats every week from {begins:%a %b} {begins.day} to {ends:%a %b} {ends.day}, "
+               "skipping campus holidays. On a phone, open the file and add the events. In Google Calendar on "
+               "a computer, use **Settings → Import & export**. Quarter dates come from the "
+               f"[registrar's calendar]({ics.SOURCE}) and need review: check them there.")
+
+
 pins = week["pins"].get(term, {})
 
 
@@ -230,6 +252,7 @@ if row["options"]:
         with st.expander("See as a table", icon=":material/table:"):
             st.dataframe(pd.DataFrame(table), hide_index=True,
                          alt=f"Class meetings for {term}, option {st.session_state[pick_key] + 1}")
+        calendar_file(term, option["bundles"], st.session_state[pick_key] + 1)
     with side:
         st.header("Your classes", anchor=False)
         for bundle in option["bundles"]:
