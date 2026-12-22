@@ -19,6 +19,8 @@ Suggested order, easiest and safest first: 1, 2, 3, 4, 5.
 
 ## 1. A unit counter on the Graduation plan page
 
+**Status: built** (Major, GE and All together). Add the Minor counter with change 4.
+
 **What:** At the top of **Graduation plan**, four counters: **Major**, **Minor** (only once a minor is picked, see change 4), **GE** and **All together** (toward 180 units).
 
 **Each counter shows:** units done, units planned and units still needed, as words and a simple bar. For example: *Major: 12 done, 60 planned, 20 still needed*.

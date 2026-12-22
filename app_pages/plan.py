@@ -3,7 +3,7 @@ import re
 
 import streamlit as st
 
-from planner_app import engine, pictures, progress, state, ui, words
+from planner_app import engine, pictures, progress, state, ui, units, words
 from planner_app.engine import TERMS
 
 PLAIN_ROUTES = {
@@ -481,6 +481,8 @@ else:
                icon=":material/schedule:")
 for note in look["notes"]:
     st.caption(f":material/info: {note}")
+
+units.card(evaluation, profile["major"])
 
 rows, _ = progress.timeline(plan, profile)
 years, seasons = board_years(rows, start, problems, grid=view, holds=slots)
