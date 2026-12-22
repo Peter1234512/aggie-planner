@@ -14,6 +14,7 @@ import {
   type Update,
   type Section,
   majorName,
+  rmpLink,
   unitsText,
   normalizeSearch as normal,
 } from "./model";
@@ -50,16 +51,36 @@ function professorTerms(catalog: Catalog, name: string) {
     }),
   );
 }
-export function Evidence({ prof, course }: { prof: Professor; course?: string }) {
+/** A RateMyProfessors button: the checked profile, or a UC Davis search for the name. */
+export function RmpButton({ catalog, name }: { catalog: Catalog; name?: string | null }) {
+  const link = rmpLink(catalog.professors, name);
+  if (!link?.url) return null;
+  return (
+    <a className={"rmp-link " + link.status} href={link.url} target="_blank" rel="noreferrer" title={link.note}>
+      {link.label}
+      <ExternalLink size={13} aria-hidden="true" />
+      <span className="sr-only"> for {link.name}, opens RateMyProfessors</span>
+    </a>
+  );
+}
+export function Evidence({
+  prof,
+  course,
+  catalog,
+}: {
+  prof: Professor;
+  course?: string;
+  /** Pass the catalog to show the RateMyProfessors button here. */
+  catalog?: Catalog;
+}) {
   const docs = prof.evidence.filter((e) => !course || e.course === course);
   return (
     <div className="evidence">
       <div className="identity">{prof.department} · UC Davis</div>
       <div className="sources">
         <Source href={prof.source}>UC Davis source</Source>
-        {prof.match === "matched" && prof.rmp ? (
-          <Source href={prof.rmp}>Rate My Professors</Source>
-        ) : (
+        {catalog && <RmpButton catalog={catalog} name={prof.name} />}
+        {prof.match !== "matched" && (
           <span className="flag">
             {prof.match === "uncertain" ? "Uncertain identity" : "No verified profile match"}
           </span>
@@ -157,7 +178,10 @@ export function SectionBrowser({
         return (
           <section className="professor-panel" key={name}>
             <div className="flex-between">
-              <h3>{sample ? "Sample sections" : name === "TBA" ? "Instructor TBA" : name}</h3>
+              <h3>
+                {sample ? "Sample sections" : name === "TBA" ? "Instructor TBA" : name}
+                {!sample && <RmpButton catalog={catalog} name={name} />}
+              </h3>
               {choose && !sample && !/^(tba|staff|unassigned|to be announced)$/i.test(name) && (
                 <button
                   className={chosen === name ? "primary" : "secondary"}
@@ -277,7 +301,7 @@ export function Professors({ catalog }: { catalog: Catalog }) {
               {p.evidence.some((e) => e.grading) && <span className="tag good">Grading evidence</span>}
               <span className={"tag " + (p.match === "matched" ? "blue" : "")}>
                 {p.match === "matched"
-                  ? "Matched profile"
+                  ? "Checked RateMyProfessors profile"
                   : p.match === "uncertain"
                     ? "Uncertain identity"
                     : "No verified match"}
@@ -298,12 +322,13 @@ export function Professors({ catalog }: { catalog: Catalog }) {
       )}
       <p className="disclaimer">
         <Info size={16} />
-        Only confirmed profile matches link to Rate My Professors. Reviews, averages and grading curves
-        are never inferred from an instructor’s name or schedule.
+        Each instructor has one RateMyProfessors link: their profile when we checked it is the same person,
+        otherwise a search for the name at UC Davis. This app doesn’t copy ratings or reviews, and never
+        infers grading curves from a name or schedule.
       </p>
       {selected && (
         <Modal title={selected.name} onClose={() => setOpen("")}>
-          <Evidence prof={selected} />
+          <Evidence prof={selected} catalog={catalog} />
           <h3 className="faculty-heading">Published sections</h3>
           {selected.teaching.map((t) => (
             <details key={t.code + t.term} className="faculty-course">

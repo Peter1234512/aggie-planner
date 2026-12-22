@@ -1,11 +1,10 @@
-import pandas as pd
 import streamlit as st
 
 from backend import breadth
 from planner_app import engine, state, ui, words
 
 ui.flash()
-ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and ratings.")
+ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and RateMyProfessors links.")
 
 kind = st.segmented_control("What are you looking for?", ["Classes", "Professors"], default="Classes",
                             required=True, key="w_lookup_kind")
@@ -14,19 +13,11 @@ plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 
 
-def rating_text(r):
-    if not r:
-        return "No rating."
-    if r["status"] == "found" and r["rating"] is not None:
-        parts = [f"★ {r['rating']:.1f} of 5", words.plural(r["count"], "rating")]
-        if r["difficulty"] is not None:
-            parts.append(f"difficulty {r['difficulty']:.1f} of 5")
-        if r["again"] is not None:
-            parts.append(f"{r['again']}% would take again")
-        return " · ".join(parts) + f" · [See reviews]({r['url']})"
-    if r["status"] == "found":
-        return f"No ratings yet. [See profile]({r['url']})"
-    return f"{r['note']} [Search Rate My Professors]({r['url']})"
+def rmp_button(name, code=None, key=None):
+    """The one RateMyProfessors link for a professor: a checked profile, or a UC Davis search."""
+    link = engine.rmp_link(name, code)
+    if link["url"]:
+        st.link_button(link["label"], link["url"], icon=":material/open_in_new:", help=link["note"])
 
 
 if kind == "Classes":
@@ -49,20 +40,21 @@ if kind == "Classes":
 
     offered = engine.sections(code)
     if offered:
-        names = {b.get("instructor") for bundles in offered.values() for b in bundles}
-        ratings = engine.ratings(names)
         for term, bundles in offered.items():
             st.markdown(f"**{term} sections**")
-            st.dataframe(pd.DataFrame([{
-                "Section": b["id"],
-                "Professor": b.get("instructor") or "TBA",
-                "Meets": "; ".join(f"{m['kind']} {words.days_text(m['days'])} "
-                                   f"{words.minutes_text(m['start'])}–{words.minutes_text(m['end'])}"
-                                   if m.get("days") and m.get("start") is not None else f"{m['kind']} TBA"
-                                   for m in b["meetings"]),
-                "Rating": (lambda r: f"{r['rating']:.1f} of 5" if r and r.get("rating") is not None else "—")(
-                    ratings.get(b.get("instructor"))),
-            } for b in bundles]), hide_index=True, alt=f"{code} sections in {term}")
+            lines = []
+            for b in bundles:
+                who = b.get("instructor") or "TBA"
+                meets = "; ".join(f"{m['kind']} {words.days_text(m['days'])} "
+                                  f"{words.minutes_text(m['start'])}–{words.minutes_text(m['end'])}"
+                                  if m.get("days") and m.get("start") is not None else f"{m['kind']} TBA"
+                                  for m in b["meetings"])
+                link = engine.rmp_link(who, code)
+                rmp = f" · [{link['label']} ↗]({link['url']})" if link["url"] else ""
+                lines.append(f"- **{b['id']}** · {meets} · {who}{rmp}")
+            st.markdown("\n".join(lines))
+        st.caption("A profile link means we checked it's the same person. Other links search RateMyProfessors "
+                   "for the name at UC Davis. We don't copy ratings into this app.")
     else:
         st.caption("We don't have section times for this class yet. Check Schedule Builder.")
 
@@ -80,10 +72,9 @@ else:
                           key="w_lookup_prof_query")
     matches = [n for n in everyone if all(w in n.lower() for w in query.lower().split())] if query.strip() else []
     if query.strip() and not matches:
-        st.caption("We only list professors teaching math and a few other subjects right now. "
-                   "Search Rate My Professors directly:")
-        st.link_button("Search Rate My Professors", engine.rmp.search_url(query.strip()),
-                       icon=":material/open_in_new:")
+        st.caption("We only have section lists for some subjects. You can still search RateMyProfessors "
+                   "for anyone at UC Davis:")
+        rmp_button(query.strip())
     if not matches:
         st.stop()
     name = st.selectbox("Matching professors", matches, key=f"w_lookup_prof_{query}", label_visibility="collapsed")
@@ -91,8 +82,9 @@ else:
     st.header(name, anchor=False)
     if info.get("department"):
         st.caption(info["department"])
-    st.markdown(rating_text(engine.ratings([name]).get(name)))
     rows = teaching.get(name, [])
+    rmp_button(name, rows[0][0] if rows else None)
+    st.caption(engine.rmp_link(name, rows[0][0] if rows else None)["note"])
     if rows:
         st.markdown("**Teaching:** " + ", ".join(f"{c} ({t})" for c, t in rows))
     for item in info.get("evidence", []):

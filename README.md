@@ -14,13 +14,13 @@ Not sure where to start? Open the app and click **Try a sample student**. It sho
 | **My grades** | Add the classes you took and your AP exam credit. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
 | **Graduation plan** | See all four years at once: Fall, Winter and Spring each year (Summer only if you want it), with units each quarter and a running total toward 180. A banner says **On track** or **Not on time** and why. GE spots say **Pick one**: press one to search classes for that GE area, with classes that count twice first. Drag a class to another quarter, or lock it so it stays put. Pick 12 to 17 units a quarter. |
 | **Pick GEs** | See which GE areas you still need and choose classes that sound fun. Type any class, like `wine` or `VEN 3`, to search every GE area at once. |
-| **Weekly schedule** | See class times for every quarter of the school year on a calendar, with Rate My Professors ratings. |
+| **Weekly schedule** | See class times for every quarter of the school year on a calendar. Each section shows its professor with a RateMyProfessors link. |
 | **Switch major** | Pick any major. See the fastest way to switch: the earliest quarter you can apply, the classes to take first, when you'd graduate, and which of your classes count. Compare a few majors, fastest first. |
 | **Look up** | Any class's prerequisites and sections, or any professor. |
 
 ## Your plan stays with you
 
-Your plan is kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. The server doesn't store your classes or grades. It only asks Rate My Professors for the public ratings of professor names, and sends nothing about you.
+Your plan is kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. The server doesn't store your classes or grades, and it never contacts RateMyProfessors. Professor links open their site only when you press them.
 
 ## Open it
 
@@ -49,7 +49,7 @@ Then open <http://localhost:8501>.
 - **This is a planning aid, not the official degree audit.** Check with your advisor and [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Register in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
 - **Seven majors have full degree rules**, including Data Science B.S. (Foundations track). For the other 118 majors, the app shows their prep classes from the catalog.
 - **Class times are known for Fall 2026 to Spring 2027 only, mostly for MAT and EDU classes.** For other classes, copy the times from Schedule Builder into **Weekly schedule**, and the app fits them in.
-- **A Rate My Professors rating appears only when the name matches exactly one UC Davis professor.** No rating means "not found", not "bad".
+- **RateMyProfessors: links only, no ratings in the app.** Their terms forbid copying ratings, so each section's professor gets one button. **RateMyProfessors profile** opens a profile we checked by hand is the same person (name, UC Davis and department). Every other name, in any subject, gets **Search RateMyProfessors**, which searches UC Davis for the name. A last name alone is never treated as a match. Check the department on their page before you trust a search result.
 - **Future quarters assume you pass** and that classes are offered when expected.
 - **AP scores take a few clicks.** Click **Add AP exam credit**, type an exam like `calc`, and tap your score. Before you save, you see the units, the classes you can skip and any limits. AP credit doesn't count for GE areas. A good score comes off your plan, so a 4 on Calculus AB means no MAT 21A. Until UC Davis posts a score to your record, the app plans with it as *expected* and marks classes that need it as "confirm it posts first". Scores are checked against the [UC Davis AP chart](https://catalog.ucdavis.edu/academic-information-policies-regulations/academic-credit/advanced-placement-ap-examinations/). AP Precalculus is listed but marked *needs review*: it counts for nothing until someone confirms the UC Davis award. Confirm with an advisor.
 - **Search finds a class however you type it.** `VEN 3`, `ven 003`, `ven3` and `winemaking` all find VEN 003 Introduction to Winemaking. Search results show the GE areas a class counts for in 2026–27. GE areas can change by quarter, so confirm with the catalog or an advisor.
@@ -118,7 +118,7 @@ AGGIE_DB="$scratch/walkthrough.sqlite3" make run
 4. In **Route options**, select the Computer Science & Engineering target and inspect the early, balanced and shared-course suggestions. Choose **Use this route**. **My plan** shows all four years with an on-time banner and running units toward 180. Drag a course to another quarter, or select it to see its prerequisite evidence, move it or remove it. Press a dashed GE spot and search `wine` to put VEN 003 there. Lock a course or quarter, then choose **Regenerate routes**. The applied plan stays in place until you accept a replacement. Reload after **Saved locally** appears to check persistence.
 5. Choose **Schedule quarter** under Winter 2027. A proposed course can lack published meetings. Use the partial-quarter action to search just the courses with known times. For a reproducible single-course comparison, keep only MAT 021B in the weekly search and choose **Generate schedules**. These weekly edits leave the degree plan intact.
 6. With no blocks or instructor filters, MAT 021B has 26 eligible bundles. Compare the three top results in the calendar or list. Select an instructor to inspect linked meetings and source evidence. In **Preferences**, try **Prioritize documented grading policies**. The historical Benjamin Morris policy can change the ordering. It does not predict a future grade. Pinning Maria Trnkova leaves six bundles. Blocking Monday from 9:00 to 9:50 a.m. then rules out all six.
-7. Open **Course Catalog** to inspect course prerequisites, credit limits and applicable groups. **Majors & degrees** shows which entries support automatic routes. In **Professors**, search by name, department or course and filter by term or evidence. Direct Rate My Professors links appear only for matched identities.
+7. Open **Course Catalog** to inspect course prerequisites, credit limits and applicable groups. **Majors & degrees** shows which entries support automatic routes. In **Professors**, search by name, department or course and filter by term or evidence. Each professor has a RateMyProfessors button: their checked profile, or a UC Davis search for the name. The same button is on every section in **My Schedule** and in a course's section list.
 
 Use Tab and Enter to navigate. The course picker supports the arrow keys and Enter. Escape closes dialogs. On a phone, use the list view for full meeting details.
 
@@ -217,7 +217,7 @@ Read the [worked interval example, backtracking trace, complexity analysis, two 
 | `POST /api/ge` | GE classes for one area, classes that count twice first, plus what is still needed. |
 | `POST /api/switch` | Prep classes, GPA minimums and timing for switching to one major. |
 | `POST /api/year` | Weekly schedules for every quarter of one school year, with typed-in section times. |
-| `POST /api/ratings` | Rate My Professors numbers for up to 40 names. Only exact, unambiguous UC Davis matches. |
+| `POST /api/rmp` | One RateMyProfessors link for each of up to 40 names (`subject` optional): a hand-checked profile, otherwise a UC Davis search. No ratings and no network calls. |
 | `POST /api/schedules` | Run an independent search with no assumed personal history. Append `?demo=true` for fictional sections. The saved-draft flow checks the supplied history and plan. |
 | `PUT /api/draft?workspace=personal` | Save the complete draft and current revision. A stale revision returns HTTP 409. |
 | `POST /api/reset` | Supply the target revision and a `demo` boolean. True restores the demo. False clears the personal draft. |

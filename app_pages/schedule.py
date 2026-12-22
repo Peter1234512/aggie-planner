@@ -147,23 +147,10 @@ if not row["courses"]:
 for message in row["messages"]:
     st.caption(message)
 
-ratings = engine.ratings([n for n in result["professors"]])
-
-
-def rating_line(name):
-    r = ratings.get(name)
-    if not r:
-        return "No rating"
-    if r["status"] == "found" and r["rating"] is not None:
-        parts = [f"★ {r['rating']:.1f} of 5", words.plural(r["count"], "rating")]
-        if r["difficulty"] is not None:
-            parts.append(f"difficulty {r['difficulty']:.1f}")
-        if r["again"] is not None:
-            parts.append(f"{r['again']}% would take again")
-        return " · ".join(parts) + f" · [Reviews]({r['url']})"
-    if r["status"] == "found":
-        return f"No ratings yet · [Profile]({r['url']})"
-    return f"{r['note']} [Search Rate My Professors]({r['url']})"
+def rmp_text(name, code):
+    """Markdown for an instructor's one RateMyProfessors link: a checked profile or a UC Davis search."""
+    link = engine.rmp_link(name, code)
+    return f"[{link['label']} ↗]({link['url']})" if link["url"] else ""
 
 
 pins = week["pins"].get(term, {})
@@ -190,8 +177,7 @@ def pin_picker(code):
         st.session_state.pop(f"w_pick_{term}", None)
         save_week(new)
 
-    st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin,
-                 format_func=lambda n: n if n == "Any" else f"{n} · {rating_line(n).split(' · [')[0]}")
+    st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin)
 
 
 # ---- Pick a schedule and see it, with the classes pinned beside the week
@@ -254,14 +240,14 @@ if row["options"]:
                               for mt in bundle["meetings"])
             lines = [f"**{code}** {words.course_title(code)}", f":gray[Section {bundle['id']} · {times}]"]
             if who != "TBA":
-                lines.append(f"{who} · {rating_line(who)}")
+                lines.append(f"{who} · {rmp_text(who, code)}")
             st.markdown("  \n".join(lines))
             pin_picker(code)
         if row["untimed"]:
             st.markdown(":orange[:material/schedule:] **No times yet:** " + ", ".join(row["untimed"]))
             st.caption("We don't have their times. Add them under **Add class times yourself** below.")
-        st.caption("Ratings come from Rate My Professors. We only show one when the name is an exact match "
-                   "at UC Davis.")
+        st.caption("RateMyProfessors links open their site. A profile link means we checked it's the same "
+                   "person; otherwise the link searches UC Davis for the name. We don't copy ratings into this app.")
 elif row["status"] == "infeasible":
     head(f"Your **{term}** classes overlap no matter which sections you pick.")
     st.error("Try removing a busy time or moving a class to another quarter.", icon=":material/error:")

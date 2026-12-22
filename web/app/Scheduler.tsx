@@ -26,7 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { CoursePicker, Modal } from "./Shared";
-import { SectionBrowser } from "./Catalog";
+import { RmpButton, SectionBrowser } from "./Catalog";
 import { unitsText } from "./model";
 import "./schedule-v2.css";
 import type {
@@ -307,6 +307,7 @@ function CourseInfo({
               {bundle.instructor === "TBA" || !bundle.instructor ? "Instructor TBA" : bundle.instructor}
             </strong>
             {bundle.crn && <span>CRN {bundle.crn}</span>}
+            <RmpButton catalog={catalog} name={bundle.instructor} />
           </div>
         )}
         <button className="secondary see-instructors" onClick={() => setShowSections(true)}>
@@ -757,21 +758,23 @@ export default function Scheduler({ catalog, draft, result, change, pending, loa
                   </div>
                   <div className="week-instructor-choices">
                     {option.bundles.map((b, i) => (
-                      <button
-                        key={b.course}
-                        className={"tone-" + i}
-                        aria-label={`Compare instructors for ${b.course}. ${b.instructor || "TBA"}, CRN ${b.crn}`}
-                        onClick={() => setDialog({ course: b.course, compare: true })}
-                      >
-                        <span>
-                          <b>{b.course}</b> · CRN {b.crn}
-                        </span>
-                        <span>
-                          {instructors[b.course] && <Pin size={13} />}
-                          {b.instructor === "TBA" ? "Instructor TBA" : b.instructor}
-                          <ChevronRight size={14} />
-                        </span>
-                      </button>
+                      <div key={b.course} className="week-choice">
+                        <button
+                          className={"tone-" + i}
+                          aria-label={`Compare instructors for ${b.course}. ${b.instructor || "TBA"}, CRN ${b.crn}`}
+                          onClick={() => setDialog({ course: b.course, compare: true })}
+                        >
+                          <span>
+                            <b>{b.course}</b> · CRN {b.crn}
+                          </span>
+                          <span>
+                            {instructors[b.course] && <Pin size={13} />}
+                            {b.instructor === "TBA" ? "Instructor TBA" : b.instructor}
+                            <ChevronRight size={14} />
+                          </span>
+                        </button>
+                        <RmpButton catalog={catalog} name={b.instructor} />
+                      </div>
                     ))}
                   </div>
                   {preferGrading && (

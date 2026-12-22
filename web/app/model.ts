@@ -364,14 +364,42 @@ export type Evidence = {
   grading: string | null;
   sampleSize: number;
 };
+/** One RateMyProfessors link (backend/ratings.py). The app never copies ratings. */
+export type RmpLink = {
+  name: string;
+  status: "profile" | "search" | "none";
+  url: string | null;
+  label: string | null;
+  note: string;
+};
 export type Professor = {
   name: string;
   department: string;
   source: string;
   rmp: string | null;
   match: "matched" | "uncertain" | "unverified";
+  link?: RmpLink;
   evidence: Evidence[];
 };
+export const RMP_SEARCH = "https://www.ratemyprofessors.com/search/professors/1073?q=";
+const NOBODY = /^(tba|staff|unassigned|the staff|to be announced)?$/i;
+/**
+ * The link for an instructor: the hand-checked profile the backend found, or a
+ * UC Davis search for the name. Any subject works, including names a student typed.
+ */
+export function rmpLink(professors: Record<string, Professor>, name?: string | null): RmpLink | null {
+  const clean = (name || "").trim();
+  if (NOBODY.test(clean)) return null;
+  const known = professors[clean]?.link;
+  if (known?.url) return known;
+  return {
+    name: clean,
+    status: "search",
+    url: RMP_SEARCH + encodeURIComponent(clean),
+    label: "Search RateMyProfessors",
+    note: "Searches UC Davis for this name. Check the department matches.",
+  };
+}
 export type Section = {
   id: string;
   meetings: Meeting[];

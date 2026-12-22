@@ -266,15 +266,6 @@ def instructors():
     return {name: sorted(rows, key=lambda r: (term_rank(r[1]), r[0])) for name, rows in sorted(teaching.items())}
 
 
-@st.cache_data(ttl=24 * 3600, max_entries=512, show_spinner=False)
-def _ratings(names):
-    return rmp.lookup(list(names))
-
-
-def ratings(names):
-    names = tuple(sorted({n for n in names if n and n != "TBA"}))
-    return _ratings(names) if names else {}
-
-
-def ratings_on():
-    return rmp.enabled()
+def rmp_link(name, course=None):
+    """The RateMyProfessors link for an instructor teaching `course`: a checked profile or a search."""
+    return rmp.link(name, course.split()[0] if course else None)

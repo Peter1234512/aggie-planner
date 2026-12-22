@@ -607,16 +607,17 @@ def year_schedule(request: YearRequest):
                             request.pins, request.year, request.summer)
 
 
-class RatingsRequest(Model):
+class LinksRequest(Model):
     names: list[str] = Field(min_length=1, max_length=40)
+    subject: str | None = Field(default=None, max_length=8)
 
 
-@app.post("/api/ratings")
-def professor_ratings(request: RatingsRequest):
-    """Rate My Professors numbers for exact, unambiguous UC Davis matches only."""
+@app.post("/api/rmp")
+def professor_links(request: LinksRequest):
+    """RateMyProfessors links: a hand-checked profile, otherwise a UC Davis search. No ratings."""
     if any(not 1 <= len(n) <= 80 for n in request.names):
         raise HTTPException(422, "Use 1–80 characters for each name.")
-    return ratings.lookup(request.names)
+    return ratings.links(request.names, request.subject)
 
 
 @lru_cache(maxsize=2)

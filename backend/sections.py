@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from . import ratings
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 DEPARTMENTS = {"MAT": "Mathematics", "EDU": "Education", "ECS": "Computer Science",
                "EEC": "Electrical and Computer Engineering",
@@ -9,17 +11,17 @@ DEPARTMENTS = {"MAT": "Mathematics", "EDU": "Education", "ECS": "Computer Scienc
 
 
 def profile(name, subject, source, index):
-    department = DEPARTMENTS[subject]
+    """One instructor: department, evidence and a RateMyProfessors link (backend/ratings.py)."""
+    department = DEPARTMENTS.get(subject, subject)
     # A surname or a duplicate profile never establishes a unique identity.
-    linked = index["profileIds"].get(name) if department == index["department"] else None
-    if subject in {"ENG", "EEC"}:
-        linked = index["engineeringIds"].get(name)
-    match = "matched" if linked else "unverified"
-    if subject == "EDU" or name in index["uncertain"]:
+    link = ratings.link(name, subject)
+    match = "matched" if link["status"] == "profile" else "unverified"
+    # Education schedules list surnames only, sometimes two ("Carter Ching").
+    if subject == "EDU" or ratings.surname_only(name) or name in index["uncertain"]:
         match = "uncertain"
-    url = f"https://www.ratemyprofessors.com/professor/{linked}" if match == "matched" else None
     return dict(name=name, department=department, source=source, match=match,
-                rmp=url, evidence=index["evidence"].get(name, []))
+                rmp=link["url"] if match == "matched" else None, link=link,
+                evidence=index["evidence"].get(name, []))
 
 
 def load():
@@ -43,7 +45,7 @@ def load():
                 if name not in instructors:
                     instructors[name] = profile(name, subject, row["source"], index)
                 instructor = instructors[name]
-                if instructor["department"] != DEPARTMENTS[subject]:
+                if instructor["department"] != DEPARTMENTS.get(subject, subject):
                     raise ValueError(f"Disambiguate {name} before joining departments")
                 row["grading"] = any(e["course"] == course and e["grading"]
                                      for e in instructor["evidence"])

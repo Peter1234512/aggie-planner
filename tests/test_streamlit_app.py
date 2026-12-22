@@ -22,7 +22,7 @@ def button(at, label):
 class StreamlitAppTest(unittest.TestCase):
     def setUp(self):
         # Never reach the network in tests, and keep the password gate off unless a test sets it.
-        patch = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off", "APP_PASSWORD": ""})
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)
 
