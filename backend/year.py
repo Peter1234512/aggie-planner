@@ -52,13 +52,19 @@ def _complete(bundles):
         for m in b.get("meetings", [])) for b in bundles)
 
 
-def quarter(term, courses, offerings, custom, blocked, preferences, pins):
-    """Solve one quarter. Untimed courses are reported, not dropped."""
-    merged = dict(offerings.get(term, {}))
+def merged(term, offerings, custom):
+    """A quarter's sections by course. Times the student typed in replace the posted ones."""
+    found = dict(offerings.get(term, {}))
     for code, sections in (custom.get(term) or {}).items():
         if sections:
-            merged[code] = custom_bundles(sections)
-    timed = [c for c in courses if _complete(merged.get(c, []))]
+            found[code] = custom_bundles(sections)
+    return found
+
+
+def quarter(term, courses, offerings, custom, blocked, preferences, pins):
+    """Solve one quarter. Untimed courses are reported, not dropped."""
+    merged_now = merged(term, offerings, custom)
+    timed = [c for c in courses if _complete(merged_now.get(c, []))]
     untimed = [c for c in courses if c not in timed]
     entered = sorted(c for c in timed if (custom.get(term) or {}).get(c))
     row = dict(term=term, courses=list(courses), timed=timed, untimed=untimed, custom=entered,
@@ -70,7 +76,7 @@ def quarter(term, courses, offerings, custom, blocked, preferences, pins):
         return row
     choice = {c: name for c, name in (pins or {}).items() if c in timed}
     try:
-        result = solve(timed, {c: merged[c] for c in timed}, blocked, preferences, limit=3,
+        result = solve(timed, {c: merged_now[c] for c in timed}, blocked, preferences, limit=3,
                        instructors=choice)
     except ValueError as error:
         row.update(status="error", messages=[str(error)])
