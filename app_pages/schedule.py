@@ -4,7 +4,7 @@ import datetime as dt
 import pandas as pd
 import streamlit as st
 
-from backend import ics
+from backend import ics, review
 from backend.sections import REAL_OFFERINGS
 from backend.year import year_of
 from planner_app import calendar, engine, state, ui, words
@@ -154,6 +154,46 @@ def rmp_text(name, code):
     return f"[{link['label']} ↗]({link['url']})" if link["url"] else ""
 
 
+def review_card(reviews, unplaced, untimed):
+    """Review blocks: on or off, how long, and where for each class (backend/review.py)."""
+    settings = state.review_settings()
+    with st.container(border=True, key="card_review"):
+        state.bind("w_review_on", settings["on"])
+        st.toggle("**Review blocks**: a short recall session the day after each lecture", key="w_review_on",
+                  on_change=lambda: state.set_review(on=st.session_state.w_review_on))
+        why = ("Recalling what you learned, then checking, and spreading it over days were the two study methods "
+               f"rated most useful in a review of ten ([Dunlosky et al., 2013]({review.DUNLOSKY})). Spaced sessions "
+               f"beat one long one ([Cepeda et al., 2006]({review.CEPEDA})).")
+        if not settings["on"]:
+            st.caption(why)
+            return
+        st.markdown(f"**In each block:** {review.WHAT}")
+        state.bind("w_review_minutes", settings["minutes"])
+        st.segmented_control("Minutes each", list(review.LENGTHS), key="w_review_minutes", required=True,
+                             format_func=lambda m: f"{m} min",
+                             on_change=lambda: state.set_review(minutes=st.session_state.w_review_minutes))
+        by_class = {}
+        for r in reviews:
+            by_class.setdefault(r["course"], []).append(r)
+        for code, rows in by_class.items():
+            left, right = st.columns([3, 2], vertical_alignment="center", gap="small")
+            left.markdown(f"**{code}** · " + ", ".join(f"{words.DAYS[r['day']]} {words.minutes_text(r['start'])}"
+                                                       for r in rows))
+            key = f"w_review_where_{code}"
+            state.bind(key, settings["where"].get(code, ""))
+            right.text_input(f"Where for {code}?", key=key, label_visibility="collapsed", max_chars=40,
+                             placeholder="Where? Like Shields Library",
+                             on_change=lambda code=code, key=key: state.set_review(where={code: st.session_state[key]}))
+        for code, day in unplaced:
+            st.markdown(f":orange[:material/schedule:] No free {settings['minutes']} minutes on "
+                        f"{words.DAY_NAMES[day]} for **{code}**, between 8am and 9pm.")
+        if untimed:
+            st.caption(f"Add times for {words.join_and(untimed)} below to give them review blocks too.")
+        st.caption("We put each block the day after a lecture (Friday's later that Friday, so weekends stay free): "
+                   "in a gap between your classes, else right after your last class, else at the lecture's usual "
+                   "time. Those rules are this app's choice. " + why)
+
+
 def calendar_file(term, bundles, number):
     """One button that saves this option as a calendar file, with the quarter dates it uses."""
     quarter = ics.dates(term)
@@ -169,7 +209,9 @@ def calendar_file(term, bundles, number):
                        mime="text/calendar", icon=":material/event_available:", on_click="ignore",
                        help="Saves a calendar file. Open it to add these classes to Google, Apple or Outlook.")
     begins, ends = quarter["begins"], quarter["ends"]
-    st.caption(f"Each class repeats every week from {begins:%a %b} {begins.day} to {ends:%a %b} {ends.day}, "
+    has_reviews = any(b.get("about") for b in bundles)
+    st.caption(f"Each class{' and review block' if has_reviews else ''} repeats every week from "
+               f"{begins:%a %b} {begins.day} to {ends:%a %b} {ends.day}, "
                "skipping campus holidays. On a phone, open the file and add the events. In Google Calendar on "
                "a computer, use **Settings → Import & export**. Quarter dates come from the "
                f"[registrar's calendar]({ics.SOURCE}) and need review: check them there.")
@@ -240,6 +282,16 @@ if row["options"]:
             table.append({"Class": bundle["course"], "Type": meeting.get("kind", ""),
                           "Days": words.days_text(meeting["days"]), "Time": when,
                           "Room": meeting.get("location", ""), "Section": bundle["id"], "Professor": who})
+    settings = state.review_settings()
+    reviews, unplaced = (review.blocks(option["bundles"], week["blocked"], minutes=settings["minutes"],
+                                       where=settings["where"]) if settings["on"] else ([], []))
+    for r in reviews:
+        when = f"{words.minutes_text(r['start'])}–{words.minutes_text(r['end'])}"
+        meetings.append(dict(course=r["course"], slot=r["slot"], day=r["day"], start=r["start"], end=r["end"],
+                             kind="Review", room=r["location"], when=f"{words.DAY_NAMES[r['day']]} {when}",
+                             review=True))
+        table.append({"Class": r["course"], "Type": "Review", "Days": words.DAYS[r["day"]], "Time": when,
+                      "Room": r["location"], "Section": "", "Professor": ""})
 
     side, main = st.columns([2, 5], gap="large")
     with main:
@@ -249,10 +301,11 @@ if row["options"]:
             st.caption(f"{words.plural(count, 'option')} that fit. The first fits what you like best.")
         calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}",
                                dark=st.context.theme.type == "dark")
+        review_card(reviews, unplaced, row["untimed"])
         with st.expander("See as a table", icon=":material/table:"):
             st.dataframe(pd.DataFrame(table), hide_index=True,
                          alt=f"Class meetings for {term}, option {st.session_state[pick_key] + 1}")
-        calendar_file(term, option["bundles"], st.session_state[pick_key] + 1)
+        calendar_file(term, option["bundles"] + review.as_bundles(reviews), st.session_state[pick_key] + 1)
     with side:
         st.header("Your classes", anchor=False)
         for bundle in option["bundles"]:

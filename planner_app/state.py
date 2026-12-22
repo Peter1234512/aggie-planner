@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import deadlines
+from backend import deadlines, review
 
 from . import engine
 from .engine import CATALOG, DS, TERMS
@@ -23,7 +23,9 @@ WIDGET_PREFIX = "w_"
 
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
                        summers=False, ready=False)
-DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"])
+# review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
+DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
+                    review=dict(on=False, minutes=20, where={}))
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={})
 # Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
 DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
@@ -78,6 +80,25 @@ def week():
 
 def due():
     return st.session_state.due
+
+
+def review_settings():
+    """Review-block settings. Weeks saved before review blocks existed get the defaults."""
+    return st.session_state.week.setdefault("review", copy.deepcopy(DEFAULT_WEEK["review"]))
+
+
+def set_review(**changes):
+    """Change review settings (on, minutes, or where={code: place}). None, or a plain message."""
+    new = copy.deepcopy(review_settings())
+    if "where" in changes:
+        new["where"] = {code: " ".join(place.split())[:40] for code, place in {**new["where"], **changes.pop("where")}.items()
+                        if place and place.strip()}
+    new.update(changes)
+    error = review.check(new)
+    if error:
+        return error
+    st.session_state.week["review"] = new
+    return None
 
 
 def _bump():
@@ -291,6 +312,7 @@ def load_sample():
     if best:
         apply_route(best, found["start"])
     st.session_state.week["likes"] = ["gaps", "later"]
+    st.session_state.week["review"]["on"] = True
     st.session_state.due["items"] = sample_due()
     _bump()
 
@@ -436,12 +458,12 @@ def import_text(text):
     error = engine.validate(new)
     if error:
         return error
-    w = {**DEFAULT_WEEK, **(data.get("week") or {})}
+    w = {**copy.deepcopy(DEFAULT_WEEK), **(data.get("week") or {})}
     if (not isinstance(w.get("picks"), dict) or not isinstance(w.get("likes"), list)
             or any(v not in ("later", "gaps", "days") for v in w["likes"])
             or any(not isinstance(v, int) or not 0 <= v <= 2 for v in w["picks"].values())):
         return "That saved plan has schedule settings this app doesn't understand."
-    error = engine.check_week(w)
+    error = engine.check_week(w) or review.check(w["review"])
     if error:
         return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
