@@ -37,6 +37,8 @@ pages = [
             help="When to start each assignment and exam, in small steps"),
     st.Page("app_pages/switch.py", title="Switch major", icon=":material/swap_horiz:",
             help="What it takes to change to another major"),
+    st.Page("app_pages/advisor.py", title="Advisor", icon=":material/support_agent:",
+            help="One sheet of questions to bring to an advising meeting"),
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",
             help="Any UC Davis class or professor"),
 ]
