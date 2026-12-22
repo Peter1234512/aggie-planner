@@ -16,7 +16,7 @@ if not profile.get("ready"):
         exams = state.plan().get("exams")
         if exams:
             st.caption(f"{words.plural(len(exams), 'AP exam')} saved. They're in your plan once you click Let's go.")
-    with right:
+    with right, st.container(border=True, key="card_sample"):
         st.header("Just looking?", anchor=False)
         st.write("See how everything works with a made-up Data Science student who failed one class.")
         ui.try_sample("home")

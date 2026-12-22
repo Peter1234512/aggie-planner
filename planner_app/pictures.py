@@ -32,7 +32,7 @@ _SHARED_CSS = """
   --muted: color-mix(in srgb, var(--ink) 68%, var(--st-background-color, #fff));
   --line: color-mix(in srgb, var(--st-border-color, #DFE4EA) 85%, transparent);
   --soft: var(--st-secondary-background-color, #F3F5F8);
-  font-family: var(--st-font, "Figtree", system-ui, sans-serif);
+  font-family: var(--st-font, "DM Sans", system-ui, sans-serif);
   color: var(--ink);
   font-size: 0.875rem;
   line-height: 1.4;

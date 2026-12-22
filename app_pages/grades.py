@@ -77,7 +77,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
             add_form()
 if not history:
     st.caption("No classes yet. Add your first one here, or add AP exam credit from high school.")
-    with st.container(border=True):
+    with st.container(border=True, key="card_first_class"):
         add_form()
     if not plan.get("exams"):
         ap.button("ap_empty")

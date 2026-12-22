@@ -161,20 +161,20 @@ def try_sample(where, label="Try a sample student"):
 
 
 def page_head(title, line=None, tools=None):
-    """Every page starts the same way: the answer first, with the plan menu at the right.
+    """Every page starts the same way: a banner with the answer first, then the plan menu.
 
+    The banner has the UC Davis drawing at the right (theme.css, .st-key-page_banner).
     `tools` draws extra controls (like Change my goals) next to the menu.
     """
-    with st.container(gap="small"):
-        with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
-            st.title(title, anchor=False, width="stretch")
-            with st.container(horizontal=True, width="content", vertical_alignment="center", gap="small"):
-                if tools:
-                    tools()
-                plan_menu()
-                device.remember()
+    with st.container(key="page_banner", gap="small"):
+        st.title(title, anchor=False)
         if line:
             st.markdown(line)
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            if tools:
+                tools()
+            plan_menu()
+            device.remember()
 
 
 def plan_menu():

@@ -1,0 +1,129 @@
+/* The look of the original web/ app, on top of the theme in .streamlit/config.toml.
+   Serif page titles, a white top bar, a pale blue banner with the UC Davis drawing behind
+   each page title, and white cards. Dark mode uses the same shapes with dark colors:
+   Streamlit sets color-scheme on the app, so light-dark() picks the right color.
+   Each light-dark() line follows a plain light line, for browsers that don't know it. */
+
+/* Page titles: Source Serif 4, tight like the original. Section headings stay DM Sans. */
+.stApp [data-testid="stHeading"] h1 {
+  font-family: "Source Serif 4", Georgia, serif;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.stApp [data-testid="stHeading"] h2,
+.stApp [data-testid="stHeading"] h3 {
+  letter-spacing: -0.025em;
+}
+
+/* Top bar: white, with a line under it and a blue underline on the page you're on. */
+.stApp header[data-testid="stHeader"] {
+  background: #fff;
+  background: light-dark(#fff, #0e1726);
+  border-bottom: 1px solid #dce5ef;
+  border-bottom-color: light-dark(#dce5ef, #243146);
+}
+.stApp [data-testid="stTopNavLink"] {
+  border-radius: 0;
+  background: transparent;
+}
+.stApp [data-testid="stTopNavLink"] * {
+  color: #586a81;
+  color: light-dark(#586a81, #a9b6c7);
+  font-weight: 600;
+}
+.stApp [data-testid="stTopNavLink"]:hover * ,
+.stApp [data-testid="stTopNavLink"][aria-current="page"] * {
+  color: #164e93;
+  color: light-dark(#164e93, #b9d0f5);
+}
+.stApp [data-testid="stTopNavLink"][aria-current="page"] {
+  box-shadow: inset 0 -3px 0 #21589b;
+  box-shadow: inset 0 -3px 0 light-dark(#21589b, #9dbcf0);
+}
+
+/* The banner behind each page title (ui.page_head). The drawing sits at the right. */
+.stApp .st-key-page_banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 12px 30px 22px;
+  padding-right: max(30px, min(38%, 520px));
+  min-height: 150px;
+  border-radius: 16px;
+  border: 1px solid #d9e5f1;
+  border-color: light-dark(#d9e5f1, #22324a);
+  background: linear-gradient(104deg, #eef5fc 15%, #e5f1fd 80%, #edf5fe);
+  background: linear-gradient(104deg, light-dark(#eef5fc, #101c2e) 15%, light-dark(#e5f1fd, #13233a) 80%,
+                              light-dark(#edf5fe, #112036));
+}
+.stApp .st-key-page_banner::before,
+.stApp .st-key-page_banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -1.5%;
+  bottom: -7%;
+  width: min(46%, 620px);
+  aspect-ratio: 3 / 1;
+  background: url("app/static/art/davis.webp") right bottom / contain no-repeat;
+  pointer-events: none;
+}
+/* Only one of the two drawings shows: the light one in light mode, the dark one in dark mode. */
+.stApp .st-key-page_banner::before {
+  mask-image: linear-gradient(#000, #000);
+  mask-image: linear-gradient(light-dark(#000, transparent), light-dark(#000, transparent));
+}
+.stApp .st-key-page_banner::after {
+  background-image: url("app/static/art/davis-dark.webp");
+  mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(light-dark(transparent, #000), light-dark(transparent, #000));
+}
+.stApp .st-key-page_banner [data-testid="stMarkdownContainer"] p {
+  color: #465e78;
+  color: light-dark(#465e78, #b4c2d4);
+  font-weight: 500;
+}
+/* On narrow screens the text gets the full width and the drawing moves under it. */
+@media (max-width: 900px) {
+  .stApp .st-key-page_banner {
+    padding: 8px 18px 96px;
+  }
+  .stApp .st-key-page_banner::before,
+  .stApp .st-key-page_banner::after {
+    width: min(92%, 330px);
+    bottom: -4px;
+  }
+  .stApp [data-testid="stHeading"] h1 {
+    font-size: 31px;
+  }
+}
+
+/* White cards on the pale page, like the original. Cards are bordered containers
+   with a key that starts with card_, plus forms and expanders. */
+.stApp [data-testid="stForm"],
+.stApp [class*="st-key-card_"],
+.stApp [data-testid="stExpander"] details {
+  background: #fff;
+  background: light-dark(#fff, #131d2c);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #1a385008;
+}
+
+/* Home, before setup: the stack of books above "Just looking?". */
+.stApp .st-key-card_sample::before {
+  content: "";
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 0 auto 4px;
+  background: url("app/static/art/books.webp") center / contain no-repeat;
+}
+
+/* Small gray text (captions): the original muted gray, 5.4:1 on the pale page.
+   Streamlit fades captions with opacity, which is too light there. */
+.stApp [data-testid="stCaptionContainer"] {
+  opacity: 1;
+  color: #586a81;
+  color: light-dark(#586a81, #97a3b4);
+}

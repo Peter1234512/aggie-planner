@@ -86,7 +86,7 @@ def quarters(delay):
 
 fast = info.get("fastest")
 if fast and not info["current"]:
-    with st.container(border=True):
+    with st.container(border=True, key="card_fastest"):
         st.subheader("Fastest way to switch", anchor=False)
         st.caption("This is the fastest plan we found. It can pick different classes than your plan below.")
         first = ", ".join(fast["needed"]) if fast["needed"] else "none, your prep classes are done"
