@@ -257,7 +257,8 @@ def apply_route(route, start):
     error = set_plan(new)
     if not error:
         st.session_state.meta = dict(route=route["label"], reasons=route.get("reasons", {}),
-                                     swaps=route.get("swaps", {}), slots=route.get("slots", {}))
+                                     swaps=route.get("swaps", {}), slots=route.get("slots", {}),
+                                     questions=questions())
     return error
 
 
