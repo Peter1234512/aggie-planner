@@ -1,17 +1,37 @@
-"""Deterministic quarter search with a bounded large-plan mode.
+"""Deterministic quarter search: the fastest placement, proven where the limit allows.
 
 The check callback receives (course, term, courses in earlier quarters,
 all courses this quarter). It is shared between construction and validation.
-Small instances enumerate every subset, including a deliberately empty term.
-Large instances always run the constructive incumbent first, then reopen
-earlier choices in the order in which they occur.
+
+The goal, in order: the earliest quarter the student can apply (the first
+regular quarter after the last priority course, via `apply_after`), then the
+earliest finish, then the earliest last priority course, then an even load.
+
+The greedy construction runs first, so there is always an answer. Then a
+branch-and-bound search proves no faster placement exists, or stops at the
+limit and says so. The balanced style keeps its own search: small instances
+enumerate every subset, including a deliberately empty term, and large ones
+reopen a few greedy choices.
+
+The branch-and-bound relies on one property of the check: adding courses to
+earlier quarters, or to the same quarter, never makes a course unready.
+Prerequisites, unit minimums and writing order all behave this way. So a
+quarter is only ever filled as full as it can go (anything that fits and is
+ready moves earlier without delaying anything else), and these lower bounds
+are safe:
+
+* a course can only go in a quarter where it would be ready with every other
+  course already taken (offering seasons, cutoffs);
+* a course that is never ready without another one in an earlier quarter must
+  come strictly after it;
+* the units left must fit the room left.
 """
 from itertools import combinations
 from math import ceil
 
 
 def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), priority=(),
-             rank=None, limit=2000, balance_until=None):
+             rank=None, limit=2000, balance_until=None, apply_after=None):
     terms = tuple(terms)
     frozen, breaks, priority = set(frozen), set(breaks), set(priority)
     fixed = {t: tuple((fixed or {}).get(t, ())) for t in terms}
@@ -19,6 +39,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
     movable = frozenset(loads) - pinned
     last_pin = max((i for i, t in enumerate(terms) if fixed[t]), default=-1)
     rank = rank or (lambda c, t: (c not in priority, c))
+    apply_after = apply_after or (lambda last: last)
     visited, limited, best, best_key = 0, False, None, None
     budget = max(1, limit)
     blocked = ""
@@ -44,7 +65,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
         prep = max((i for i, q in enumerate(rows) if priority.intersection(q)), default=-1)
         spread = sum(sum(loads[c] for c in q) ** 2 for q in rows)
         if balance_until is None:
-            key = (prep, finish, spread)
+            key = (apply_after(prep), finish, prep, spread)
         else:
             key = (max(0, finish - balance_until), spread, prep, finish)
         if best_key is None or key < best_key:
@@ -96,10 +117,162 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
         if pending and not blocked:
             blocked = "Still open: " + ", ".join(sorted(pending)) + "."
 
+    def improve():
+        """Branch and bound from the greedy incumbent. See the module notes."""
+        n = len(terms)
+        everything = set(movable) | pinned
+        open_terms = [i for i, t in enumerate(terms) if t not in frozen and t not in breaks]
+        room = [cap - sum(loads[c] for c in fixed[t]) if t not in frozen and t not in breaks else 0 for t in terms]
+        pinned_at = {c: i for i, t in enumerate(terms) for c in fixed[t]}
+        # Quarters where each course could ever be ready, and what must come strictly first.
+        # Earlier and this quarter never overlap: the most generous state for a
+        # course is every other course earlier and only itself this quarter.
+        possible = {c: [i for i in open_terms if ready(c, terms[i], everything - {c}, {c})] for c in movable}
+        stuck = sorted(c for c, q in possible.items() if not q)
+        if stuck:
+            return result("infeasible", "No quarter in the plan works for " + ", ".join(stuck) +
+                          ". Check prerequisites, offering seasons and unit minimums.")
+        after = {c: {d for d in everything - {c}
+                     if not any(ready(c, terms[i], everything - {c, d}, {c, d}) for i in possible[c])}
+                 for c in movable}
+        order, marks = [], {}
+
+        def visit(c):
+            if marks.get(c) == 2:
+                return True
+            if marks.get(c) == 1:
+                return False
+            marks[c] = 1
+            if not all(visit(d) for d in sorted(after[c] & movable)):
+                return False
+            marks[c] = 2
+            order.append(c)
+            return True
+
+        if not all(visit(c) for c in sorted(movable)):
+            return result("infeasible", "Some of these courses each need the other first. Check the prerequisites.")
+        ancestors = {}
+        for c in order:
+            ancestors[c] = set().union(*({d} | ancestors[d] for d in after[c] & movable))
+        prio = frozenset(priority & movable)
+        prio_pinned = [i for c, i in pinned_at.items() if c in priority]
+
+        def fits(i, units):
+            """The first quarter by which `units` fit in the room from quarter i on (n if never)."""
+            if units <= 0:
+                return -1
+            for j in open_terms:
+                if j >= i:
+                    units -= room[j]
+                    if units <= 0:
+                        return j
+            return n
+
+        def bound(i, pending):
+            """Lower bounds on (last priority quarter, finish) for any completion from quarter i."""
+            start = {}
+            for c in order:
+                if c in pending:
+                    floor = i
+                    for d in after[c]:
+                        if d in pending:
+                            floor = max(floor, start[d] + 1)
+                        elif pinned_at.get(d, -1) >= i:
+                            floor = max(floor, pinned_at[d] + 1)
+                    start[c] = next((j for j in possible[c] if j >= floor), n)
+            finish = max([fits(i, sum(loads[c] for c in pending)), *start.values(),
+                          *(j for j in pinned_at.values() if j >= i)], default=-1)
+            first = pending & prio
+            needed = first.union(*(ancestors[c] & pending for c in first))
+            prep = max([fits(i, sum(loads[c] for c in needed)), *(start[c] for c in first),
+                        *(j for j in prio_pinned if j >= i)], default=-1)
+            return prep, finish
+
+        def key3(prep, finish):
+            return (apply_after(prep), finish, prep)
+
+        floor = key3(*bound(0, movable))
+        if floor[1] >= n:
+            return result("infeasible", blocked or "The required courses do not fit in the selected quarters.")
+        if best is not None and best_key[:3] == floor:
+            return result("optimal", "Fastest possible: no placement of these courses applies or finishes sooner.")
+        explored = {}
+
+        def choices(i, t, pending, earlier):
+            base = list(fixed[t])
+            cands = sorted((c for c in pending if loads[c] <= room[i] and i in possible[c]
+                            and ready(c, t, earlier, set(base) | pending)), key=lambda c: rank(c, t))
+            picked = []
+
+            def walk(k, left):
+                if k == len(cands):
+                    chosen = base + picked
+                    if not all(ready(c, t, earlier, chosen) for c in chosen):
+                        return
+                    # Full quarters only: a course that still fits and is ready goes now.
+                    if not any(loads[d] <= left and d not in picked and ready(d, t, earlier, chosen + [d])
+                               for d in cands):
+                        yield tuple(picked)
+                    return
+                c = cands[k]
+                if loads[c] <= left:
+                    picked.append(c)
+                    yield from walk(k + 1, left - loads[c])
+                    picked.pop()
+                yield from walk(k + 1, left)
+
+            return walk(0, room[i])
+
+        def dive(i, pending, earlier, rows, prep, finish):
+            """True once the incumbent provably can't be beaten, or the limit is hit."""
+            nonlocal visited, limited
+            if not pending:
+                rows = list(rows)
+                for t in terms[i:]:
+                    if any(not ready(c, t, earlier, list(fixed[t])) for c in fixed[t]):
+                        return False
+                    rows.append(list(fixed[t]))
+                    earlier = earlier | set(fixed[t])
+                record(rows)
+                return best_key[:3] == floor
+            seen = explored.get((i, pending))
+            if seen and seen[0] <= prep and seen[1] <= finish:
+                return False
+            low_prep, low_finish = bound(i, pending)
+            if low_finish >= n or (best_key is not None and
+                                   key3(max(prep, low_prep), max(finish, low_finish)) >= best_key[:3]):
+                return False
+            t = terms[i]
+            for subset in ([()] if t in frozen or t in breaks else choices(i, t, pending, earlier)):
+                if visited >= budget:
+                    limited = True
+                    return True
+                visited += 1
+                chosen = list(fixed[t]) + list(subset)
+                if not subset and any(not ready(c, t, earlier, chosen) for c in chosen):
+                    continue
+                if dive(i + 1, pending - set(subset), earlier | set(chosen), rows + [chosen],
+                        i if priority.intersection(chosen) else prep, i if chosen else finish):
+                    return True
+            explored[(i, pending)] = (prep, finish)
+            return False
+
+        dive(0, frozenset(movable), frozenset(), [], -1, -1)
+        if limited:
+            return result("best_found" if best is not None else "insufficient_information",
+                          "Search limit reached. A faster schedule may exist." if best is not None else
+                          "Search limit reached before a complete route was found. Increase the search limit.")
+        if best is None:
+            return result("infeasible", blocked or "No feasible schedule for this course set within the selected terms.")
+        return result("optimal", "Fastest possible: no placement of these courses applies or finishes sooner.")
+
     greedy()
+    if balance_until is None:
+        return improve()
     if len(movable) > 7:
-        # Additional branches have diminishing returns for long plans. Report
-        # this bound even when the caller supplied a larger absolute budget.
+        # The balanced style trades speed for an even load, so it keeps the
+        # quick construction. Report this bound even when the caller
+        # supplied a larger absolute budget.
         for i, t in enumerate(terms):
             if visited >= min(budget, 5):
                 break

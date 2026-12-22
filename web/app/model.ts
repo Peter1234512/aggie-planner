@@ -292,7 +292,25 @@ export type Route = Selection &
     finishTerm: string | null;
     messages: string[];
     shared: number;
+    /** Set on the fastest route for its major. */
+    fastest?: boolean;
+    prep?: string[];
+    plannedUnits?: number;
   };
+/** How soon a student can switch, from the fastest route (backend/routes.py). */
+export type Fastest = {
+  text: string;
+  apply: string | null;
+  needed: string[];
+  finish: string | null;
+  delay: number | null;
+  goal: string;
+  counts: string[];
+  wont: { course: string; ge: boolean }[];
+  route: string | null;
+  proven: boolean;
+  limited: boolean;
+};
 export type Row = Omit<Requirement, "area" | "kind"> & {
   area: string;
   source: string;
@@ -307,6 +325,8 @@ export type Comparison = Projection & {
   degree: Row[];
   carry: string[];
   messages: string[];
+  recommended?: string;
+  fastest?: Fastest;
 };
 export type Recommendations = { comparisons: Comparison[]; routes: Route[]; messages: string[] };
 export type Evidence = {

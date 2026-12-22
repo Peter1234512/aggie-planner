@@ -19,7 +19,7 @@ Compare Computer Science B.S. with Statistics B.S., Applied Statistics. Use a Wi
 | Unit ledger | Four UC Davis units and eight AP units give 12 earned. Zero in progress, 168 additional planned and zero short of 180 if completed. The 42 registrations have 42 separate course checks. |
 | GE | MAT 021A completes quantitative literacy. The other 11 GE rows are projected. The allocation uses 16 arts and humanities units, 20 science and engineering units and 20 social sciences units against a 52-unit topical minimum. The English exam contributes no ordinary GE units. Its separate writing benefit does not establish permission for UWP 101. |
 
-The [Statistics Department](https://statistics.ucdavis.edu/undergrad/advising/change-of-major/statistics) and [Registrar](https://registrar.ucdavis.edu/records/changes-major-minor) control the real filing process. The search gives a best route found. It does not prove the fastest pathway across all course and term choices.
+The [Statistics Department](https://statistics.ucdavis.edu/undergrad/advising/change-of-major/statistics) and [Registrar](https://registrar.ucdavis.edu/records/changes-major-minor) control the real filing process. The search proves this route's placement is the fastest for its chosen courses: no other order of them applies or graduates sooner under the modeled rules. It does not compare every possible substitute course.
 
 ### Correct the grade without replacing the saved plan
 
@@ -36,7 +36,7 @@ The revised best route projects Winter 2028 preparation, Spring 2028 filing and 
 - [Credit rules](credits.md) cover 37 AP chart choices for 2022–2026 and two additional writing-only exams. Other exam years, outside awards, other-UC GPA, late postings, exceptional repeats and unapplied equivalencies require official evidence. Outside credit uses posted quarter units. Permission records are student-reported.
 - [Registration](https://registrar.ucdavis.edu/faculty-staff/faculty/registration) depends on class level, passes and live restrictions. Courses with unresolved restrictions retain review flags. The CS department's [36-series guidance](https://cs.ucdavis.edu/majors) is narrower than some [catalog pass descriptions](https://catalog.ucdavis.edu/courses-subject-code/ecs/). Non-CS/CSE students need confirmation. A target major alone does not establish permission.
 - [Section coverage](sections.md) includes 405 fully timed bundles for 51 distinct courses across three terms. There is no live seat feed and no complete ECS or EEC timetable. Summer and later meetings need official data. The planner can project a quarter without certifying the timetable.
-- Automatic placement explores at most five construction attempts per strategy for more than seven movable courses. Small fixed-course tests compare the solver with independent exhaustive enumeration. A search limit or missing rule is distinct from a proven scheduling conflict.
+- Automatic placement searches for the fastest order of the chosen courses: earliest application, then earliest graduation. It reports when it stops at the search limit. The balanced style uses a quick construction instead. Tests compare the solver with exhaustive enumeration on fixed and random cases. A search limit or missing rule is distinct from a proven scheduling conflict.
 
 ## Checks performed
 

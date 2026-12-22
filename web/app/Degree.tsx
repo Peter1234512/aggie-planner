@@ -369,6 +369,61 @@ function Audit({
     </article>
   );
 }
+function FastestPath({ value }: { value: Comparison }) {
+  const f = value.fastest;
+  if (!f) return null;
+  return (
+    <section className="card fastest-card" aria-label={"Fastest way to switch to " + value.label}>
+      <h2>{value.current ? "Your fastest graduation" : "Fastest way to switch"}</h2>
+      <p className="fastest-line">{f.text}</p>
+      {f.delay !== null && (
+        <p className="muted">
+          Quarters are counted from your graduation goal of {f.goal}. This plan can choose different courses than
+          your current plan.
+        </p>
+      )}
+      <div className="fastest-split">
+        <div>
+          <h3>Counts toward {value.label}</h3>
+          {f.counts.length ? (
+            <ul>
+              {f.counts.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Nothing yet.</p>
+          )}
+        </div>
+        <div>
+          <h3>Won’t count toward this major</h3>
+          {f.wont.length ? (
+            <ul>
+              {f.wont.map((w) => (
+                <li key={w.course}>
+                  {w.course} · {w.ge ? "still counts for a GE" : "still counts toward 180 units"}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Nothing. Every course you’ve taken counts.</p>
+          )}
+        </div>
+      </div>
+      <p className="muted">
+        Fastest means the earliest quarter you can apply, then the earliest graduation, then the fewest units and
+        courses that won’t count.{" "}
+        {f.proven
+          ? "No other order of these courses applies or graduates sooner."
+          : f.limited
+            ? "The search limit was reached, so a faster order may exist."
+            : ""}{" "}
+        Assumes passing grades and projected offerings. Admission isn’t guaranteed. Confirm with an advisor.
+      </p>
+    </section>
+  );
+}
+
 function RouteCard({
   r,
   catalog,
@@ -387,7 +442,9 @@ function RouteCard({
   return (
     <article className="card route-card">
       <div className="route-head">
-        <h2>{r.label}</h2>
+        <h2>
+          {r.label} {r.fastest && <span className="tag good">Fastest</span>}
+        </h2>
         <p className="muted">{r.summary}</p>
       </div>
       <Milestones value={r} />
@@ -936,19 +993,24 @@ export default function Degree(props: Props) {
               credit.
             </p>
             {comps.length > 2 && (
-              <select
-                aria-label="Compare target major"
-                value={other?.id || ""}
-                onChange={(e) => setFocus(e.target.value)}
-              >
-                {comps.slice(1).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <label>
+                <span className="muted">Fastest first </span>
+                <select
+                  aria-label="Compare target major"
+                  value={other?.id || ""}
+                  onChange={(e) => setFocus(e.target.value)}
+                >
+                  {comps.slice(1).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                      {c.fastest?.apply ? " · apply " + c.fastest.apply : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </div>
+          {other && <FastestPath value={other} />}
           <div className="audit-grid">
             {current && <Audit earned={earned} comparison={current} catalog={catalog} />}
             {other ? (
@@ -973,6 +1035,7 @@ export default function Degree(props: Props) {
             ))}
           </div>
           {active && <Warnings items={active.messages} />}
+          {active && <FastestPath value={active} />}
           {choices.length ? (
             <>
               <p className="route-intro">

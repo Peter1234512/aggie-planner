@@ -343,8 +343,13 @@ class RouteTests(TestCase):
         for r in summer["routes"]:
             self.assertFalse(r["quarters"]["Fall 2027"])
             self.assertTrue(any(q for t, q in r["quarters"].items() if t.startswith("Summer")))
-            self.assertEqual(r["search"]["status"], "best_found")
+            # One state is the greedy plan. The bound can prove it fastest at
+            # once; otherwise the limit is reported, never a false "optimal".
             self.assertEqual(r["search"]["visited"], 1)
+            if r["id"].endswith("balanced"):
+                self.assertEqual(r["search"]["status"], "best_found")
+            else:
+                self.assertIn(r["search"]["status"], ("optimal", "best_found"))
             self.assertNotIn("earliest", r["label"].lower())
         self.plan["quarters"]["Summer 2027"] = ["MAT 021A"]
         none = self.result(lockedCourses=["MAT 021A"])
@@ -433,5 +438,10 @@ class RouteTests(TestCase):
                 else:
                     self.assertIsNone(result)
                     self.assertEqual(info["status"], "infeasible")
-        _, limited = schedule(terms, loads, 7, ready, limit=1)
+        # One state is the greedy plan. At cap 7 the A -> B -> D chain proves it
+        # fastest; at cap 4 the bound can't, so the limit is reported.
+        _, proven = schedule(terms, loads, 7, ready, priority={"B"}, limit=1)
+        self.assertEqual((proven["status"], proven["visited"]), ("optimal", 1))
+        _, limited = schedule(terms, loads, 4, ready, priority={"B"}, limit=1)
         self.assertEqual(limited["status"], "best_found")
+        self.assertIn("Search limit reached", limited["detail"])

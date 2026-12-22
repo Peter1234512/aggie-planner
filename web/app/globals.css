@@ -457,3 +457,9 @@ svg {flex-shrink:0;vertical-align:middle;stroke-width:1.85}
   .exam-row b {grid-column:1/-1}
 }
 .exam-credit td:first-child,.exam-credit td:nth-child(3),.exam-credit td:nth-child(4) {white-space:nowrap}
+.fastest-card {display:grid;gap:10px;margin-bottom:16px;padding:22px 24px}
+.fastest-card .fastest-line {font-size:1.05rem;font-weight:600;line-height:1.5}
+.fastest-split {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fastest-split h3 {font-size:.92rem;margin-bottom:4px}
+.fastest-split ul {margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px 12px}
+@media (max-width:640px) {.fastest-split {grid-template-columns:1fr}}

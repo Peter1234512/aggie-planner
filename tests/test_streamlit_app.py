@@ -212,7 +212,10 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         answer = " ".join(m.value for m in at.markdown)
         self.assertIn("prep classes", answer)
-        self.assertIn("you'd graduate in", answer)
+        self.assertIn("**Earliest you can apply:**", answer)
+        self.assertIn("**Graduation:** ", answer)
+        self.assertIn("Counts toward Statistics B.S.", answer)
+        self.assertIn("Won't count toward this major", answer)
 
 
 if __name__ == "__main__":

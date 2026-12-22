@@ -71,14 +71,48 @@ if info["modeled"]:
     met = [g for g in info["gpa"] if g["met"] is not None]
     if met:
         facts.append(f"you meet **{sum(g['met'] for g in met)} of {len(met)}** GPA rules")
-    apply = (info["milestones"] or {}).get("apply") or {}
-    if apply.get("term"):
-        facts.append(f"the earliest you could apply is **{apply['term']}**")
-    if info["finish"]:
-        facts.append(f"you'd graduate in **{info['finish']}**, "
-                     + ("on time" if info["onTime"] else "later than your goal"))
 if facts:
     st.markdown((", ".join(facts[:-1]) + " and " + facts[-1] if len(facts) > 1 else facts[0]) + ".")
+
+
+def quarters(delay):
+    if delay is None:
+        return ""
+    if delay == 0:
+        return " · on time"
+    amount = words.plural(abs(delay), "quarter", "quarters")
+    return f" · {amount} {'after' if delay > 0 else 'before'} your goal"
+
+
+fast = info.get("fastest")
+if fast and not info["current"]:
+    with st.container(border=True):
+        st.subheader("Fastest way to switch", anchor=False)
+        st.caption("This is the fastest plan we found. It can pick different classes than your plan below.")
+        first = ", ".join(fast["needed"]) if fast["needed"] else "none, your prep classes are done"
+        st.markdown(f"**Earliest you can apply:** {fast['apply'] or 'not known yet. Ask an advisor.'}  \n"
+                    f"**Take these first:** {first}  \n"
+                    f"**Graduation:** {fast['finish'] or 'not known yet'}{quarters(fast['delay'])}")
+        have, lose = st.columns(2)
+        with have:
+            st.markdown(f"**Counts toward {info['name']}**")
+            st.markdown("\n".join(f"- {c}" for c in fast["counts"]) if fast["counts"] else "Nothing yet.")
+        with lose:
+            st.markdown("**Won't count toward this major**")
+            if fast["wont"]:
+                st.markdown("\n".join(f"- {w['course']} · " + ("still counts for a GE" if w["ge"] else
+                                                                  "still counts toward 180 units")
+                                       for w in fast["wont"]))
+            else:
+                st.markdown("Nothing. Every class you've taken counts.")
+        note = ("Fastest means the soonest quarter you can apply, then the soonest graduation, then the "
+                "fewest units. ")
+        if fast["proven"]:
+            note += "We checked every order for these classes and none is faster. "
+        elif fast["limited"]:
+            note += "We stopped searching at our limit, so a faster order may exist. "
+        note += "It assumes you pass and classes are offered as planned. Confirm with an advisor."
+        st.caption(note)
 
 if info["lottery"]:
     st.info("This major has limited space. Meeting the minimums doesn't promise you a spot.", icon=":material/info:")
@@ -86,7 +120,7 @@ if not info["modeled"]:
     st.info("We have this major's prep class list from the UC Davis catalog, but not its GPA minimums or "
             "deadlines. Ask the department's advisors before you apply.", icon=":material/info:")
 
-st.header("Prep classes", anchor=False)
+st.header("Prep classes in your plan", anchor=False)
 missing = []
 for group in info["groups"]:
     title = " · ".join(filter(None, [group["emphasis"], group["label"]]))
@@ -162,9 +196,14 @@ if compare.open:
             other = engine.switch_summary(plan, profile, major)
             prep = [c for g in other["groups"] for c in g["courses"]]
             met = [g for g in other["gpa"] if g["met"] is not None]
-            rows.append({"Major": other["name"],
+            apply = ((other["milestones"] or {}).get("apply") or {}).get("term")
+            rows.append((other["speed"] or [10 ** 6] * 4, {"Major": other["name"],
+                         "Earliest you can apply": apply or "Ask",
+                         "You'd graduate": other["finish"] or "Ask",
                          "Prep classes done": f"{sum(c['state'] == 'done' for c in prep)} of {len(prep)}",
-                         "GPA rules met": f"{sum(g['met'] for g in met)} of {len(met)}" if met else "Ask",
-                         "You'd graduate": other["finish"] or "Ask"})
+                         "GPA rules met": f"{sum(g['met'] for g in met)} of {len(met)}" if met else "Ask"}))
         if rows:
-            st.dataframe(pd.DataFrame(rows), hide_index=True, alt="Comparison of the majors you picked")
+            rows.sort(key=lambda pair: list(pair[0]))
+            st.caption("Fastest first: soonest you can apply, then soonest graduation.")
+            st.dataframe(pd.DataFrame([row for _, row in rows]), hide_index=True,
+                         alt="Comparison of the majors you picked")
