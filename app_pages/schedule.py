@@ -6,8 +6,8 @@ import streamlit as st
 
 from backend import ics, review
 from backend.sections import REAL_OFFERINGS
-from backend.year import year_of
-from planner_app import calendar, engine, state, ui, words
+from backend.year import merged, year_of
+from planner_app import calendar, engine, planb, state, ui, words
 from planner_app.engine import TERMS
 
 LIKES = {"later": "Later mornings", "gaps": "Fewer gaps between classes", "days": "Fewer days on campus"}
@@ -335,6 +335,12 @@ elif not row["timed"]:
     st.info("Copy them from Schedule Builder below and we'll fit them together.", icon=":material/schedule:")
 else:
     head(f"**{term}**: {label}.")
+
+# ---- Plan B: backups if a class is full
+chosen = row["options"][st.session_state.get(f"w_pick_{term}") or 0]["bundles"] if row["options"] else []
+planb.card(plan, profile, st.session_state.meta, term, row["courses"], chosen,
+           merged(term, REAL_OFFERINGS, week["custom"]), week["blocked"], engine.preferences(week["likes"]),
+           week["pins"].get(term))
 
 # ---- Typed-in class times
 untimed = [c for c in row["untimed"]]
