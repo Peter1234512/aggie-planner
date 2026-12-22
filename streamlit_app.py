@@ -1,9 +1,20 @@
 """Aggie Course Planner: plan your UC Davis classes, grades and graduation."""
+import sys
 from pathlib import Path
 
 import streamlit as st
 
-from planner_app import gate, state
+import planner_app
+
+# Streamlit Cloud pulls each push into the running app. This script and the pages are read again
+# on every run, but planner_app and backend stay loaded from before, so a new page could call a
+# function the old copy doesn't have. When the files on disk are newer than the loaded copy, drop
+# it, so the imports below load the new code.
+if getattr(planner_app, "LOADED", None) is None or planner_app.LOADED != planner_app.code_stamp():
+    for name in [n for n in sys.modules if n.split(".")[0] in ("planner_app", "backend")]:
+        del sys.modules[name]
+
+from planner_app import gate, state  # noqa: E402
 
 st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide",
                    initial_sidebar_state="collapsed")
