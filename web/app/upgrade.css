@@ -353,6 +353,18 @@ button.tag {
   min-width: 0;
   align-content: start;
 }
+.record-form .field,
+.goals .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.record-form .field > span,
+.goals .field > span {
+  font-weight: 650;
+  font-size: 0.88rem;
+}
 .record-form input,
 .record-form select,
 .goals input,

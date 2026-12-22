@@ -195,3 +195,176 @@ export function rankText(query: string, text: string) {
   if (asked.every((w) => have.some((x) => x.includes(w)))) return 3;
   return -1;
 }
+
+/** One row in a type-ahead list. */
+export type Option = {
+  value: string;
+  /** Shown in bold and searched first. */
+  label: string;
+  /** A second line, like a course title or a professor's department. Searched too. */
+  detail?: string;
+  /** Short facts after the label, like "4 units". Not searched. */
+  extra?: string[];
+  /** Short warnings after the facts, like "No sections". Not searched. */
+  flags?: string[];
+  /** A small note under the detail, like GE areas. Not searched. */
+  note?: string;
+  /** More words to search but not show, like course codes a professor teaches. */
+  keys?: string[];
+};
+type Row<T> = { option: T; i: number; compact: string; labelWords: string[]; keys: string[]; allWords: string[] };
+const squash = (text: string) => fold(text).replace(/[^a-z0-9]/g, "");
+
+/**
+ * A short list (professors, majors, AP exams, quarters), normalized once so
+ * every keystroke is cheap. Best first:
+ * 0 the label or a key is exactly the query, 1 the label starts with it,
+ * 2 every word starts a word of the label, 3 every word is inside the label,
+ * 4 every word starts a word of the label, detail or keys, 5 inside any of them.
+ * Ties keep the list's own order.
+ */
+export class ChoiceIndex<T extends Option = Option> {
+  private rows: Row<T>[];
+  constructor(options: T[]) {
+    this.rows = options.map((option, i) => {
+      const extra = [option.detail ?? "", ...(option.keys ?? [])];
+      const labelWords = words(option.label);
+      return {
+        option,
+        i,
+        compact: squash(option.label),
+        labelWords,
+        keys: extra.map(squash).filter(Boolean),
+        allWords: [...labelWords, ...extra.flatMap(words)],
+      };
+    });
+  }
+
+  tier(row: Row<T>, q: string, asked: string[]) {
+    if (row.compact === q || row.keys.includes(q)) return 0;
+    if (row.compact.startsWith(q)) return 1;
+    if (!asked.length) return -1;
+    const starts = (have: string[]) => asked.every((w) => have.some((x) => x.startsWith(w)));
+    const inside = (have: string[]) => asked.every((w) => have.some((x) => x.includes(w)));
+    if (starts(row.labelWords)) return 2;
+    if (inside(row.labelWords)) return 3;
+    if (starts(row.allWords)) return 4;
+    if (inside(row.allWords)) return 5;
+    return -1;
+  }
+
+  /** Every match with its tier, best first. An empty query lists everything in order. */
+  ranked(query: string) {
+    const q = squash(query);
+    if (!q) return this.rows.map((r) => ({ option: r.option, tier: 0 }));
+    const asked = words(query);
+    return this.rows
+      .map((r) => ({ r, tier: this.tier(r, q, asked) }))
+      .filter((m) => m.tier >= 0)
+      .sort((a, b) => a.tier - b.tier || a.r.i - b.r.i)
+      .map((m) => ({ option: m.r.option, tier: m.tier }));
+  }
+
+  search(query: string, limit?: number) {
+    const found = this.ranked(query).map((m) => m.option);
+    return limit === undefined ? found : found.slice(0, limit);
+  }
+}
+
+export type Piece = { text: string; hit: boolean };
+
+/**
+ * Split text into pieces so the parts that match the query can be marked.
+ * A query word marks the start of a word (wine -> **Wine**making) or, from
+ * three letters, the inside of one (making -> Wine**making**). Numbers ignore
+ * leading zeros (3 marks 003), and a code typed without a space (ven3) marks
+ * the code.
+ */
+export function highlight(query: string, text: string): Piece[] {
+  // Fold one character at a time so marks land on the original, accented text.
+  let folded = "";
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    for (const ch of fold(text[i])) {
+      folded += ch;
+      at.push(i);
+    }
+  }
+  at.push(text.length);
+  const marks: [number, number][] = [];
+  const asked = words(query);
+  for (const token of folded.matchAll(/[a-z0-9]+/g)) {
+    const word = token[0];
+    const start = token.index ?? 0;
+    const zeros = /^[0-9]/.test(word) ? word.length - (word.replace(/^0+(?=[0-9])/, "").length) : 0;
+    const bare = word.slice(zeros);
+    for (const w of asked) {
+      if (bare.startsWith(w)) marks.push([start, start + zeros + w.length]);
+      else if (w.length >= 3 && /^[a-z]+$/.test(w) && word.includes(w)) {
+        const from = start + word.indexOf(w);
+        marks.push([from, from + w.length]);
+      }
+    }
+  }
+  // "ven3" against "VEN 003": mark the code when its compact form starts with the query.
+  const key = codeKey(query);
+  if (!marks.length && key.length > 1 && codeKey(text).startsWith(key)) {
+    for (let end = 1; end <= folded.length; end++) {
+      if (codeKey(folded.slice(0, end)) === key) {
+        const first = folded.search(/[a-z0-9]/);
+        marks.push([first, end]);
+        break;
+      }
+    }
+  }
+  if (!marks.length) return text ? [{ text, hit: false }] : [];
+  marks.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [];
+  for (const [a, b] of marks) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else merged.push([a, b]);
+  }
+  const pieces: Piece[] = [];
+  let pos = 0;
+  for (const [a, b] of merged) {
+    const [from, to] = [at[a], at[b]];
+    if (from > pos) pieces.push({ text: text.slice(pos, from), hit: false });
+    pieces.push({ text: text.slice(from, to), hit: true });
+    pos = to;
+  }
+  if (pos < text.length) pieces.push({ text: text.slice(pos), hit: false });
+  return pieces;
+}
+
+/** A professor: name, then department; the courses they teach are searchable too. */
+export function professorOption(name: string, department: string, codes: string[] = [], titles: string[] = []): Option {
+  const shown = codes.slice(0, 3).join(", ") + (codes.length > 3 ? ` +${codes.length - 3}` : "");
+  return { value: name, label: name, detail: department, extra: shown ? [shown] : undefined, keys: [...codes, ...titles] };
+}
+
+/** A major: its name, its degree, and the college. "data sci bs" and "Data Science B.S." both find it. */
+export function majorOption(
+  major: { id: string; title: string; degree: string; college: string },
+  status?: string,
+): Option {
+  const full = [major.title, major.degree].filter(Boolean).join(" ");
+  return {
+    value: major.id,
+    label: major.title,
+    extra: [major.degree, status].filter((x): x is string => !!x),
+    detail: major.college,
+    keys: [full, major.degree, major.id],
+  };
+}
+
+/** A quarter like "Winter 2027". "win 27", "w27" and "2027" all find it. */
+export function termOption(term: string, extra?: string): Option {
+  const [season = "", year = ""] = term.split(" ");
+  return {
+    value: term,
+    label: term,
+    extra: extra ? [extra] : undefined,
+    keys: [season[0] + year.slice(-2), season.slice(0, 2) + year.slice(-2), year.slice(-2)],
+  };
+}

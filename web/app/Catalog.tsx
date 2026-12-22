@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, ChevronRight, ExternalLink, Info, Search } from "lucide-react";
-import { Modal, geText } from "./Shared";
-import { CourseIndex } from "./search";
+import { useCallback, useMemo, useState } from "react";
+import { Check, ChevronRight, ExternalLink, Info } from "lucide-react";
+import { Combobox, Highlight } from "./Combobox";
+import { Modal, courseOption, geText } from "./Shared";
+import { ChoiceIndex, CourseIndex, majorOption, professorOption } from "./search";
 import { Eligibility } from "./Progress";
 import { clock, dayText } from "./Week";
 import {
@@ -16,22 +17,21 @@ import {
   majorName,
   rmpLink,
   unitsText,
-  normalizeSearch as normal,
 } from "./model";
 export const majors = (c: Catalog) =>
   Object.values(c.majors).sort((a, b) => majorName(a).localeCompare(majorName(b)));
-function SearchBox({ value, set, label }: { value: string; set: (s: string) => void; label: string }) {
-  return (
-    <div className="search-box">
-      <Search size={18} />
-      <input
-        type="search"
-        placeholder={label}
-        aria-label={label}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </div>
+/** Type-ahead options for every major, modeled routes first. */
+export function majorChoices(catalog: Catalog, exclude: string[] = []) {
+  const list = majors(catalog).filter((m) => !exclude.includes(m.id));
+  return [true, false].flatMap((modeled) =>
+    list
+      .filter((m) => catalog.supported.includes(m.id) === modeled)
+      .map((m) =>
+        majorOption(
+          m,
+          modeled ? "Modeled routes" : m.admissionStatus === "closed" ? "Admissions closed" : "Needs review",
+        ),
+      ),
   );
 }
 export function Source({ href, children }: { href: string; children: React.ReactNode }) {
@@ -236,24 +236,54 @@ export function Professors({ catalog }: { catalog: Catalog }) {
         .sort((a, b) => b.evidence.length - a.evidence.length || a.name.localeCompare(b.name)),
     [catalog],
   );
-  const items = all.filter(
-    (p) =>
-      (!filter ||
-        (filter === "match" && p.match === "matched") ||
-        (filter === "policy" && p.evidence.some((e) => e.grading))) &&
-      (!term || p.teaching.some((t) => t.term === term)) &&
-      (normal(p.name + " " + p.department).includes(normal(text)) ||
-        p.teaching.some(
-          (t) =>
-            (!term || t.term === term) &&
-            normal(t.code + " " + (catalog.courses[t.code]?.title ?? "")).includes(normal(text)),
-        )),
+  const index = useMemo(
+    () =>
+      new ChoiceIndex(
+        all.map((p) => {
+          const codes = Array.from(new Set(p.teaching.map((t) => t.code)));
+          return professorOption(
+            p.name,
+            p.department,
+            codes,
+            codes.map((c) => catalog.courses[c]?.title ?? ""),
+          );
+        }),
+      ),
+    [all, catalog],
   );
+  // Same ranking as the suggestions: name first, then department and courses.
+  const order = useMemo(
+    () => (text ? new Map(index.ranked(text).map((m, i) => [m.option.value, i])) : null),
+    [index, text],
+  );
+  const items = all
+    .filter(
+      (p) =>
+        (!filter ||
+          (filter === "match" && p.match === "matched") ||
+          (filter === "policy" && p.evidence.some((e) => e.grading))) &&
+        (!term || p.teaching.some((t) => t.term === term)) &&
+        (!order || order.has(p.name)),
+    )
+    .sort((a, b) => (order ? order.get(a.name)! - order.get(b.name)! : 0));
+  const suggest = useCallback((q: string) => (q ? index.search(q, 10) : []), [index]);
+  const typed = useCallback((q: string) => {
+    setText(q);
+    setLimit(18);
+  }, []);
   const selected = all.find((p) => p.name === open);
   return (
     <div className="directory">
       <div className="card catalog-controls">
-        <SearchBox label="Search by professor, department or course" value={text} set={setText} />
+        <Combobox
+          label="Search by professor, department or course"
+          placeholder="Search by professor, department or course"
+          search={suggest}
+          onQuery={typed}
+          onChoose={setOpen}
+          hint="Try a last name, a department like math, or a course like MAT 21B."
+          icon={<ChevronRight size={17} />}
+        />
         <select value={term} aria-label="Filter by term" onChange={(e) => setTerm(e.target.value)}>
           <option value="">All published terms</option>
           {Object.keys(catalog.published).map((t) => (
@@ -289,8 +319,12 @@ export function Professors({ catalog }: { catalog: Catalog }) {
                   .join("")}
               </span>
               <span>
-                <strong>{p.name}</strong>
-                <small>{p.department}</small>
+                <strong>
+                  <Highlight text={p.name} query={text} />
+                </strong>
+                <small>
+                  <Highlight text={p.department} query={text} />
+                </small>
               </span>
               <ChevronRight size={17} />
             </span>
@@ -368,8 +402,8 @@ export function CatalogView({
   const [code, setCode] = useState("");
   const [major, setMajor] = useState<Major | null>(null);
   const [term, setTerm] = useState("");
-  const search = normal(text);
   const index = useMemo(() => new CourseIndex(catalog.courses), [catalog]);
+  const majorIndex = useMemo(() => new ChoiceIndex(majorChoices(catalog)), [catalog]);
   const list = useMemo(() => {
     const keep = (id: string) => {
       const c = catalog.courses[id];
@@ -383,11 +417,29 @@ export function CatalogView({
     };
     return text.trim() ? index.search(text, keep) : Object.keys(catalog.courses).filter(keep);
   }, [catalog, index, text, filter]);
-  const programs = majors(catalog).filter(
-    (m) =>
-      normal(majorName(m) + m.college).includes(search) &&
-      (!filter || (filter === "supported") === catalog.supported.includes(m.id)),
+  const keepMajor = useCallback(
+    (id: string) => !filter || (filter === "supported") === catalog.supported.includes(id),
+    [catalog, filter],
   );
+  const programs = (text.trim() ? majorIndex.search(text) : majorChoices(catalog))
+    .filter((o) => keepMajor(o.value))
+    .map((o) => catalog.majors[o.value]);
+  const suggest = useCallback(
+    (q: string) => {
+      if (!q) return [];
+      if (mode !== "course") return majorIndex.search(q).filter((o) => keepMajor(o.value)).slice(0, 10);
+      return index
+        .search(q, undefined, 200)
+        .filter((id) => list.includes(id))
+        .slice(0, 10)
+        .map((id) => courseOption(catalog, id));
+    },
+    [mode, majorIndex, keepMajor, index, list, catalog],
+  );
+  const typed = useCallback((q: string) => {
+    setText(q);
+    setLimit(24);
+  }, []);
   const course = catalog.courses[code];
   const isCourse = mode === "course";
   const hits = isCourse ? list.length : programs.length;
@@ -456,13 +508,19 @@ export function CatalogView({
       </div>
       <section className="card catalog-list">
         <div className="catalog-controls">
-          <SearchBox
-            value={text}
-            set={(s) => {
-              setText(s);
-              setLimit(24);
-            }}
+          <Combobox
+            key={mode}
             label={isCourse ? "Search by course code or title" : "Search by major or college"}
+            placeholder={isCourse ? "Search by course code or title" : "Search by major or college"}
+            search={suggest}
+            onQuery={typed}
+            onChoose={(id) => (isCourse ? show(id) : setMajor(catalog.majors[id]))}
+            hint={
+              isCourse
+                ? "Try a code like VEN 3, one word from the title, or clear the filter."
+                : "Try one word, like science, or clear the filter."
+            }
+            icon={<ChevronRight size={17} />}
           />
           <select
             aria-label="Catalog filter"
@@ -506,9 +564,11 @@ export function CatalogView({
               const terms = offeringsFor(catalog, id);
               return (
                 <button className="catalog-row" key={id} onClick={() => show(id)}>
-                  <b>{id}</b>
+                  <b>
+                    <Highlight text={id} query={text} />
+                  </b>
                   <span>
-                    {c.title}
+                    <Highlight text={c.title} query={text} />
                     {geText(catalog, id) && <small className="ge-areas">{geText(catalog, id)}</small>}
                   </span>
                   <small>{unitsText(c)}</small>
@@ -521,8 +581,12 @@ export function CatalogView({
             })
           : programs.slice(0, limit).map((m) => (
               <button className="catalog-row major-row" key={m.id} onClick={() => setMajor(m)}>
-                <strong>{majorName(m)}</strong>
-                <small>{m.college}</small>
+                <strong>
+                  <Highlight text={majorName(m)} query={text} />
+                </strong>
+                <small>
+                  <Highlight text={m.college} query={text} />
+                </small>
                 <span className={"tag " + (catalog.supported.includes(m.id) ? "good" : "")}>
                   {catalog.supported.includes(m.id)
                     ? "Modeled routes"

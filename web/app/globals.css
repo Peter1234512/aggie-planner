@@ -94,6 +94,12 @@ svg {flex-shrink:0;vertical-align:middle;stroke-width:1.85}
 .choices button[aria-selected=true],.choices button:hover {background:#edf4fc}
 .choices p {padding:8px}
 .inline-picker .choices {position:static;margin-top:8px;box-shadow:none;max-height:min(250px,40vh)}
+/* Shared type-ahead (Combobox.tsx): matched letters, facts and the saved choice. */
+mark {background:#fbe7a1;color:inherit;border-radius:3px;padding:0 1px}
+.choices .extra {color:var(--muted);font-weight:500}
+.choices button.chosen {box-shadow:inset 3px 0 0 var(--blue)}
+.combobox input[aria-expanded=true] {border-color:var(--blue)}
+.combobox:not(.inline-picker) .choices {min-width:min(420px,calc(100vw - 32px))}
 .course-list {margin-top:9px}
 .course-list>.muted,.block-section>.muted {font-size:.875rem;padding:6px 0}
 .tone-0 {--wash:#dfebff;--accent:#4d88ec;--text:#204f97}

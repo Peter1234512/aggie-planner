@@ -138,3 +138,56 @@ class Index:
         """The one code a query names exactly, or None."""
         i = self.exact.get(code_key(query))
         return None if i is None else self.codes[i]
+
+
+class Choices:
+    """A short list (professors, majors, quarters) ranked like web/app/search.ts ChoiceIndex.
+
+    rows are (value, label, detail, keys). Best first:
+      0. the label or a key is exactly the query
+      1. the label starts with it
+      2. every word starts a word of the label
+      3. every word is inside the label
+      4. every word starts a word of the label, detail or keys
+      5. every word is inside any of them
+    Ties keep the list's order.
+    """
+
+    def __init__(self, rows):
+        def squash(text):
+            return _STRIP.sub("", fold(text))
+
+        self.rows = []
+        for value, label, detail, keys in rows:
+            extra = [detail or "", *(keys or [])]
+            label_words = words(label)
+            self.rows.append((value, squash(label), label_words,
+                              [k for k in map(squash, extra) if k],
+                              label_words + [w for text in extra for w in words(text)]))
+
+    @staticmethod
+    def _tier(row, q, asked):
+        _, compact, label_words, keys, all_words = row
+        if compact == q or q in keys:
+            return 0
+        if compact.startswith(q):
+            return 1
+        if not asked:
+            return -1
+        for tier, have, inside in ((2, label_words, False), (3, label_words, True),
+                                   (4, all_words, False), (5, all_words, True)):
+            if all(any((w in x) if inside else x.startswith(w) for x in have) for w in asked):
+                return tier
+        return -1
+
+    def ranked(self, query):
+        q = _STRIP.sub("", fold(query))
+        if not q:
+            return [(row[0], 0) for row in self.rows]
+        asked = words(query)
+        found = [(self._tier(row, q, asked), i, row[0]) for i, row in enumerate(self.rows)]
+        return [(value, tier) for tier, _, value in sorted(f for f in found if f[0] >= 0)]
+
+    def search(self, query, limit=None):
+        found = [value for value, _ in self.ranked(query)]
+        return found if limit is None else found[:limit]

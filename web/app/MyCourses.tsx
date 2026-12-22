@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { CoursePicker, Modal } from "./Shared";
+import { CoursePicker, Modal, TermPicker } from "./Shared";
 import { CreditTable } from "./ExamCredit";
 import AcademicRecord, { grades, terms } from "./AcademicRecord";
 import { Eligibility, Progress, repeatable } from "./Progress";
@@ -140,15 +140,16 @@ export function RecordEditor({
                   <option value="in_progress">In progress</option>
                 </select>
               </label>
-              <label>
-                Default term
-                <select value={term} onChange={(e) => setTerm(e.target.value)}>
-                  <option value="">Unspecified</option>
-                  {terms.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="field">
+                <span>Default term</span>
+                <TermPicker
+                  label="Default term"
+                  value={term}
+                  onChange={(t) => setTerm(t || "")}
+                  terms={terms}
+                  empty="Unspecified"
+                />
+              </div>
             </div>
             <CoursePicker
               multiple
@@ -199,21 +200,16 @@ export function RecordEditor({
                         <option value="in_progress">In progress</option>
                       </select>
                     </label>
-                    <label>
-                      Term
-                      <select
-                        aria-label={h.course + " term"}
-                        value={h.term ?? ""}
-                        onChange={(e) =>
-                          edit(h.course, { term: e.target.value || null, gradePostedTerm: null })
-                        }
-                      >
-                        <option value="">Unspecified</option>
-                        {terms.map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="field">
+                      <span>Term</span>
+                      <TermPicker
+                        label={h.course + " term"}
+                        value={h.term}
+                        onChange={(t) => edit(h.course, { term: t, gradePostedTerm: null })}
+                        terms={terms}
+                        empty="Unspecified"
+                      />
+                    </div>
                     <label>
                       Grade
                       <select

@@ -67,17 +67,23 @@ if kind == "Classes":
 else:
     teaching = engine.instructors()
     known = engine.professors()
-    everyone = sorted(set(teaching) | set(known))
-    query = st.text_input("Professor's name", placeholder="Type a first or last name", type="search",
-                          key="w_lookup_prof_query")
-    matches = [n for n in everyone if all(w in n.lower() for w in query.lower().split())] if query.strip() else []
+    query = st.text_input("Professor's name", placeholder="Type a name, a department like math, or a class",
+                          type="search", key="w_lookup_prof_query")
+    matches = engine.search_professors(query)
     if query.strip() and not matches:
-        st.caption("We only have section lists for some subjects. You can still search RateMyProfessors "
-                   "for anyone at UC Davis:")
+        st.caption(f"No matches for “{query.strip()}”. Try a last name, or a class like MAT 21B. We only have "
+                   "section lists for some subjects, so you can still search RateMyProfessors for anyone at "
+                   "UC Davis:")
         rmp_button(query.strip())
     if not matches:
         st.stop()
-    name = st.selectbox("Matching professors", matches, key=f"w_lookup_prof_{query}", label_visibility="collapsed")
+
+    def who(n):
+        codes = list(dict.fromkeys(c for c, _ in teaching.get(n, [])))
+        return " · ".join(x for x in (n, known.get(n, {}).get("department", ""), ", ".join(codes[:3])) if x)
+
+    name = st.selectbox("Matching professors", matches, key=f"w_lookup_prof_{query}", label_visibility="collapsed",
+                        format_func=who)
     info = known.get(name, {})
     st.header(name, anchor=False)
     if info.get("department"):

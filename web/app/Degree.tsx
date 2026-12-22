@@ -23,8 +23,10 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { CoursePicker, Modal } from "./Shared";
-import { Source, majors } from "./Catalog";
+import { CoursePicker, Modal, TermPicker } from "./Shared";
+import { Source, majorChoices } from "./Catalog";
+import { Combobox } from "./Combobox";
+import { ChoiceIndex } from "./search";
 import {
   majorName,
   unitsText,
@@ -145,50 +147,32 @@ function GeSlot({
             ))}
           </div>
         )}
-        <label>
-          Search GE classes
-          <input
-            type="search"
-            value={query}
-            placeholder="Try wine, or VEN 3"
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        {options === undefined ? (
-          <p role="status">Finding classes…</p>
-        ) : options === null ? (
-          <p role="status">We couldn&apos;t load GE classes. Try again.</p>
-        ) : !options.length ? (
-          <p role="status">
-            No {names[area] || area} classes match “{query}”. Try one word, like wine, or the subject and
-            number, like VEN 3.
-          </p>
-        ) : (
-          <ul className="ge-options">
-            {options.map((o) => (
-              <li key={o.course}>
-                <button className="dp-course" onClick={() => onPick(o.course)}>
-                  <span className="dp-line">
-                    <b>{o.course}</b>
-                    <span>{o.units} units</span>
-                    {o.course === code && <span className="tag">Held now</span>}
-                  </span>
-                  <span className="dp-title">{o.title}</span>
-                  {(!!o.helps.length || !o.open) && (
-                    <span className="dp-state dp-planned">
-                      {[
-                        o.helps.length ? "Also " + o.helps.map((h) => h.name).join(" and ") : "",
-                        o.open ? "" : "Has prerequisites",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Combobox
+          key={area}
+          inline
+          label={"Search " + (names[area] || area) + " classes"}
+          placeholder="Try wine, or VEN 3"
+          options={(options ?? []).map((o) => ({
+            value: o.course,
+            label: o.course,
+            extra: [o.units + " units"],
+            flags: o.course === code ? ["Held now"] : [],
+            detail: o.title,
+            note:
+              [
+                o.helps.length ? "Also " + o.helps.map((h) => h.name).join(" and ") : "",
+                o.open ? "" : "Has prerequisites",
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined,
+          }))}
+          loading={options === undefined}
+          onQuery={setQuery}
+          onChoose={onPick}
+          hint={"Try one word, like wine, or the subject and number, like VEN 3."}
+        />
+        {options === undefined && <p role="status">Finding classes…</p>}
+        {options === null && <p role="status">We couldn&apos;t load GE classes. Try again.</p>}
         <p className="muted">Check Schedule Builder to see if a class is offered that quarter.</p>
       </div>
     </Modal>
@@ -227,23 +211,8 @@ function Goals({
 }) {
   const [s, set] = useState(initial || defaultSettings(catalog));
   const patch = (p: Partial<Settings>) => set({ ...s, ...p });
-  const labels = (exclude: string[]) =>
-    [true, false].map((verified) => (
-      <optgroup
-        key={String(verified)}
-        label={verified ? "Modeled routes" : "Catalog only · Needs review"}
-      >
-        {majors(catalog)
-          .filter((m) => catalog.supported.includes(m.id) === verified && !exclude.includes(m.id))
-          .map((m) => (
-            <option key={m.id} value={m.id}>
-              {catalog.tracks[m.id] ? majorName(m) : catalog.modelLabels[m.id] || majorName(m)}
-              {m.admissionStatus === "closed" ? " · Closed" : ""}
-            </option>
-          ))}
-      </optgroup>
-    ));
-  const options = catalog.terms.map((t) => <option key={t}>{t}</option>);
+  const currentIndex = new ChoiceIndex(majorChoices(catalog));
+  const targetIndex = new ChoiceIndex(majorChoices(catalog, [s.current, ...s.targets]));
   const invalid = catalog.terms.indexOf(s.start) > catalog.terms.indexOf(s.graduation);
   const unsupported = [s.current, ...s.targets].filter((id) => id && !catalog.supported.includes(id));
   return (
@@ -269,30 +238,30 @@ function Goals({
         </div>
       </div>
       <div className="goal-fields">
-        <label>
-          Current major
-          <select
-            required
+        <div className="field">
+          <span>Current major</span>
+          <Combobox
+            label="Current major"
+            placeholder="Type your major, like data science"
             value={s.current}
-            onChange={(e) =>
-              patch({ current: e.target.value, targets: s.targets.filter((m) => m !== e.target.value) })
-            }
-          >
-            <option value="">Choose your major</option>
-            {labels([])}
-          </select>
-        </label>
-        <label>
-          Target majors{" "}
-          <select
-            value=""
+            display={s.current ? programLabel(catalog, s.current, s) : ""}
+            search={(q) => currentIndex.search(q)}
+            onChoose={(id) => patch({ current: id, targets: s.targets.filter((m) => m !== id) })}
+            hint="Try one word, like science, or the degree, like B.S."
+            icon={null}
+          />
+        </div>
+        <div className="field">
+          <span>Target majors</span>
+          <Combobox
+            label="Add a major to compare"
+            placeholder={s.targets.length >= 4 ? "Four majors added" : "Add a major to compare"}
             disabled={s.targets.length >= 4}
-            onChange={(e) => e.target.value && patch({ targets: [...s.targets, e.target.value] })}
-          >
-            <option value="">Add a major to compare</option>
-            {labels([s.current, ...s.targets])}
-          </select>
-        </label>
+            search={(q) => targetIndex.search(q)}
+            onChoose={(id) => patch({ targets: [...s.targets, id] })}
+            hint="Try one word, like science, or the degree, like B.S."
+          />
+        </div>
         {!!s.targets.length && (
           <div className="tags full">
             {s.targets.map((m) => (
@@ -326,18 +295,24 @@ function Goals({
             onChange={(e) => patch({ load: Number(e.target.value) })}
           />
         </label>
-        <label>
-          First planned quarter
-          <select value={s.start} onChange={(e) => patch({ start: e.target.value })}>
-            {options}
-          </select>
-        </label>
-        <label>
-          Target graduation quarter
-          <select value={s.graduation} onChange={(e) => patch({ graduation: e.target.value })}>
-            {options}
-          </select>
-        </label>
+        <div className="field">
+          <span>First planned quarter</span>
+          <TermPicker
+            label="First planned quarter"
+            value={s.start}
+            onChange={(t) => t && patch({ start: t })}
+            terms={catalog.terms}
+          />
+        </div>
+        <div className="field">
+          <span>Target graduation quarter</span>
+          <TermPicker
+            label="Target graduation quarter"
+            value={s.graduation}
+            onChange={(t) => t && patch({ graduation: t })}
+            terms={catalog.terms}
+          />
+        </div>
         {[s.current, ...s.targets]
           .filter((m) => catalog.tracks[m])
           .map((m) => (

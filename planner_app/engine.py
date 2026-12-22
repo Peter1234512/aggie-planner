@@ -254,6 +254,22 @@ def professors():
     return PROFESSORS
 
 
+@st.cache_resource(show_spinner=False)
+def _professor_index():
+    teaching, known = instructors(), professors()
+    rows = []
+    for name in sorted(set(teaching) | set(known)):
+        codes = list(dict.fromkeys(c for c, _ in teaching.get(name, [])))
+        titles = [course(c).get("title", "") for c in codes]
+        rows.append((name, name, known.get(name, {}).get("department", ""), codes + titles))
+    return find.Choices(rows)
+
+
+def search_professors(query, limit=30):
+    """Professors for a search, best first: name, then department and the classes they teach."""
+    return _professor_index().search(query, limit) if query.strip() else []
+
+
 def instructors():
     """Everyone teaching in the published sections, with what they teach."""
     teaching = {}
