@@ -517,6 +517,8 @@ if checks:
         st.caption("These usually work out. They depend on passing an earlier class or on registration rules.")
         for row in checks:
             st.markdown(f"- **{row['course']}** ({row['term']}): {row['message']}")
+        st.page_link("app_pages/advisor.py", label="Put these on a sheet for your advisor",
+                     icon=":material/support_agent:")
 
 # Open a dialog requested by a click on the plan (dialogs must open during the script run).
 request = st.session_state.pop("dialog", None)

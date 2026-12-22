@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import deadlines, review
+from backend import advising, deadlines, review
 
 from . import engine
 from .engine import CATALOG, DS, TERMS
@@ -26,7 +26,9 @@ DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
                     review=dict(on=False, minutes=20, where={}))
-DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={})
+# questions: the student's own questions for an advisor, one a line (backend/advising.py).
+DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={}, questions="")
+SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
 # Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
 DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
 PER_DAY = (1.0, 6.0)
@@ -314,6 +316,7 @@ def load_sample():
     st.session_state.week["likes"] = ["gaps", "later"]
     st.session_state.week["review"]["on"] = True
     st.session_state.due["items"] = sample_due()
+    st.session_state.meta["questions"] = SAMPLE_QUESTION
     _bump()
 
 
@@ -407,6 +410,20 @@ def set_step_plan(item_id, index, text):
     item["plans"] = plans
 
 
+def questions():
+    """The student's own questions for an advisor, as typed (one a line)."""
+    return st.session_state.meta.get("questions", "")
+
+
+def set_questions(text):
+    """Save the student's own advisor questions. None, or a plain message."""
+    error = advising.check_questions(text)
+    if error:
+        return error
+    st.session_state.meta["questions"] = "\n".join(advising.own_questions(text))
+    return None
+
+
 def finish_reset(today=None):
     due()["reset"] = (today or dt.date.today()).isoformat()
     _bump()
@@ -479,6 +496,9 @@ def import_text(text):
         last_reset = None if last_reset is None else dt.date.fromisoformat(last_reset).isoformat()
     except (TypeError, ValueError):
         return "That saved plan has due-date settings this app doesn't understand."
+    error = advising.check_questions(meta.get("questions") or "")
+    if error:
+        return "That saved plan has advisor questions this app can't read. " + error
     kept = [c for c in data.get("kept") or [] if isinstance(c, str)]
     planned = {c for codes in new["quarters"].values() for c in codes}
     locked = [c for c in data.get("locks") or [] if isinstance(c, str) and c in planned]
@@ -494,7 +514,7 @@ def import_text(text):
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
                                  swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
-                                 slots=slots)
+                                 slots=slots, questions=meta.get("questions") or "")
     forget_widgets()
     _bump()
     return None

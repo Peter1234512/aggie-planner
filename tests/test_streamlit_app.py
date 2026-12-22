@@ -8,7 +8,7 @@ from unittest import mock
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
-PAGES = ["home", "grades", "plan", "ge", "schedule", "due", "switch", "lookup"]
+PAGES = ["home", "grades", "plan", "ge", "schedule", "due", "switch", "advisor", "lookup"]
 
 
 def start():
