@@ -62,6 +62,12 @@ _CSS = """
   background: repeating-linear-gradient(135deg, var(--fill) 0 5px, transparent 5px 7px);
   border-left-style: dashed;
 }
+/* Review blocks: the class's own color as a dashed outline, so they read as study time, not class. */
+.fc .review {
+  background: var(--fc-page-bg-color);
+  border: 1px dashed var(--edge);
+  border-left: 4px dashed var(--edge);
+}
 .block-title { font-weight: 700; line-height: 1.2; }
 .block-line { line-height: 1.2; opacity: 0.85; }
 /* On phones the blocks are narrow: keep the class name, drop the extra lines. */
@@ -119,6 +125,7 @@ export default function (component) {
         const p = info.event.extendedProps || {}
         info.el.setAttribute("aria-label", [info.event.title, p.when, p.line1, p.line2].filter(Boolean).join(", "))
         if (p.busy) info.el.classList.add("busy")
+        if (p.review) info.el.classList.add("review")
         info.el.style.setProperty("--fill", p.fill)
         info.el.style.setProperty("--edge", p.edge)
         info.el.style.setProperty("--ink", p.ink)
@@ -152,14 +159,17 @@ def _date(day):
 
 
 def events(meetings, busy, dark=False):
-    """meetings: dicts with course, slot, day, start, end, kind, room, who, when."""
+    """meetings: dicts with course, slot, day, start, end, kind, room, who, when, and review=True for a
+    review block (backend/review.py)."""
     rows = []
     for m in meetings:
         fill, edge, ink = COLORS[m["slot"] % len(COLORS)][1 if dark else 0]
-        rows.append(dict(title=m["course"], start=f"{_date(m['day'])}T{_time(m['start'])}",
+        title = f"{m['course']} review" if m.get("review") else m["course"]  # Short blocks show only the title.
+        rows.append(dict(title=title, start=f"{_date(m['day'])}T{_time(m['start'])}",
                          end=f"{_date(m['day'])}T{_time(m['end'])}", borderColor=edge,
                          extendedProps=dict(line1=m.get("kind", ""), line2=m.get("room", ""),
-                                            when=m.get("when", ""), fill=fill, edge=edge, ink=ink)))
+                                            when=m.get("when", ""), fill=fill, edge=edge, ink=ink,
+                                            review=bool(m.get("review")))))
     for b in busy:
         fill, edge, ink = BUSY[1 if dark else 0]
         for day in b["days"]:

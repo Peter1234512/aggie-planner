@@ -117,6 +117,7 @@ def events(term, bundles):
             skipped = [(day, name) for day, name in quarter["holidays"]
                        if day.weekday() in days and first <= day <= quarter["ends"]]
             found.append({"course": bundle.get("course", ""), "section": bundle.get("id", ""),
+                          "about": bundle.get("about", ""),
                           "crn": bundle.get("crn") or "", "instructor": bundle.get("instructor") or "",
                           "kind": meeting.get("kind", ""), "location": meeting.get("location", ""),
                           "days": days, "start": start, "end": end, "first": first,
@@ -136,14 +137,15 @@ def build(term, bundles, *, title=None, stamp=None):
     for e in found:
         name = (title(e["course"]) if title else "") or ""
         key = "|".join([term, e["course"], e["section"], e["kind"], ",".join(map(str, e["days"])), str(e["start"])])
-        about = [name, " · ".join(x for x in [f"Section {e['section']}" if e["section"] else "",
-                                             f"CRN {e['crn']}" if e["crn"] else ""] if x),
-                 f"Instructor: {e['instructor']}" if e["instructor"] and e["instructor"] != "TBA" else "",
-                 f"Every week until the last day of instruction, {e['last']:%a %b} {e['last'].day}."
-                 + (" No class on " + ", ".join(f"{n} ({d:%b} {d.day})" for d, n in e["skipped"]) + "."
-                    if e["skipped"] else ""),
-                 "Made with Aggie Course Planner. Check times in Schedule Builder. Quarter dates are from "
-                 f"the registrar's calendar ({SOURCE}) and need review."]
+        about = [e["about"]] if e["about"] else [  # A review block says what to do; a class says what it is.
+            name, " · ".join(x for x in [f"Section {e['section']}" if e["section"] else "",
+                                         f"CRN {e['crn']}" if e["crn"] else ""] if x),
+            f"Instructor: {e['instructor']}" if e["instructor"] and e["instructor"] != "TBA" else ""]
+        skips = ", ".join(f"{n} ({d:%b} {d.day})" for d, n in e["skipped"])
+        about += [f"Every week until the last day of instruction, {e['last']:%a %b} {e['last'].day}."
+                  + (f" {'Skips' if e['about'] else 'No class on'} {skips}." if skips else ""),
+                  "Made with Aggie Course Planner. " + ("" if e["about"] else "Check times in Schedule Builder. ")
+                  + f"Quarter dates are from the registrar's calendar ({SOURCE}) and need review."]
         lines += ["BEGIN:VEVENT",
                   f"UID:{hashlib.sha1(key.encode()).hexdigest()[:20]}@aggie-course-planner",
                   f"DTSTAMP:{stamp}",
