@@ -193,6 +193,8 @@ def _entry(plan, records):
     ap = plan.get("apCredit", {})
     exam = next((k for k in (*ENGLISH, "Seminar", "Research", "AP Seminar", "AP Research") if ap.get(k, 0) >= 3), None)
     if exam:
+        if exam in plan.get("apExpected", ()):
+            return -1, True, f"AP {exam} score {ap[exam]}, expected. Confirm it posts to your UC Davis record."
         return -1, True, f"Posted AP {exam} score {ap[exam]}."
     if plan.get("elwrTerm"):
         term = plan["elwrTerm"]

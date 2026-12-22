@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
+  Award,
   BookOpen,
   CalendarDays,
   Check,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { CoursePicker, Modal } from "./Shared";
+import { CreditTable } from "./ExamCredit";
 import AcademicRecord, { grades, terms } from "./AcademicRecord";
 import { Eligibility, Progress, repeatable } from "./Progress";
 import {
@@ -352,9 +354,20 @@ export default function MyCourses({
   change,
   demo,
   openEditor,
-}: { demo: () => void; openEditor: (code?: string, index?: number) => void } & PlannerProps) {
+  openExams,
+}: {
+  demo: () => void;
+  openEditor: (code?: string, index?: number) => void;
+  openExams: () => void;
+} & PlannerProps) {
   const { plan, confirmed } = draft;
   const { history } = plan;
+  const examRows = evaluation.ledger.entries.filter((e) => e.category === "exam");
+  const apButton = (
+    <button className="secondary" onClick={openExams}>
+      <Award size={17} /> {plan.exams.length ? "Edit AP credit" : "Add AP exam credit"}
+    </button>
+  );
   const [remove, setRemove] = useState(-1);
   const steps = [
     [BookOpen, "Record your courses", "Include completed classes and anything you’re taking now."],
@@ -408,6 +421,8 @@ export default function MyCourses({
                 </button>
               </>
             )}
+            <p className="muted">Took AP exams in high school? A good score can skip classes like MAT 21A.</p>
+            {apButton}
           </section>
         ) : (
           <section className="card history-card">
@@ -415,7 +430,10 @@ export default function MyCourses({
               <h2>
                 Course history <span className="count">{history.length}</span>
               </h2>
-              {add}
+              <div className="flex">
+                {apButton}
+                {add}
+              </div>
             </div>
             <div className="history-summary">
               <span>
@@ -488,6 +506,18 @@ export default function MyCourses({
                 </p>
               ))}
             <Exceptions plan={plan} update={(plan) => change({ plan })} />
+          </section>
+        )}
+        {examRows.length > 0 && (
+          <section className="card">
+            <div className="flex-between">
+              <h2>AP exam credit</h2>
+              {apButton}
+            </div>
+            <CreditTable
+              rows={examRows.map((e) => ({ ...e, name: e.name ?? e.label, score: e.score ?? 0 }))}
+              source={examRows[0].source}
+            />
           </section>
         )}
         {confirmed && !history.length && (

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useId, useRef, useState, type ReactNode } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { type Catalog, unitsText } from "./model";
-import { CourseIndex } from "./search";
+import { CourseIndex, rankText } from "./search";
 
 /** "GE: Science & Engineering, Social Sciences" for a course, or "". */
 export const geText = (catalog: Catalog, code: string) => {
@@ -15,10 +15,12 @@ export function Modal({
   title,
   onClose,
   children,
+  wide = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
@@ -29,7 +31,7 @@ export function Modal({
   }, []);
   return (
     <dialog
-      className="modal"
+      className={wide ? "modal wide" : "modal"}
       ref={ref}
       aria-labelledby={heading}
       onCancel={(e) => {
@@ -171,6 +173,116 @@ export function CoursePicker({
                 {term && catalog.tba[term]?.includes(code) && <em> · TBA</em>}
                 <small>{catalog.courses[code].title}</small>
                 {geText(catalog, code) && <small className="ge-areas">{geText(catalog, code)}</small>}
+              </span>
+              <Plus size={17} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type Choice = { value: string; label: string; detail?: string };
+
+/** A search box that suggests from a short list (AP exams, majors) as you type. */
+export function TypeAhead({
+  label,
+  placeholder,
+  choices,
+  onChoose,
+  limit = 12,
+}: {
+  label: string;
+  placeholder: string;
+  choices: Choice[];
+  onChoose: (value: string) => void;
+  limit?: number;
+}) {
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const id = useId();
+  const query = text.trim();
+  const matches = useMemo(() => {
+    if (!query) return choices.slice(0, limit);
+    return choices
+      .map((choice, i) => ({ choice, i, tier: rankText(query, choice.label) }))
+      .filter((m) => m.tier >= 0)
+      .sort((a, b) => a.tier - b.tier || a.i - b.i)
+      .slice(0, limit)
+      .map((m) => m.choice);
+  }, [choices, query, limit]);
+  const choose = (value: string) => {
+    // Close the list so it doesn't cover what the choice added below.
+    setText("");
+    setCurrent(0);
+    setOpen(false);
+    onChoose(value);
+  };
+  return (
+    <div
+      className="picker"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <div className="search-box">
+        <Search size={18} />
+        <input
+          type="search"
+          role="combobox"
+          aria-label={label}
+          placeholder={placeholder}
+          aria-autocomplete="list"
+          aria-controls={open ? id : undefined}
+          aria-expanded={open}
+          aria-activedescendant={open && matches.length ? id + "-" + current : undefined}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setOpen(true);
+            setCurrent(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              setOpen(false);
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              setOpen(true);
+              const next = current + (e.key === "ArrowDown" ? 1 : -1);
+              setCurrent(Math.min(Math.max(next, 0), Math.max(matches.length - 1, 0)));
+            }
+            if (e.key === "Enter" && open && matches[current]) {
+              e.preventDefault();
+              choose(matches[current].value);
+            }
+          }}
+        />
+      </div>
+      {open && (
+        <div className="choices" id={id} role="listbox" aria-label={label}>
+          {matches.length === 0 && (
+            <p className="muted">No matches for “{query}”. Try one word, like calculus.</p>
+          )}
+          {matches.map((choice, index) => (
+            <button
+              type="button"
+              role="option"
+              key={choice.value}
+              id={id + "-" + index}
+              aria-selected={current === index}
+              tabIndex={-1}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(choice.value)}
+            >
+              <span>
+                <b>{choice.label}</b>
+                {choice.detail && <small>{choice.detail}</small>}
               </span>
               <Plus size={17} />
             </button>

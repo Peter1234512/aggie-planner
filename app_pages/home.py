@@ -1,6 +1,6 @@
 import streamlit as st
 
-from planner_app import engine, pictures, progress, state, ui, words
+from planner_app import ap, engine, pictures, progress, state, ui, words
 
 ui.flash()
 profile = state.profile()
@@ -10,6 +10,12 @@ if not profile.get("ready"):
     left, right = st.columns([3, 2], gap="large")
     with left:
         ui.goals_form("start", "Let's go")
+        st.space("small")
+        st.markdown("**Took AP exams in high school?** A good score can skip classes like MAT 21A.")
+        ap.button("ap_home")
+        exams = state.plan().get("exams")
+        if exams:
+            st.caption(f"{words.plural(len(exams), 'AP exam')} saved. They're in your plan once you click Let's go.")
     with right:
         st.header("Just looking?", anchor=False)
         st.write("See how everything works with a made-up Data Science student who failed one class.")

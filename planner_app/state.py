@@ -251,7 +251,8 @@ def snapshot():
     p = plan()
     return {"app": APP, "version": VERSION, "saved": dt.date.today().isoformat(),
             "profile": profile(),
-            "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c}},
+            "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
+                     "exams": p.get("exams", [])},
             "kept": st.session_state.kept, "week": week(), "meta": st.session_state.meta}
 
 
@@ -275,9 +276,12 @@ def import_text(text):
         return error
     raw = data.get("plan") or {}
     new = empty_plan()
-    if not isinstance(raw.get("history", []), list) or not isinstance(raw.get("quarters", {}), dict):
+    if (not isinstance(raw.get("history", []), list) or not isinstance(raw.get("quarters", {}), dict)
+            or not isinstance(raw.get("exams", []), list)):
         return "That saved plan is damaged."
     new["history"] = raw.get("history", [])
+    if raw.get("exams"):
+        new["exams"] = raw["exams"]
     for t, codes in raw.get("quarters", {}).items():
         if t not in TERMS:
             return "That saved plan has a quarter this app doesn't plan for."
@@ -309,4 +313,4 @@ def import_text(text):
 
 def has_data():
     p = plan()
-    return bool(p["history"] or any(p["quarters"].values()))
+    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()))

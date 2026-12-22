@@ -177,3 +177,21 @@ export class CourseIndex {
     return i === undefined ? undefined : this.codes[i];
   }
 }
+
+/**
+ * Where a query matches a plain label, like an AP exam or a major:
+ * 0 exact, 1 the label starts with it, 2 every word starts a word,
+ * 3 every word is somewhere in the label, -1 no match.
+ */
+export function rankText(query: string, text: string) {
+  const q = fold(query).replace(/[^a-z0-9]/g, "");
+  const t = fold(text).replace(/[^a-z0-9]/g, "");
+  if (!q) return -1;
+  if (t === q) return 0;
+  if (t.startsWith(q)) return 1;
+  const asked = words(query);
+  const have = words(text);
+  if (asked.every((w) => have.some((x) => x.startsWith(w)))) return 2;
+  if (asked.every((w) => have.some((x) => x.includes(w)))) return 3;
+  return -1;
+}

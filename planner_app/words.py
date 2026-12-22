@@ -89,6 +89,12 @@ def days_text(days):
     return ", ".join(DAYS[d] for d in sorted(days))
 
 
+def join_and(items):
+    """["a"] -> a, ["a", "b", "c"] -> a, b and c."""
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
+
+
 def plural(count, word, many=None):
     return f"{count} {word if count == 1 else (many or word + 's')}"
 

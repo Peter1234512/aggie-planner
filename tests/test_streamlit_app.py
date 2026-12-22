@@ -108,6 +108,36 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIn("isn't a saved plan", at.session_state.bad)
         self.assertTrue(at.session_state.broken)
 
+    def test_saved_plan_keeps_ap_exams(self):
+        # Browser memory and the Save my plan file both use export_text, so AP
+        # credit entered on the first screen must come back after a reload.
+        def script():
+            import streamlit as st
+
+            from planner_app import ap, state
+
+            state.init()
+            st.session_state.error, st.session_state.removed = ap.save(
+                [{"name": "Calculus AB", "score": 4, "year": 2026, "posted": False}])
+            st.session_state.counts = state.has_data()
+            text = state.export_text()
+            state.reset()
+            st.session_state.import_error = state.import_text(text)
+            st.session_state.exams = state.plan().get("exams")
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        self.assertIsNone(at.session_state.error)
+        self.assertTrue(at.session_state.counts)
+        self.assertIsNone(at.session_state.import_error)
+        self.assertEqual(at.session_state.exams[0]["name"], "Calculus AB")
+        self.assertEqual(at.session_state.exams[0]["score"], 4)
+
+    def test_ap_button_on_first_screen(self):
+        at = start()
+        self.assertFalse(at.exception)
+        self.assertIn("Add AP exam credit", [b.label for b in at.button])
+
     def test_plan_edits_are_checked(self):
         def script():
             import streamlit as st

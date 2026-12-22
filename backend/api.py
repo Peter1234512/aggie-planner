@@ -490,6 +490,24 @@ class GeRequest(Model):
     limit: int = Field(default=40, ge=1, le=200)
 
 
+class ExamPreview(Model):
+    exams: list[Exam] = Field(max_length=80)
+    major: str | None = None
+
+
+@app.post("/api/exams/preview")
+def exam_preview(request: ExamPreview):
+    """What these AP scores alone are worth: units, courses, limits and notes."""
+    from . import credits
+    if request.major and request.major not in CATALOG["majors"]:
+        raise HTTPException(422, "Choose a catalog major.")
+    record = dict(history=[], quarters={}, exams=[e.model_dump() for e in request.exams])
+    plan, ledger = credits.normalize(CATALOG, record, request.major or None)
+    rows = [e for e in ledger["entries"] if e["category"] == "exam"]
+    return {"rows": rows, "units": ledger["exam"], "expected": ledger["expectedExam"],
+            "covered": plan["examCourses"], "source": credits.SOURCES["ap"]}
+
+
 @app.post("/api/ge")
 def ge_options(request: GeRequest):
     """GE classes for one area, best double-dippers first, plus what is still needed."""

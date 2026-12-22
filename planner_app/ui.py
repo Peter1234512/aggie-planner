@@ -27,6 +27,9 @@ def flash():
     message = st.session_state.pop("flash", None)
     if message:
         st.error(message, icon=":material/error:")
+    done = st.session_state.pop("flash_ok", None)
+    if done:
+        st.success(done, icon=":material/check_circle:")
 
 
 def badge(kind):

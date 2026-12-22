@@ -613,7 +613,8 @@ def _ready(expr, grades, earlier, current):
         return state != "missing"
     if "all" in expr:
         return all(_ready(child, grades, earlier, current) for child in expr["all"])
-    options = [child for child in expr["any"] if "review" not in child]
+    # An exam-waived branch is None: it counts as already satisfied.
+    options = [child for child in expr["any"] if child is None or "review" not in child]
     return not options or any(_ready(child, grades, earlier, current) for child in options)
 
 

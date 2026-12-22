@@ -157,6 +157,9 @@ export type Tally = {
 };
 export type Credit = {
   label: string;
+  name?: string;
+  score?: number;
+  equivalents?: string[];
   category: string;
   units: number;
   status: string;

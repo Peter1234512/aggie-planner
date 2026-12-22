@@ -10,8 +10,8 @@ Not sure where to start? Open the app and click **Try a sample student**. It sho
 
 | Page | What you can do there |
 | --- | --- |
-| **Home** | See your GPA, your units, whether you finish on time, and what to do next. |
-| **My grades** | Add the classes you took. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
+| **Home** | See your GPA, your units, whether you finish on time, and what to do next. Click **Add AP exam credit** on the first screen to enter your AP scores. |
+| **My grades** | Add the classes you took and your AP exam credit. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
 | **Graduation plan** | Get a quarter-by-quarter plan that finishes on time. Pick a style: Hard classes first, Even mix, or Keep options open. Move, swap or remove any class. |
 | **Pick GEs** | See which GE areas you still need and choose classes that sound fun. Type any class, like `wine` or `VEN 3`, to search every GE area at once. |
 | **Weekly schedule** | See class times for every quarter of the school year on a calendar, with Rate My Professors ratings. |
@@ -51,6 +51,7 @@ Then open <http://localhost:8501>.
 - **Class times are known for Fall 2026 to Spring 2027 only, mostly for MAT and EDU classes.** For other classes, copy the times from Schedule Builder into **Weekly schedule**, and the app fits them in.
 - **A Rate My Professors rating appears only when the name matches exactly one UC Davis professor.** No rating means "not found", not "bad".
 - **Future quarters assume you pass** and that classes are offered when expected.
+- **AP scores take a few clicks.** Click **Add AP exam credit**, type an exam like `calc`, and tap your score. Before you save, you see the units, the classes you can skip and any limits. AP credit doesn't count for GE areas. A good score comes off your plan, so a 4 on Calculus AB means no MAT 21A. Until UC Davis posts a score to your record, the app plans with it as *expected* and marks classes that need it as "confirm it posts first". Scores are checked against the [UC Davis AP chart](https://catalog.ucdavis.edu/academic-information-policies-regulations/academic-credit/advanced-placement-ap-examinations/). AP Precalculus is listed but marked *needs review*: it counts for nothing until someone confirms the UC Davis award. Confirm with an advisor.
 - **Search finds a class however you type it.** `VEN 3`, `ven 003`, `ven3` and `winemaking` all find VEN 003 Introduction to Winemaking. Search results show the GE areas a class counts for in 2026–27. GE areas can change by quarter, so confirm with the catalog or an advisor.
 
 To run the checks:
@@ -67,7 +68,7 @@ npm --prefix web test
 
 The original, detailed planner (Next.js and FastAPI) is still here, for when you need every detail: AP, IB and transfer credit, approvals, locked quarters and the full audit. It keeps its own saved draft, separate from the simple app.
 
-Enter course attempts, grades, AP scores and posted outside credit. Compare major-switch timelines, check GE and degree progress, and build a quarter plan through graduation. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
+Enter course attempts, grades, AP scores and posted outside credit. **Add AP exam credit** is on the first screen, on the empty **My Courses** page and next to **Add courses**. Pick exams by typing, tap a score from 1 to 5, and see the credit before you save. Scores not yet on your UC Davis record count as expected credit, and courses that rely on them show as conditional, not missing. Compare major-switch timelines, check GE and degree progress, and build a quarter plan through graduation. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
 
 This is an **independent local planning aid** for the 2026–27 catalog. An empty personal draft opens in **My Courses**. You can browse courses and professors immediately. Save your history or select **I haven’t taken any courses yet** to start personalized planning.
 
@@ -163,7 +164,7 @@ The following maintenance commands replace the specified workspace immediately, 
 | [General Catalog](docs/catalog-import.md) | 230 subject pages, 10,372 distinct codes across all levels, 5,602 numbered 001–199. The 125 degree entries include 51 A.B., 72 B.S. and two integrated B.S./M.S. programs. Three are closed or suspended. |
 | [Degree routes](docs/routes.md) | Seven scoped models cover Computer Science, Computer Science & Engineering, Computer Engineering, Electrical Engineering, Statistics A.B., Statistics B.S. (Applied, General, Machine Learning and Statistical Data Science tracks) and Data Science B.S. (Foundations). The other 118 entries require rule review. |
 | [GE and other requirements](docs/breadth.md) | 6,290 dated course versions across 5,602 undergraduate codes. Checks include topical breadth, core literacies, writing, AHI, residence, scholarship, college rules and posted IGETC or Cal-GETC. |
-| [Credit rules](docs/credits.md) | Separate UC Davis, non-UC, dual-enrollment, AP, IB and other posted credit. AP charts cover 2022–2026 exam years, with 37 chart options and two additional writing-only exams. |
+| [Credit rules](docs/credits.md) | Separate UC Davis, non-UC, dual-enrollment, AP, IB and other posted credit. AP charts cover 2022–2026 exam years, with 37 chart options, two additional writing-only exams and AP Precalculus marked needs review. |
 | [Sections](docs/sections.md) | 418 published CRNs covering 59 courses across Fall 2026, Winter 2027 and Spring 2027. Of these, 405 bundles covering 51 courses have complete times. Six timed courses need manual prerequisite evidence. Section and pass restrictions can require additional clearance. No complete ECS or EEC schedules are included. Later quarters have no section records. |
 | [Instructors](docs/sections.md#what-a-professor-comparison-means) | 86 instructor labels, 46 matched profile links, 29 uncertain identities and 11 unverified matches. Ten evidence records cover nine instructors, including three course-specific grading policies. |
 
