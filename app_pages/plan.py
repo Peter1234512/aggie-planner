@@ -22,6 +22,7 @@ plan = state.plan()
 ready = profile.get("ready")
 evaluation = engine.evaluate(plan, profile) if ready else None
 done = progress.finish(plan, profile, evaluation) if ready else None
+view = engine.four_year(plan, profile) if ready else None
 
 
 def answer():
@@ -29,12 +30,8 @@ def answer():
         return None
     if not done["quarters"]:
         return "Every class you still need, put into quarters in the right order."
-    if done["complete"] and done["on_time"]:
-        return f"You finish in **{done['last']}**, on time. Press any class to move, swap or remove it."
-    if done["complete"]:
-        return (f"You finish in **{done['last']}**, after your goal of {profile['graduation']}. "
-                "More units a quarter or summer classes can close the gap.")
-    return "Your plan is missing a few things. They're listed below the plan."
+    return ("Your four years, quarter by quarter. Drag a class to another quarter, or press it to "
+            "move, swap, lock or remove it.")
 
 
 ui.page_head("Graduation plan", answer())
@@ -45,6 +42,8 @@ start = engine.start_term(plan, profile["summers"])
 modeled = engine.modeled(profile["major"])
 roles = progress.roles(evaluation)
 reasons = st.session_state.meta.get("reasons", {})
+slots = st.session_state.meta.get("slots") or {}
+locked = set(state.locks())
 retakes = {h["course"] for h in plan["history"] if h.get("grade") in LOW}
 problems = progress.problems(evaluation)
 dark = st.context.theme.type == "dark"
@@ -89,8 +88,17 @@ def units_of(codes):
     return sum(words.units(c) for c in codes)
 
 
-def board_years(rows, start_term, issues=(), interactive=True):
-    """The board's data: school years down, quarters across."""
+def slot_name(areas):
+    return " + ".join(words.area_name(a) for a in areas)
+
+
+def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=None):
+    """The board's data: school years down, quarters across.
+
+    `grid` is the four-year view (running totals and offering marks); `holds`
+    maps a GE class the plan holds a place with to the areas it holds.
+    """
+    holds = holds or {}
     trouble = {(p["course"], p["term"]): short_problem(p) for p in issues}
     years, by_fall = [], {}
     for row in rows:
@@ -125,27 +133,47 @@ def board_years(rows, start_term, issues=(), interactive=True):
             for code in row["codes"]:
                 role, tag = kind(code)
                 issue = trouble.get((code, term), "")
-                classes.append(dict(code=code, title=words.course_title(code), kind=role, tag=tag,
-                                    color=pictures.role_color(role, dark), problem=issue))
+                item = dict(code=code, title=words.course_title(code), kind=role, tag=tag,
+                            color=pictures.role_color(role, dark), problem=issue)
+                if code in holds:
+                    item.update(slot=slot_name(holds[code]) + " GE", tag="Pick one", kind="ge",
+                                title=f"Holding {code} for now", color=pictures.role_color("ge", dark))
+                if interactive and code in locked:
+                    item.update(locked=True, tag="Locked")
+                if grid and grid["offerings"].get(term, {}).get(code) == "missing":
+                    item["unsure"] = f"Not in the posted {term} sections. Check Schedule Builder."
+                classes.append(item)
             empty = "Nothing planned"
         if term == profile["graduation"]:
             marks.append(dict(text="Your goal"))
         state_words = {"done": "done", "next": "next up", "plan": "planned", "empty": "nothing planned",
                        "late": "after your goal"}[look]
+        running = (grid or {}).get("running", {}).get(term)
+        total = f"{running['total']:g} of 180" if running and (row["past"] or row["codes"]) else ""
         by_fall[fall]["quarters"][season] = dict(
             term=term, state="past" if look == "done" else look, units=units, marks=marks, classes=classes,
-            empty=empty, canAdd=not row["past"],
-            label=", ".join(filter(None, [term, units, state_words])))
+            empty=empty, canAdd=not row["past"], total=total,
+            label=", ".join(filter(None, [term, units, state_words, total and total + " units toward graduation"])))
     seasons = [s for s in SEASON_ORDER if any(s in y["quarters"] for y in years)]
     return years, seasons
 
 
 def legend_for(years, issues):
-    present = {c["kind"] for y in years for q in y["quarters"].values() for c in q["classes"] if not c.get("past")}
+    chips = [c for y in years for q in y["quarters"].values() for c in q["classes"] if not c.get("past")]
+    present = {c["kind"] for c in chips}
     names = [(k, pictures.ROLES[k][0]) for k in ("major", "ge", "writing", "retake", "free") if k in present]
+    if any(c.get("slot") for c in chips):
+        names.append(("slot", "Dashed: a GE you pick"))
     if issues:
         names.append(("problem", "Red outline: can't take it yet"))
     return names
+
+
+def before_words(grid):
+    if not grid or not grid["before"]:
+        return None
+    return (f"{grid['before']:g} units before your first quarter",
+            "from AP exams, transfer work or classes with no quarter listed. They count toward 180.")
 
 
 # ---- Changing one class
@@ -217,7 +245,7 @@ def remove_body(code, here):
         st.rerun()
 
 
-@st.dialog("Change a class")
+@st.dialog("Change a class", on_dismiss="rerun")
 def class_dialog(code):
     here = state.planned_term(code)
     if not here:
@@ -228,6 +256,14 @@ def class_dialog(code):
     issue = next((p for p in problems if p["course"] == code), None)
     if issue:
         st.markdown(f":red[:material/error:] {issue['message']}")
+    lock_key = f"w_lock_{code}"
+    state.bind(lock_key, code in state.locks())
+    st.toggle(f"Lock it in {here}", key=lock_key,
+              on_change=lambda: state.set_lock(code, bool(st.session_state[lock_key])),
+              help="A locked class stays put. You can't drag it, and Remake my plan keeps it there.")
+    if code in state.locks():
+        st.caption("Unlock it to move, swap or remove it.")
+        return
     action = st.segmented_control("What do you want to do?", ["Move", "Swap", "Remove"], default="Move",
                                   required=True, key=f"w_class_action_{code}")
     {"Move": move_body, "Swap": swap_body, "Remove": remove_body}[action](code, here)
@@ -258,10 +294,89 @@ def clear_dialog():
         st.rerun()
 
 
+@st.dialog("Pick a GE class", on_dismiss="rerun")
+def slot_dialog(code):
+    here = state.planned_term(code)
+    areas = slots.get(code) or []
+    if not here or not areas:
+        st.write("This GE spot isn't in your plan anymore.")
+        return
+    names = words.join_and([words.area_name(a) for a in areas])
+    st.markdown(f"Pick any class that counts for **{names}** in {here}.")
+    st.caption(f"For now this spot holds **{code}** {words.course_title(code)}, so your units add up. "
+               "Classes that also count for another GE area you still need come first.")
+    area = areas[0]
+    if len(areas) > 1:
+        area = st.segmented_control("Show classes for", areas, default=areas[0], required=True,
+                                    format_func=words.area_name, key=f"w_slot_area_{code}")
+    query = st.text_input("Search GE classes", placeholder="Try wine, or VEN 3", key=f"w_slot_query_{code}")
+    without = copy.deepcopy(plan)
+    without["quarters"] = {t: [c for c in codes if c != code] for t, codes in plan["quarters"].items()}
+    result = engine.ge_options(without, profile, area, here, query)
+    rows = [o for o in result["options"] if o["addable"]][:15]
+    if not rows:
+        st.caption(f"No {words.area_name(area)} classes match “{query}”. Try one word, like wine, "
+                   "or the subject and number, like VEN 3.")
+        return
+
+    def label(o):
+        extra = [f"{o['units']:g} units"]
+        if o["helps"]:
+            extra.append("also " + words.join_and([h["name"] for h in o["helps"]]))
+        if not o["open"]:
+            extra.append("has prerequisites")
+        if o["course"] == code:
+            extra.append("held now")
+        return f"**{o['course']}** {o['title']} · " + " · ".join(extra)
+
+    pick = st.radio("Classes", [o["course"] for o in rows], key=f"w_slot_pick_{code}_{area}_{query}",
+                    format_func=lambda c: label(next(o for o in rows if o["course"] == c)),
+                    label_visibility="collapsed")
+    if pick and pick != code:
+        swapped = {t: [pick if c == code else c for c in codes] for t, codes in plan["quarters"].items()}
+        show_effects(*preview(swapped))
+    st.caption("Check Schedule Builder to see if a class is offered that quarter.")
+    with st.container(horizontal=True):
+        if st.button(f"Use {pick}" if pick else "Pick a class first", type="primary", icon=":material/check:",
+                     disabled=not pick, key=f"slot_use_{code}"):
+            ui.show_message(state.fill_slot(code, pick), f"{pick} fills your {slot_name(areas)} GE in {here}.")
+            st.rerun()
+        if st.button("Move, lock or remove it", key=f"slot_other_{code}"):
+            st.session_state.dialog = ("class", code)
+            st.rerun()
+
+
 def picked():
     value = (st.session_state.get(BOARD_KEY) or {}).get("pick")
     if value:
-        st.session_state.dialog = ("class", value)
+        st.session_state.dialog = ("slot" if value in slots else "class", value)
+
+
+def moved():
+    value = (st.session_state.get(BOARD_KEY) or {}).get("move")
+    if value and "|" in value:
+        st.session_state.dialog = ("drop", value)
+
+
+def drop(code, term):
+    """A class dragged to another quarter: move it if nothing new breaks, else show why first."""
+    here = state.planned_term(code)
+    if not here or term == here or term not in TERMS or code in state.locks():
+        return
+    moved_plan = {t: [c for c in codes if c != code] for t, codes in plan["quarters"].items()}
+    moved_plan[term] = moved_plan[term] + [code]
+    added, fixed = preview(moved_plan)
+    if added:
+        st.session_state[f"w_move_to_{code}"] = term
+        class_dialog(code)
+        return
+    extra = (" It also fixes " + words.join_and([f"{r['course']} in {r['term']}" for r in fixed]) + ".") if fixed else ""
+    error = state.move_class(code, term)
+    ui.show_message(error)
+    if not error:
+        # A toast is lost on the rerun that redraws the board, so say it at the top instead.
+        st.session_state.flash_ok = f"Moved {code} to {term}. We checked prerequisites: nothing new to fix.{extra}"
+    st.rerun()
 
 
 def add_to():
@@ -316,7 +431,7 @@ def options_view(locked):
 if not done["quarters"] and modeled:
     st.header("Here's a plan that gets you there", anchor=False)
     st.caption("Pick a style you like, then press Use this plan. You can change any class after.")
-    options_view(st.session_state.kept)
+    options_view(st.session_state.kept + state.locks())
     st.stop()
 
 if st.session_state.get("choosing") and modeled:
@@ -328,7 +443,7 @@ if st.session_state.get("choosing") and modeled:
     else:
         st.header("Remake my plan", anchor=False)
         st.caption("Classes you added, moved or swapped yourself stay where they are.")
-        locked = st.session_state.kept
+        locked = st.session_state.kept + state.locks()
     options_view(locked)
     st.stop()
 
@@ -358,10 +473,25 @@ if problems:
     for row in problems:
         st.markdown(f"- **{row['course']}** in {row['term']}: {row['message']}")
 
+look = view["outlook"]
+if look["onTime"]:
+    st.success(look["title"], icon=":material/check_circle:")
+else:
+    st.warning(f"**{look['title']}**\n\n" + "\n".join(f"- {r}" for r in look["reasons"]),
+               icon=":material/schedule:")
+for note in look["notes"]:
+    st.caption(f":material/info: {note}")
+
 rows, _ = progress.timeline(plan, profile)
-years, seasons = board_years(rows, start, problems)
+years, seasons = board_years(rows, start, problems, grid=view, holds=slots)
 pictures.board(years, seasons, key=BOARD_KEY, dark=dark, legend=legend_for(years, problems),
-               on_pick=picked, on_add=add_to)
+               on_pick=picked, on_add=add_to, on_move=moved, before=before_words(view))
+if any(c.get("unsure") for y in years for q in y["quarters"].values() for c in q["classes"]):
+    st.caption(":red[**?**] Not in that quarter's posted sections, so it may not be offered then. Check Schedule Builder.")
+unposted = [t for t in view["running"] if t not in view["posted"] and plan["quarters"].get(t)]
+if unposted:
+    st.caption(f"Classes aren't posted yet for {unposted[0]} and later. The plan assumes each class runs every "
+               "Fall, Winter and Spring until UC Davis posts the schedule.")
 
 if not done["complete"]:
     st.header("Still missing", anchor=False)
@@ -379,6 +509,8 @@ if any(kind(c)[0] == "free" for codes in plan["quarters"].values() for c in code
                "Swap them for anything you like. Upper-division (numbered 100 and up) keeps your upper-division "
                "units on track.")
 
+st.caption(look["note"])
+
 checks = progress.double_checks(evaluation)
 if checks:
     with st.expander(f"Double-check with an advisor ({len(checks)})", icon=":material/fact_check:"):
@@ -392,5 +524,9 @@ if request:
     what, value = request
     if what == "class":
         class_dialog(value)
+    elif what == "slot":
+        slot_dialog(value)
+    elif what == "drop":
+        drop(*value.split("|", 1))
     elif what == "add":
         add_dialog(value)

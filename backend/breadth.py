@@ -770,7 +770,9 @@ def suggestions(catalog, plan, major_id):
         writing = k == "WE" or (k == "OL" and "OL" not in designations(code, "Fall 2026"))
         if writing:
             reason += " Requires prior ELWR clearance for writing credit."
-        add(code, reason, swaps, requiresElwr=writing)
+        # The GE areas this class holds a place for. A student may pick any
+        # other class that covers them; see backend/fouryear.py.
+        add(code, reason, swaps, requiresElwr=writing, ge=[x for x in (t, k) if x])
     for item in items:
         item["swaps"] = [code for code in item["swaps"] if code not in used][:3]
     return items

@@ -52,7 +52,7 @@ def goals_form(where, submit=None):
     keys = {name: f"w_goal_{name}_{where}" for name in ("major", "graduation", "load", "summers")}
     state.bind(keys["major"], p["major"])
     state.bind(keys["graduation"], p["graduation"])
-    state.bind(keys["load"], min(max(p["load"], 12), 20))
+    state.bind(keys["load"], min(max(p["load"], state.LOADS[0]), state.LOADS[-1]))
     state.bind(keys["summers"], p["summers"])
 
     def save(**changes):
@@ -86,7 +86,7 @@ def goals_form(where, submit=None):
     st.selectbox("When do you want to graduate?", graduation_options(), key=keys["graduation"],
                  on_change=lambda: save(graduation=st.session_state[keys["graduation"]]),
                  help="Most students finish in the Spring of their fourth year.")
-    st.select_slider("How many units do you want to take each quarter?", options=list(range(12, 21)),
+    st.select_slider("How many units do you want to take each quarter?", options=list(state.LOADS),
                      key=keys["load"], on_change=lambda: save(load=int(st.session_state[keys["load"]])),
                      help="Full time is 12 or more. 15 units every quarter finishes 180 units in 4 years.")
     st.toggle("I'm okay taking summer classes", key=keys["summers"],

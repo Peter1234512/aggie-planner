@@ -629,7 +629,7 @@ def _tally(ledger):
     return result
 
 
-def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum):
+def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum, slots):
     """Reserve all chosen major courses before assigning scarce GE slots."""
     records = {h["course"]: h for h in plan["history"]}
     base = plan["_earnedUnits"] + plan["_progressUnits"]
@@ -663,6 +663,8 @@ def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, 
                 continue
             reasons[c] = item["reason"]
             swaps[c] = list(item.get("swaps", []))
+            if item.get("ge"):
+                slots[c] = list(item["ge"])
             minimum[c] = item.get("minUnitsBefore", 0)
             if item.get("requiresElwr"):
                 minimum["elwr:" + c] = 1
@@ -738,12 +740,13 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
             for c in set(rule["courses"]) & reasons.keys():
                 swaps[c] = [d for d in rule["courses"] if d not in reasons and d not in known]
     cache_key = tuple(sorted(reasons))
+    slots = {}
     if cache_key not in cache:
         _complete_goals(catalog, plan, major, reasons, known, fixed, repeats,
-                        settings["start"], locked, swaps, minimum)
-        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum)
+                        settings["start"], locked, swaps, minimum, slots)
+        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots)
     else:
-        base_reasons, swaps, minimum = cache[cache_key]
+        base_reasons, swaps, minimum, slots = cache[cache_key]
         reasons = dict(base_reasons)
     for c in reasons:
         if c.startswith(("UWP 101", "UWP 102", "UWP 104")):
@@ -939,6 +942,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 prep=first, plannedUnits=sum(hours.values()),
                 kept=sorted(c for c in fixed if c not in core and c not in prep),
                 units=hours, reasons={c: reasons[c] for c in sorted(pending)}, swaps=alternatives,
+                slots={c: slots[c] for c in sorted(slots) if c in placed and c not in fixed},
                 milestones=dates, search=info, tally=tally, coreTerm=core_term, checks=check["checks"],
                 petitionTerm="Already in major" if major == settings["current"] else dates["prep"]["term"],
                 finishTerm=finish, meetsTarget=None if not finish else terms.index(finish) <= goal,

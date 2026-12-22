@@ -389,7 +389,13 @@ export default function Home() {
         ) : draft.screen === "courses" ? (
           <MyCourses {...props} demo={demo} openEditor={openEditor} openExams={() => setExamsOpen(true)} />
         ) : draft.screen === "degree" ? (
-          <Degree {...props} recommendations={recommendations} pending={pending} send={send} />
+          <Degree
+            {...props}
+            recommendations={recommendations}
+            pending={pending}
+            send={send}
+            fourYear={state.fourYear}
+          />
         ) : draft.screen === "catalog" ? (
           <CatalogView {...props} add={openEditor} />
         ) : draft.screen === "professors" ? (

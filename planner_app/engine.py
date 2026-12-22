@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import breadth, find, ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
+from backend import breadth, find, fouryear, ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
 from backend.sections import PROFESSORS, REAL_OFFERINGS
@@ -128,6 +128,7 @@ def what_if(plan, profile, guesses):
 
 
 def settings(plan, profile, kept=(), targets=()):
+    """Route settings. `kept` classes stay in their quarters."""
     planned = {c for codes in plan.get("quarters", {}).values() for c in codes}
     start = start_term(plan, profile["summers"])
     graduation = profile["graduation"]
@@ -135,8 +136,8 @@ def settings(plan, profile, kept=(), targets=()):
         graduation = start
     return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
                 current=profile["major"], targets=list(targets), year=CATALOG["year"], start=start,
-                graduation=graduation, load=int(profile["load"]),
-                lockedCourses=sorted(c for c in kept if c in planned), lockedTerms=[])
+                graduation=graduation, load=min(max(int(profile["load"]), 12), 17),
+                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=[])
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
@@ -165,6 +166,19 @@ def _ge(key):
 
 def ge_options(plan, profile, area, term, query=""):
     return _ge(_key(plan, profile["major"], profile_tracks(profile), area, term, query))
+
+
+@st.cache_data(max_entries=128, show_spinner=False)
+def _four(key):
+    plan, major, tracks, goals = json.loads(key)
+    evaluation = _evaluate(_key(plan, major, tracks))
+    return fouryear.view(CATALOG, dict(plan, currentMajor=major, tracks=tracks), goals, evaluation)
+
+
+def four_year(plan, profile):
+    """The four-year grid: running units toward 180, offering marks and the on-time answer."""
+    goals = settings(plan, profile)
+    return _four(_key(plan, profile["major"], profile_tracks(profile), goals))
 
 
 def ge_needs(plan, profile):

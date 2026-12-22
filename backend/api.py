@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import breadth, ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
+from . import breadth, fouryear, ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -216,6 +216,8 @@ class Selected(Model):
     label: str = Field(max_length=120)
     major: str
     reasons: dict[str, str] = Field(default_factory=dict, max_length=300)
+    # GE classes the plan holds a place with, and the areas each one holds.
+    slots: dict[str, list[str]] = Field(default_factory=dict, max_length=60)
 
 
 class CustomMeeting(Model):
@@ -459,8 +461,9 @@ def snapshot(draft: Draft, revision: int):
     if draft.option and (not result or draft.option >= len(result["schedules"])):
         draft = draft.model_copy(update={"option": 0})
     gpa = gpa_tools.summary(CATALOG, plan, evaluation["ledger"], plan.get("currentMajor") or major)
+    four = fouryear.view(CATALOG, plan, draft.settings.model_dump(), evaluation) if draft.settings else None
     return dict(draft=draft, revision=revision, evaluation=evaluation,
-                recommendations=comparison, result=result, gpa=gpa)
+                recommendations=comparison, result=result, gpa=gpa, fourYear=four)
 
 
 class WhatIf(Model):
@@ -523,6 +526,22 @@ def ge_options(request: GeRequest):
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     return {**result, "areas": list(ge_picker.needs(evaluation).values())}
+
+
+class FourYearRequest(Model):
+    plan: Plan
+    settings: Settings
+
+
+@app.post("/api/fouryear")
+def four_year(request: FourYearRequest):
+    """The four-year grid: running units toward 180, offering marks and an on-time answer."""
+    s = request.settings.model_dump()
+    if s["start"] not in TERMS or s["graduation"] not in TERMS:
+        raise HTTPException(422, "Choose quarters in the planning horizon.")
+    record = dict(request.plan.model_dump(), currentMajor=s["current"], tracks=s["tracks"])
+    evaluation = routes.evaluate_selected(CATALOG, record, s["current"])
+    return fouryear.view(CATALOG, record, s, evaluation)
 
 
 class SwitchRequest(Model):

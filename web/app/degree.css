@@ -37,7 +37,33 @@
 .dp-years button[aria-pressed="true"] { background: white; color: #113665; box-shadow: 0 1px 3px #182e4e24; }
 .dp-instructions { flex-wrap: wrap; column-gap: 12px; margin-bottom: 16px; justify-content: space-between; }
 .dp-instructions span { color: #176a59; font-weight: 600; }
-.dp-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dp-board { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px; }
+/* The four-year grid: one row per school year. */
+.dp-year { margin-bottom: 18px; }
+.dp-year-label { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 10px; font-size: 1rem; }
+.dp-year-label span { color: #586a81; font-weight: 550; font-size: .875rem; }
+.dp-total { font-style: normal; font-size: .8125rem; color: #176a59; font-weight: 650; white-space: nowrap; }
+.dp-quarter.drop { outline: 2px dashed #235da2; outline-offset: 2px; background: #f6faff; }
+.planned-row[draggable="true"] { cursor: grab; }
+.planned-row.dragging { opacity: .45; }
+.dp-done { border-style: dashed; background: #f7f9fb; }
+.dp-done .dp-line span:last-child { font-weight: 650; color: #142b49; }
+.dp-slot { border: 1.5px dashed #c06a1b; background: #fffaf4; }
+.dp-slot:hover { border-color: #9b520f; background: #fff3e6; }
+.dp-unsure { color: #ae353e; font-weight: 800; cursor: help; }
+.dp-before { font-size: .875rem; color: #435972; margin: 4px 0 2px; }
+.dp-before b { color: #142b49; }
+.dp-banner { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; margin-bottom: 14px; line-height: 1.5; }
+.dp-banner.good { background: #eef8f4; border-color: #bfe3d5; color: #11533f; }
+.dp-banner.warn { background: #fff7ec; border-color: #f1d3a6; color: #6b4208; }
+.dp-banner svg { margin-top: 1px; }
+.dp-banner ul { margin: 6px 0 0 18px; font-size: .9375rem; }
+.dp-banner .dp-notes { color: #586a81; font-size: .875rem; }
+.ge-slot { display: grid; gap: 12px; }
+.ge-slot label { display: grid; gap: 6px; font-weight: 600; font-size: .875rem; }
+.ge-options { list-style: none; display: grid; gap: 8px; max-height: 46dvh; overflow: auto; padding: 2px; }
+.ge-options .dp-course { width: 100%; }
+.dp-risks { margin: 8px 0 16px 18px; line-height: 1.5; }
 .dp-quarter { display: flex; flex-direction: column; }
 .dp-quarter h3 { gap: 7px; padding: 17px 15px; border-bottom: 1px solid #e4eaf0; flex-wrap: wrap; }
 .dp-season-0 { color: #b66b15; }

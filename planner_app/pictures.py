@@ -207,6 +207,19 @@ button.chip:hover { background: color-mix(in srgb, var(--soft), var(--ink) 7%); 
 .chip.past::before { display: none; }
 .chip.past { padding-left: 0.55rem; }
 .chip.problem { box-shadow: inset 0 0 0 1.5px var(--red); }
+.chip.slot { background: transparent; outline: 1.5px dashed var(--role); outline-offset: -1.5px; }
+.chip.slot .side { color: var(--ink); font-weight: 600; }
+.chip[draggable="true"] { cursor: grab; -webkit-user-drag: element; user-select: none; }
+.chip.dragging { opacity: 0.45; }
+.cell.over { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.lock { display: inline-flex; align-items: center; gap: 0.2rem; }
+.lock svg { width: 0.75rem; height: 0.75rem; }
+.unsure { color: var(--red); font-weight: 700; margin-left: 0.25rem; }
+.total { color: var(--muted); font-size: 0.75rem; margin-left: auto; white-space: nowrap; }
+.total + .add { margin-left: 0; }
+.before { color: var(--muted); font-size: 0.8125rem; padding: 0 0 0.6rem; }
+.before b { color: var(--ink); font-weight: 600; }
+
 .code { font-weight: 600; white-space: nowrap; }
 .side { font-size: 0.75rem; color: var(--muted); text-align: right; white-space: nowrap; align-self: baseline; }
 .grade { font-weight: 600; color: var(--ink); font-size: 0.8125rem; }
@@ -242,6 +255,9 @@ function el(tag, cls, text) {
   return node
 }
 
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">' +
+  '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+
 function chip(item, interactive) {
   const clickable = interactive && !item.past
   const node = el(clickable ? "button" : "div", "chip")
@@ -249,22 +265,37 @@ function chip(item, interactive) {
     node.type = "button"
     node.dataset.action = "pick"
     node.dataset.value = item.code
+    if (!item.locked) {
+      node.draggable = true
+      node.dataset.code = item.code
+    }
   }
   if (item.past) node.classList.add("past")
   if (item.kind === "retake") node.classList.add("retake")
   if (item.problem) node.classList.add("problem")
+  if (item.slot) node.classList.add("slot")
   node.style.setProperty("--role", item.color || "transparent")
-  node.append(el("span", "code", item.code))
+  const code = el("span", "code", item.slot || item.code)
+  if (item.unsure) {
+    const mark = el("span", "unsure", "?")
+    mark.title = item.unsure
+    code.append(mark)
+  }
+  node.append(code)
   if (item.past) {
     const grade = el("span", "side grade" + (item.low ? " low" : ""), item.grade)
     node.append(grade)
   } else {
-    node.append(el("span", "side", item.tag))
+    const side = el("span", "side" + (item.locked ? " lock" : ""), item.tag)
+    if (item.locked) side.insertAdjacentHTML("afterbegin", LOCK)
+    node.append(side)
   }
   if (item.title) node.append(el("span", "name", item.title))
   if (item.problem) node.append(el("span", "why", item.problem))
   // The visible text is the name; this only adds what pressing it does.
-  if (clickable) node.append(el("span", "sr", ". Press to move, swap or remove it."))
+  if (item.unsure) node.append(el("span", "sr", ". " + item.unsure))
+  if (clickable) node.append(el("span", "sr", item.slot ? ". Press to pick a class for this GE." :
+    item.locked ? ". Locked. Press to unlock, swap or remove it." : ". Press or drag to move, swap or remove it."))
   const li = el("li")
   li.append(node)
   return li
@@ -282,7 +313,13 @@ function cell(q, interactive) {
   head.append(el("span", "term", q.term))
   if (q.units) head.append(el("span", "units", q.units))
   for (const mark of q.marks) head.append(el("span", "mark" + (mark.warn ? " warn" : ""), mark.text))
+  if (q.total) {
+    const total = el("span", "total", q.total)
+    total.title = "Units toward the 180 you need to graduate, counting this quarter"
+    head.append(total)
+  }
   if (interactive && q.canAdd) {
+    box.dataset.drop = q.term
     const add = el("button", "add", "+")
     add.type = "button"
     add.dataset.action = "add"
@@ -315,10 +352,44 @@ export default function (component) {
       const send = senders.get(parentElement)
       if (send) send(target.dataset.action, target.dataset.value)
     })
+    // Drag a class to another quarter. The app rechecks prerequisites before it moves.
+    let dragged = null
+    root.addEventListener("dragstart", (event) => {
+      const node = event.target.closest && event.target.closest("[data-code]")
+      if (!node) return
+      dragged = node.dataset.code
+      node.classList.add("dragging")
+      event.dataTransfer.effectAllowed = "move"
+      event.dataTransfer.setData("text/plain", dragged)
+    })
+    root.addEventListener("dragend", (event) => {
+      dragged = null
+      root.querySelectorAll(".dragging, .over").forEach((n) => n.classList.remove("dragging", "over"))
+    })
+    root.addEventListener("dragover", (event) => {
+      const cell = dragged && event.target.closest("[data-drop]")
+      if (!cell) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = "move"
+      root.querySelectorAll(".over").forEach((n) => n !== cell && n.classList.remove("over"))
+      cell.classList.add("over")
+    })
+    root.addEventListener("drop", (event) => {
+      const cell = dragged && event.target.closest("[data-drop]")
+      if (!cell) return
+      event.preventDefault()
+      const send = senders.get(parentElement)
+      if (send) send("move", dragged + "|" + cell.dataset.drop)
+      dragged = null
+    })
   }
   root.style.setProperty("--gold", data.gold)
   root.style.setProperty("--late", data.late)
   root.style.setProperty("--red", data.red)
+  const before = el("div", "before")
+  if (data.before) {
+    before.append(el("b", "", data.before[0]), document.createTextNode(" " + data.before[1]))
+  }
   const grid = el("div", "grid")
   grid.style.setProperty("--cols", String(data.seasons.length))
   for (const year of data.years) {
@@ -332,12 +403,13 @@ export default function (component) {
   for (const [color, text, box] of data.legend) {
     const item = el("span")
     const swatch = el("i", box ? "box" : "")
-    if (box) swatch.style.boxShadow = "inset 0 0 0 1.5px " + color
+    if (box === "dashed") swatch.style.outline = "1.5px dashed " + color
+    else if (box) swatch.style.boxShadow = "inset 0 0 0 1.5px " + color
     else swatch.style.background = color
     item.append(swatch, document.createTextNode(text))
     legend.append(item)
   }
-  root.replaceChildren(grid, legend)
+  root.replaceChildren(...(data.before ? [before] : []), grid, legend)
 }
 """
 
@@ -348,14 +420,19 @@ def role_color(kind, dark=False):
     return ROLES[kind][2 if dark else 1]
 
 
-def board(years, seasons, *, key, dark=False, interactive=True, legend=(), on_pick=None, on_add=None):
-    """years: dicts with label, sub and quarters {season: quarter}. See app_pages/plan.py."""
+def board(years, seasons, *, key, dark=False, interactive=True, legend=(), on_pick=None, on_add=None,
+          on_move=None, before=None):
+    """years: dicts with label, sub and quarters {season: quarter}. See app_pages/plan.py.
+
+    `before`: (bold, rest) words for credit that comes before the first quarter.
+    """
     i = 1 if dark else 0
-    data = dict(years=years, seasons=seasons, interactive=interactive, gold=GOLD[i],
+    data = dict(years=years, seasons=seasons, interactive=interactive, gold=GOLD[i], before=before,
                 late=ROLES["retake"][1 + i], red=RED_TEXT[i],
-                legend=[[role_color(k, dark) if k in ROLES else RED_TEXT[i], text, k == "problem"]
-                        for k, text in legend])
+                legend=[[role_color("ge" if k == "slot" else k, dark) if k in ROLES or k == "slot" else RED_TEXT[i], text,
+                         "dashed" if k == "slot" else k == "problem"] for k, text in legend])
     callbacks = {}
     if interactive:
-        callbacks = dict(on_pick_change=on_pick or (lambda: None), on_add_change=on_add or (lambda: None))
+        callbacks = dict(on_pick_change=on_pick or (lambda: None), on_add_change=on_add or (lambda: None),
+                         on_move_change=on_move or (lambda: None))
     return _BOARD(key=key, data=data, **callbacks)

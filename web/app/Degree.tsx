@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -30,6 +30,9 @@ import {
   unitsText,
   type Catalog,
   type Comparison,
+  type Evaluation,
+  type FourYear,
+  type Issue,
   type PlannerProps,
   type Recommendations,
   type Route,
@@ -43,7 +46,154 @@ type Props = PlannerProps & {
   recommendations: Recommendations | null;
   send: (term: string) => void;
   pending: boolean;
+  fourYear?: FourYear | null;
 };
+const SEASON_ICONS: Record<string, typeof Leaf> = {
+  Fall: Leaf,
+  Winter: Snowflake,
+  Spring: Sprout,
+  Summer: Sun,
+};
+type GeOption = {
+  course: string;
+  title: string;
+  units: number;
+  helps: { code: string; name: string }[];
+  open: boolean;
+  addable: boolean;
+};
+/** Pick a class for a GE spot: classes that also fill another needed area come first. */
+function GeSlot({
+  draft,
+  code,
+  term,
+  areas,
+  names,
+  title,
+  onPick,
+  onClose,
+}: {
+  draft: PlannerProps["draft"];
+  code: string;
+  term: string;
+  areas: string[];
+  names: Record<string, string>;
+  title: string;
+  onPick: (course: string) => void;
+  onClose: () => void;
+}) {
+  const [area, setArea] = useState(areas[0]);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ key: string; options: GeOption[] | null }>();
+  // The spot's current class is left out, so the areas it holds count as still needed.
+  const plan = {
+    ...draft.plan,
+    quarters: Object.fromEntries(
+      Object.entries(draft.plan.quarters).map(([t, ids]) => [t, ids.filter((c) => c !== code)]),
+    ),
+  };
+  const body = JSON.stringify({
+    plan,
+    area,
+    term,
+    query: query.trim(),
+    major: draft.selected?.major || draft.settings?.current || null,
+    tracks: draft.settings?.tracks || {},
+    limit: 15,
+  });
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch("/api/ge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        signal: controller.signal,
+      })
+        .then(async (r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((data) => setFound({ key: body, options: data.options.filter((o: GeOption) => o.addable) }))
+        .catch(() => {
+          if (!controller.signal.aborted) setFound({ key: body, options: null });
+        });
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [body]);
+  const options = found?.key === body ? found.options : undefined;
+  const label = areas.map((a) => names[a] || a).join(" and ");
+  return (
+    <Modal title="Pick a GE class" onClose={onClose}>
+      <div className="dp-dialog ge-slot">
+        <p>
+          Pick any class that counts for <b>{label}</b> in {term}.
+        </p>
+        <p className="muted">
+          For now this spot holds <b>{code}</b> {title}, so your units add up. Classes that also count
+          for another GE area you still need come first.
+        </p>
+        {areas.length > 1 && (
+          <div className="dp-years" role="group" aria-label="Show classes for">
+            {areas.map((a) => (
+              <button key={a} aria-pressed={a === area} onClick={() => setArea(a)}>
+                {names[a] || a}
+              </button>
+            ))}
+          </div>
+        )}
+        <label>
+          Search GE classes
+          <input
+            type="search"
+            value={query}
+            placeholder="Try wine, or VEN 3"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        {options === undefined ? (
+          <p role="status">Finding classes…</p>
+        ) : options === null ? (
+          <p role="status">We couldn&apos;t load GE classes. Try again.</p>
+        ) : !options.length ? (
+          <p role="status">
+            No {names[area] || area} classes match “{query}”. Try one word, like wine, or the subject and
+            number, like VEN 3.
+          </p>
+        ) : (
+          <ul className="ge-options">
+            {options.map((o) => (
+              <li key={o.course}>
+                <button className="dp-course" onClick={() => onPick(o.course)}>
+                  <span className="dp-line">
+                    <b>{o.course}</b>
+                    <span>{o.units} units</span>
+                    {o.course === code && <span className="tag">Held now</span>}
+                  </span>
+                  <span className="dp-title">{o.title}</span>
+                  {(!!o.helps.length || !o.open) && (
+                    <span className="dp-state dp-planned">
+                      {[
+                        o.helps.length ? "Also " + o.helps.map((h) => h.name).join(" and ") : "",
+                        o.open ? "" : "Has prerequisites",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="muted">Check Schedule Builder to see if a class is offered that quarter.</p>
+      </div>
+    </Modal>
+  );
+}
 const defaultSettings = (catalog: Catalog): Settings => ({
   current: "",
   summers: false,
@@ -170,8 +320,8 @@ function Goals({
           <input
             type="number"
             required
-            min={4}
-            max={24}
+            min={12}
+            max={17}
             value={s.load || ""}
             onChange={(e) => patch({ load: Number(e.target.value) })}
           />
@@ -508,6 +658,43 @@ function toggle(list: string[], key: string) {
   return list.includes(key) ? list.filter((c) => c !== key) : [...list, key];
 }
 type Edit = { from: string; code: string; to: string };
+/** Without goals there is no four-year view yet: show four school years from the first planned one. */
+function fallbackYears(terms: string[], quarters: Record<string, string[]>, summers: boolean) {
+  const used = terms.map((t, i) => (quarters[t]?.length ? i : -1)).filter((i) => i >= 0);
+  const begin = Math.floor((used[0] ?? 0) / 4);
+  const end = Math.max(begin + 3, Math.floor((used[used.length - 1] ?? 0) / 4));
+  const out = [];
+  for (let y = begin; y <= end && y * 4 < terms.length; y++) {
+    const year = terms.slice(y * 4, y * 4 + 4).filter((t) => summers || !t.startsWith("Summer") || quarters[t]?.length);
+    out.push({ label: year[0].slice(-4) + "–" + terms[y * 4 + 2].slice(-2), number: y - begin + 1, terms: year });
+  }
+  return out;
+}
+function Outlook({ four }: { four: FourYear }) {
+  const o = four.outlook;
+  return (
+    <div className={"card dp-banner " + (o.onTime ? "good" : "warn")} role="status">
+      {o.onTime ? <CheckCircle2 size={22} /> : <TriangleAlert size={22} />}
+      <div>
+        <b>{o.title}</b>
+        {!o.onTime && (
+          <ul>
+            {o.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        )}
+        {!!o.notes.length && (
+          <ul className="dp-notes">
+            {o.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 const states = {
   review: { label: "Needs review", Icon: CircleAlert },
   conditional: { label: "Conditional", Icon: Clock3 },
@@ -522,13 +709,23 @@ function PlanBoard({
   send,
   regenerate,
   pending,
+  fourYear,
 }: Props & { regenerate: () => void }) {
   const { plan, settings: s, selected } = draft;
   const { terms, courses } = catalog;
-  const first = terms.findIndex((t) => plan.quarters[t]?.length);
-  const [year, setYear] = useState(
-    Math.floor(Math.max(0, first === -1 ? terms.indexOf(s?.start || "") : first) / 4),
-  );
+  const four = s ? fourYear || null : null;
+  const years = four ? four.years : fallbackYears(terms, plan.quarters, !!s?.summers);
+  const slots = selected?.slots || {};
+  const slotName = (areas: string[]) => areas.map((a) => catalog.geNames[a] || a).join(" + ");
+  const unposted =
+    four &&
+    years
+      .flatMap((y) => y.terms)
+      .find((t) => four.offerings[t] && !four.posted.includes(t) && plan.quarters[t]?.length);
+  const [drag, setDrag] = useState<{ code: string; from: string } | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const [picking, setPicking] = useState<{ code: string; term: string } | null>(null);
+  const [risky, setRisky] = useState<{ code: string; from: string; to: string; added: Issue[] } | null>(null);
   const [add, setAdd] = useState("");
   const [edit, setEdit] = useState<Edit | null>(null);
   const termLocked = (t: string) => !!s?.lockedTerms.includes(t);
@@ -566,16 +763,62 @@ function PlanBoard({
     );
     setEdit(null);
   }
-  function place(c: string, to?: string, from?: string) {
+  function place(c: string, to?: string, from?: string, message?: string) {
     const quarters = { ...plan.quarters };
     if (from) quarters[from] = quarters[from].filter((code) => code !== c);
-    if (to) {
-      quarters[to] = [...(quarters[to] || []), c];
-      setYear(Math.floor(terms.indexOf(to) / 4));
-    }
-    change({ plan: { ...plan, quarters } }, c + (to ? " planned for " + to + "." : " removed."));
+    if (to) quarters[to] = [...(quarters[to] || []), c];
+    change({ plan: { ...plan, quarters } }, message || c + (to ? " planned for " + to + "." : " removed."));
     setAdd("");
     setEdit(null);
+  }
+  const canDrop = (t: string) =>
+    !!drag && t !== drag.from && terms.includes(t) && !termLocked(t) && !s?.breaks.includes(t);
+  /** Move a dragged course, after checking it breaks no prerequisite. If it would, ask first. */
+  async function drop(code: string, from: string, to: string) {
+    const quarters = { ...plan.quarters, [from]: plan.quarters[from].filter((c) => c !== code) };
+    quarters[to] = [...(quarters[to] || []), code];
+    const major = selected?.major || s?.current || "";
+    const key = (r: Issue) => r.course + "|" + r.term;
+    const before = new Set(checks.filter((r) => r.status === "missing").map(key));
+    try {
+      const query = new URLSearchParams({ major, ...(s?.current ? { current: s.current } : {}) });
+      const r = await fetch("/api/evaluate?" + query, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...plan, quarters }),
+      });
+      if (!r.ok) throw Error();
+      const after: Evaluation = await r.json();
+      const added = after.checks.filter((row) => row.status === "missing" && !before.has(key(row)));
+      if (added.length) {
+        setRisky({ code, from, to, added });
+        return;
+      }
+    } catch {
+      // The plan's own checks still flag a problem after the move.
+    }
+    place(code, to, from, "Moved " + code + " to " + to + ". We checked prerequisites: nothing new to fix.");
+  }
+  function fill(code: string, term: string, chosen: string) {
+    const quarters = {
+      ...plan.quarters,
+      [term]: plan.quarters[term].map((c) => (c === code ? chosen : c)),
+    };
+    const rest = { ...slots };
+    const names = slotName(rest[code] || []);
+    delete rest[code];
+    change(
+      {
+        plan: { ...plan, quarters },
+        selected: selected && {
+          ...selected,
+          slots: rest,
+          reasons: { ...selected.reasons, [chosen]: "Your pick for the " + names + " GE." },
+        },
+      },
+      chosen + " fills your " + names + " GE in " + term + ".",
+    );
+    setPicking(null);
   }
   const { units, checks } = evaluation;
   const match = edit && checks.find((c) => c.course === edit.code && c.term === edit.from);
@@ -600,23 +843,15 @@ function PlanBoard({
       </div>
       <Progress evaluation={evaluation} major={selected?.major || s?.current} />
       <div className="dp-toolbar">
-        <h2>Planned courses</h2>
-        <div className="dp-years" role="group" aria-label="Academic year">
-          {terms
-            .filter((_, i) => i % 4 === 0)
-            .map((t, i) => (
-              <button key={t} aria-pressed={i === year} onClick={() => setYear(i)}>
-                {t.slice(-4)}–{terms[i * 4 + 2].slice(-2)}
-              </button>
-            ))}
-        </div>
+        <h2>Your four years</h2>
       </div>
       <p className="dp-instructions">
-        Select a course to move it or review prerequisites.{" "}
+        Drag a course to another quarter, or select it to move it or review prerequisites.{" "}
         {s
           ? "Locks keep courses in place when generating alternatives."
           : "Set degree goals to lock courses and generate routes."}
       </p>
+      {four && <Outlook four={four} />}
       {evaluation.issues
         .filter((i) => i.term === "History" || i.term === "Catalog")
         .map((i, j) => (
@@ -624,133 +859,275 @@ function PlanBoard({
             {i.message}
           </p>
         ))}
-      <div className="dp-board">
-        {terms
-          .slice(year * 4, year * 4 + 4)
-          .filter((t) => s?.summers || !t.startsWith("Summer") || plan.quarters[t]?.length)
-          .map((t, i) => {
-            const Season = [Leaf, Snowflake, Sprout, Sun][i];
-            const ids = plan.quarters[t] || [];
-            const registrationUnits = ids.reduce((sum, c) => sum + courses[c].units, 0);
-            const unknown = ids.filter((c) => !catalog.available[t]?.includes(c));
-            return (
-              <section key={t} className="card dp-quarter">
-                <h3>
-                  <Season size={18} className={"dp-season-" + i} />
-                  {t}
-                  <span>{registrationUnits} units</span>
-                </h3>
-                {s && (
-                  <button
-                    className="link lock-term"
-                    aria-pressed={termLocked(t)}
-                    aria-label={(termLocked(t) ? "Unlock " : "Lock ") + t}
-                    onClick={() => pin("lockedTerms", t)}
-                  >
-                    {termLocked(t) ? <LockKeyhole size={15} /> : <LockOpen size={15} />}
-                    {termLocked(t) ? "Quarter locked" : "Lock quarter"}
-                  </button>
-                )}
-                <div className="dp-courses">
-                  {ids.map((c) => {
-                    const status =
-                      checks.find((row) => row.course === c && row.term === t)?.status || "review";
-                    const { Icon, label } = states[status];
-                    return (
-                      <div key={c} className="planned-row">
-                        <button
-                          className="dp-course"
-                          aria-label={"Edit " + c + " in " + t}
-                          onClick={() => setEdit({ code: c, from: t, to: t })}
-                        >
-                          <span className="dp-line">
-                            <b>{c}</b>
-                            <span>{unitsText(courses[c])}</span>
-                            {!s && <Ellipsis size={17} />}
-                          </span>
-                          <span className="dp-title">{courses[c].title}</span>
-                          <span className={"dp-state dp-" + status}>
-                            <Icon size={14} />
-                            {label}
-                          </span>
-                        </button>
-                        {s && (
-                          <button
-                            className="icon pin"
-                            disabled={termLocked(t)}
-                            aria-pressed={locked(c)}
-                            aria-label={(locked(c) ? "Unlock " : "Lock ") + c}
-                            onClick={() => pin("lockedCourses", c)}
-                          >
-                            {locked(c) || termLocked(t) ? (
-                              <LockKeyhole size={16} />
-                            ) : (
-                              <LockOpen size={16} />
-                            )}
-                          </button>
-                        )}
+      {!!four?.before && (
+        <p className="dp-before">
+          <b>{four.before} units before your first quarter</b> from AP exams, transfer work or classes with
+          no quarter listed. They count toward 180.
+        </p>
+      )}
+      {years.map((y) => (
+        <section key={y.label} className="dp-year" aria-label={"Year " + y.number + ", " + y.label}>
+          <h3 className="dp-year-label">
+            Year {y.number} <span>{y.label}</span>
+          </h3>
+          <div className="dp-board" style={{ "--cols": y.terms.length } as CSSProperties}>
+            {y.terms.map((t) => {
+              const Season = SEASON_ICONS[t.split(" ")[0]] || Leaf;
+              const ids = plan.quarters[t] || [];
+              const done = plan.history.filter((h) => h.term === t);
+              const registrationUnits = ids.reduce((sum, c) => sum + courses[c].units, 0);
+              const unknown = ids.filter((c) => !catalog.available[t]?.includes(c));
+              const run = four?.running[t];
+              const planning = terms.includes(t);
+              return (
+                <section
+                  key={t}
+                  className={"card dp-quarter" + (over === t ? " drop" : "")}
+                  aria-label={t}
+                  onDragOver={(e) => {
+                    if (!canDrop(t)) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    setOver(t);
+                  }}
+                  onDragLeave={() => setOver((o) => (o === t ? null : o))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setOver(null);
+                    if (drag && canDrop(t)) void drop(drag.code, drag.from, t);
+                    setDrag(null);
+                  }}
+                >
+                  <h3>
+                    <Season size={18} className={"dp-season-" + Math.max(0, four?.seasons.indexOf(t.split(" ")[0]) ?? 0)} />
+                    {t}
+                    <span>{registrationUnits} units</span>
+                    {run && (ids.length > 0 || done.length > 0) && (
+                      <em className="dp-total" title="Units toward the 180 you need to graduate, counting this quarter">
+                        {run.total} of 180
+                      </em>
+                    )}
+                  </h3>
+                  {s && planning && (
+                    <button
+                      className="link lock-term"
+                      aria-pressed={termLocked(t)}
+                      aria-label={(termLocked(t) ? "Unlock " : "Lock ") + t}
+                      onClick={() => pin("lockedTerms", t)}
+                    >
+                      {termLocked(t) ? <LockKeyhole size={15} /> : <LockOpen size={15} />}
+                      {termLocked(t) ? "Quarter locked" : "Lock quarter"}
+                    </button>
+                  )}
+                  <div className="dp-courses">
+                    {done.map((h, k) => (
+                      <div key={h.course + k} className="dp-course dp-done">
+                        <span className="dp-line">
+                          <b>{h.course}</b>
+                          <span>{h.status === "in_progress" ? "Taking now" : h.grade || "Done"}</span>
+                        </span>
+                        <span className="dp-title">{courses[h.course]?.title}</span>
                       </div>
-                    );
-                  })}
-                  {s?.breaks.includes(t) ? (
-                    <p className="dp-empty">Planned break{ids.length ? " · Move these courses" : ""}</p>
-                  ) : (
-                    !ids.length && <p className="dp-empty">No courses planned yet</p>
-                  )}
-                  <button
-                    className="dp-add"
-                    disabled={termLocked(t) || s?.breaks.includes(t) || ids.length >= 64}
-                    aria-label={"Add course to " + t}
-                    onClick={() => setAdd(t)}
-                  >
-                    <Plus size={16} />
-                    Add course
-                  </button>
-                </div>
-                <div className="dp-send">
-                  {s && registrationUnits > s.load && (
-                    <p className="flag">
-                      Above your preferred {s.load}-unit load. Move a course or adjust your goals.
-                    </p>
-                  )}
-                  {registrationUnits !== (evaluation.ledger.plannedByTerm[t] ?? 0) && (
-                    <p>
-                      {evaluation.ledger.plannedByTerm[t] ?? 0} projected degree units after credit
-                      adjustments.
-                    </p>
-                  )}
-                  {evaluation.issues
-                    .filter((issue) => issue.term === t && issue.message.includes("degree credit"))
-                    .map((issue) => (
-                      <p key={issue.course}>
-                        {issue.course} · {issue.message}
-                      </p>
                     ))}
-                  {!!unknown.length && (
-                    <p>
-                      Offerings unknown for {unknown.join(", ")}.{" "}
-                      <Source href={catalog.sources.classSearch}>Check Class Search</Source>
-                    </p>
+                    {ids.map((c) => {
+                      const status =
+                        checks.find((row) => row.course === c && row.term === t)?.status || "review";
+                      const { Icon, label } = states[status];
+                      const slot = slots[c];
+                      const unsure = four?.offerings[t]?.[c] === "missing";
+                      const canMove = !locked(c) && !termLocked(t);
+                      return (
+                        <div
+                          key={c}
+                          className={"planned-row" + (drag?.code === c ? " dragging" : "")}
+                          draggable={canMove}
+                          onDragStart={(e) => {
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", c);
+                            setDrag({ code: c, from: t });
+                          }}
+                          onDragEnd={() => {
+                            setDrag(null);
+                            setOver(null);
+                          }}
+                        >
+                          {slot ? (
+                            <button
+                              className="dp-course dp-slot"
+                              aria-label={"Pick a class for the " + slotName(slot) + " GE in " + t}
+                              onClick={() => setPicking({ code: c, term: t })}
+                            >
+                              <span className="dp-line">
+                                <b>{slotName(slot)} GE</b>
+                                <span>{unitsText(courses[c])}</span>
+                              </span>
+                              <span className="dp-title">Holding {c} for now</span>
+                              <span className="dp-state dp-planned">
+                                <Plus size={14} />
+                                Pick a class
+                              </span>
+                            </button>
+                          ) : (
+                            <button
+                              className="dp-course"
+                              aria-label={"Edit " + c + " in " + t}
+                              onClick={() => setEdit({ code: c, from: t, to: t })}
+                            >
+                              <span className="dp-line">
+                                <b>{c}</b>
+                                {unsure && (
+                                  <span className="dp-unsure" title={"Not in the posted " + t + " sections. Check Schedule Builder."}>
+                                    ?<span className="sr-only">Not in the posted {t} sections.</span>
+                                  </span>
+                                )}
+                                <span>{unitsText(courses[c])}</span>
+                                {!s && <Ellipsis size={17} />}
+                              </span>
+                              <span className="dp-title">{courses[c].title}</span>
+                              <span className={"dp-state dp-" + status}>
+                                <Icon size={14} />
+                                {label}
+                              </span>
+                            </button>
+                          )}
+                          {s && (
+                            <button
+                              className="icon pin"
+                              disabled={termLocked(t)}
+                              aria-pressed={locked(c)}
+                              aria-label={(locked(c) ? "Unlock " : "Lock ") + c}
+                              onClick={() => pin("lockedCourses", c)}
+                            >
+                              {locked(c) || termLocked(t) ? (
+                                <LockKeyhole size={16} />
+                              ) : (
+                                <LockOpen size={16} />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {s?.breaks.includes(t) ? (
+                      <p className="dp-empty">Planned break{ids.length ? " · Move these courses" : ""}</p>
+                    ) : (
+                      !ids.length && !done.length && <p className="dp-empty">No courses planned yet</p>
+                    )}
+                    {planning && (
+                      <button
+                        className="dp-add"
+                        disabled={termLocked(t) || s?.breaks.includes(t) || ids.length >= 64}
+                        aria-label={"Add course to " + t}
+                        onClick={() => setAdd(t)}
+                      >
+                        <Plus size={16} />
+                        Add course
+                      </button>
+                    )}
+                  </div>
+                  {planning && (
+                    <div className="dp-send">
+                      {s && registrationUnits > s.load && (
+                        <p className="flag">
+                          Above your preferred {s.load}-unit load. Move a course or adjust your goals.
+                        </p>
+                      )}
+                      {registrationUnits !== (evaluation.ledger.plannedByTerm[t] ?? 0) && (
+                        <p>
+                          {evaluation.ledger.plannedByTerm[t] ?? 0} projected degree units after credit
+                          adjustments.
+                        </p>
+                      )}
+                      {evaluation.issues
+                        .filter((issue) => issue.term === t && issue.message.includes("degree credit"))
+                        .map((issue) => (
+                          <p key={issue.course}>
+                            {issue.course} · {issue.message}
+                          </p>
+                        ))}
+                      {!four && !!unknown.length && (
+                        <p>
+                          Offerings unknown for {unknown.join(", ")}.{" "}
+                          <Source href={catalog.sources.classSearch}>Check Class Search</Source>
+                        </p>
+                      )}
+                      {ids.length > 8 && <p>Choose up to eight courses for a weekly schedule.</p>}
+                      <button
+                        className="secondary"
+                        aria-label={"Schedule " + t}
+                        disabled={!ids.length || ids.length > 8}
+                        onClick={() => send(t)}
+                      >
+                        <CalendarDays size={16} />
+                        Schedule quarter
+                      </button>
+                    </div>
                   )}
-                  {ids.length > 8 && <p>Choose up to eight courses for a weekly schedule.</p>}
-                  <button
-                    className="secondary"
-                    aria-label={"Schedule " + t}
-                    disabled={!ids.length || ids.length > 8}
-                    onClick={() => send(t)}
-                  >
-                    <CalendarDays size={16} />
-                    Schedule quarter
-                  </button>
-                </div>
-              </section>
-            );
-          })}
-      </div>
+                </section>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {four && Object.values(four.offerings).some((row) => Object.values(row).includes("missing")) && (
+        <p className="dp-small">
+          <b className="dp-unsure">?</b> Not in that quarter&apos;s posted sections, so it may not be offered then.{" "}
+          <Source href={catalog.sources.classSearch}>Check Class Search</Source>
+        </p>
+      )}
+      {!!unposted && (
+        <p className="dp-small">
+          Classes aren&apos;t posted yet for {unposted} and later. The plan assumes each class runs every Fall,
+          Winter and Spring until UC Davis posts the schedule.
+        </p>
+      )}
       <p className="disclaimer">
         A plan is a projection. Open a quarter to check linked sections. Moving a course leaves any
-        existing weekly search unchanged.
+        existing weekly search unchanged.{four ? " " + four.outlook.note : ""}
       </p>
+      {picking && slots[picking.code] && (
+        <GeSlot
+          draft={draft}
+          code={picking.code}
+          term={picking.term}
+          areas={slots[picking.code]}
+          names={catalog.geNames}
+          title={courses[picking.code].title}
+          onPick={(c) => fill(picking.code, picking.term, c)}
+          onClose={() => setPicking(null)}
+        />
+      )}
+      {risky && (
+        <Modal title={"Move " + risky.code + " to " + risky.to + "?"} onClose={() => setRisky(null)}>
+          <div className="dp-dialog">
+            <p>This move would break a prerequisite:</p>
+            <ul className="dp-risks">
+              {risky.added.map((r) => (
+                <li key={r.course + r.term}>
+                  <b>
+                    {r.course} in {r.term}
+                  </b>
+                  : {r.message}
+                </li>
+              ))}
+            </ul>
+            <div className="dp-actions">
+              <button className="secondary" onClick={() => setRisky(null)}>
+                Keep it in {risky.from}
+              </button>
+              <button
+                className="primary"
+                onClick={() => {
+                  place(risky.code, risky.to, risky.from, risky.code + " moved to " + risky.to + ". Fix the prerequisite it needs.");
+                  setRisky(null);
+                }}
+              >
+                Move anyway
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {add && (
         <Modal title={"Add to " + add} onClose={() => setAdd("")}>
           <div className="dp-dialog">
@@ -886,7 +1263,7 @@ export default function Degree(props: Props) {
     const { id, major, label, reasons } = r;
     change(
       {
-        selected: { id, major, label, reasons, swaps: r.swaps || {} },
+        selected: { id, major, label, reasons, swaps: r.swaps || {}, slots: r.slots || {} },
         plan: { ...draft.plan, quarters: r.quarters },
       },
       "Route applied. Your course history is unchanged.",

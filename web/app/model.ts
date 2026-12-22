@@ -228,6 +228,30 @@ export type Snapshot = {
   evaluation: Evaluation;
   recommendations: Recommendations | null;
   result: Results | null;
+  /** The four-year grid and on-time answer (backend/fouryear.py). Null until goals are set. */
+  fourYear?: FourYear | null;
+};
+export type Outlook = {
+  onTime: boolean;
+  title: string;
+  reasons: string[];
+  notes: string[];
+  finish: string | null;
+  goal: string;
+  units: number;
+  note: string;
+};
+export type FourYear = {
+  years: { label: string; number: number; terms: string[] }[];
+  seasons: string[];
+  /** Units with no quarter in the grid: AP and other exams, transfer work, undated classes. */
+  before: number;
+  running: Record<string, { units: number; total: number }>;
+  /** posted, missing (sections posted, not this class) or unposted (nothing posted yet). */
+  offerings: Record<string, Record<string, "posted" | "missing" | "unposted">>;
+  posted: string[];
+  outlook: Outlook;
+  loads: number[];
 };
 export type Bootstrap = Snapshot & {
   catalog: Catalog;
@@ -269,6 +293,8 @@ export type Selection = {
   major: string;
   label: string;
   reasons: Record<string, string>;
+  /** GE classes the plan holds a place with, and the GE areas each holds. */
+  slots?: Record<string, string[]>;
 };
 export type Milestone = { term: string | null; status: string; detail: string; source: string };
 export type Projection = {
@@ -294,6 +320,7 @@ export type Route = Selection &
     shared: number;
     /** Set on the fastest route for its major. */
     fastest?: boolean;
+    slots?: Record<string, string[]>;
     prep?: string[];
     plannedUnits?: number;
   };
