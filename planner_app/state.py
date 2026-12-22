@@ -25,7 +25,8 @@ DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 
                        summers=False, ready=False)
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"])
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={})
-DEFAULT_DUE = dict(items=[], per_day=2.0)  # Due dates (backend/deadlines.py) and hours a day for one piece.
+# Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
+DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
 PER_DAY = (1.0, 6.0)
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
@@ -295,18 +296,21 @@ def load_sample():
 
 
 def sample_due(today=None):
-    """Made-up due dates for the sample student: three finished (to learn from) and four ahead."""
+    """Made-up due dates for the sample student: three finished (to learn from), one late and four ahead."""
     today = today or dt.date.today()
     rows = [("pastproj1", "project", "ECS 032A", "Project 2", -40, 6, 9),
             ("pastpaper1", "project", "SOC 001", "Final paper", -25, 5, 8),
             ("pastexam1", "exam", "MAT 021A", "Final exam", -30, 8, 7),
+            ("lateprobset0", "homework", "ECS 032B", "Problem set 0", -2, 2, None),
             ("upessay1", "project", "UWP 007", "Essay 1", 6, 4, None),
             ("upprobset1", "homework", "ECS 032B", "Problem set 1", 4, 3, None),
             ("upexam1", "exam", "MAT 021B", "Midterm 1", 9, 6, None),
             ("upproj1", "project", "STA 035A", "Project 1", 16, 8, None)]
-    return [dict(id=i, kind=k, course=c, title=t, due=(today + dt.timedelta(days=d)).isoformat(), hours=float(h),
-                 actual=None if a is None else float(a), done=a is not None, steps_done=[])
-            for i, k, c, t, d, h, a in rows]
+    items = [dict(id=i, kind=k, course=c, title=t, due=(today + dt.timedelta(days=d)).isoformat(), hours=float(h),
+                  actual=None if a is None else float(a), done=a is not None, steps_done=[])
+             for i, k, c, t, d, h, a in rows]
+    items[3]["steps_done"] = [0]  # Problem set 0: started, never turned in as finished.
+    return items
 
 
 # ---- Due dates. Each returns None on success or a plain message.
@@ -364,6 +368,26 @@ def remove_due(item_id):
 
 def set_per_day(hours):
     due()["per_day"] = min(max(float(hours), PER_DAY[0]), PER_DAY[1])
+
+
+def set_step_plan(item_id, index, text):
+    """When and where the student will do one step ("2pm, Shields Library")."""
+    item = _due_item(item_id)
+    if not item:
+        return
+    plans = dict(item.get("plans") or {})
+    # Shown inside :blue[...] on Due dates, so square brackets become round ones.
+    text = " ".join((text or "").split()).replace("[", "(").replace("]", ")")[:60]
+    if text:
+        plans[str(index)] = text
+    else:
+        plans.pop(str(index), None)
+    item["plans"] = plans
+
+
+def finish_reset(today=None):
+    due()["reset"] = (today or dt.date.today()).isoformat()
+    _bump()
 
 
 def snapshot():
@@ -428,6 +452,11 @@ def import_text(text):
     per_day = saved_due.get("per_day")
     if isinstance(per_day, bool) or not isinstance(per_day, (int, float)) or not PER_DAY[0] <= per_day <= PER_DAY[1]:
         return "That saved plan has due-date settings this app doesn't understand."
+    last_reset = saved_due.get("reset")
+    try:
+        last_reset = None if last_reset is None else dt.date.fromisoformat(last_reset).isoformat()
+    except (TypeError, ValueError):
+        return "That saved plan has due-date settings this app doesn't understand."
     kept = [c for c in data.get("kept") or [] if isinstance(c, str)]
     planned = {c for codes in new["quarters"].values() for c in codes}
     locked = [c for c in data.get("locks") or [] if isinstance(c, str) and c in planned]
@@ -439,7 +468,7 @@ def import_text(text):
     st.session_state.kept = kept
     st.session_state.locks = locked
     st.session_state.week = w
-    st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day)}
+    st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset}
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
                                  swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},

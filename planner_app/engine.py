@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import breadth, find, fouryear, ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
+from backend import breadth, find, fouryear, ge_picker, gpa as gpa_tools, ics, ratings as rmp, routes, switch, year as year_tools
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
 from backend.sections import PROFESSORS, REAL_OFFERINGS
@@ -51,6 +51,19 @@ def next_quarter(today=None):
         if quarter_start(term) > today:
             return term
     return TERMS[-1]
+
+
+def quarter_over(term, today=None):
+    """True once a quarter's classes are over: after its last day of instruction when the
+    registrar's dates are known (data/calendar.v1.json), else once the next quarter starts."""
+    today = today or dt.date.today()
+    known = ics.dates(term)
+    if known:
+        return known["ends"] < today
+    if term not in TERMS:
+        return False
+    index = TERMS.index(term)
+    return index + 1 < len(TERMS) and quarter_start(TERMS[index + 1]) <= today
 
 
 def start_term(plan, summers, today=None):

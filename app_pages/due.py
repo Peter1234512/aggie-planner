@@ -8,7 +8,7 @@ import datetime as dt
 import streamlit as st
 
 from backend import deadlines, ics
-from planner_app import engine, state, ui, words
+from planner_app import engine, state, ui, weekly, words
 
 ui.flash()
 due = state.due()
@@ -50,7 +50,12 @@ elif ahead:
     line = f"Nothing in the next week. Next due: **{name(ahead[0])}** on {when(deadlines.parse_date(ahead[0]['due']))}."
 else:
     line = "Nothing coming up. Add your next due dates when you get a syllabus."
-ui.page_head("Due dates", line)
+def reset_button():
+    if st.button("Weekly reset", icon=":material/restart_alt:", key="w_due_reset"):
+        weekly.dialog()
+
+
+ui.page_head("Due dates", line, tools=reset_button)
 
 
 def save_step(item_id, index, key):
@@ -58,6 +63,8 @@ def save_step(item_id, index, key):
 
 
 def step_box(item, step, label, where):
+    plan = (item.get("plans") or {}).get(str(step["index"]))
+    label += f" · :blue[{plan}]" if plan else ""
     key = f"w_step_{where}_{item['id']}_{step['index']}"
     state.bind(key, step["done"])
     st.checkbox(label, key=key, on_change=save_step, args=(item["id"], step["index"], key))

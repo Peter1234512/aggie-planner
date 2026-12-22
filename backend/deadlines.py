@@ -135,6 +135,11 @@ def check(items):
             return "Those due dates are damaged."
         if not isinstance(i.get("done", False), bool):
             return "Those due dates are damaged."
+        plans = i.get("plans", {})  # When and where for each step, from the weekly reset.
+        if not isinstance(plans, dict) or any(
+                not isinstance(k, str) or not k.isdigit() or int(k) >= len(KINDS[i["kind"]]["steps"])
+                or not isinstance(v, str) or len(v) > 60 for k, v in plans.items()):
+            return "Those due dates are damaged."
     return None
 
 
@@ -149,11 +154,12 @@ def calendar_entries(items, *, per_day=2.0, today=None):
         name = " ".join(x for x in [item.get("course", ""), item["title"]] if x)
         for step in plan["steps"]:
             if not step["done"] and step["date"] >= today:
+                where = (item.get("plans") or {}).get(str(step["index"]))
                 entries.append({"date": step["date"], "summary": f"{step['what']}: {name}",
                                 "key": f"{item['id']}-{step['index']}",
-                                "description": f"Step {step['index'] + 1} of {len(plan['steps'])}. "
-                                               f"Due {plan['due']:%a %b} {plan['due'].day}. Plan for "
-                                               f"{plan['hours']:g} hours in all."})
+                                "description": (f"When and where: {where}. " if where else "")
+                                + f"Step {step['index'] + 1} of {len(plan['steps'])}. "
+                                f"Due {plan['due']:%a %b} {plan['due'].day}. Plan for {plan['hours']:g} hours in all."})
         if plan["due"] >= today:
             entries.append({"date": plan["due"], "summary": f"Due: {name}", "key": f"{item['id']}-due",
                             "description": f"Start by {plan['start']:%a %b} {plan['start'].day}."})
