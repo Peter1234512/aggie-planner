@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
+  Award,
   BookOpen,
   CalendarDays,
   Check,
@@ -14,7 +15,8 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { CoursePicker, Modal } from "./Shared";
+import { CoursePicker, Modal, TermPicker } from "./Shared";
+import { CreditTable } from "./ExamCredit";
 import AcademicRecord, { grades, terms } from "./AcademicRecord";
 import { Eligibility, Progress, repeatable } from "./Progress";
 import {
@@ -138,15 +140,16 @@ export function RecordEditor({
                   <option value="in_progress">In progress</option>
                 </select>
               </label>
-              <label>
-                Default term
-                <select value={term} onChange={(e) => setTerm(e.target.value)}>
-                  <option value="">Unspecified</option>
-                  {terms.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="field">
+                <span>Default term</span>
+                <TermPicker
+                  label="Default term"
+                  value={term}
+                  onChange={(t) => setTerm(t || "")}
+                  terms={terms}
+                  empty="Unspecified"
+                />
+              </div>
             </div>
             <CoursePicker
               multiple
@@ -197,21 +200,16 @@ export function RecordEditor({
                         <option value="in_progress">In progress</option>
                       </select>
                     </label>
-                    <label>
-                      Term
-                      <select
-                        aria-label={h.course + " term"}
-                        value={h.term ?? ""}
-                        onChange={(e) =>
-                          edit(h.course, { term: e.target.value || null, gradePostedTerm: null })
-                        }
-                      >
-                        <option value="">Unspecified</option>
-                        {terms.map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="field">
+                      <span>Term</span>
+                      <TermPicker
+                        label={h.course + " term"}
+                        value={h.term}
+                        onChange={(t) => edit(h.course, { term: t, gradePostedTerm: null })}
+                        terms={terms}
+                        empty="Unspecified"
+                      />
+                    </div>
                     <label>
                       Grade
                       <select
@@ -352,9 +350,20 @@ export default function MyCourses({
   change,
   demo,
   openEditor,
-}: { demo: () => void; openEditor: (code?: string, index?: number) => void } & PlannerProps) {
+  openExams,
+}: {
+  demo: () => void;
+  openEditor: (code?: string, index?: number) => void;
+  openExams: () => void;
+} & PlannerProps) {
   const { plan, confirmed } = draft;
   const { history } = plan;
+  const examRows = evaluation.ledger.entries.filter((e) => e.category === "exam");
+  const apButton = (
+    <button className="secondary" onClick={openExams}>
+      <Award size={17} /> {plan.exams.length ? "Edit AP credit" : "Add AP exam credit"}
+    </button>
+  );
   const [remove, setRemove] = useState(-1);
   const steps = [
     [BookOpen, "Record your courses", "Include completed classes and anything you’re taking now."],
@@ -408,6 +417,8 @@ export default function MyCourses({
                 </button>
               </>
             )}
+            <p className="muted">Took AP exams in high school? A good score can skip classes like MAT 21A.</p>
+            {apButton}
           </section>
         ) : (
           <section className="card history-card">
@@ -415,7 +426,10 @@ export default function MyCourses({
               <h2>
                 Course history <span className="count">{history.length}</span>
               </h2>
-              {add}
+              <div className="flex">
+                {apButton}
+                {add}
+              </div>
             </div>
             <div className="history-summary">
               <span>
@@ -488,6 +502,18 @@ export default function MyCourses({
                 </p>
               ))}
             <Exceptions plan={plan} update={(plan) => change({ plan })} />
+          </section>
+        )}
+        {examRows.length > 0 && (
+          <section className="card">
+            <div className="flex-between">
+              <h2>AP exam credit</h2>
+              {apButton}
+            </div>
+            <CreditTable
+              rows={examRows.map((e) => ({ ...e, name: e.name ?? e.label, score: e.score ?? 0 }))}
+              source={examRows[0].source}
+            />
           </section>
         )}
         {confirmed && !history.length && (

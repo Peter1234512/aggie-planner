@@ -13,24 +13,34 @@ import streamlit as st
 
 _LIB = (Path(__file__).parent / "vendor" / "fullcalendar.global.min.js").read_text(encoding="utf-8")
 WEEK_OF = "2027-01-04"  # Any Monday works: the calendar shows weekdays only.
-# Categorical slots from the validated default palette, fixed order: light, dark.
-COLORS = [("#257de0", "#338ced"), ("#f47230", "#e76624"), ("#00b894", "#00a888"),
-          ("#f2a600", "#d28e05"), ("#ee7fac", "#e24d8b"), ("#008a17", "#0aac23"),
-          ("#6a4ce2", "#9887ef"), ("#ec4647", "#eb6263")]
-BUSY = ("#71717a", "#a1a1aa")
+# The original app's class colors, fixed order: (fill, edge, text) for light, then dark.
+# Text on its fill is at least 5.7:1 in both.
+COLORS = [(("#dfebff", "#4d88ec", "#204f97"), ("#21375a", "#4d88ec", "#b9d3ff")),
+          (("#eee6ff", "#9867e4", "#643ca1"), ("#332f58", "#9867e4", "#d5c2ff")),
+          (("#d8f2e9", "#31ac85", "#12624e"), ("#1a3f41", "#31ac85", "#9fe6cb")),
+          (("#ffead9", "#ef904a", "#954712"), ("#483933", "#ef904a", "#ffc79c")),
+          (("#fce0ec", "#e36297", "#8b285b"), ("#452e46", "#e36297", "#ffb6d3")),
+          (("#d6f1f9", "#3d9fc6", "#125574"), ("#1d3c51", "#3d9fc6", "#a3dcf2")),
+          (("#fff2c2", "#d4a324", "#795b08"), ("#413d2a", "#d4a324", "#f5d77f")),
+          (("#e2efd0", "#83af43", "#416418"), ("#2e4032", "#83af43", "#c7e59a"))]
+BUSY = (("#eef2f6", "#8a96a6", "#3e4d60"), ("#1a2433", "#7d8a9c", "#c9d2de"))
 
 _HTML = """<div class="frame"><div class="cal" role="region" aria-label="Weekly class calendar"></div></div>"""
 
 _CSS = """
 .frame {
   container-type: inline-size;
+  background: var(--st-secondary-background-color);
+  border: 1px solid var(--st-border-color);
+  border-radius: 12px;
+  overflow: hidden;
   color: var(--st-text-color);
   font-family: var(--st-font);
   font-size: 0.8rem;
 }
 .cal {
   --fc-border-color: var(--st-border-color);
-  --fc-page-bg-color: var(--st-background-color);
+  --fc-page-bg-color: var(--st-secondary-background-color);
   --fc-neutral-bg-color: var(--st-secondary-background-color);
   --fc-today-bg-color: transparent;
 }
@@ -41,15 +51,18 @@ _CSS = """
 }
 .fc .fc-timegrid-slot { height: 2.5em; }
 .fc .fc-timegrid-event {
-  background: var(--st-secondary-background-color);
-  border: 1px solid var(--st-border-color);
-  border-left-width: 5px;
-  border-radius: 4px;
+  background: var(--fill);
+  border: 0;
+  border-left: 4px solid var(--edge);
+  border-radius: 5px;
   box-shadow: none;
 }
-.fc .fc-event-main { color: var(--st-text-color); padding: 2px 4px; overflow: hidden; }
-.fc .busy { border-style: dashed; border-left-style: solid; }
-.block-title { font-weight: 600; line-height: 1.2; }
+.fc .fc-event-main { color: var(--ink); padding: 3px 6px; overflow: hidden; }
+.fc .busy {
+  background: repeating-linear-gradient(135deg, var(--fill) 0 5px, transparent 5px 7px);
+  border-left-style: dashed;
+}
+.block-title { font-weight: 700; line-height: 1.2; }
 .block-line { line-height: 1.2; opacity: 0.85; }
 /* On phones the blocks are narrow: keep the class name, drop the extra lines. */
 @container (max-width: 560px) {
@@ -106,6 +119,9 @@ export default function (component) {
         const p = info.event.extendedProps || {}
         info.el.setAttribute("aria-label", [info.event.title, p.when, p.line1, p.line2].filter(Boolean).join(", "))
         if (p.busy) info.el.classList.add("busy")
+        info.el.style.setProperty("--fill", p.fill)
+        info.el.style.setProperty("--edge", p.edge)
+        info.el.style.setProperty("--ink", p.ink)
       },
     })
     calendars.set(parentElement, calendar)
@@ -139,17 +155,18 @@ def events(meetings, busy, dark=False):
     """meetings: dicts with course, slot, day, start, end, kind, room, who, when."""
     rows = []
     for m in meetings:
-        color = COLORS[m["slot"] % len(COLORS)][1 if dark else 0]
+        fill, edge, ink = COLORS[m["slot"] % len(COLORS)][1 if dark else 0]
         rows.append(dict(title=m["course"], start=f"{_date(m['day'])}T{_time(m['start'])}",
-                         end=f"{_date(m['day'])}T{_time(m['end'])}", borderColor=color,
+                         end=f"{_date(m['day'])}T{_time(m['end'])}", borderColor=edge,
                          extendedProps=dict(line1=m.get("kind", ""), line2=m.get("room", ""),
-                                            when=m.get("when", ""))))
+                                            when=m.get("when", ""), fill=fill, edge=edge, ink=ink)))
     for b in busy:
-        color = BUSY[1 if dark else 0]
+        fill, edge, ink = BUSY[1 if dark else 0]
         for day in b["days"]:
             rows.append(dict(title=b["label"], start=f"{_date(day)}T{_time(b['start'])}",
-                             end=f"{_date(day)}T{_time(b['end'])}", borderColor=color,
-                             extendedProps=dict(line1="Busy", busy=True, when="")))
+                             end=f"{_date(day)}T{_time(b['end'])}", borderColor=edge,
+                             extendedProps=dict(line1="Busy", busy=True, when="", fill=fill, edge=edge,
+                                                ink=ink)))
     return rows
 
 

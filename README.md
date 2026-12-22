@@ -4,23 +4,25 @@
 
 Plan your UC Davis classes all the way to graduation. It was built for a Data Science B.S. student and works for any major.
 
+**Open the app: [aggie-course-planner.streamlit.app](https://aggie-course-planner.streamlit.app/)**. Nothing to install; it works on a phone or laptop.
+
 Not sure where to start? Open the app and click **Try a sample student**. It shows a made-up Data Science student who failed one class.
 
 ## What it does
 
 | Page | What you can do there |
 | --- | --- |
-| **Home** | See your GPA, your units, whether you finish on time, and what to do next. |
-| **My grades** | Add the classes you took. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
-| **Graduation plan** | Get a quarter-by-quarter plan that finishes on time. Pick a style: Hard classes first, Even mix, or Keep options open. Move, swap or remove any class. |
-| **Pick GEs** | See which GE areas you still need and choose classes that sound fun. |
-| **Weekly schedule** | See class times for every quarter of the school year on a calendar, with Rate My Professors ratings. |
-| **Switch major** | Pick any major. See the prep classes and GPA you'd need, and when you could switch. |
+| **Home** | See your GPA, your units, whether you finish on time, and what to do next. Click **Add AP exam credit** on the first screen to enter your AP scores. |
+| **My grades** | Add the classes you took and your AP exam credit. If you failed one, see how a retake changes your GPA. Find out what grades you need to reach a goal GPA. |
+| **Graduation plan** | See all four years at once: Fall, Winter and Spring each year (Summer only if you want it), with units each quarter and a running total toward 180. A banner says **On track** or **Not on time** and why. GE spots say **Pick one**: press one to search classes for that GE area, with classes that count twice first. Drag a class to another quarter, or lock it so it stays put. Pick 12 to 17 units a quarter. |
+| **Pick GEs** | See which GE areas you still need and choose classes that sound fun. Type any class, like `wine` or `VEN 3`, to search every GE area at once. |
+| **Weekly schedule** | See class times for every quarter of the school year on a calendar. Each section shows its professor with a RateMyProfessors link. |
+| **Switch major** | Pick any major. See the fastest way to switch: the earliest quarter you can apply, the classes to take first, when you'd graduate, and which of your classes count. Compare a few majors, fastest first. |
 | **Look up** | Any class's prerequisites and sections, or any professor. |
 
 ## Your plan stays with you
 
-Your plan is kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. The server doesn't store your classes or grades. It only asks Rate My Professors for the public ratings of professor names, and sends nothing about you.
+Your plan is kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. The server doesn't store your classes or grades, and it never contacts RateMyProfessors. Professor links open their site only when you press them.
 
 ## Open it
 
@@ -49,8 +51,12 @@ Then open <http://localhost:8501>.
 - **This is a planning aid, not the official degree audit.** Check with your advisor and [Plan Your Degree](https://registrar.ucdavis.edu/registration/plan). Register in [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
 - **Seven majors have full degree rules**, including Data Science B.S. (Foundations track). For the other 118 majors, the app shows their prep classes from the catalog.
 - **Class times are known for Fall 2026 to Spring 2027 only, mostly for MAT and EDU classes.** For other classes, copy the times from Schedule Builder into **Weekly schedule**, and the app fits them in.
-- **A Rate My Professors rating appears only when the name matches exactly one UC Davis professor.** No rating means "not found", not "bad".
+- **RateMyProfessors: links only, no ratings in the app.** Their terms forbid copying ratings, so each section's professor gets one button. **RateMyProfessors profile** opens a profile we checked by hand is the same person (name, UC Davis and department). Every other name, in any subject, gets **Search RateMyProfessors**, which searches UC Davis for the name. A last name alone is never treated as a match. Check the department on their page before you trust a search result.
 - **Future quarters assume you pass** and that classes are offered when expected.
+- **AP scores take a few clicks.** Click **Add AP exam credit**, type an exam like `calc`, and tap your score. Before you save, you see the units, the classes you can skip and any limits. AP credit doesn't count for GE areas. A good score comes off your plan, so a 4 on Calculus AB means no MAT 21A. Until UC Davis posts a score to your record, the app plans with it as *expected* and marks classes that need it as "confirm it posts first". Scores are checked against the [UC Davis AP chart](https://catalog.ucdavis.edu/academic-information-policies-regulations/academic-credit/advanced-placement-ap-examinations/). AP Precalculus is listed but marked *needs review*: it counts for nothing until someone confirms the UC Davis award. Confirm with an advisor.
+- **Search finds a class however you type it.** `VEN 3`, `ven 003`, `ven3` and `winemaking` all find VEN 003 Introduction to Winemaking. Search results show the GE areas a class counts for in 2026–27. GE areas can change by quarter, so confirm with the catalog or an advisor.
+- **Every search box suggests as you type, from the first letter.** Classes, GE classes, professors, majors, AP exams and quarters all use the same box. The best match comes first: an exact code, then codes that start with what you typed, then words that start with it, then words that only contain it. Matching letters are highlighted. Classes show their code, title, units and GE areas; professors show their department and classes; majors show their degree and college. Type `w27` or `winter 27` for Winter 2027. Use ↑ and ↓ to move, Enter to pick and Esc to close. If nothing matches, the box says so and suggests what to try.
+- **The app looks like the original planner.** Page titles are in a book-style serif with the UC Davis water tower drawn behind them, text is navy and blue on a pale page with white cards, and each class on the weekly calendar has its own soft color. Dark mode has a night version of the drawing. On a phone, the drawing sits under the title.
 
 To run the checks:
 
@@ -58,11 +64,15 @@ To run the checks:
 .venv/bin/python -m unittest discover
 ```
 
+```bash
+npm --prefix web test
+```
+
 ## The detailed planner
 
 The original, detailed planner (Next.js and FastAPI) is still here, for when you need every detail: AP, IB and transfer credit, approvals, locked quarters and the full audit. It keeps its own saved draft, separate from the simple app.
 
-Enter course attempts, grades, AP scores and posted outside credit. Compare major-switch timelines, check GE and degree progress, and build a quarter plan through graduation. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
+Enter course attempts, grades, AP scores and posted outside credit. **Add AP exam credit** is on the first screen, on the empty **My Courses** page and next to **Add courses**. Pick exams by typing, tap a score from 1 to 5, and see the credit before you save. Scores not yet on your UC Davis record count as expected credit, and courses that rely on them show as conditional, not missing. Compare major-switch timelines, check GE and degree progress, and build a four-year plan through graduation. The plan shows each school year as a row of quarters with units and a running total toward 180, counting AP and earlier credit before the first quarter. It holds a dashed spot for each GE area: choose **Pick a class** to search GE classes for that spot. Drag a course to another quarter: if the move would break a prerequisite, the app asks first. Classes missing from a quarter's posted sections get a **?**. Quarters with nothing posted yet assume each class runs every Fall, Winter and Spring, so confirm offerings and your plan with an advisor. Send a quarter to the weekly scheduler to compare published sections and instructors where meeting data is available.
 
 This is an **independent local planning aid** for the 2026–27 catalog. An empty personal draft opens in **My Courses**. You can browse courses and professors immediately. Save your history or select **I haven’t taken any courses yet** to start personalized planning.
 
@@ -109,10 +119,10 @@ AGGIE_DB="$scratch/walkthrough.sqlite3" make run
 1. In **My Courses**, choose **Add courses**, search for `mat21a` and select MAT 021A. Record it as completed in Fall 2026 with an A− and 4 units. Choose **Save courses**. For bulk entry, set a default status and term, then select several courses before saving. Grades can be added later.
 2. Open **Degree Routes**. Set Computer Science B.S. as your current major and Computer Science & Engineering B.S. as a target. Use Winter 2027 through Spring 2030 with 16 units per quarter. Choose **Generate routes**.
 3. Open **Compare majors**. Expand the petition and graduation rows. MAT 021A carries over as completed credit. The other courses on a suggested route remain projections. Compare a second target such as Psychology B.S. to see how a program awaiting rule review is presented.
-4. In **Route options**, select the Computer Science & Engineering target and inspect the early, balanced and shared-course suggestions. Choose **Use this route**. In **My plan**, select a course to see its prerequisite evidence, move it or remove it. Lock a course or quarter, then choose **Regenerate routes**. The applied plan stays in place until you accept a replacement. Reload after **Saved locally** appears to check persistence.
+4. In **Route options**, select the Computer Science & Engineering target and inspect the early, balanced and shared-course suggestions. Choose **Use this route**. **My plan** shows all four years with an on-time banner and running units toward 180. Drag a course to another quarter, or select it to see its prerequisite evidence, move it or remove it. Press a dashed GE spot and search `wine` to put VEN 003 there. Lock a course or quarter, then choose **Regenerate routes**. The applied plan stays in place until you accept a replacement. Reload after **Saved locally** appears to check persistence.
 5. Choose **Schedule quarter** under Winter 2027. A proposed course can lack published meetings. Use the partial-quarter action to search just the courses with known times. For a reproducible single-course comparison, keep only MAT 021B in the weekly search and choose **Generate schedules**. These weekly edits leave the degree plan intact.
 6. With no blocks or instructor filters, MAT 021B has 26 eligible bundles. Compare the three top results in the calendar or list. Select an instructor to inspect linked meetings and source evidence. In **Preferences**, try **Prioritize documented grading policies**. The historical Benjamin Morris policy can change the ordering. It does not predict a future grade. Pinning Maria Trnkova leaves six bundles. Blocking Monday from 9:00 to 9:50 a.m. then rules out all six.
-7. Open **Course Catalog** to inspect course prerequisites, credit limits and applicable groups. **Majors & degrees** shows which entries support automatic routes. In **Professors**, search by name, department or course and filter by term or evidence. Direct Rate My Professors links appear only for matched identities.
+7. Open **Course Catalog** to inspect course prerequisites, credit limits and applicable groups. Type `v` in the search box: VEN classes come first, with the matching letters highlighted. Press ↓ and Enter to open one. **Majors & degrees** shows which entries support automatic routes. In **Professors**, type `morr` to find Benjamin Morris, or search by department or course, and filter by term or evidence. Each professor has a RateMyProfessors button: their checked profile, or a UC Davis search for the name. The same button is on every section in **My Schedule** and in a course's section list.
 
 Use Tab and Enter to navigate. The course picker supports the arrow keys and Enter. Escape closes dialogs. On a phone, use the list view for full meeting details.
 
@@ -158,11 +168,11 @@ The following maintenance commands replace the specified workspace immediately, 
 | [General Catalog](docs/catalog-import.md) | 230 subject pages, 10,372 distinct codes across all levels, 5,602 numbered 001–199. The 125 degree entries include 51 A.B., 72 B.S. and two integrated B.S./M.S. programs. Three are closed or suspended. |
 | [Degree routes](docs/routes.md) | Seven scoped models cover Computer Science, Computer Science & Engineering, Computer Engineering, Electrical Engineering, Statistics A.B., Statistics B.S. (Applied, General, Machine Learning and Statistical Data Science tracks) and Data Science B.S. (Foundations). The other 118 entries require rule review. |
 | [GE and other requirements](docs/breadth.md) | 6,290 dated course versions across 5,602 undergraduate codes. Checks include topical breadth, core literacies, writing, AHI, residence, scholarship, college rules and posted IGETC or Cal-GETC. |
-| [Credit rules](docs/credits.md) | Separate UC Davis, non-UC, dual-enrollment, AP, IB and other posted credit. AP charts cover 2022–2026 exam years, with 37 chart options and two additional writing-only exams. |
+| [Credit rules](docs/credits.md) | Separate UC Davis, non-UC, dual-enrollment, AP, IB and other posted credit. AP charts cover 2022–2026 exam years, with 37 chart options, two additional writing-only exams and AP Precalculus marked needs review. |
 | [Sections](docs/sections.md) | 418 published CRNs covering 59 courses across Fall 2026, Winter 2027 and Spring 2027. Of these, 405 bundles covering 51 courses have complete times. Six timed courses need manual prerequisite evidence. Section and pass restrictions can require additional clearance. No complete ECS or EEC schedules are included. Later quarters have no section records. |
 | [Instructors](docs/sections.md#what-a-professor-comparison-means) | 86 instructor labels, 46 matched profile links, 29 uncertain identities and 11 unverified matches. Ten evidence records cover nine instructors, including three course-specific grading policies. |
 
-The horizon covers 24 quarters from Fall 2026 through Summer 2032. Summer is optional. Add breaks, lock individual courses or freeze a quarter, and set your maximum registration load. Later years project 2026–27 rules and flag any unconfirmed course offerings. **Finish preparation**, **Apply to switch**, **Switch decision** and **Finish degree** are separate estimates. Large searches report the best route found. A degree date is conditional on future grades, course access, catalog rights and outstanding approvals. Consult the [evidence and counting guide](docs/sources.md) and your college before relying on it.
+The horizon covers 24 quarters from Fall 2026 through Summer 2032. Summer is optional. Add breaks, lock individual courses or freeze a quarter, and set your maximum registration load. Later years project 2026–27 rules and flag any unconfirmed course offerings. **Finish preparation**, **Apply to switch**, **Switch decision** and **Finish degree** are separate estimates. Each major gets a **Fastest way to switch** summary, such as "Earliest you can apply: Winter 2028. Courses needed first: MAT 021B, STA 032, MAT 021C, MAT 022A. Graduation: Spring 2030 (+0 quarters)", plus the courses that count toward the major and the ones that won't. Fastest means the earliest application, then the earliest graduation, then fewer units, then fewer courses that won't count. Routes and compared majors are listed in that order. The search proves a route is fastest for its chosen courses, or says when it stopped at the search limit. See [routes](docs/routes.md). A degree date is conditional on future grades, course access, catalog rights and outstanding approvals. Consult the [evidence and counting guide](docs/sources.md) and your college before relying on it.
 
 The app has no live seats, campus login, transcript import or registration. Student reviews were not imported. Automated review summaries require a permitted feed or explicit permission. No verified same-course, same-instructor historical grade distributions with sample sizes were available. Published policies apply to their cited terms.
 
@@ -179,11 +189,12 @@ The [optional import requirements](requirements-import.txt) add the HTML parser 
 ```sh
 .venv/bin/python -m unittest discover -v
 npm --prefix web run check
+npm --prefix web test
 npm --prefix web run build
 .venv/bin/python benchmark.py
 ```
 
-Backend tests use temporary databases. They exercise migration, revision conflicts, demo isolation, route application and locks, petition and graduation evidence, variable units, missing grades, instructor identity, published sections, schedule conflicts and exhaustive comparisons. The walkthrough above also serves as a desktop and mobile smoke test.
+Course search follows one set of rules in [backend/find.py](backend/find.py) and [web/app/search.ts](web/app/search.ts). Every web search box is the one type-ahead in [web/app/Combobox.tsx](web/app/Combobox.tsx). Short lists (professors, majors, AP exams, quarters) rank with `ChoiceIndex` in search.ts and `Choices` in find.py, tested with the same cases in [web/tests/combobox.test.mjs](web/tests/combobox.test.mjs) and [tests/test_choices.py](tests/test_choices.py). The shared cases in [tests/fixtures/search_cases.json](tests/fixtures/search_cases.json) run against both, and both test suites walk every GE course in the dataset through search. Backend tests use temporary databases. They exercise migration, revision conflicts, demo isolation, route application and locks, petition and graduation evidence, variable units, missing grades, instructor identity, published sections, schedule conflicts and exhaustive comparisons. The walkthrough above also serves as a desktop and mobile smoke test.
 
 The bundled data requires no refresh to start. For a new snapshot, follow the [catalog rebuild and audit](docs/catalog-import.md) and [section import instructions](docs/sections.md#rebuild-or-audit). Check changed counts, page versions and exceptions before replacing local data. Instructor links and course policies need manual rechecking.
 
@@ -210,7 +221,7 @@ Read the [worked interval example, backtracking trace, complexity analysis, two 
 | `POST /api/ge` | GE classes for one area, classes that count twice first, plus what is still needed. |
 | `POST /api/switch` | Prep classes, GPA minimums and timing for switching to one major. |
 | `POST /api/year` | Weekly schedules for every quarter of one school year, with typed-in section times. |
-| `POST /api/ratings` | Rate My Professors numbers for up to 40 names. Only exact, unambiguous UC Davis matches. |
+| `POST /api/rmp` | One RateMyProfessors link for each of up to 40 names (`subject` optional): a hand-checked profile, otherwise a UC Davis search. No ratings and no network calls. |
 | `POST /api/schedules` | Run an independent search with no assumed personal history. Append `?demo=true` for fictional sections. The saved-draft flow checks the supplied history and plan. |
 | `PUT /api/draft?workspace=personal` | Save the complete draft and current revision. A stale revision returns HTTP 409. |
 | `POST /api/reset` | Supply the target revision and a `demo` boolean. True restores the demo. False clears the personal draft. |

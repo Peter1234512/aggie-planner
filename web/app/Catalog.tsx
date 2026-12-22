@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, ChevronRight, ExternalLink, Info, Search } from "lucide-react";
-import { Modal } from "./Shared";
+import { useCallback, useMemo, useState } from "react";
+import { Check, ChevronRight, ExternalLink, Info } from "lucide-react";
+import { Combobox, Highlight } from "./Combobox";
+import { Modal, courseOption, geText } from "./Shared";
+import { ChoiceIndex, CourseIndex, majorOption, professorOption } from "./search";
 import { Eligibility } from "./Progress";
 import { clock, dayText } from "./Week";
 import {
@@ -13,23 +15,23 @@ import {
   type Update,
   type Section,
   majorName,
+  rmpLink,
   unitsText,
-  normalizeSearch as normal,
 } from "./model";
 export const majors = (c: Catalog) =>
   Object.values(c.majors).sort((a, b) => majorName(a).localeCompare(majorName(b)));
-function SearchBox({ value, set, label }: { value: string; set: (s: string) => void; label: string }) {
-  return (
-    <div className="search-box">
-      <Search size={18} />
-      <input
-        type="search"
-        placeholder={label}
-        aria-label={label}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </div>
+/** Type-ahead options for every major, modeled routes first. */
+export function majorChoices(catalog: Catalog, exclude: string[] = []) {
+  const list = majors(catalog).filter((m) => !exclude.includes(m.id));
+  return [true, false].flatMap((modeled) =>
+    list
+      .filter((m) => catalog.supported.includes(m.id) === modeled)
+      .map((m) =>
+        majorOption(
+          m,
+          modeled ? "Modeled routes" : m.admissionStatus === "closed" ? "Admissions closed" : "Needs review",
+        ),
+      ),
   );
 }
 export function Source({ href, children }: { href: string; children: React.ReactNode }) {
@@ -49,16 +51,36 @@ function professorTerms(catalog: Catalog, name: string) {
     }),
   );
 }
-export function Evidence({ prof, course }: { prof: Professor; course?: string }) {
+/** A RateMyProfessors button: the checked profile, or a UC Davis search for the name. */
+export function RmpButton({ catalog, name }: { catalog: Catalog; name?: string | null }) {
+  const link = rmpLink(catalog.professors, name);
+  if (!link?.url) return null;
+  return (
+    <a className={"rmp-link " + link.status} href={link.url} target="_blank" rel="noreferrer" title={link.note}>
+      {link.label}
+      <ExternalLink size={13} aria-hidden="true" />
+      <span className="sr-only"> for {link.name}, opens RateMyProfessors</span>
+    </a>
+  );
+}
+export function Evidence({
+  prof,
+  course,
+  catalog,
+}: {
+  prof: Professor;
+  course?: string;
+  /** Pass the catalog to show the RateMyProfessors button here. */
+  catalog?: Catalog;
+}) {
   const docs = prof.evidence.filter((e) => !course || e.course === course);
   return (
     <div className="evidence">
       <div className="identity">{prof.department} · UC Davis</div>
       <div className="sources">
         <Source href={prof.source}>UC Davis source</Source>
-        {prof.match === "matched" && prof.rmp ? (
-          <Source href={prof.rmp}>Rate My Professors</Source>
-        ) : (
+        {catalog && <RmpButton catalog={catalog} name={prof.name} />}
+        {prof.match !== "matched" && (
           <span className="flag">
             {prof.match === "uncertain" ? "Uncertain identity" : "No verified profile match"}
           </span>
@@ -156,7 +178,10 @@ export function SectionBrowser({
         return (
           <section className="professor-panel" key={name}>
             <div className="flex-between">
-              <h3>{sample ? "Sample sections" : name === "TBA" ? "Instructor TBA" : name}</h3>
+              <h3>
+                {sample ? "Sample sections" : name === "TBA" ? "Instructor TBA" : name}
+                {!sample && <RmpButton catalog={catalog} name={name} />}
+              </h3>
               {choose && !sample && !/^(tba|staff|unassigned|to be announced)$/i.test(name) && (
                 <button
                   className={chosen === name ? "primary" : "secondary"}
@@ -211,24 +236,54 @@ export function Professors({ catalog }: { catalog: Catalog }) {
         .sort((a, b) => b.evidence.length - a.evidence.length || a.name.localeCompare(b.name)),
     [catalog],
   );
-  const items = all.filter(
-    (p) =>
-      (!filter ||
-        (filter === "match" && p.match === "matched") ||
-        (filter === "policy" && p.evidence.some((e) => e.grading))) &&
-      (!term || p.teaching.some((t) => t.term === term)) &&
-      (normal(p.name + " " + p.department).includes(normal(text)) ||
-        p.teaching.some(
-          (t) =>
-            (!term || t.term === term) &&
-            normal(t.code + " " + (catalog.courses[t.code]?.title ?? "")).includes(normal(text)),
-        )),
+  const index = useMemo(
+    () =>
+      new ChoiceIndex(
+        all.map((p) => {
+          const codes = Array.from(new Set(p.teaching.map((t) => t.code)));
+          return professorOption(
+            p.name,
+            p.department,
+            codes,
+            codes.map((c) => catalog.courses[c]?.title ?? ""),
+          );
+        }),
+      ),
+    [all, catalog],
   );
+  // Same ranking as the suggestions: name first, then department and courses.
+  const order = useMemo(
+    () => (text ? new Map(index.ranked(text).map((m, i) => [m.option.value, i])) : null),
+    [index, text],
+  );
+  const items = all
+    .filter(
+      (p) =>
+        (!filter ||
+          (filter === "match" && p.match === "matched") ||
+          (filter === "policy" && p.evidence.some((e) => e.grading))) &&
+        (!term || p.teaching.some((t) => t.term === term)) &&
+        (!order || order.has(p.name)),
+    )
+    .sort((a, b) => (order ? order.get(a.name)! - order.get(b.name)! : 0));
+  const suggest = useCallback((q: string) => (q ? index.search(q, 10) : []), [index]);
+  const typed = useCallback((q: string) => {
+    setText(q);
+    setLimit(18);
+  }, []);
   const selected = all.find((p) => p.name === open);
   return (
     <div className="directory">
       <div className="card catalog-controls">
-        <SearchBox label="Search by professor, department or course" value={text} set={setText} />
+        <Combobox
+          label="Search by professor, department or course"
+          placeholder="Search by professor, department or course"
+          search={suggest}
+          onQuery={typed}
+          onChoose={setOpen}
+          hint="Try a last name, a department like math, or a course like MAT 21B."
+          icon={<ChevronRight size={17} />}
+        />
         <select value={term} aria-label="Filter by term" onChange={(e) => setTerm(e.target.value)}>
           <option value="">All published terms</option>
           {Object.keys(catalog.published).map((t) => (
@@ -264,8 +319,12 @@ export function Professors({ catalog }: { catalog: Catalog }) {
                   .join("")}
               </span>
               <span>
-                <strong>{p.name}</strong>
-                <small>{p.department}</small>
+                <strong>
+                  <Highlight text={p.name} query={text} />
+                </strong>
+                <small>
+                  <Highlight text={p.department} query={text} />
+                </small>
               </span>
               <ChevronRight size={17} />
             </span>
@@ -276,7 +335,7 @@ export function Professors({ catalog }: { catalog: Catalog }) {
               {p.evidence.some((e) => e.grading) && <span className="tag good">Grading evidence</span>}
               <span className={"tag " + (p.match === "matched" ? "blue" : "")}>
                 {p.match === "matched"
-                  ? "Matched profile"
+                  ? "Checked RateMyProfessors profile"
                   : p.match === "uncertain"
                     ? "Uncertain identity"
                     : "No verified match"}
@@ -297,12 +356,13 @@ export function Professors({ catalog }: { catalog: Catalog }) {
       )}
       <p className="disclaimer">
         <Info size={16} />
-        Only confirmed profile matches link to Rate My Professors. Reviews, averages and grading curves
-        are never inferred from an instructor’s name or schedule.
+        Each instructor has one RateMyProfessors link: their profile when we checked it is the same person,
+        otherwise a search for the name at UC Davis. This app doesn’t copy ratings or reviews, and never
+        infers grading curves from a name or schedule.
       </p>
       {selected && (
         <Modal title={selected.name} onClose={() => setOpen("")}>
-          <Evidence prof={selected} />
+          <Evidence prof={selected} catalog={catalog} />
           <h3 className="faculty-heading">Published sections</h3>
           {selected.teaching.map((t) => (
             <details key={t.code + t.term} className="faculty-course">
@@ -342,29 +402,44 @@ export function CatalogView({
   const [code, setCode] = useState("");
   const [major, setMajor] = useState<Major | null>(null);
   const [term, setTerm] = useState("");
-  const search = normal(text);
-  const list = useMemo(
-    () =>
-      Object.keys(catalog.courses)
-        .filter((id) => {
-          const c = catalog.courses[id];
-          return (
-            (normal(id + c.title).includes(search) ||
-              id.toLowerCase().replace(/\s/g, "").includes(search)) &&
-            (!filter ||
-              (filter === "undergrad" && c.undergraduate) ||
-              (filter === "offered" && offeringsFor(catalog, id).length > 0) ||
-              !!catalog.published[filter]?.[id])
-          );
-        })
-        .sort((a, b) => Number(normal(b) === search) - Number(normal(a) === search)),
-    [catalog, search, filter],
+  const index = useMemo(() => new CourseIndex(catalog.courses), [catalog]);
+  const majorIndex = useMemo(() => new ChoiceIndex(majorChoices(catalog)), [catalog]);
+  const list = useMemo(() => {
+    const keep = (id: string) => {
+      const c = catalog.courses[id];
+      return (
+        !filter ||
+        (filter === "undergrad" && c.undergraduate) ||
+        (filter === "offered" && offeringsFor(catalog, id).length > 0) ||
+        (filter.startsWith("ge:") && !!catalog.ge?.[id]?.includes(filter.slice(3))) ||
+        !!catalog.published[filter]?.[id]
+      );
+    };
+    return text.trim() ? index.search(text, keep) : Object.keys(catalog.courses).filter(keep);
+  }, [catalog, index, text, filter]);
+  const keepMajor = useCallback(
+    (id: string) => !filter || (filter === "supported") === catalog.supported.includes(id),
+    [catalog, filter],
   );
-  const programs = majors(catalog).filter(
-    (m) =>
-      normal(majorName(m) + m.college).includes(search) &&
-      (!filter || (filter === "supported") === catalog.supported.includes(m.id)),
+  const programs = (text.trim() ? majorIndex.search(text) : majorChoices(catalog))
+    .filter((o) => keepMajor(o.value))
+    .map((o) => catalog.majors[o.value]);
+  const suggest = useCallback(
+    (q: string) => {
+      if (!q) return [];
+      if (mode !== "course") return majorIndex.search(q).filter((o) => keepMajor(o.value)).slice(0, 10);
+      return index
+        .search(q, undefined, 200)
+        .filter((id) => list.includes(id))
+        .slice(0, 10)
+        .map((id) => courseOption(catalog, id));
+    },
+    [mode, majorIndex, keepMajor, index, list, catalog],
   );
+  const typed = useCallback((q: string) => {
+    setText(q);
+    setLimit(24);
+  }, []);
   const course = catalog.courses[code];
   const isCourse = mode === "course";
   const hits = isCourse ? list.length : programs.length;
@@ -433,13 +508,19 @@ export function CatalogView({
       </div>
       <section className="card catalog-list">
         <div className="catalog-controls">
-          <SearchBox
-            value={text}
-            set={(s) => {
-              setText(s);
-              setLimit(24);
-            }}
+          <Combobox
+            key={mode}
             label={isCourse ? "Search by course code or title" : "Search by major or college"}
+            placeholder={isCourse ? "Search by course code or title" : "Search by major or college"}
+            search={suggest}
+            onQuery={typed}
+            onChoose={(id) => (isCourse ? show(id) : setMajor(catalog.majors[id]))}
+            hint={
+              isCourse
+                ? "Try a code like VEN 3, one word from the title, or clear the filter."
+                : "Try one word, like science, or clear the filter."
+            }
+            icon={<ChevronRight size={17} />}
           />
           <select
             aria-label="Catalog filter"
@@ -457,6 +538,13 @@ export function CatalogView({
                 {Object.keys(catalog.published).map((t) => (
                   <option key={t}>{t}</option>
                 ))}
+                <optgroup label="Counts for GE">
+                  {Object.entries(catalog.geNames ?? {}).map(([area, name]) => (
+                    <option key={area} value={"ge:" + area}>
+                      GE: {name}
+                    </option>
+                  ))}
+                </optgroup>
               </>
             ) : (
               <>
@@ -476,8 +564,13 @@ export function CatalogView({
               const terms = offeringsFor(catalog, id);
               return (
                 <button className="catalog-row" key={id} onClick={() => show(id)}>
-                  <b>{id}</b>
-                  <span>{c.title}</span>
+                  <b>
+                    <Highlight text={id} query={text} />
+                  </b>
+                  <span>
+                    <Highlight text={c.title} query={text} />
+                    {geText(catalog, id) && <small className="ge-areas">{geText(catalog, id)}</small>}
+                  </span>
                   <small>{unitsText(c)}</small>
                   <small className={terms.length ? "has-section" : ""}>
                     {terms.length ? "Published sections" : "Availability unknown"}
@@ -488,8 +581,12 @@ export function CatalogView({
             })
           : programs.slice(0, limit).map((m) => (
               <button className="catalog-row major-row" key={m.id} onClick={() => setMajor(m)}>
-                <strong>{majorName(m)}</strong>
-                <small>{m.college}</small>
+                <strong>
+                  <Highlight text={majorName(m)} query={text} />
+                </strong>
+                <small>
+                  <Highlight text={m.college} query={text} />
+                </small>
                 <span className={"tag " + (catalog.supported.includes(m.id) ? "good" : "")}>
                   {catalog.supported.includes(m.id)
                     ? "Modeled routes"
@@ -500,7 +597,12 @@ export function CatalogView({
                 <ChevronRight size={17} />
               </button>
             ))}
-        {!hits && <p className="no-match">No matches. Try a shorter title or clear the filter.</p>}
+        {!hits && (
+          <p className="no-match">
+            No matches{text.trim() ? " for “" + text.trim() + "”" : ""}. Try a code like VEN 3, one
+            word from the title, or clear the filter.
+          </p>
+        )}
         {hits > limit && (
           <button className="secondary more" onClick={() => setLimit(limit + 36)}>
             Show more
@@ -524,6 +626,15 @@ export function CatalogView({
               <p>
                 {course.prerequisiteText ||
                   "No prerequisite text in this catalog entry. Check placement and enrollment restrictions."}
+              </p>
+            </div>
+            <div>
+              <b>General education</b>
+              <p>
+                {geText(catalog, code)
+                  ? geText(catalog, code).slice(4) + " in " + catalog.year + "."
+                  : "No GE credit listed for " + catalog.year + "."}{" "}
+                GE areas can change by quarter. Confirm with the catalog or an advisor.
               </p>
             </div>
             {course.creditLimit && (

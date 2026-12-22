@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  Award,
   BookOpen,
   LibraryBig,
   Users,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import type { Bootstrap, Catalog, Draft, Snapshot, Workspace } from "./model";
 import { Modal } from "./Shared";
+import { ExamCredit } from "./ExamCredit";
 import Scheduler from "./Scheduler";
 import Degree from "./Degree";
 import MyCourses, { RecordEditor } from "./MyCourses";
@@ -61,6 +63,7 @@ export default function Home() {
   const [resetting, setResetting] = useState(false);
   const [popup, setPopup] = useState<Popup>(null);
   const [notice, setNotice] = useState("");
+  const [examsOpen, setExamsOpen] = useState(false);
   const revision = useRef(0);
   const serial = useRef(Promise.resolve());
   const sequence = useRef(0);
@@ -378,11 +381,21 @@ export default function Home() {
             <button className="link" onClick={() => change({ confirmed: true })}>
               I haven’t taken any courses yet
             </button>
+            <p className="muted">Took AP exams in high school? A good score can skip classes like MAT 21A.</p>
+            <button className="secondary" onClick={() => setExamsOpen(true)}>
+              <Award size={17} /> Add AP exam credit
+            </button>
           </section>
         ) : draft.screen === "courses" ? (
-          <MyCourses {...props} demo={demo} openEditor={openEditor} />
+          <MyCourses {...props} demo={demo} openEditor={openEditor} openExams={() => setExamsOpen(true)} />
         ) : draft.screen === "degree" ? (
-          <Degree {...props} recommendations={recommendations} pending={pending} send={send} />
+          <Degree
+            {...props}
+            recommendations={recommendations}
+            pending={pending}
+            send={send}
+            fourYear={state.fourYear}
+          />
         ) : draft.screen === "catalog" ? (
           <CatalogView {...props} add={openEditor} />
         ) : draft.screen === "professors" ? (
@@ -390,6 +403,7 @@ export default function Home() {
         ) : (
           <Scheduler {...{ catalog, draft, result, change, pending }} loadDemo={demo} />
         )}
+        {examsOpen && <ExamCredit {...props} close={() => setExamsOpen(false)} />}
         {editing !== null && (
           <RecordEditor
             {...props}

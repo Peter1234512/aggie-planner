@@ -53,18 +53,33 @@ if topical:
 st.header("Find a class you'll like", anchor=False)
 st.caption("One class can count for one big area and one skill area at the same time, so classes that "
            "also count for something else come first.")
-areas = missing + [c for c in order if c not in missing]
-area = st.pills("Which area?", areas, default=areas[0] if areas else None, required=True, key="w_ge_area",
-                format_func=lambda c: needs[c]["name"] + ("" if needs[c]["need"] > 0 else " ✓"))
-if area:
+ANY = "ANY"
+areas = missing + [c for c in order if c not in missing] + [ANY]
+
+
+def area_label(code):
+    if code == ANY:
+        return "Any area"
+    return needs[code]["name"] + ("" if needs[code]["need"] > 0 else " ✓")
+
+
+def search_everywhere():
+    # A typed search looks in every area, so a class is never hidden by the area picked above.
+    if st.session_state.get("w_ge_query", "").strip():
+        st.session_state.w_ge_area = ANY
+
+
+area = st.pills("Which area?", areas, default=areas[0], required=True, key="w_ge_area", format_func=area_label)
+if area and area != ANY:
     st.caption(needs[area]["hint"])
 quarters = words.future_terms(start, profile["summers"])
 left, right = st.columns([1, 2])
 term = left.selectbox("For which quarter?", quarters, key="w_ge_term")
-query = right.text_input("Search (optional)", placeholder="Like music, film or ocean", type="search",
-                         key="w_ge_query")
+query = right.text_input("Search every GE class", placeholder="Like wine, music, VEN 3 or film", type="search",
+                         key="w_ge_query", on_change=search_everywhere,
+                         help="Type a class code or any word from its name.")
 with st.container(horizontal=True):
-    easy = st.toggle("No prerequisites only", value=True, key="w_ge_easy",
+    easy = st.toggle("No prerequisites only", value=not query.strip(), key=f"w_ge_easy_{bool(query.strip())}",
                      help="Classes you can take without finishing another class first.")
     lower = st.toggle("Intro classes only", value=False, key="w_ge_lower",
                       help="Lower-division classes, numbered under 100.")
@@ -72,24 +87,39 @@ with st.container(horizontal=True):
 if area:
     result = engine.ge_options(plan, profile, area, term, query)
     rows = [o for o in result["options"] if (o["open"] or not easy) and (o["level"] == "lower" or not lower)]
-    if not rows:
-        st.caption("No classes match. Try turning off a filter or a different search.")
+    if not rows and result.get("elsewhere"):
+        other = result["elsewhere"][0]
+        st.info(f"**{other['course']} {other['title']}** counts for "
+                f"{', '.join(g['name'] for g in other['ge'])}, not {needs[area]['name']}. "
+                "Pick **Any area** to see it.", icon=":material/info:")
+    elif not rows:
+        hidden = len(result["options"]) - len(rows)
+        st.caption(f"No classes match. {words.plural(hidden, 'class', 'classes')} hidden by the filters above. "
+                   "Try turning one off." if hidden else
+                   "No GE classes match. Try the subject and number, like VEN 3, or one word, like wine.")
     else:
         table = pd.DataFrame([{
             "Class": o["course"],
             "Name": o["title"],
             "Units": o["units"],
-            "Also counts for": ", ".join(h["name"] for h in o["helps"]) or "—",
+            "Counts for": ", ".join(g["name"] for g in o["ge"]),
             "Before you take it": o["prereq"] or "Nothing",
+            "Note": o["status"] or o["note"] or "",
         } for o in rows])
+        if not table["Note"].any():
+            table = table.drop(columns="Note")
         picked = st.dataframe(
             table, hide_index=True, on_select="rerun", selection_mode="multi-row",
             key=f"w_ge_table_{area}_{term}_{query}_{easy}_{lower}_{st.session_state.revision}",
             column_config={"Name": st.column_config.TextColumn(width="large"),
                            "Before you take it": st.column_config.TextColumn(width="large")},
-            alt=f"{needs[area]['name']} classes you could take in {term}. Select rows to add them.")
-        chosen = [rows[i]["course"] for i in picked.selection.rows]
-        st.caption(f"Showing {len(rows)} of {result['total']} classes. Select the box at the start of a row "
+            alt=f"{area_label(area)} classes you could take in {term}. Select rows to add them.")
+        chosen = [rows[i]["course"] for i in picked.selection.rows if rows[i]["addable"]]
+        skipped = [rows[i]["course"] for i in picked.selection.rows if not rows[i]["addable"]]
+        if skipped:
+            st.caption(f"{', '.join(skipped)} already counts for you, so it won't be added again.")
+        st.caption(f"Showing {len(rows)} of {words.plural(result['total'], 'class', 'classes')}. "
+                   "Select the box at the start of a row "
                    "to pick it. Check Schedule Builder to see if a class is offered that quarter.")
         label = f"Add {words.plural(len(chosen), 'class', 'classes')} to {term}" if chosen else "Pick a class first"
         if st.button(label, type="primary", icon=":material/add:", disabled=not chosen):

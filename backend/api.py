@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
+from . import breadth, fouryear, ge_picker, gpa as gpa_tools, ratings, routes, switch as switching, workspaces, year as year_tools
 from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
@@ -216,6 +216,8 @@ class Selected(Model):
     label: str = Field(max_length=120)
     major: str
     reasons: dict[str, str] = Field(default_factory=dict, max_length=300)
+    # GE classes the plan holds a place with, and the areas each one holds.
+    slots: dict[str, list[str]] = Field(default_factory=dict, max_length=60)
 
 
 class CustomMeeting(Model):
@@ -459,8 +461,9 @@ def snapshot(draft: Draft, revision: int):
     if draft.option and (not result or draft.option >= len(result["schedules"])):
         draft = draft.model_copy(update={"option": 0})
     gpa = gpa_tools.summary(CATALOG, plan, evaluation["ledger"], plan.get("currentMajor") or major)
+    four = fouryear.view(CATALOG, plan, draft.settings.model_dump(), evaluation) if draft.settings else None
     return dict(draft=draft, revision=revision, evaluation=evaluation,
-                recommendations=comparison, result=result, gpa=gpa)
+                recommendations=comparison, result=result, gpa=gpa, fourYear=four)
 
 
 class WhatIf(Model):
@@ -490,6 +493,24 @@ class GeRequest(Model):
     limit: int = Field(default=40, ge=1, le=200)
 
 
+class ExamPreview(Model):
+    exams: list[Exam] = Field(max_length=80)
+    major: str | None = None
+
+
+@app.post("/api/exams/preview")
+def exam_preview(request: ExamPreview):
+    """What these AP scores alone are worth: units, courses, limits and notes."""
+    from . import credits
+    if request.major and request.major not in CATALOG["majors"]:
+        raise HTTPException(422, "Choose a catalog major.")
+    record = dict(history=[], quarters={}, exams=[e.model_dump() for e in request.exams])
+    plan, ledger = credits.normalize(CATALOG, record, request.major or None)
+    rows = [e for e in ledger["entries"] if e["category"] == "exam"]
+    return {"rows": rows, "units": ledger["exam"], "expected": ledger["expectedExam"],
+            "covered": plan["examCourses"], "source": credits.SOURCES["ap"]}
+
+
 @app.post("/api/ge")
 def ge_options(request: GeRequest):
     """GE classes for one area, best double-dippers first, plus what is still needed."""
@@ -505,6 +526,22 @@ def ge_options(request: GeRequest):
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     return {**result, "areas": list(ge_picker.needs(evaluation).values())}
+
+
+class FourYearRequest(Model):
+    plan: Plan
+    settings: Settings
+
+
+@app.post("/api/fouryear")
+def four_year(request: FourYearRequest):
+    """The four-year grid: running units toward 180, offering marks and an on-time answer."""
+    s = request.settings.model_dump()
+    if s["start"] not in TERMS or s["graduation"] not in TERMS:
+        raise HTTPException(422, "Choose quarters in the planning horizon.")
+    record = dict(request.plan.model_dump(), currentMajor=s["current"], tracks=s["tracks"])
+    evaluation = routes.evaluate_selected(CATALOG, record, s["current"])
+    return fouryear.view(CATALOG, record, s, evaluation)
 
 
 class SwitchRequest(Model):
@@ -570,19 +607,30 @@ def year_schedule(request: YearRequest):
                             request.pins, request.year, request.summer)
 
 
-class RatingsRequest(Model):
+class LinksRequest(Model):
     names: list[str] = Field(min_length=1, max_length=40)
+    subject: str | None = Field(default=None, max_length=8)
 
 
-@app.post("/api/ratings")
-def professor_ratings(request: RatingsRequest):
-    """Rate My Professors numbers for exact, unambiguous UC Davis matches only."""
+@app.post("/api/rmp")
+def professor_links(request: LinksRequest):
+    """RateMyProfessors links: a hand-checked profile, otherwise a UC Davis search. No ratings."""
     if any(not 1 <= len(n) <= 80 for n in request.names):
         raise HTTPException(422, "Use 1–80 characters for each name.")
-    return ratings.lookup(request.names)
+    return ratings.links(request.names, request.subject)
 
 
 @lru_cache(maxsize=2)
+def catalog_ge():
+    """GE areas each course carries in the first quarter of the catalog year."""
+    found = {}
+    for code in breadth.COURSES:
+        areas = [a for a in breadth.designations(code, TERMS[0]) if a in ge_picker.AREAS]
+        if areas and code in CATALOG["courses"]:
+            found[code] = areas
+    return found
+
+
 def catalog_bytes(demo):
     from . import credits
     groups = OFFERINGS if demo else REAL_OFFERINGS
@@ -590,7 +638,8 @@ def catalog_bytes(demo):
             "tracks": routes.tracks(), "examOptions": credits.exam_options(), "examYears": credits.EXAM_YEARS,
             "modelLabels": {code: rules["label"] for code, rules in routes.PROGRAMS.items()},
             "sections": groups, "professors": PROFESSORS, "sectionStats": SECTION_STATS,
-            "published": REAL_OFFERINGS, "demo": demo}
+            "published": REAL_OFFERINGS, "demo": demo, "ge": catalog_ge(),
+            "geNames": {code: name for code, (name, _) in ge_picker.AREAS.items()}}
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
 
 

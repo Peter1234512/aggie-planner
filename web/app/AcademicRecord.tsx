@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BookOpen as BookIcon,
   Award,
@@ -9,14 +9,15 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { CoursePicker, Modal } from "./Shared";
+import { ChoicePicker, CoursePicker, Modal, TermPicker } from "./Shared";
+import { termOption } from "./search";
 import { type Exam, type External, type Plan, type Approval, type PlannerProps } from "./model";
 
 export const grades = "A+ A A- B+ B B- C+ C C- D+ D D- F P NP I W".split(" ");
 export const terms = Array.from({ length: 83 }, (_, i) => 2026 - i)
   .concat([2027, 2028, 2029, 2030, 2031, 2032])
   .flatMap((y) => ["Fall", "Summer", "Spring", "Winter"].map((s) => s + " " + y));
-const quarterOptions = terms.map((t) => <option key={t}>{t}</option>);
+const elwrChoices = [{ value: "prior", label: "Before enrollment" }, ...terms.map((t) => termOption(t))];
 const sections = [
   "AP exams",
   "Transfer & other credit",
@@ -59,6 +60,10 @@ function RecordDialog({
     set({ ...p, ...q });
   }
   const { exams, external, approvals } = p;
+  const examChoices = useMemo(
+    () => catalog.examOptions.map((n) => ({ value: n, label: n })),
+    [catalog.examOptions],
+  );
   const updateExam = (i: number, q: Partial<Exam>) =>
     patch({ exams: exams.map((x, j) => (j === i ? { ...x, ...q } : x)) });
   const updateExternal = (i: number, q: Partial<External>) =>
@@ -105,15 +110,18 @@ function RecordDialog({
                     remove={() => patch({ exams: exams.filter((_, j) => j !== i) })}
                   />
                 </div>
-                <label>
-                  AP exam
-                  <select value={x.name} onChange={(e) => updateExam(i, { name: e.target.value })}>
-                    <option value="">Choose an exam</option>
-                    {catalog.examOptions.map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
-                </label>
+                <div className="field">
+                  <span>AP exam</span>
+                  <ChoicePicker
+                    label={"AP exam " + (i + 1)}
+                    value={x.name}
+                    onChange={(name) => updateExam(i, { name: name || "" })}
+                    choices={examChoices}
+                    empty="Choose an exam"
+                    placeholder="Type an exam, like Calculus AB"
+                    hint="Try one word, like calculus."
+                  />
+                </div>
                 <div className="entry-defaults">
                   <label>
                     Score
@@ -207,16 +215,16 @@ function RecordDialog({
                   />
                 </label>
                 <div className="entry-defaults">
-                  <label>
-                    Credit term
-                    <select
-                      value={x.term || ""}
-                      onChange={(e) => updateExternal(i, { term: e.target.value || null })}
-                    >
-                      <option value="">Unknown</option>
-                      {quarterOptions}
-                    </select>
-                  </label>
+                  <div className="field">
+                    <span>Credit term</span>
+                    <TermPicker
+                      label={"Credit term " + (i + 1)}
+                      value={x.term}
+                      onChange={(term) => updateExternal(i, { term })}
+                      terms={terms}
+                      empty="Unknown"
+                    />
+                  </div>
                   {x.kind !== "ib" && (
                     <label>
                       Transcript grade
@@ -296,16 +304,16 @@ function RecordDialog({
                   <option value="transfer">Transfer</option>
                 </select>
               </label>
-              <label>
-                Admission quarter
-                <select
-                  value={p.admissionTerm || ""}
-                  onChange={(e) => patch({ admissionTerm: e.target.value || null })}
-                >
-                  <option value="">Unknown</option>
-                  {quarterOptions}
-                </select>
-              </label>
+              <div className="field">
+                <span>Admission quarter</span>
+                <TermPicker
+                  label="Admission quarter"
+                  value={p.admissionTerm}
+                  onChange={(admissionTerm) => patch({ admissionTerm })}
+                  terms={terms}
+                  empty="Unknown"
+                />
+              </div>
             </div>
             {(p.pathway === "transfer" || external.some((x) => x.kind === "dual")) && (
               <>
@@ -343,17 +351,17 @@ function RecordDialog({
                 )}
               </>
             )}
-            <label>
-              Entry Level Writing Requirement satisfied
-              <select
-                value={p.elwrTerm || ""}
-                onChange={(e) => patch({ elwrTerm: e.target.value || null })}
-              >
-                <option value="">Unknown or outstanding</option>
-                <option value="prior">Before enrollment</option>
-                {quarterOptions}
-              </select>
-            </label>
+            <div className="field">
+              <span>Entry Level Writing Requirement satisfied</span>
+              <ChoicePicker
+                label="Entry Level Writing Requirement satisfied"
+                value={p.elwrTerm}
+                onChange={(elwrTerm) => patch({ elwrTerm })}
+                choices={elwrChoices}
+                empty="Unknown or outstanding"
+                hint="Try a season and year, like fall 26, or before."
+              />
+            </div>
             <label>
               Academic standing
               <select
@@ -405,18 +413,16 @@ function RecordDialog({
                     <option value="restriction">Enrollment restriction or repeat permission</option>
                   </select>
                 </label>
-                <label>
-                  Valid quarter
-                  <select
-                    value={a.term || ""}
-                    onChange={(e) => updateApproval(i, { term: e.target.value || null })}
-                  >
-                    <option value="">All quarters</option>
-                    {catalog.terms.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                </label>
+                <div className="field">
+                  <span>Valid quarter</span>
+                  <TermPicker
+                    label={"Valid quarter " + (i + 1)}
+                    value={a.term}
+                    onChange={(term) => updateApproval(i, { term })}
+                    terms={catalog.terms}
+                    empty="All quarters"
+                  />
+                </div>
                 <label>
                   Approving office and decision
                   <input

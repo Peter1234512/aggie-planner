@@ -613,7 +613,8 @@ def _ready(expr, grades, earlier, current):
         return state != "missing"
     if "all" in expr:
         return all(_ready(child, grades, earlier, current) for child in expr["all"])
-    options = [child for child in expr["any"] if "review" not in child]
+    # An exam-waived branch is None: it counts as already satisfied.
+    options = [child for child in expr["any"] if child is None or "review" not in child]
     return not options or any(_ready(child, grades, earlier, current) for child in options)
 
 
@@ -628,7 +629,7 @@ def _tally(ledger):
     return result
 
 
-def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum):
+def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum, slots):
     """Reserve all chosen major courses before assigning scarce GE slots."""
     records = {h["course"]: h for h in plan["history"]}
     base = plan["_earnedUnits"] + plan["_progressUnits"]
@@ -662,6 +663,8 @@ def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, 
                 continue
             reasons[c] = item["reason"]
             swaps[c] = list(item.get("swaps", []))
+            if item.get("ge"):
+                slots[c] = list(item["ge"])
             minimum[c] = item.get("minUnitsBefore", 0)
             if item.get("requiresElwr"):
                 minimum["elwr:" + c] = 1
@@ -737,12 +740,13 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
             for c in set(rule["courses"]) & reasons.keys():
                 swaps[c] = [d for d in rule["courses"] if d not in reasons and d not in known]
     cache_key = tuple(sorted(reasons))
+    slots = {}
     if cache_key not in cache:
         _complete_goals(catalog, plan, major, reasons, known, fixed, repeats,
-                        settings["start"], locked, swaps, minimum)
-        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum)
+                        settings["start"], locked, swaps, minimum, slots)
+        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots)
     else:
-        base_reasons, swaps, minimum = cache[cache_key]
+        base_reasons, swaps, minimum, slots = cache[cache_key]
         reasons = dict(base_reasons)
     for c in reasons:
         if c.startswith(("UWP 101", "UWP 102", "UWP 104")):
@@ -823,8 +827,15 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         return (c not in urgent, not priority, upper, c not in core and c != "UWP 001",
                 shared, c != "UWP 001", -unlocks[c], not offered, -loads[c], c)
 
+    # Grades post after a quarter ends, so the earliest application is the
+    # first regular (non-summer, non-break) quarter after the last prep course.
+    regular = [k for k, t in enumerate(active) if not t.startswith("Summer") and t not in breaks]
+
+    def apply_after(last):
+        return next((k for k in regular if k > last), len(active))
+
     rows, info = search.schedule(active, loads, cap, ready, fixed=locked, frozen=frozen, breaks=breaks,
-                                 priority=prep, rank=rank, limit=limit,
+                                 priority=prep, rank=rank, limit=limit, apply_after=apply_after,
                                  balance_until=goal-start if strategy == "balanced" else None)
     if rows is None:
         return fail(info["detail"], search_info=info)
@@ -926,12 +937,76 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         if valid:
             alternatives[c] = valid
     label, summary = STRATEGIES[strategy]
+    first = [c for t in terms for c in quarters[t] if c in prep]
     return dict(id=major+"-"+strategy, major=major, label=label, summary=summary, quarters=quarters,
+                prep=first, plannedUnits=sum(hours.values()),
+                kept=sorted(c for c in fixed if c not in core and c not in prep),
                 units=hours, reasons={c: reasons[c] for c in sorted(pending)}, swaps=alternatives,
+                slots={c: slots[c] for c in sorted(slots) if c in placed and c not in fixed},
                 milestones=dates, search=info, tally=tally, coreTerm=core_term, checks=check["checks"],
                 petitionTerm="Already in major" if major == settings["current"] else dates["prep"]["term"],
                 finishTerm=finish, meetsTarget=None if not finish else terms.index(finish) <= goal,
                 messages=list(dict.fromkeys(messages)), shared=sum(overlap[c] > 1 for c in pending)), None
+
+
+LATER = 10 ** 6  # "not known": sorts last and, unlike infinity, survives JSON
+
+
+def _date(milestone):
+    """Sort value for a milestone: done first, unknown last."""
+    if not milestone or milestone["status"] == "completed":
+        return -1 if milestone else LATER
+    return term_rank(milestone["term"]) if milestone["term"] else LATER
+
+
+def speed(route):
+    """Fastest first: apply soonest, then graduate soonest, then fewest units, then fewest wasted courses."""
+    dates = route["milestones"]
+    return _date(dates["apply"]), _date(dates["degree"]), route["plannedUnits"], len(route["kept"])
+
+
+def _delay(catalog, settings, finish):
+    """Quarters past (+) or before (-) the graduation goal, skipping summers unless they're planned."""
+    if not finish:
+        return None
+    counted = [t for t in catalog["terms"] if settings.get("summers") or not t.startswith("Summer")
+               or t == finish]
+    goal = settings["graduation"]
+    if goal not in counted or finish not in counted:
+        return None
+    return counted.index(finish) - counted.index(goal)
+
+
+def _fastest(catalog, settings, comparison, route, taken, ge_codes, matches, prep_left):
+    """The answer to "how fast can I switch?" in one plain paragraph, plus what carries over."""
+    dates = comparison["milestones"]
+    finish = (dates.get("degree") or {}).get("term")
+    delay = _delay(catalog, settings, finish)
+    apply = dates.get("apply") or {}
+    needed = list(dict.fromkeys(prep_left + (route["prep"] if route else [])))
+    if comparison["current"]:
+        parts = ["You're already in this major."]
+    elif apply.get("term"):
+        parts = [f"Earliest you can apply: {apply['term']}."]
+    else:
+        parts = ["Earliest you can apply: not known yet. Ask an advisor."]
+    if not comparison["current"]:
+        parts.append("Courses needed first: " + ", ".join(needed) + "." if needed
+                     else "Prep courses: all done.")
+    if finish:
+        sign = "+" if delay is None or delay >= 0 else "\u2212"
+        amount = abs(delay or 0)
+        parts.append(f"Graduation: {finish} ({sign}{amount} quarter{'' if amount == 1 else 's'}).")
+    else:
+        parts.append("Graduation: not projected yet.")
+    counts = [c for c in taken if c in matches]
+    wont = [dict(course=c, ge=c in ge_codes) for c in taken if c not in matches]
+    return dict(text=" ".join(parts), apply=apply.get("term"), applyStatus=apply.get("status"),
+                needed=needed, finish=finish, delay=delay, goal=settings["graduation"],
+                counts=counts, wont=wont, route=route["id"] if route else None,
+                plannedUnits=route["plannedUnits"] if route else None,
+                proven=bool(route) and route["search"]["status"] == "optimal",
+                limited=bool(route) and "limit" in route["search"].get("detail", "").lower())
 
 
 def generate(catalog, plan, settings):
@@ -1007,16 +1082,20 @@ def generate(catalog, plan, settings):
                 if key not in seen:
                     local.append(route)
                     seen.add(key)
+        taken = list(dict.fromkeys(h["course"] for h in distinct["history"] if h["status"] == "in_progress"
+                                   or h["status"] == "completed" and h.get("grade") not in NO_CREDIT))
+        ge_codes = {c for row in degree if row["area"] == "ge" for c in row["counted"]}
+        prep_row = petition[0] if petition and petition[0]["id"] == "prep" else None
+        in_progress = {h["course"] for h in distinct["history"] if h["status"] == "in_progress"}
+        prep_left = [c for c in (prep_row or {}).get("counted", []) if c in in_progress]
         if local:
-            def order(route):
-                def date(key):
-                    milestone = route["milestones"][key]
-                    if milestone["status"] == "completed":
-                        return -1
-                    return term_rank(milestone["term"]) if milestone["term"] else float("inf")
-                return date("apply"), date("prep"), date("degree")
-            best = min(local, key=order)
+            # Fastest first. Python's sort is stable, so ties keep the strategy order.
+            local.sort(key=speed)
+            best = local[0]
+            best["fastest"] = True
             comparison.update(milestones=best["milestones"], search=best["search"], recommended=best["id"])
+            comparison["fastest"] = _fastest(catalog, settings, comparison, best, taken, ge_codes, matches, prep_left)
+            comparison["speed"] = speed(best)
             result["routes"].extend(local)
         else:
             details = list(dict.fromkeys(e["detail"] for e in errors))
@@ -1033,4 +1112,11 @@ def generate(catalog, plan, settings):
                 for key in ("prep", "apply", "decision"):
                     dates[key] = existing[key]
             comparison["milestones"] = dates
+            comparison["fastest"] = _fastest(catalog, settings, comparison, None, taken, ge_codes, matches,
+                                             (prep_row or {}).get("remaining", []))
+    # The current major stays first. Compared majors go fastest first; majors
+    # without a modeled route go last.
+    head, rest = result["comparisons"][:1], result["comparisons"][1:]
+    rest.sort(key=lambda c: c.get("speed") or (LATER,) * 4)
+    result["comparisons"] = head + rest
     return result

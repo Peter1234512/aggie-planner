@@ -1,125 +1,110 @@
-import base64
+"""RateMyProfessors links: a hand-checked profile, otherwise a UC Davis search. Link out only.
+
+RateMyProfessors' terms forbid scraping, so nothing here fetches, stores or
+shows a rating. These tests guard that, and that every subject gets a link.
+"""
 import json
-import os
-import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
-import httpx
+from backend import ratings, sections
 
-from backend import ratings
-
-
-def node(first, last, legacy, rating=4.2, count=30, again=80.0, school=ratings.SCHOOL_ID):
-    return {"legacyId": legacy, "firstName": first, "lastName": last, "department": "Statistics",
-            "avgRating": rating, "avgDifficulty": 3.1, "numRatings": count,
-            "wouldTakeAgainPercent": again, "school": {"id": school, "name": "UC Davis"}}
+ROOT = Path(__file__).resolve().parents[1]
+SEARCH = "https://www.ratemyprofessors.com/search/professors/1073?q="
+INDEX = json.loads((ROOT / "data" / "professors.v2.json").read_text(encoding="utf-8"))
 
 
-class Fake:
-    """A stand-in for the GraphQL endpoint that records every request."""
+class Links(unittest.TestCase):
+    def test_confirmed_match_links_to_the_profile(self):
+        # Checked by hand in data/professors.v2.json: Benjamin Morris, Mathematics, 808206.
+        self.assertEqual(INDEX["profileIds"]["Benjamin Morris"], 808206)
+        link = ratings.link("Benjamin Morris", "MAT")
+        self.assertEqual(link["status"], "profile")
+        self.assertEqual(link["url"], "https://www.ratemyprofessors.com/professor/808206")
+        self.assertEqual(link["label"], "RateMyProfessors profile")
+        # Spacing, case and accents don't matter; the department still does.
+        self.assertEqual(ratings.link("  benjamin   MORRIS ", "MAT")["status"], "profile")
+        self.assertEqual(ratings.link("Marina Radulaski", "EEC")["url"],
+                         "https://www.ratemyprofessors.com/professor/2625718")
 
-    def __init__(self, search=None, by_id=None, fail=False):
-        self.search, self.by_id, self.fail, self.calls = search or {}, by_id or {}, fail, []
+    def test_unknown_name_gets_a_uc_davis_search(self):
+        link = ratings.link("Jane Q. Roe", "STA")
+        self.assertEqual(link["status"], "search")
+        self.assertEqual(link["url"], SEARCH + "Jane%20Q.%20Roe")
+        self.assertEqual(link["label"], "Search RateMyProfessors")
 
-    def __call__(self, request):
-        body = json.loads(request.content)
-        self.calls.append(body)
-        if self.fail:
-            raise httpx.ConnectError("blocked")
-        assert request.headers["Authorization"] == ratings.HEADERS["Authorization"]
-        if "node(id:" in body["query"]:
-            legacy = int(base64.b64decode(body["variables"]["id"]).decode().split("-")[1])
-            return httpx.Response(200, json={"data": {"node": self.by_id.get(legacy)}})
-        assert body["variables"]["school"] == ratings.SCHOOL_ID
-        edges = [{"node": n} for n in self.search.get(body["variables"]["text"], [])]
-        return httpx.Response(200, json={"data": {"newSearch": {"teachers": {"edges": edges}}}})
+    def test_a_surname_alone_is_never_confirmed(self):
+        for name in ("Morris", "B. Morris", "Morris, B", "B Morris", "Morris, B."):
+            with self.subTest(name=name):
+                link = ratings.link(name, "MAT")
+                self.assertEqual(link["status"], "search")
+                self.assertEqual(link["url"], SEARCH + ratings.quote(name))
+                self.assertIn("last name", link["note"])
+
+    def test_uncertain_and_other_department_names_search(self):
+        name = INDEX["uncertain"][0]
+        self.assertEqual(ratings.link(name, "MAT")["status"], "search")
+        # The checked profile is a math instructor; in another subject it may be someone else.
+        other = ratings.link("Benjamin Morris", "HIS")
+        self.assertEqual(other["status"], "search")
+        self.assertIn("Mathematics", other["note"])
+        # Without a subject (a name search), the checked profile is offered, saying whose it is.
+        self.assertEqual(ratings.link("Benjamin Morris")["status"], "profile")
+        self.assertIn("Mathematics", ratings.link("Benjamin Morris")["note"])
+
+    def test_nobody_listed_gets_no_link(self):
+        for name in ("TBA", "Staff", "", "  ", None, "unassigned"):
+            with self.subTest(name=name):
+                self.assertEqual(ratings.link(name, "MAT")["status"], "none")
+                self.assertIsNone(ratings.link(name, "MAT")["url"])
+
+    def test_subjects_outside_the_old_eight(self):
+        # MSA, RST, MAT, EDU, ECS, EEC, ENG and ECI were the only subjects before. Any subject works now.
+        for subject in ("STA", "VEN", "HIS", "PHY", "UWP", "SOC", "CHE", "ARE"):
+            with self.subTest(subject=subject):
+                link = ratings.link("Alex Kim", subject)
+                self.assertEqual((link["status"], link["url"]), ("search", SEARCH + "Alex%20Kim"))
+                row = sections.profile("Alex Kim", subject, "https://example.ucdavis.edu/", INDEX)
+                self.assertEqual(row["link"]["url"], SEARCH + "Alex%20Kim")
+                self.assertEqual(row["department"], subject)
+                self.assertIsNone(row["rmp"])
+
+    def test_links_keeps_order_and_drops_repeats(self):
+        out = ratings.links(["Benjamin Morris", "Jane Roe", "Benjamin Morris", ""], "MAT")
+        self.assertEqual(list(out), ["Benjamin Morris", "Jane Roe"])
 
 
-class RatingsTest(unittest.TestCase):
-    def setUp(self):
-        self.env = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "on"})
-        self.env.start()
-        self.addCleanup(self.env.stop)
-        self.dir = tempfile.TemporaryDirectory()
-        self.path = Path(self.dir.name) / "ratings.json"
-        ratings.reset_backoff()
+class LinkOutOnly(unittest.TestCase):
+    def test_no_scraping_and_no_ratings(self):
+        source = (ROOT / "backend" / "ratings.py").read_text(encoding="utf-8")
+        for banned in ("graphql", "httpx", "avgRating", "requests."):
+            self.assertNotIn(banned, source)
+        link = ratings.link("Benjamin Morris", "MAT")
+        self.assertEqual(set(link), {"name", "status", "url", "label", "note"})
 
-    def tearDown(self):
-        self.dir.cleanup()
-        ratings.reset_backoff()
+    def test_every_published_instructor_has_one_link(self):
+        for name, prof in sections.PROFESSORS.items():
+            with self.subTest(name=name):
+                link = prof["link"]
+                self.assertTrue(link["url"].startswith("https://www.ratemyprofessors.com/"))
+                self.assertEqual(link["status"] == "profile", prof["match"] == "matched")
+                if prof["match"] == "matched":
+                    self.assertEqual(prof["rmp"], link["url"])
+        # The documented counts: 46 checked profiles, 29 uncertain, 11 without a verified match.
+        counts = {m: sum(p["match"] == m for p in sections.PROFESSORS.values())
+                  for m in ("matched", "uncertain", "unverified")}
+        self.assertEqual(counts, {"matched": 46, "uncertain": 29, "unverified": 11})
 
-    def run_lookup(self, fake, names, now=1000.0):
-        with httpx.Client(transport=httpx.MockTransport(fake)) as client:
-            return ratings.lookup(names, client=client, now=now, path=self.path)
+    def test_api_returns_links(self):
+        from fastapi.testclient import TestClient
 
-    def test_exact_unique_name_at_uc_davis_matches(self):
-        fake = Fake(search={"Jane Roe": [node("Jane", "Roe", 111), node("Janet", "Roe", 112)]})
-        result = self.run_lookup(fake, ["Jane Roe"])["Jane Roe"]
-        self.assertEqual(result["status"], "found")
-        self.assertEqual(result["rating"], 4.2)
-        self.assertEqual(result["difficulty"], 3.1)
-        self.assertEqual(result["again"], 80)
-        self.assertEqual(result["url"], "https://www.ratemyprofessors.com/professor/111")
-
-    def test_same_name_twice_is_never_guessed(self):
-        fake = Fake(search={"Sam Lee": [node("Sam", "Lee", 1), node("Sam", "Lee", 2)]})
-        result = self.run_lookup(fake, ["Sam Lee"])["Sam Lee"]
-        self.assertEqual(result["status"], "uncertain")
-        self.assertIsNone(result["rating"])
-        self.assertIn("search/professors/1073", result["url"])
-
-    def test_other_school_or_partial_name_does_not_match(self):
-        fake = Fake(search={"Ann Kim": [node("Ann", "Kim", 5, school="U2Nob29sLTE="),
-                                        node("Annie", "Kim", 6)]})
-        self.assertEqual(self.run_lookup(fake, ["Ann Kim"])["Ann Kim"]["status"], "not_found")
-
-    def test_curated_profile_uses_the_saved_id(self):
-        name, legacy = next(iter(ratings.KNOWN.items()))
-        first, last = name.split(" ", 1)
-        fake = Fake(by_id={legacy: node(first, last, legacy, rating=3.9)})
-        result = self.run_lookup(fake, [name])[name]
-        self.assertEqual((result["status"], result["rating"]), ("found", 3.9))
-        self.assertIn("node(id:", fake.calls[0]["query"])
-
-    def test_uncertain_list_is_never_looked_up(self):
-        name = next(iter(ratings.UNCERTAIN))
-        fake = Fake()
-        self.assertEqual(self.run_lookup(fake, [name])[name]["status"], "uncertain")
-        self.assertEqual(fake.calls, [])
-
-    def test_cache_is_used_then_expires(self):
-        fake = Fake(search={"Jane Roe": [node("Jane", "Roe", 111)]})
-        self.run_lookup(fake, ["Jane Roe"], now=1000.0)
-        self.run_lookup(fake, ["Jane Roe"], now=1000.0 + 3600)
-        self.assertEqual(len(fake.calls), 1)
-        self.run_lookup(fake, ["Jane Roe"], now=1000.0 + ratings.FOUND_TTL + 1)
-        self.assertEqual(len(fake.calls), 2)
-
-    def test_network_trouble_keeps_old_answer_and_backs_off(self):
-        good = Fake(search={"Jane Roe": [node("Jane", "Roe", 111)]})
-        self.run_lookup(good, ["Jane Roe"], now=1000.0)
-        down = Fake(fail=True)
-        later = 1000.0 + ratings.FOUND_TTL + 1
-        result = self.run_lookup(down, ["Jane Roe", "New Person"], now=later)
-        self.assertEqual(result["Jane Roe"]["status"], "found")
-        self.assertEqual(result["New Person"]["status"], "offline")
-        calls = len(down.calls)
-        self.run_lookup(down, ["New Person"], now=later + 60)
-        self.assertEqual(len(down.calls), calls)  # Backing off: no new requests.
-
-    def test_no_ratings_and_unknown_names(self):
-        self.assertEqual(self.run_lookup(Fake(), ["TBA", "", "  "]), {})
-        result = self.run_lookup(Fake(search={"Jo No": [node("Jo", "No", 9, count=0, again=-1)]}), ["Jo No"])
-        self.assertEqual((result["Jo No"]["rating"], result["Jo No"]["again"]), (None, None))
-
-    def test_turned_off_sends_nothing(self):
-        fake = Fake()
-        with mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off"}):
-            result = self.run_lookup(fake, ["Jane Roe"])
-        self.assertEqual(result["Jane Roe"]["status"], "off")
-        self.assertEqual(fake.calls, [])
+        from backend.api import app
+        client = TestClient(app)
+        body = client.post("/api/rmp", json={"names": ["Benjamin Morris", "Morris"], "subject": "MAT"}).json()
+        self.assertEqual(body["Benjamin Morris"]["status"], "profile")
+        self.assertEqual(body["Morris"]["status"], "search")
+        self.assertEqual(client.post("/api/rmp", json={"names": ["x" * 81]}).status_code, 422)
+        self.assertEqual(client.post("/api/ratings", json={"names": ["Benjamin Morris"]}).status_code, 404)
 
 
 if __name__ == "__main__":

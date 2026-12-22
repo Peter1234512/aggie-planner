@@ -52,6 +52,7 @@
     "Physics 2": {"units": 8, "pool": "physics", "awards": {"4": ["PHY 001A"]}},
     "Physics C: Electricity and Magnetism": {"units": 4, "pool": "physics"},
     "Physics C: Mechanics": {"units": 4, "pool": "physics", "awards": {"4": ["PHY 001A"]}},
+    "Precalculus": {"units": 0, "first": 2024, "review": true, "source": "https://catalog.ucdavis.edu/academic-information-policies-regulations/academic-credit/advanced-placement-ap-examinations/", "note": "This planner hasn't confirmed the UC Davis award for AP Precalculus (first given May 2024), so it counts no units or courses yet. Check the UC Davis AP chart and confirm with an advisor."},
     "Psychology": {"units": 4, "awards": {"5": ["PSC 001"]}},
     "Research": {"units": 0, "elwrOnly": true},
     "Seminar": {"units": 0, "elwrOnly": true},

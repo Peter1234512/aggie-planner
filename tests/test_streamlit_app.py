@@ -22,7 +22,7 @@ def button(at, label):
 class StreamlitAppTest(unittest.TestCase):
     def setUp(self):
         # Never reach the network in tests, and keep the password gate off unless a test sets it.
-        patch = mock.patch.dict(os.environ, {"AGGIE_RATINGS": "off", "APP_PASSWORD": ""})
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -108,6 +108,36 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIn("isn't a saved plan", at.session_state.bad)
         self.assertTrue(at.session_state.broken)
 
+    def test_saved_plan_keeps_ap_exams(self):
+        # Browser memory and the Save my plan file both use export_text, so AP
+        # credit entered on the first screen must come back after a reload.
+        def script():
+            import streamlit as st
+
+            from planner_app import ap, state
+
+            state.init()
+            st.session_state.error, st.session_state.removed = ap.save(
+                [{"name": "Calculus AB", "score": 4, "year": 2026, "posted": False}])
+            st.session_state.counts = state.has_data()
+            text = state.export_text()
+            state.reset()
+            st.session_state.import_error = state.import_text(text)
+            st.session_state.exams = state.plan().get("exams")
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        self.assertIsNone(at.session_state.error)
+        self.assertTrue(at.session_state.counts)
+        self.assertIsNone(at.session_state.import_error)
+        self.assertEqual(at.session_state.exams[0]["name"], "Calculus AB")
+        self.assertEqual(at.session_state.exams[0]["score"], 4)
+
+    def test_ap_button_on_first_screen(self):
+        at = start()
+        self.assertFalse(at.exception)
+        self.assertIn("Add AP exam credit", [b.label for b in at.button])
+
     def test_plan_edits_are_checked(self):
         def script():
             import streamlit as st
@@ -148,6 +178,80 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIsNone(out["clear"])
         self.assertEqual(out["left"], 0)
 
+    def test_four_year_plan_page(self):
+        at = start()
+        button(at, "Try a sample student").click().run()
+        at.switch_page("app_pages/plan.py").run()
+        self.assertFalse(at.exception)
+        # The sample student fails STA 035A, retakes it and still finishes in four years.
+        self.assertEqual([s.value for s in at.success], ["On track: you finish in Spring 2030 with 180 units."])
+        self.assertTrue(any("Confirm your plan with an advisor" in c.value for c in at.caption))
+        slots = at.session_state.meta["slots"]
+        self.assertTrue(slots)
+        self.assertTrue(all(isinstance(v, list) and v for v in slots.values()))
+        # The load choice runs 12 to 17 units.
+        options = at.select_slider(key="w_goal_load_popover").options
+        self.assertEqual(options, [str(n) for n in range(12, 18)])
+
+    def test_late_goal_says_why(self):
+        at = start()
+        button(at, "Try a sample student").click().run()
+        at.session_state.profile = {**at.session_state.profile, "graduation": "Spring 2028"}
+        at.switch_page("app_pages/plan.py").run()
+        self.assertFalse(at.exception)
+        warning = at.warning[0].value
+        self.assertTrue(warning.startswith("**Not on time. Here's why:**"), warning)
+        self.assertIn("after your Spring 2028 goal", warning)
+        self.assertIn("units hold only", warning)
+
+    def test_ge_slot_lock_and_old_loads(self):
+        def script():
+            import json
+
+            import streamlit as st
+
+            from planner_app import state
+
+            state.init()
+            state.load_sample()
+            out = {}
+            slot = sorted(st.session_state.meta["slots"])[0]
+            term = state.planned_term(slot)
+            out["fill"] = state.fill_slot(slot, "VEN 003")
+            out["filled"] = (state.planned_term("VEN 003") == term, slot in st.session_state.meta["slots"],
+                             "VEN 003" in st.session_state.meta["slots"], "VEN 003" in st.session_state.kept)
+            out["lock"] = state.set_lock("VEN 003", True)
+            out["ghost"] = state.set_lock("NOPE 999", True)
+            text = state.export_text()
+            state.reset()
+            out["restore"] = state.import_text(text)
+            out["locks"] = state.locks()
+            out["slots"] = len(st.session_state.meta["slots"])
+            old = json.loads(text)
+            old["profile"]["load"] = 20
+            out["old"] = state.import_text(json.dumps(old))
+            out["load"] = state.profile()["load"]
+            out["bad"] = state.set_profile(load=19)
+            out["remove"] = state.remove_class("VEN 003")
+            out["unlocked"] = state.locks()
+            st.session_state.out = out
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        out = at.session_state.out
+        self.assertIsNone(out["fill"])
+        self.assertEqual(out["filled"], (True, False, False, True))
+        self.assertIsNone(out["lock"])
+        self.assertIn("isn't in your plan", out["ghost"])
+        self.assertIsNone(out["restore"])
+        self.assertEqual(out["locks"], ["VEN 003"])
+        self.assertGreater(out["slots"], 0)
+        self.assertIsNone(out["old"])
+        self.assertEqual(out["load"], 17)
+        self.assertEqual(out["bad"], "Pick between 12 and 17 units a quarter.")
+        self.assertIsNone(out["remove"])
+        self.assertEqual(out["unlocked"], [])
+
     def test_timeline_puts_grades_before_the_plan(self):
         def script():
             import streamlit as st
@@ -182,7 +286,10 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         answer = " ".join(m.value for m in at.markdown)
         self.assertIn("prep classes", answer)
-        self.assertIn("you'd graduate in", answer)
+        self.assertIn("**Earliest you can apply:**", answer)
+        self.assertIn("**Graduation:** ", answer)
+        self.assertIn("Counts toward Statistics B.S.", answer)
+        self.assertIn("Won't count toward this major", answer)
 
 
 if __name__ == "__main__":

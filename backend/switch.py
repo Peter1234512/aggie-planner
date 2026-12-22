@@ -93,7 +93,7 @@ def summary(catalog, plan, current, target, settings):
                college=major.get("college", ""), source=major.get("source"),
                modeled=target in routes.PROGRAMS, current=target == current,
                groups=[], gpa=[], steps=[], milestones=None, finish=None, onTime=None,
-               lottery=target == routes.DS)
+               lottery=target == routes.DS, fastest=None, speed=None)
     if not out["modeled"]:
         out["groups"] = _catalog_groups(catalog, plan, major)
         out["steps"] = [
@@ -113,7 +113,10 @@ def summary(catalog, plan, current, target, settings):
     comparison = next((c for c in result["comparisons"] if c["id"] == target), None)
     if comparison is None:
         return out
-    route = next((r for r in result["routes"] if r["major"] == target), None)
+    # The recommended route is the fastest: apply soonest, then graduate soonest.
+    route = next((r for r in result["routes"] if r["id"] == comparison.get("recommended")), None)
+    out["fastest"] = comparison.get("fastest")
+    out["speed"] = comparison.get("speed")
     route_terms = {c: t for t, codes in (route or {}).get("quarters", {}).items() for c in codes}
 
     rows = comparison["petition"]

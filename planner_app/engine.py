@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
+from backend import breadth, find, fouryear, ge_picker, gpa as gpa_tools, ratings as rmp, routes, switch, year as year_tools
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
 from backend.sections import PROFESSORS, REAL_OFFERINGS
@@ -128,6 +128,7 @@ def what_if(plan, profile, guesses):
 
 
 def settings(plan, profile, kept=(), targets=()):
+    """Route settings. `kept` classes stay in their quarters."""
     planned = {c for codes in plan.get("quarters", {}).values() for c in codes}
     start = start_term(plan, profile["summers"])
     graduation = profile["graduation"]
@@ -135,8 +136,8 @@ def settings(plan, profile, kept=(), targets=()):
         graduation = start
     return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
                 current=profile["major"], targets=list(targets), year=CATALOG["year"], start=start,
-                graduation=graduation, load=int(profile["load"]),
-                lockedCourses=sorted(c for c in kept if c in planned), lockedTerms=[])
+                graduation=graduation, load=min(max(int(profile["load"]), 12), 17),
+                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=[])
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
@@ -165,6 +166,19 @@ def _ge(key):
 
 def ge_options(plan, profile, area, term, query=""):
     return _ge(_key(plan, profile["major"], profile_tracks(profile), area, term, query))
+
+
+@st.cache_data(max_entries=128, show_spinner=False)
+def _four(key):
+    plan, major, tracks, goals = json.loads(key)
+    evaluation = _evaluate(_key(plan, major, tracks))
+    return fouryear.view(CATALOG, dict(plan, currentMajor=major, tracks=tracks), goals, evaluation)
+
+
+def four_year(plan, profile):
+    """The four-year grid: running units toward 180, offering marks and the on-time answer."""
+    goals = settings(plan, profile)
+    return _four(_key(plan, profile["major"], profile_tracks(profile), goals))
 
 
 def ge_needs(plan, profile):
@@ -213,34 +227,18 @@ def check_week(week):
     return None
 
 
-@st.cache_data(max_entries=512, show_spinner=False)
+COURSE_INDEX = find.Index(CATALOG["courses"])
+
+
 def search_courses(query, limit=40):
-    """Courses whose code or title contains every word, best matches first."""
-    query = query.upper().strip()
-    # "sta 35a" and "STA35A" both mean STA 035A.
-    shaped = re.fullmatch(r"([A-Z]{2,4})\s*(\d{1,3})([A-Z]{0,2})", query)
-    if shaped:
-        query = f"{shaped[1]} {int(shaped[2]):03d}{shaped[3]}"
-    words = [w for w in re.split(r"\s+", query) if w]
-    if not words:
-        return []
-    compact = query.replace(" ", "")
-    found = []
-    for code, course in CATALOG["courses"].items():
-        if course.get("undergraduate") is False:
-            continue
-        hay = (code + " " + course.get("title", "")).upper()
-        squeezed = code.replace(" ", "")
-        if not (all(w in hay for w in words) or squeezed.startswith(compact)):
-            continue
-        title = course.get("title", "").upper()
-        number = int(re.sub(r"\D", "", code.split()[-1])[:3] or 0)
-        rank = (squeezed != compact, not squeezed.startswith(compact),
-                not (title.startswith(words[0]) or code.startswith(words[0])),
-                number >= 100, code)
-        found.append((rank, code))
-    found.sort()
-    return [code for _, code in found[:limit]]
+    """Undergraduate courses for a search, best first (rules in backend/find.py)."""
+    return COURSE_INDEX.search(query, keep=lambda c: CATALOG["courses"][c].get("undergraduate") is not False,
+                               limit=limit)
+
+
+def ge_areas(code, term=None):
+    """GE areas a course counts for, in the given quarter or the catalog year."""
+    return [a for a in breadth.designations(code, term or TERMS[0]) if a in ge_picker.AREAS]
 
 
 def course(code):
@@ -256,6 +254,22 @@ def professors():
     return PROFESSORS
 
 
+@st.cache_resource(show_spinner=False)
+def _professor_index():
+    teaching, known = instructors(), professors()
+    rows = []
+    for name in sorted(set(teaching) | set(known)):
+        codes = list(dict.fromkeys(c for c, _ in teaching.get(name, [])))
+        titles = [course(c).get("title", "") for c in codes]
+        rows.append((name, name, known.get(name, {}).get("department", ""), codes + titles))
+    return find.Choices(rows)
+
+
+def search_professors(query, limit=30):
+    """Professors for a search, best first: name, then department and the classes they teach."""
+    return _professor_index().search(query, limit) if query.strip() else []
+
+
 def instructors():
     """Everyone teaching in the published sections, with what they teach."""
     teaching = {}
@@ -268,15 +282,6 @@ def instructors():
     return {name: sorted(rows, key=lambda r: (term_rank(r[1]), r[0])) for name, rows in sorted(teaching.items())}
 
 
-@st.cache_data(ttl=24 * 3600, max_entries=512, show_spinner=False)
-def _ratings(names):
-    return rmp.lookup(list(names))
-
-
-def ratings(names):
-    names = tuple(sorted({n for n in names if n and n != "TBA"}))
-    return _ratings(names) if names else {}
-
-
-def ratings_on():
-    return rmp.enabled()
+def rmp_link(name, course=None):
+    """The RateMyProfessors link for an instructor teaching `course`: a checked profile or a search."""
+    return rmp.link(name, course.split()[0] if course else None)

@@ -193,6 +193,8 @@ def _entry(plan, records):
     ap = plan.get("apCredit", {})
     exam = next((k for k in (*ENGLISH, "Seminar", "Research", "AP Seminar", "AP Research") if ap.get(k, 0) >= 3), None)
     if exam:
+        if exam in plan.get("apExpected", ()):
+            return -1, True, f"AP {exam} score {ap[exam]}, expected. Confirm it posts to your UC Davis record."
         return -1, True, f"Posted AP {exam} score {ap[exam]}."
     if plan.get("elwrTerm"):
         term = plan["elwrTerm"]
@@ -768,7 +770,9 @@ def suggestions(catalog, plan, major_id):
         writing = k == "WE" or (k == "OL" and "OL" not in designations(code, "Fall 2026"))
         if writing:
             reason += " Requires prior ELWR clearance for writing credit."
-        add(code, reason, swaps, requiresElwr=writing)
+        # The GE areas this class holds a place for. A student may pick any
+        # other class that covers them; see backend/fouryear.py.
+        add(code, reason, swaps, requiresElwr=writing, ge=[x for x in (t, k) if x])
     for item in items:
         item["swaps"] = [code for code in item["swaps"] if code not in used][:3]
     return items

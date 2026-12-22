@@ -39,6 +39,9 @@ export type Rule = {
   target?: number;
 };
 export type Catalog = {
+  /** GE areas per course for the first quarter of the catalog year. */
+  ge: Record<string, string[]>;
+  geNames: Record<string, string>;
   examOptions: string[];
   examYears: number[];
   tracks: Record<string, Record<string, string>>;
@@ -154,6 +157,9 @@ export type Tally = {
 };
 export type Credit = {
   label: string;
+  name?: string;
+  score?: number;
+  equivalents?: string[];
   category: string;
   units: number;
   status: string;
@@ -222,6 +228,30 @@ export type Snapshot = {
   evaluation: Evaluation;
   recommendations: Recommendations | null;
   result: Results | null;
+  /** The four-year grid and on-time answer (backend/fouryear.py). Null until goals are set. */
+  fourYear?: FourYear | null;
+};
+export type Outlook = {
+  onTime: boolean;
+  title: string;
+  reasons: string[];
+  notes: string[];
+  finish: string | null;
+  goal: string;
+  units: number;
+  note: string;
+};
+export type FourYear = {
+  years: { label: string; number: number; terms: string[] }[];
+  seasons: string[];
+  /** Units with no quarter in the grid: AP and other exams, transfer work, undated classes. */
+  before: number;
+  running: Record<string, { units: number; total: number }>;
+  /** posted, missing (sections posted, not this class) or unposted (nothing posted yet). */
+  offerings: Record<string, Record<string, "posted" | "missing" | "unposted">>;
+  posted: string[];
+  outlook: Outlook;
+  loads: number[];
 };
 export type Bootstrap = Snapshot & {
   catalog: Catalog;
@@ -263,6 +293,8 @@ export type Selection = {
   major: string;
   label: string;
   reasons: Record<string, string>;
+  /** GE classes the plan holds a place with, and the GE areas each holds. */
+  slots?: Record<string, string[]>;
 };
 export type Milestone = { term: string | null; status: string; detail: string; source: string };
 export type Projection = {
@@ -286,7 +318,26 @@ export type Route = Selection &
     finishTerm: string | null;
     messages: string[];
     shared: number;
+    /** Set on the fastest route for its major. */
+    fastest?: boolean;
+    slots?: Record<string, string[]>;
+    prep?: string[];
+    plannedUnits?: number;
   };
+/** How soon a student can switch, from the fastest route (backend/routes.py). */
+export type Fastest = {
+  text: string;
+  apply: string | null;
+  needed: string[];
+  finish: string | null;
+  delay: number | null;
+  goal: string;
+  counts: string[];
+  wont: { course: string; ge: boolean }[];
+  route: string | null;
+  proven: boolean;
+  limited: boolean;
+};
 export type Row = Omit<Requirement, "area" | "kind"> & {
   area: string;
   source: string;
@@ -301,6 +352,8 @@ export type Comparison = Projection & {
   degree: Row[];
   carry: string[];
   messages: string[];
+  recommended?: string;
+  fastest?: Fastest;
 };
 export type Recommendations = { comparisons: Comparison[]; routes: Route[]; messages: string[] };
 export type Evidence = {
@@ -311,14 +364,42 @@ export type Evidence = {
   grading: string | null;
   sampleSize: number;
 };
+/** One RateMyProfessors link (backend/ratings.py). The app never copies ratings. */
+export type RmpLink = {
+  name: string;
+  status: "profile" | "search" | "none";
+  url: string | null;
+  label: string | null;
+  note: string;
+};
 export type Professor = {
   name: string;
   department: string;
   source: string;
   rmp: string | null;
   match: "matched" | "uncertain" | "unverified";
+  link?: RmpLink;
   evidence: Evidence[];
 };
+export const RMP_SEARCH = "https://www.ratemyprofessors.com/search/professors/1073?q=";
+const NOBODY = /^(tba|staff|unassigned|the staff|to be announced)?$/i;
+/**
+ * The link for an instructor: the hand-checked profile the backend found, or a
+ * UC Davis search for the name. Any subject works, including names a student typed.
+ */
+export function rmpLink(professors: Record<string, Professor>, name?: string | null): RmpLink | null {
+  const clean = (name || "").trim();
+  if (NOBODY.test(clean)) return null;
+  const known = professors[clean]?.link;
+  if (known?.url) return known;
+  return {
+    name: clean,
+    status: "search",
+    url: RMP_SEARCH + encodeURIComponent(clean),
+    label: "Search RateMyProfessors",
+    note: "Searches UC Davis for this name. Check the department matches.",
+  };
+}
 export type Section = {
   id: string;
   meetings: Meeting[];
@@ -338,4 +419,7 @@ export const normalizeSearch = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "")
     .replace(/([a-z])0+(?=[1-9])/g, "$1");
-export const unitsText = (course: Course) => (course.unitsText || course.units) + " units";
+export const unitsText = (course: Course) => {
+  const text = String(course.unitsText || course.units);
+  return text + (text === "1" ? " unit" : " units");
+};

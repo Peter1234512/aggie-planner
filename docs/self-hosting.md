@@ -8,7 +8,7 @@ There are three ways to run the planner. All three run the same app.
 | Docker | A home server, a NAS or a small cloud machine | Docker with Compose |
 | Plain Python | Trying it on your own computer | Python 3.12 or 3.13 |
 
-Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades. The server keeps only a cache of public Rate My Professors ratings.
+Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades. The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
 
 ## Streamlit Community Cloud
 
@@ -60,8 +60,7 @@ docker compose build --build-arg PYTHON_IMAGE=public.ecr.aws/docker/library/pyth
 ### What the container does
 
 - It runs as a normal user, not root, with a read-only file system and no extra Linux permissions.
-- The `planner-data` volume holds the ratings cache. Deleting it is safe.
-- Set `AGGIE_RATINGS=off` in `.env` if the server must never contact Rate My Professors.
+- The `planner-data` volume holds the web app's saved workspaces. The Streamlit app keeps nothing there.
 
 ### Sharing it beyond your computer
 

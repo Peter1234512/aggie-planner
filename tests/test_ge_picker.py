@@ -54,9 +54,13 @@ class Options(unittest.TestCase):
         self.assertTrue(rows)
         self.assertTrue(all("music" in (r["title"] + r["course"]).lower() for r in rows))
 
-    def test_no_independent_study_or_graduate_numbers(self):
-        for row in picks(record(), "SS", limit=200)["options"]:
-            self.assertIsNone(ge_picker.SPECIAL.search(row["course"]), row["course"])
+    def test_independent_study_numbers_come_last(self):
+        # They still carry GE credit, so they stay pickable, after every regular class.
+        rows = picks(record(), "SS", limit=None)["options"]
+        regular = [r for r in rows if not r["special"]]
+        self.assertTrue(all(ge_picker.SPECIAL.search(r["course"]) is None for r in regular))
+        self.assertEqual(rows[:len(regular)], regular)
+        self.assertTrue(any(ge_picker.SPECIAL.search(r["course"]) for r in rows[len(regular):]))
 
     def test_unknown_area(self):
         with self.assertRaises(ValueError):

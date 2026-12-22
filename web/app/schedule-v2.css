@@ -294,3 +294,18 @@
     margin-left: auto;
   }
 }
+/* RateMyProfessors: one link per instructor, never ratings. */
+.rmp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--blue);
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+.rmp-link.profile { color: #11533f; }
+.professor-panel h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.week-choice { display: grid; gap: 4px; min-width: 0; }
+.week-choice > .rmp-link { padding-left: 14px; }

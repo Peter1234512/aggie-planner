@@ -8,7 +8,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    AGGIE_CACHE=/data/cache \
     AGGIE_DB=/data/planner.sqlite3 \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
@@ -25,7 +24,7 @@ COPY data data
 COPY static static
 
 RUN useradd --create-home --uid 10001 aggie \
-    && mkdir -p /data/cache \
+    && mkdir -p /data \
     && chown -R aggie:aggie /data
 USER aggie
 VOLUME /data

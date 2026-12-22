@@ -81,6 +81,17 @@ def _exam(expr, waived):
     return expr
 
 
+def _named(expr):
+    """Every course a prerequisite expression mentions."""
+    if not isinstance(expr, dict):
+        return set()
+    found = {expr["course"]} if "course" in expr else set()
+    for key in ("any", "all"):
+        for branch in expr.get(key, ()):
+            found |= _named(branch)
+    return found
+
+
 def decision(code, course, term, plan, grades, prior, concurrent, uncertain, previous=None):
     cutoff = course.get("unavailableFrom")
     if cutoff and term_rank(term) >= term_rank(cutoff):
@@ -92,6 +103,11 @@ def decision(code, course, term, plan, grades, prior, concurrent, uncertain, pre
     state, reason = _check(_exam(expr, waived), grades, prior, concurrent, uncertain)
     if waived and state == "met" and "No prerequisite" in reason:
         reason = "Posted exam meets the " + " / ".join(waived) + " branch under Math Readiness."
+    expected = sorted(c for c in {h["course"] for h in plan.get("history", ()) if h.get("expected")}
+                      if c in waived or c in _named(expr))
+    if state == "met" and expected:
+        state, reason = "conditional", ("Met by expected AP credit for " + " / ".join(expected) +
+                                        ". Confirm it posts to your UC Davis record before you enroll.")
     if expr is None:
         reason = "No prerequisite listed for this catalog version."
     if code in LOWER_WRITING and state == "review":

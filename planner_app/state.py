@@ -22,7 +22,8 @@ WIDGET_PREFIX = "w_"
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
                        summers=False, ready=False)
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"])
-DEFAULT_META = dict(route="", reasons={}, swaps={})
+DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={})
+LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
 SAMPLE_HISTORY = [
     dict(course="MAT 021A", status="completed", grade="B+", term="Fall 2026"),
@@ -44,6 +45,8 @@ def init():
         ss.plan = empty_plan()
     if "kept" not in ss:
         ss.kept = []
+    if "locks" not in ss:
+        ss.locks = []
     if "week" not in ss:
         ss.week = copy.deepcopy(DEFAULT_WEEK)
     if "meta" not in ss:
@@ -102,6 +105,9 @@ def set_plan(new):
     st.session_state.plan = new
     kept = {c for codes in new["quarters"].values() for c in codes}
     st.session_state.kept = [c for c in st.session_state.kept if c in kept]
+    st.session_state.locks = [c for c in st.session_state.get("locks", []) if c in kept]
+    slots = st.session_state.meta.get("slots") or {}
+    st.session_state.meta["slots"] = {c: a for c, a in slots.items() if c in kept}
     _bump()
     return None
 
@@ -173,6 +179,34 @@ def swap_class(old, new_code):
     return error
 
 
+def fill_slot(old, new_code):
+    """Put the student's own GE pick where the plan held a place for that area."""
+    if new_code != old:
+        error = swap_class(old, new_code)
+        if error:
+            return error
+    st.session_state.meta["slots"] = {c: a for c, a in (st.session_state.meta.get("slots") or {}).items()
+                                      if c != old}
+    if new_code not in st.session_state.kept:
+        st.session_state.kept.append(new_code)
+    _bump()
+    return None
+
+
+def locks():
+    return st.session_state.get("locks", [])
+
+
+def set_lock(code, on):
+    """A locked class stays in its quarter: it can't be dragged, and a remade plan keeps it."""
+    if on and not planned_term(code):
+        return f"{code} isn't in your plan."
+    rest = [c for c in locks() if c != code]
+    st.session_state.locks = rest + [code] if on else rest
+    _bump()
+    return None
+
+
 def clear_future(start):
     new = copy.deepcopy(plan())
     for t in TERMS[TERMS.index(start):]:
@@ -189,7 +223,7 @@ def apply_route(route, start):
     error = set_plan(new)
     if not error:
         st.session_state.meta = dict(route=route["label"], reasons=route.get("reasons", {}),
-                                     swaps=route.get("swaps", {}))
+                                     swaps=route.get("swaps", {}), slots=route.get("slots", {}))
     return error
 
 
@@ -208,8 +242,8 @@ def check_profile(p):
         return "Pick a major from the list."
     if p.get("graduation") not in TERMS:
         return "Pick a graduation quarter from the list."
-    if not isinstance(p.get("load"), int) or not 8 <= p["load"] <= 24:
-        return "Pick between 8 and 24 units a quarter."
+    if not isinstance(p.get("load"), int) or p["load"] not in LOADS:
+        return f"Pick between {LOADS[0]} and {LOADS[-1]} units a quarter."
     if not isinstance(p.get("summers"), bool) or not isinstance(p.get("ready", False), bool):
         return "That saved plan has a setting this app doesn't understand."
     tracks = p.get("tracks") or {}
@@ -225,6 +259,7 @@ def reset():
     st.session_state.profile = copy.deepcopy(DEFAULT_PROFILE)
     st.session_state.plan = empty_plan()
     st.session_state.kept = []
+    st.session_state.locks = []
     st.session_state.week = copy.deepcopy(DEFAULT_WEEK)
     st.session_state.meta = copy.deepcopy(DEFAULT_META)
     forget_widgets()
@@ -251,8 +286,9 @@ def snapshot():
     p = plan()
     return {"app": APP, "version": VERSION, "saved": dt.date.today().isoformat(),
             "profile": profile(),
-            "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c}},
-            "kept": st.session_state.kept, "week": week(), "meta": st.session_state.meta}
+            "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
+                     "exams": p.get("exams", [])},
+            "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta}
 
 
 def export_text():
@@ -270,14 +306,20 @@ def import_text(text):
     if data.get("version") != VERSION:
         return "That plan was saved by a different version of this app."
     p = {**DEFAULT_PROFILE, **(data.get("profile") or {})}
+    if isinstance(p.get("load"), int) and 8 <= p["load"] <= 24:
+        # Plans saved before the 12-17 range keep the nearest allowed load.
+        p["load"] = min(max(p["load"], LOADS[0]), LOADS[-1])
     error = check_profile(p)
     if error:
         return error
     raw = data.get("plan") or {}
     new = empty_plan()
-    if not isinstance(raw.get("history", []), list) or not isinstance(raw.get("quarters", {}), dict):
+    if (not isinstance(raw.get("history", []), list) or not isinstance(raw.get("quarters", {}), dict)
+            or not isinstance(raw.get("exams", []), list)):
         return "That saved plan is damaged."
     new["history"] = raw.get("history", [])
+    if raw.get("exams"):
+        new["exams"] = raw["exams"]
     for t, codes in raw.get("quarters", {}).items():
         if t not in TERMS:
             return "That saved plan has a quarter this app doesn't plan for."
@@ -295,13 +337,20 @@ def import_text(text):
         return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
     kept = [c for c in data.get("kept") or [] if isinstance(c, str)]
+    planned = {c for codes in new["quarters"].values() for c in codes}
+    locked = [c for c in data.get("locks") or [] if isinstance(c, str) and c in planned]
+    slots = meta.get("slots") if isinstance(meta.get("slots"), dict) else {}
+    slots = {c: [a for a in v if isinstance(a, str)] for c, v in slots.items()
+             if c in planned and isinstance(v, list)}
     st.session_state.profile = p
     st.session_state.plan = new
     st.session_state.kept = kept
+    st.session_state.locks = locked
     st.session_state.week = w
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
-                                 swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {})
+                                 swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
+                                 slots=slots)
     forget_widgets()
     _bump()
     return None
@@ -309,4 +358,4 @@ def import_text(text):
 
 def has_data():
     p = plan()
-    return bool(p["history"] or any(p["quarters"].values()))
+    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()))

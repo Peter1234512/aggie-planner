@@ -89,6 +89,7 @@ class _Ledger:
         self.awards = {}
         self.duplicates = set()
         self.ap_scores = {}
+        self.ap_expected = set()
         self.blocked = {}
         self.gpa = {}
         self.attempts = Counter()
@@ -141,10 +142,14 @@ class _Ledger:
                 row["detail"] = "Obtain the UC Davis chart for this exam and year. No supported award is on file."
             elif type(score) is not int or not 1 <= score <= 5:
                 row["detail"] = "Enter the score on the official report from 1 through 5."
+            elif rule.get("review"):
+                # Listed so students can record it, but the award isn't verified yet.
+                row.update(source=rule.get("source", SOURCES["ap"]), needsReview=True,
+                           detail="Needs review: " + rule["note"])
             elif score < 3:
                 row.update(status="excluded", detail="UC Davis awards AP units from score 3.")
-            elif item.get("posted") is not True:
-                row["detail"] = "Confirm credit has posted to the UC Davis record before relying on this exam."
+            elif rule.get("elwrOnly") and item.get("posted") is not True:
+                row["detail"] = "Confirm the score has posted to your UC Davis record. It counts for entry-level writing only."
             elif self.plan.get("admissionTerm") and term_rank(f"Spring {year}") > term_rank(self.plan["admissionTerm"]):
                 row["detail"] = ("The exam is dated after reported UC admission. Confirm the test was taken "
                                  "before high school graduation and correct the exam year or admission term.")
@@ -155,7 +160,8 @@ class _Ledger:
                 # Choose one series. A list of alternatives is never a collection of awards.
                 courses = max(options, default=[], key=lambda group: (
                     len(set(group) & self.preferred), all(c in self.courses for c in group), len(group)))
-                row.update(equivalents=courses, alternatives=options)
+                # A score UC Davis hasn't posted yet is planned as expected credit.
+                row.update(equivalents=courses, alternatives=options, expected=item.get("posted") is not True)
                 valid.append((name, year, score, rule, row))
                 continue
             self.record(row)
@@ -215,16 +221,23 @@ class _Ledger:
                 detail.append("Enter a qualifying AB exam or BC exam’s AB subscore separately as Calculus AB.")
             detail.append("No UC GPA or GE credit. See the separate college composition check."
                           if name.startswith("English") else "No UC GPA or GE credit.")
-            row.update(units=amount, status=("review" if rule.get("department") or
-                       any(c not in self.courses for c in courses) else "earned" if amount else "excluded"),
-                       detail=" ".join(detail), duplicateAllowed=allowed if courses else [])
+            status = ("review" if rule.get("department") or any(c not in self.courses for c in courses)
+                      else "earned" if amount else "excluded")
+            if row["expected"] and status != "excluded":
+                status = "expected" if status == "earned" else status
+                detail.insert(0, "Expected credit: planned as if UC Davis has posted it. "
+                                 "Confirm it posts to your record with an advisor.")
+                self.ap_expected.add(name)
+            row.update(units=amount, status=status, detail=" ".join(detail),
+                       duplicateAllowed=allowed if courses else [])
             self.record(row)
 
         for code, award in self.awards.items():
             units = self.courses[code]["units"]
             self.history[code] = dict(course=code, status="completed", origin="exam", grade=None,
                                       units=units, term=None, earnedUnits=0, retake=False,
-                                      repeatApproval=False, exam=award["name"], source=award["source"])
+                                      repeatApproval=False, exam=award["name"], source=award["source"],
+                                      expected=award.get("expected", False))
         # Course attribution and the actual number of exam units are separate.
         # E.g. ECS 032A has four units but the Computer Science A exam gives eight.
         for row in self.entries:
@@ -508,7 +521,8 @@ class _Ledger:
                       planned=planned, remaining=max(0, 180 - earned - progress - planned),
                       plannedByTerm=dict(self.by_term), entries=self.entries, messages=self.messages,
                       gpa=round(points / graded, 5) if graded else None, gpaAttempts=gpa_attempts,
-                      repeatUnits=self.repeated, examCourses=sorted(self.awards))
+                      repeatUnits=self.repeated, examCourses=sorted(self.awards),
+                      expectedExam=sum(e["units"] for e in self.entries if e["status"] == "expected"))
         # This waiver is specific to the documented calculus continuation.
         # It supplies no letter grade for an unrelated course, switch or GPA.
         waived = {}
@@ -516,6 +530,7 @@ class _Ledger:
             if code in self.awards:
                 waived[code[:-1] + "B"] = [code]
         normalized = dict(self.plan, history=list(self.history.values()), apCredit=self.ap_scores,
+                          apExpected=sorted(self.ap_expected),
                           prerequisiteOnly=self.prerequisite_only,
                           examCourses=sorted(self.awards), examPrereqs=waived,
                           examDuplicateAllowed=sorted(self.duplicates), projectedCredit=self.projected)

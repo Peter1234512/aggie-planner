@@ -2,7 +2,7 @@
 from copy import deepcopy
 from unittest import TestCase
 
-from backend.credits import EXAM_YEARS, exam_options, normalize
+from backend.credits import EXAM_YEARS, RULES, exam_options, normalize
 from backend.seed import CATALOG, CS
 
 
@@ -28,8 +28,9 @@ def calculate(**plan):
 class Exams(TestCase):
     def test_complete_chart_has_provenance_and_totals_for_every_threshold(self):
         self.assertEqual(EXAM_YEARS, (2022, 2023, 2024, 2025, 2026))
-        self.assertEqual(len(exam_options()), 39)
-        for name in exam_options():
+        verified = [n for n in exam_options() if not RULES["exams"][n].get("review")]
+        self.assertEqual(len(verified), 39)
+        for name in verified:
             for year in EXAM_YEARS:
                 for score in (3, 4, 5):
                     with self.subTest(name=name, year=year, score=score):
@@ -49,8 +50,9 @@ class Exams(TestCase):
                         else:
                             self.assertIn(ledger["exam"], (4, 8))
 
-    def test_no_fallback_for_unposted_unknown_year_failed_or_unknown_subject(self):
-        for item in (exam("Biology", 5, posted=False), exam("Physics 1", 2), exam("Biology", 5, 2021),
+    def test_no_fallback_for_unknown_year_failed_or_unknown_subject(self):
+        # An unposted qualifying score is expected credit now: see tests/test_ap_credit.py.
+        for item in (exam("Physics 1", 2), exam("Biology", 5, 2021),
                      exam("Biology", 5, 2027), exam("Biology", 4, None), exam("Mystery"),
                      exam("Calculus AB", True), exam("African American Studies", 5, 2023)):
             with self.subTest(item=item):

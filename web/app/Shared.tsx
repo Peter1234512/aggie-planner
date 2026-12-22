@@ -1,17 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useId, useRef, useState, type ReactNode } from "react";
-import { Plus, Search, X } from "lucide-react";
-import { type Catalog, normalizeSearch } from "./model";
+import { useCallback, useEffect, useId, useMemo, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { Combobox, type Option } from "./Combobox";
+import { type Catalog, unitsText } from "./model";
+import { ChoiceIndex, CourseIndex, termOption } from "./search";
+
+/** "GE: Science & Engineering, Social Sciences" for a course, or "". */
+export const geText = (catalog: Catalog, code: string) => {
+  const areas = catalog.ge?.[code] ?? [];
+  return areas.length ? "GE: " + areas.map((a) => catalog.geNames[a] ?? a).join(", ") : "";
+};
 
 export function Modal({
   title,
   onClose,
   children,
+  wide = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
@@ -22,7 +32,7 @@ export function Modal({
   }, []);
   return (
     <dialog
-      className="modal"
+      className={wide ? "modal wide" : "modal"}
       ref={ref}
       aria-labelledby={heading}
       onCancel={(e) => {
@@ -46,6 +56,21 @@ export function Modal({
   );
 }
 
+/** Course options for the shared type-ahead: code, units, GE areas and title. */
+export function courseOption(catalog: Catalog, code: string, term?: string): Option {
+  const flags = [];
+  if (term && !catalog.available[term]?.includes(code)) flags.push("No sections");
+  if (term && catalog.tba[term]?.includes(code)) flags.push("TBA");
+  return {
+    value: code,
+    label: code,
+    extra: [unitsText(catalog.courses[code])],
+    flags,
+    detail: catalog.courses[code].title,
+    note: geText(catalog, code) || undefined,
+  };
+}
+
 export function CoursePicker({
   catalog,
   exclude,
@@ -61,138 +86,101 @@ export function CoursePicker({
   disabled?: boolean;
   multiple?: boolean;
 }) {
-  const [text, setText] = useState("");
-  const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const inline = !term;
-  const shown = inline || open;
-  const available = (code: string) => term && catalog.available[term]?.includes(code);
-  const index = useMemo(
-    () =>
-      Object.entries(catalog.courses).map(([code, c]) => ({
-        code,
-        key: normalizeSearch(code),
-        raw: code.toLowerCase().replace(/\s/g, ""),
-        title: normalizeSearch(c.title),
-        undergrad: c.undergraduate,
-      })),
-    [catalog],
+  const index = useMemo(() => new CourseIndex(catalog.courses), [catalog]);
+  const search = useCallback(
+    (query: string) => {
+      if (!query) return [];
+      const skip = new Set(exclude);
+      return index.search(query, (code) => !skip.has(code), 40).map((c) => courseOption(catalog, c, term));
+    },
+    [index, exclude, catalog, term],
   );
-  const query = normalizeSearch(text);
-  const skip = new Set(exclude);
-  const matches = shown
-    ? index
-        .filter(
-          ({ code, key, title, raw }) =>
-            !skip.has(code) &&
-            (key.includes(query) ||
-              raw.includes(query) ||
-              title.includes(query) ||
-              (key + title).includes(query)),
-        )
-        .map(({ code, key, undergrad, title }) => ({
-          code,
-          score:
-            Number(key === query) * 15 +
-            Number(title === query) * 12 +
-            Number(key.startsWith(query)) * 6 +
-            Number(Boolean(available(code))) * 3 +
-            Number(Boolean(undergrad)),
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 40)
-        .map((item) => item.code)
-    : [];
-  function choose(code: string) {
-    setOpen(false);
-    setText("");
-    setCurrent(0);
-    document.getElementById(id)?.scrollTo(0, 0);
-    if (multiple) input.current?.focus();
-    else input.current?.blur();
-    onChoose(code);
-  }
-  function highlight(next: number) {
-    const index = Math.min(Math.max(next, 0), matches.length - 1);
-    setCurrent(Math.max(index, 0));
-    document.getElementById(id + "-" + index)?.scrollIntoView({ block: "nearest" });
-  }
   return (
-    <div
-      className={"picker" + (inline ? " inline-picker" : "")}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-      }}
-    >
-      <div className="search-box">
-        <Search size={18} />
-        <input
-          ref={input}
-          type="search"
-          role="combobox"
-          placeholder={disabled ? "8-course limit reached" : "Search courses…"}
-          aria-label="Search courses by code or name"
-          disabled={disabled}
-          aria-autocomplete="list"
-          aria-controls={shown ? id : undefined}
-          aria-expanded={shown}
-          aria-activedescendant={shown && matches.length ? id + "-" + current : undefined}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            document.getElementById(id)?.scrollTo(0, 0);
-            setOpen(true);
-            setCurrent(0);
-          }}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && !inline && open) {
-              e.preventDefault();
-              setOpen(false);
-              input.current?.blur();
-            }
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              setOpen(true);
-              highlight(shown ? current + (e.key === "ArrowDown" ? 1 : -1) : 0);
-            }
-            if (e.key === "Enter" && shown && matches[current]) {
-              e.preventDefault();
-              choose(matches[current]);
-            }
-          }}
-        />
-      </div>
-      {shown && (
-        <div className="choices" id={id} role="listbox" aria-label="Courses">
-          {matches.length === 0 && (
-            <p className="muted">No matching courses. Try a different code or title.</p>
-          )}
-          {matches.map((code, index) => (
-            <button
-              type="button"
-              role="option"
-              key={code}
-              id={id + "-" + index}
-              aria-selected={current === index}
-              tabIndex={-1}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => choose(code)}
-            >
-              <span>
-                <b>{code}</b> · {catalog.courses[code].unitsText || catalog.courses[code].units} units
-                {term && !available(code) && <em> · No sections</em>}
-                {term && catalog.tba[term]?.includes(code) && <em> · TBA</em>}
-                <small>{catalog.courses[code].title}</small>
-              </span>
-              <Plus size={17} />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <Combobox
+      label="Search courses by code or name"
+      placeholder={disabled ? "8-course limit reached" : "Search courses…"}
+      disabled={disabled}
+      inline={!term}
+      multiple={multiple}
+      search={search}
+      onChoose={onChoose}
+      help="Type a code like VEN 3 or a word from the title, like wine."
+      hint="Try a code like VEN 3 or one word from the title, like wine."
+    />
   );
+}
+
+export type Choice = Option;
+
+/** A search box that suggests from a short list (AP exams, majors, professors, quarters) as you type. */
+export function TypeAhead({
+  label,
+  placeholder,
+  choices,
+  onChoose,
+  limit = 12,
+  hint,
+}: {
+  label: string;
+  placeholder: string;
+  choices: Choice[];
+  onChoose: (value: string) => void;
+  limit?: number;
+  hint?: string;
+}) {
+  const index = useMemo(() => new ChoiceIndex(choices), [choices]);
+  const search = useCallback((query: string) => index.search(query, limit), [index, limit]);
+  return <Combobox label={label} placeholder={placeholder} search={search} onChoose={onChoose} hint={hint} />;
+}
+
+/** A box that holds one choice (a quarter, an exam) and finds it as you type. */
+export function ChoicePicker({
+  label,
+  value,
+  onChange,
+  choices,
+  empty,
+  placeholder,
+  hint,
+  disabled = false,
+}: {
+  label: string;
+  value: string | null | undefined;
+  onChange: (value: string | null) => void;
+  choices: Option[];
+  /** A first option that clears the choice, like "Unspecified". */
+  empty?: string;
+  placeholder?: string;
+  hint?: string;
+  disabled?: boolean;
+}) {
+  const all = useMemo(
+    () => (empty ? [{ value: "", label: empty }, ...choices] : choices),
+    [choices, empty],
+  );
+  const index = useMemo(() => new ChoiceIndex(all), [all]);
+  const search = useCallback((q: string) => index.search(q, 60), [index]);
+  const shown = all.find((c) => c.value === (value ?? ""));
+  return (
+    <Combobox
+      label={label}
+      placeholder={placeholder ?? empty}
+      value={value ?? ""}
+      display={value ? (shown?.label ?? value) : ""}
+      search={search}
+      onChoose={(v) => onChange(v || null)}
+      hint={hint}
+      disabled={disabled}
+      icon={null}
+    />
+  );
+}
+
+/** Quarters: "win 27", "w27" or "2027" find Winter 2027. */
+export function TermPicker({
+  terms,
+  ...rest
+}: Omit<Parameters<typeof ChoicePicker>[0], "choices" | "hint"> & { terms: string[] }) {
+  const choices = useMemo(() => terms.map((t) => termOption(t)), [terms]);
+  return <ChoicePicker {...rest} choices={choices} hint="Try a season and year, like winter 27." />;
 }

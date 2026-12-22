@@ -4,7 +4,7 @@ import streamlit as st
 
 from backend import gpa as gpa_tools
 from backend.degree import term_rank
-from planner_app import engine, state, ui, words
+from planner_app import ap, engine, state, ui, words
 
 ui.flash()
 profile = state.profile()
@@ -76,9 +76,11 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
         with st.popover("Add a class", icon=":material/add:"):
             add_form()
 if not history:
-    st.caption("No classes yet. Add your first one here.")
-    with st.container(border=True):
+    st.caption("No classes yet. Add your first one here, or add AP exam credit from high school.")
+    with st.container(border=True, key="card_first_class"):
         add_form()
+    if not plan.get("exams"):
+        ap.button("ap_empty")
 else:
     table = pd.DataFrame([{
         "Quarter": h.get("term") or "",
@@ -116,6 +118,17 @@ else:
         },
         alt="Your classes, with the quarter and grade for each. Change a grade or quarter right in the table.")
     st.caption("Change a quarter or grade right in the table. To remove a class, select its row and press Delete.")
+
+# ---- AP exam credit
+exam_rows = [e for e in engine.evaluate(plan, profile)["ledger"]["entries"] if e["category"] == "exam"]
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    st.header("AP exam credit", anchor=False, width="stretch")
+    if exam_rows or history:
+        ap.button("ap_grades")
+if exam_rows:
+    ap.show(exam_rows, f"w_ap_table_{st.session_state.revision}")
+elif history:
+    st.caption("Took AP exams in high school? Add them so the plan skips classes you already have credit for.")
 
 # ---- GPA by quarter
 if len(gpa["terms"]) >= 2:

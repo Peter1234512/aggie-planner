@@ -50,7 +50,8 @@ class ReliabilityTests(TestCase):
 
     def test_posted_exam_evidence_is_branch_specific(self):
         self.assertEqual(check(exams=[exam()])["status"], "met")
-        self.assertEqual(check(exams=[exam(posted=False)])["status"], "missing")
+        # Unposted credit is planned as expected, so it's conditional instead of "take MAT 021A".
+        self.assertEqual(check(exams=[exam(posted=False)])["status"], "conditional")
         self.assertEqual(check(exams=[exam(score=3)])["status"], "missing")
         self.assertNotEqual(check(code="ECS 020", exams=[exam()])["status"], "met")
         self.assertEqual(check(code="ENL 003", exams=[exam("English Language and Composition")])["status"], "met")

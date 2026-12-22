@@ -1,10 +1,15 @@
 """Aggie Course Planner: plan your UC Davis classes, grades and graduation."""
+from pathlib import Path
+
 import streamlit as st
 
 from planner_app import gate, state
 
 st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide",
                    initial_sidebar_state="collapsed")
+# The original look: serif titles, the UC Davis banner and white cards (theme.css), and the brand.
+st.html(Path(__file__).parent / "planner_app" / "theme.css")
+st.logo("static/art/logo.svg", size="large")
 
 pages = [
     st.Page("app_pages/home.py", title="Home", icon=":material/home:", default=True,

@@ -176,7 +176,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         route = next(r for r in result["routes"] if r["major"] == CSE and "MAT 021B" in r["quarters"]["Winter 2027"])
         self.assertTrue(route["petitionTerm"] and route["finishTerm"])
         self.assertTrue(any("unverified" in s for s in route["messages"]))
-        selected = {k: route[k] for k in ("id", "label", "major", "reasons", "swaps")}
+        selected = {k: route[k] for k in ("id", "label", "major", "reasons", "swaps", "slots")}
         draft["selected"] = selected
         draft["plan"]["quarters"] = deepcopy(route["quarters"])
         applied = await self.save(draft, 2)

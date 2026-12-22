@@ -9,7 +9,6 @@ services:
       - "127.0.0.1:8501:8501"
     environment:
       APP_PASSWORD: ${APP_PASSWORD:-}
-      AGGIE_RATINGS: ${AGGIE_RATINGS:-on}
     volumes:
       - planner-data:/data
     restart: unless-stopped

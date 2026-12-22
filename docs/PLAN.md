@@ -39,7 +39,7 @@ The simple front end is a Streamlit app (`streamlit_app.py`) on the same Python 
 | You asked for | What the app does now | Page |
 | --- | --- | --- |
 | Simple enough for a 5th grader | Seven pages, each answering one question in plain words. One main button per task. Details sit in (?) tooltips and closed sections. | Whole app |
-| Rate My Professors, when applicable | Stars, difficulty, "would take again" and the number of ratings next to each professor. It uses the known profile when there is one. Otherwise it only accepts an exact full-name match at UC Davis. Ratings are cached for a week, and the app keeps working when the site can't be reached. | Weekly schedule, Look up |
+| Rate My Professors, when applicable | One RateMyProfessors button on every section, in every subject: the hand-checked profile when there is one, otherwise a search for the name at UC Davis. Link out only: their terms forbid copying ratings, so the app shows none and never contacts their site (change request, December 2026). | Weekly schedule, Look up, Professors |
 | Full year scheduled | Fall, Winter and Spring (and Summer if you take it) at a glance, built from your plan with the best conflict-free sections picked for you. You can pick from three options per quarter, block busy times, and choose a professor. Classes with no known times can be typed in from Schedule Builder. | Weekly schedule |
 | Pick general education courses | Progress for every GE area, then a list of classes for the area you pick. Filters for "no prerequisites" and "intro classes". Add one or several classes to any quarter. | Pick GEs |
 | Account for failed classes | An F, D or NP shows up under "Classes to fix" with a "Retake it in …" button and your GPA after a B on the retake. The plan marks retakes. | My grades, Graduation plan |
@@ -60,7 +60,7 @@ Your plan stays in your browser on that device and in the file from **Save my pl
 3. **Answer, then evidence, then details.** Each page title is the answer where it can be, with the numbers behind it on the next line. Explanations sit in (?) tooltips and closed sections. No rows of metric cards, no boxes around ordinary lists.
 4. **Time maps to position.** Home shows the quarters from the first one to graduation as a path. The graduation plan is a board: school years down, quarters across. Press a class to move, swap or remove it; the dialog shows how both quarters' units change and any prerequisite a change would break or fix, before anything is saved.
 5. **Words, not just colors.** Every class says its role in words (Major, GE, Writing, Retake, Free choice), problems have a red outline and a sentence, and the calendar labels each class with its code. Light mode passes axe-core with no violations. One known exception is dark mode's selected pills (3.7:1), because Streamlit uses the same color for button backgrounds with white text.
-6. **One look.** Figtree (SIL Open Font License, served from `static/fonts`), navy ink on white, Aggie gold only as a shape (the next quarter), never as text. Role colors are the first three slots of a palette checked for color-blind separation.
+6. **One look, the original one.** The Streamlit app looks like the first `web/` app: DM Sans for text and Source Serif 4 for page titles (SIL Open Font License, served from `static/fonts`), navy and blue ink on a pale blue-gray page with white cards, and a banner behind each page title with the UC Davis drawing (`static/art`, with a dark version for dark mode). The styles are in `.streamlit/config.toml` and `planner_app/theme.css`. Calendar blocks use the original soft class colors, each with its text at 5.7:1 or more. Role colors on the plan board are the first three slots of a palette checked for color-blind separation.
 7. **Never a dead end.** Every empty state has one link or button that fixes it.
 
 ## 4. Architecture
@@ -83,7 +83,7 @@ backend/ (Python 3.12+)
   ge_picker.py         GE options per area ranked by double-counting         (new)
   switch.py            simple major-switch checklist for all 125 majors      (new)
   year.py              full-year schedule + student-entered section times    (new)
-  ratings.py           Rate My Professors lookup with cache                   (new)
+  ratings.py           RateMyProfessors links (profile or UC Davis search)   (new)
   api.py               FastAPI endpoints for all of the above (used by web/)
   routes.py, degree.py, credits.py, breadth.py, solver.py ...               (existing engine)
 web/                   original Next.js UI, unchanged
@@ -99,7 +99,7 @@ Dockerfile, compose.yaml                                                     (ne
 - [x] GE picker API, with tests
 - [x] Major-switch checklist API for all 125 majors, with tests
 - [x] Full-year schedule API and student-entered section times, with tests
-- [x] Rate My Professors lookup with cache and offline fallback, tested against recorded responses
+- [x] RateMyProfessors links on every section, tested for profile, search and surname-only names (the earlier live rating lookup was removed: their terms forbid it)
 - [x] Simple Streamlit front end with seven pages, a shadcn-style theme and FullCalendar, with tests
 - [x] Original detailed UI kept in `web/` (`make run`)
 - [x] Docker self-hosting and optional password
@@ -107,7 +107,7 @@ Dockerfile, compose.yaml                                                     (ne
 
 ### Phase 2: needs live data
 
-- [x] **Check Rate My Professors against the live site.** Checked December 21, 2026: hand-checked profiles return their ratings, other names are accepted only on an exact full-name match at UC Davis, surname-only labels stay unrated, and uncertain names are never looked up. The Weekly schedule page shows the live numbers.
+- [x] **RateMyProfessors, link out only.** The live rating lookup added on December 21, 2026 was removed on December 22, 2026: RateMyProfessors' terms forbid scraping or copying ratings. Each section now links to the hand-checked profile or to a UC Davis search for the name.
 - [ ] **Import real section times for STA, ECS and every other subject** from the Registrar's public class search (`registrar-apps.ucdavis.edu/courses/search`). Until then, type times in from Schedule Builder. The app saves them and schedules around them.
 - [ ] **Refresh the catalog** for 2027–28 when it is published (`docs/catalog-import.md`).
 
@@ -124,6 +124,6 @@ Dockerfile, compose.yaml                                                     (ne
 
 - **The app is a planning aid, not the official audit.** Confirm with your advisor and the official degree audit (Plan Your Degree). Register in Schedule Builder.
 - **Future quarters assume you pass** and that classes are offered when expected.
-- **Rate My Professors is crowd-sourced** and only shows when a match is certain. A missing rating means "not found", not "bad".
+- **RateMyProfessors is crowd-sourced** and lives on their site. A profile link means we checked the identity; a search link means we didn't, so check the department.
 - **Section times** exist only for classes in the bundled Fall 2026 to Spring 2027 snapshot (mostly MAT and EDU), plus any you type in.
 - **Seven majors have full rules** (including Data Science B.S. Foundations). The other 118 show their catalog prep classes only.
