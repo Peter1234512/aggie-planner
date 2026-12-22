@@ -22,6 +22,8 @@ pages = [
             help="Choose general education classes you like"),
     st.Page("app_pages/schedule.py", title="Weekly schedule", icon=":material/calendar_month:",
             help="Class times for every quarter of the school year"),
+    st.Page("app_pages/due.py", title="Due dates", icon=":material/event_upcoming:",
+            help="When to start each assignment and exam, in small steps"),
     st.Page("app_pages/switch.py", title="Switch major", icon=":material/swap_horiz:",
             help="What it takes to change to another major"),
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",

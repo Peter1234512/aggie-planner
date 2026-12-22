@@ -1,5 +1,6 @@
 import streamlit as st
 
+from backend import deadlines
 from planner_app import ap, engine, pictures, progress, state, ui, words
 
 ui.flash()
@@ -75,6 +76,9 @@ steps.append((ge_left == 0 and done["complete"], "Pick GE classes you like",
               f"{words.plural(ge_left, 'GE area')} still need classes.", "app_pages/ge.py", "Pick GEs"))
 steps.append((False, f"See your weekly schedule for {start}", "Find class times that fit your week.",
               "app_pages/schedule.py", "See my week"))
+due = state.due()
+steps.append((bool(due["items"]), "Add your due dates", "Put in each due date from your syllabi once. "
+              "We'll tell you when to start.", "app_pages/due.py", "Add due dates"))
 steps.append((False, "Thinking about another major?", "See which classes and grades you'd need to switch.",
               "app_pages/switch.py", "Compare majors"))
 
@@ -92,6 +96,19 @@ with left:
             continue
         icon = ":material/check_circle:" if finished else ":material/radio_button_unchecked:"
         st.page_link(target, label=label + (" (done)" if finished else ""), icon=icon, help=detail)
+    coming = deadlines.upcoming(due["items"], per_day=due["per_day"], within=3)
+    if coming:
+        st.space("small")
+        st.markdown("**Coming up in the next 3 days**")
+        lines = []
+        for row in coming[:4]:
+            item = row["item"]
+            what = f"{item.get('course', '')} {item['title']}".strip()
+            day = words.first_upper(words.date_text(row["date"]))
+            lines.append(f"{day}: **{what}** is due" if row["step"] is None else
+                         f"{day}{' :red[(late)]' if row['late'] else ''}: {row['what']} · **{what}**")
+        st.markdown("  \n".join(lines))
+        st.page_link("app_pages/due.py", label="See all due dates", icon=":material/event_upcoming:")
 
 with right:
     upcoming = plan["quarters"].get(start, [])

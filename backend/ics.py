@@ -158,3 +158,24 @@ def build(term, bundles, *, title=None, stamp=None):
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(line) for line in lines) + "\r\n"
+
+
+def build_days(entries, *, name="Due dates", stamp=None):
+    """An .ics file of all-day entries: {date, summary, key, description}."""
+    if not entries:
+        raise ValueError("Nothing is coming up, so there's nothing to add.")
+    stamp = (stamp or dt.datetime.now(dt.timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aggie Course Planner//Due dates//EN",
+             "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{_escape(name)}"]
+    for e in entries:
+        lines += ["BEGIN:VEVENT",
+                  f"UID:{hashlib.sha1(e['key'].encode()).hexdigest()[:20]}@aggie-course-planner",
+                  f"DTSTAMP:{stamp}",
+                  f"DTSTART;VALUE=DATE:{e['date']:%Y%m%d}",
+                  f"DTEND;VALUE=DATE:{e['date'] + dt.timedelta(days=1):%Y%m%d}",
+                  f"SUMMARY:{_escape(e['summary'])}",
+                  f"DESCRIPTION:{_escape(e.get('description', ''))}",
+                  "TRANSP:TRANSPARENT",
+                  "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(_fold(line) for line in lines) + "\r\n"
