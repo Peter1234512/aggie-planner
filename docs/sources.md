@@ -88,6 +88,13 @@ The app never guesses a stand-in. STA 035A and 035B, for example, aren't on the 
 
 The app has no seat data. [Seat alerts: what the research found](seat-alerts.md) lists the sources we looked at, what each one allows and what's still unchecked.
 
+The watch list ([`backend/watch.py`](../backend/watch.py)) adds no seat data. Its sections and CRNs come from the posted schedules above, or the student types them. Two rules come from the 2026–27 UC Davis catalog, read directly on 2026-12-23:
+
+- The last day to add a class in Schedule Builder is the 10th day of instruction ([Adding & Dropping Courses](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/adding-dropping-courses/), Davis Division Regulation 547). The app counts weekdays that aren't campus holidays from [`data/calendar.v1.json`](../data/calendar.v1.json), so the date it shows **needs review**, like the dates it's counted from.
+- On weekends, sign-up is open from 10am to 6pm ([Registration Pass Times](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/registration-pass-times/)). Reminders outside those hours are for weekdays only.
+
+That the first student on a waitlist is signed up automatically still **needs review**: the registrar's page blocks this app. The reminder times to pick from and the 10-minute length are this app's own choices.
+
 ## Advisor sheet
 
 [`backend/advising.py`](../backend/advising.py) adds no UC Davis data. It only gathers what the rest of the planner already marks as needing review: degree rules and class checks with status `review` (each keeps its own catalog source link), failed or unfinished classes from the GPA rules, AP scores counted as expected credit, and planned classes missing from a quarter's posted sections. The sheet calls every item *needs review* and says it isn't an official degree audit. The order (timing, failed classes and the student's own questions first; then the next two quarters with classes; the rest for reference) is this app's choice. The reason it exists, confirmed by web search on 2026-12-22: Scrivener, Weiss, Ratledge, Rudd, Sommo and Fresques, *Doubling Graduation Rates: Three-Year Effects of CUNY's Accelerated Study in Associate Programs (ASAP) for Developmental Education Students*, MDRC, February 2015 ([mdrc.org](https://www.mdrc.org/work/publications/doubling-graduation-rates)): a random-assignment study of 896 students at three CUNY community colleges; after three years, 40% of the ASAP group had a degree against 22% of the control group. ASAP combines advising with other supports, so the study doesn't show what advising alone does.

@@ -12,7 +12,8 @@ import json
 
 import streamlit as st
 
-from backend import advising, deadlines, minors, professors, review
+from backend import advising, deadlines, minors, professors, review, watch
+from backend.sections import REAL_OFFERINGS
 
 from . import engine
 from .engine import CATALOG, DS, TERMS
@@ -27,9 +28,10 @@ WIDGET_PREFIX = "w_"
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
                        summers=False, ready=False, minor=None, skipped=[])
 # difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
+# watch: classes and sections the student wants a seat in, and reminder times (backend/watch.py).
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
-                    review=dict(on=False, minutes=20, where={}), difficulty={})
+                    review=dict(on=False, minutes=20, where={}), difficulty={}, watch=copy.deepcopy(watch.DEFAULT))
 # questions: the student's own questions for an advisor, one a line (backend/advising.py).
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={}, questions="")
 SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
@@ -124,6 +126,32 @@ def set_review(**changes):
         return error
     st.session_state.week["review"] = new
     return None
+
+
+def watching():
+    """The seat watch list. Weeks saved before it existed get an empty one."""
+    return st.session_state.week.setdefault("watch", copy.deepcopy(watch.DEFAULT))
+
+
+def _set_watch(**changes):
+    new = {**watching(), **changes}
+    error = watch.check(new, TERMS, CATALOG["courses"])
+    if not error:
+        st.session_state.week["watch"] = new
+    return error
+
+
+def watch_class(term, course, crns=()):
+    """Watch a class for a seat: these CRNs, or any section. None, or a plain message."""
+    return _set_watch(items=watch.put(watching()["items"], term, course, crns))
+
+
+def stop_watching(term, course):
+    return _set_watch(items=watch.drop(watching()["items"], term, course))
+
+
+def set_watch_times(times):
+    return _set_watch(times=sorted(times))
 
 
 def _bump():
@@ -489,9 +517,20 @@ def load_sample(minor="mathematics"):
         apply_route(best, found["start"])
     st.session_state.week["likes"] = ["gaps", "later"]
     st.session_state.week["review"]["on"] = True
+    st.session_state.week["watch"]["items"] = sample_watch(found["start"])
     st.session_state.due["items"] = sample_due()
     st.session_state.meta["questions"] = SAMPLE_QUESTION
     _bump()
+
+
+def sample_watch(term):
+    """The sample student wants a seat in one posted section and in any section of a class without posted times."""
+    planned = plan()["quarters"].get(term, [])
+    posted = {c: [b["crn"] for b in REAL_OFFERINGS.get(term, {}).get(c, []) if b.get("crn")] for c in planned}
+    known = next((c for c in planned if len(posted[c]) > 1), None)
+    other = next((c for c in planned if not posted[c]), None)
+    items = watch.put([], term, known, posted[known][1:2]) if known else []
+    return watch.put(items, term, other) if other else items
 
 
 def sample_due(today=None):
@@ -654,7 +693,8 @@ def import_text(text):
             or any(v not in ("later", "gaps", "days") for v in w["likes"])
             or any(not isinstance(v, int) or not 0 <= v <= 2 for v in w["picks"].values())):
         return "That saved plan has schedule settings this app doesn't understand."
-    error = engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"])
+    error = (engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"])
+             or watch.check(w["watch"], TERMS, CATALOG["courses"]))
     if error:
         return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}

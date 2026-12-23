@@ -207,6 +207,8 @@ class NewDeployTest(unittest.TestCase):
         state_before = sys.modules["planner_app.state"]
         at.run()
         self.assertIs(sys.modules["planner_app.state"], state_before)  # Nothing changed: keep it.
+        # Later tests get this copy back, so it needs its stamp back too, or every page would load the code again.
+        self.addCleanup(setattr, planner_app, "LOADED", planner_app.LOADED)
         del sys.modules["planner_app"].LOADED  # As if loaded by code from before a deploy.
         at.run()
         self.assertFalse(at.exception)

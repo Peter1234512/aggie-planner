@@ -1,13 +1,13 @@
 # Seat alerts: what the research found
 
-Change 5 of [CHANGE_REQUEST_2.md](../CHANGE_REQUEST_2.md) asks for a message when a seat opens in a class you want. This page is for the owner to decide what to build. Researched on December 23, 2026. **No alerts are built.**
+Change 5 of [CHANGE_REQUEST_2.md](../CHANGE_REQUEST_2.md) asks for a message when a seat opens in a class you want. This page is for the owner to decide what to build. Researched on December 23, 2026. **The watch list (option A) is built. No alerts are built.**
 
 ## Short answer
 
 1. **UC Davis has a public page with open seats**, the [Class Search Tool](https://registrar-apps.ucdavis.edu/courses/search/index.cfm).
 2. **We can't use it for alerts today.** The site blocks programs. Building alerts on it would mean getting around that block, so we won't.
 3. **The waitlist already does the most important part.** If you're first in line and a seat opens, UC Davis signs you up by itself and emails you.
-4. **Best next step:** build the watch list now, and ask the registrar for permission or a data feed. Real alerts can follow if they say yes.
+4. **Best next step:** ask the registrar for permission or a data feed. Real alerts can follow if they say yes. Until then, the watch list on **Weekly schedule** reminds students to look for themselves.
 
 ## What UC Davis already offers
 
@@ -19,7 +19,7 @@ From the registrar's [Waitlists](https://registrar.ucdavis.edu/registration/regi
 | Does every class have a waitlist? | No. Some have none, and some only have one during Pass Two. |
 | Is it always automatic? | No. During Schedule Adjustment, some departments control their own classes. |
 | Do waitlisted units count? | Yes, toward your unit limit: 17 in Pass One, 19 in Pass Two and 28.5 during Schedule Adjustment for undergraduates. |
-| When does it end? | On the 10th day of instruction. Anyone still waiting is dropped from the list. |
+| When does it end? | On the 10th day of instruction. Anyone still waiting is dropped from the list. The [catalog](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/adding-dropping-courses/) says that's also the last day to add a class in Schedule Builder (read directly). |
 | Is there an alert for people who aren't on the waitlist? | We found none. |
 
 So an alert helps most when a class has no waitlist, when the department controls it, or when you haven't joined the list.
@@ -47,12 +47,12 @@ The block could be broad protection, not a rule about seats. Either way, it's th
 
 | | What you get | Cost | Catch |
 | --- | --- | --- | --- |
-| **A. Watch list (recommended now)** | The classes and CRNs you want, saved with your plan. Links to Class Search and Schedule Builder, waitlist tips, your Plan B backups, and calendar reminders to check at times you pick. | Free. Runs in the app we have. | You do the checking. |
+| **A. Watch list (built)** | The classes and CRNs you want, saved with your plan. Links to Class Search and Schedule Builder, waitlist tips, your Plan B backups, and calendar reminders to check at times you pick. | Free. Runs in the app we have. | You do the checking. |
 | **B. Ask the registrar (recommended now, takes you 5 minutes)** | Permission to check the public page politely, or a feed. | Free to ask. | They may say no or take a while. |
 | **C. Real alerts (only after B says yes)** | A phone message soon after a seat opens. | Likely free at small size. | Needs a second service, upkeep and your OK on contact details. |
 | **D. Link to Coursicle** | Alerts today, from another company. | One class free, then paid. | Not ours, and we can't check how well it works for UC Davis. |
 
-**Recommendation:** A and B together. Add D as a plain link if you like. Don't build C before the registrar answers.
+**Recommendation:** A is built, so B is next. Add D as a plain link if you like. Don't build C before the registrar answers.
 
 ## If the registrar says yes: how alerts would work
 
@@ -94,13 +94,12 @@ Send it from your own UC Davis email. The registrar's [Class Search page](https:
 
 ## What we need from you
 
-1. Build the watch list (option A)?
-2. Will you send the message to the registrar (option B)? We won't send it for you.
-3. Should the watch list link to Coursicle (option D)?
+1. Will you send the message to the registrar (option B)? We won't send it for you.
+2. Should the watch list link to Coursicle (option D)? It doesn't now.
 
 ## How this was checked
 
-- **Read directly:** the 2026–27 [catalog page on registering](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/register-for-classes/), which links to the Class Search Tool, and both `robots.txt` files.
+- **Read directly:** the 2026–27 catalog pages on [registering](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/register-for-classes/) (it links to the Class Search Tool and Schedule Builder), [adding and dropping](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/adding-dropping-courses/) (the last day to add) and [pass times](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/registration-pass-times/) (unit limits, and when sign-up is open), and both `robots.txt` files.
 - **Blocked:** the Class Search Tool and the registrar's site (403). We tried each page once and stopped.
 - **From search summaries only, so needs review:** the waitlist rules, what the Class Search Tool shows, Coursicle, and the GitHub, Cloudflare, Streamlit and ntfy limits.
 - **Not found:** an official seat alert, a public seat feed, or a UC Davis rule about seat checkers. Not finding one doesn't prove there isn't one, which is why asking matters.

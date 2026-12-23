@@ -133,7 +133,7 @@ def section_text(found, current):
 def review_class(plan, profile, meta, term, code, chosen, sections, blocked, preferences, pins):
     """Everything Plan B says about one class: lines for the page and for the copied list."""
     current = next((b for b in chosen if b["course"] == code), None)
-    page, copied = [], []
+    page, copied, keep = [], [], []
     if current:
         top, fit, total = backups(code, chosen, sections.get(code, []), blocked)
         if top:
@@ -188,11 +188,13 @@ def review_class(plan, profile, meta, term, code, chosen, sections, blocked, pre
     else:
         page.append(f"**If you can't get in:** take it in {later['term']} instead. Your plan still works.")
         copied.append(f"If you can't get in: {later['term']}")
-    return dict(code=code, current=current, urgent=urgent, page=page, copied=copied)
+    return dict(code=code, current=current, urgent=urgent, page=page, copied=copied,
+                stand_ins=[k["course"] for k in keep], later=later["term"] if later else None)
 
 
 def card(plan, profile, meta, term, courses, chosen, sections, blocked, preferences, pins):
-    """Plan B for one quarter: backups, stand-ins and what waiting would cost, class by class."""
+    """Plan B for one quarter: backups, stand-ins and what waiting would cost, class by class.
+    Returns what it found for each class, for the watch list."""
     found = [review_class(plan, profile, meta, term, code, chosen, sections, blocked, preferences, pins)
              for code in courses]
     urgent = [f["code"] for f in found if f["urgent"]]
@@ -218,6 +220,7 @@ def card(plan, profile, meta, term, courses, chosen, sections, blocked, preferen
                    "only when its department's full schedule is posted without it."
                    + (" Sections and CRNs: " + ", ".join(f"[posted schedule ↗]({s})" for s in sources) + "."
                       if sources else ""))
+    return found
 
 
 def copy_text(term, found, urgent):

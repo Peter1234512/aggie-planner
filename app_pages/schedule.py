@@ -7,7 +7,7 @@ import streamlit as st
 from backend import ics, review
 from backend.sections import REAL_OFFERINGS
 from backend.year import merged, year_of
-from planner_app import calendar, engine, planb, professors, state, ui, words
+from planner_app import calendar, engine, planb, professors, state, ui, watching, words
 from planner_app.engine import TERMS
 
 LIKES = {"later": "Later mornings", "gaps": "Fewer gaps between classes", "days": "Fewer days on campus"}
@@ -143,6 +143,7 @@ if is_done(term):
 if not row["courses"]:
     head(f"Nothing is planned for **{term}**.")
     st.page_link("app_pages/plan.py", label="Add classes on your graduation plan", icon=":material/arrow_forward:")
+    watching.card(term, [], [], merged(term, REAL_OFFERINGS, week["custom"]), week["blocked"])
     st.stop()
 
 for message in row["messages"]:
@@ -335,13 +336,14 @@ elif not row["timed"]:
 else:
     head(f"**{term}**: {label}.")
 
-# ---- Your professors, then Plan B: backups if a class is full
+# ---- Your professors, then Plan B (backups if a class is full) and the classes you're waiting to get into
 chosen = row["options"][st.session_state.get(f"w_pick_{term}") or 0]["bundles"] if row["options"] else []
 sections = merged(term, REAL_OFFERINGS, week["custom"])
 professors.card(term, row["courses"], chosen, sections, week["blocked"], start)
-planb.card(plan, profile, st.session_state.meta, term, row["courses"], chosen,
-           sections, week["blocked"], engine.preferences(week["likes"]),
-           week["pins"].get(term))
+backups = planb.card(plan, profile, st.session_state.meta, term, row["courses"], chosen,
+                     sections, week["blocked"], engine.preferences(week["likes"]),
+                     week["pins"].get(term))
+watching.card(term, row["courses"], chosen, sections, week["blocked"], backups)
 
 # ---- Typed-in class times
 untimed = [c for c in row["untimed"]]
