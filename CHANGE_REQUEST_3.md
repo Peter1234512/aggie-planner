@@ -54,6 +54,8 @@ The numbers below were measured on December 23, 2026 with the made-up sample stu
 
 ## 2. A minor fills in your schedule, mixed with major classes and GEs
 
+**Status: built.** Quarters with a minor class that also have a major class and a GE went from 14 of 73 to 75 of 90. Pairs with a quarter that has no major class went from 17 to 4, and the most minor-only classes in one quarter from 4 to 2. All 23 pairs still have every minor class and finish in the same quarter. Adding a minor to a plan you already have improved too. The full table is in [`docs/routes.md`](docs/routes.md).
+
 **What:** Pick a minor, and every class it needs goes into your plan. Quarters with a minor class also have a major class and a GE when possible.
 
 **Today:** the first half works. For all 23 major and minor pairs the app can plan, the plan has every class the minor needs, prep classes included. The mix doesn't work yet:
