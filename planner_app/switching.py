@@ -20,7 +20,7 @@ def _facts(row, also=None):
     if row["retake"]:
         lines.append(f":orange[:material/warning:] It's a retake. If you skip it, the {row['retake']} stays in your GPA.")
     if also:
-        lines.append(f":blue[:material/link:] Comes out too, because it needs {words.join_and(also)} first.")
+        lines.append(f":blue[:material/link:] Comes out too. In your plan it needs {words.join_and(also)} first.")
     return "  \n".join(lines)
 
 

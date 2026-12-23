@@ -212,16 +212,18 @@ def needed_first(catalog, plan, major, start, codes):
     return set(_waited_on(catalog, plan, major, mine, set(codes) & mine.keys()))
 
 
-def _candidates(catalog, plan, current, target, settings, keeps):
+def _candidates(catalog, plan, current, target, settings, keeps, locked=()):
     """Every plan the route engine makes for the new major, and the prep classes it asks for.
 
     It plans twice: as someone still applying (prep classes first) and as someone already
     in the new major, because a few rules (such as a first-year class) depend on that.
+    A kept class that isn't `locked` can still trade quarters to sit next to a minor's classes.
     """
     found, prep = [], []
     for now, targets in ((current, [target]), (target, []))[target == current:]:
         for keep in keeps:
-            goals = dict(settings, current=now, targets=targets, lockedCourses=sorted(keep))
+            goals = dict(settings, current=now, targets=targets, lockedCourses=sorted(keep),
+                         movable=sorted(set(keep) - set(locked)))
             result = routes.generate(catalog, dict(plan, currentMajor=now, tracks=goals["tracks"]), goals)
             found += [r for r in result["routes"] if r["major"] == target]
             if targets and not prep:
@@ -282,7 +284,7 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
     fixed, wanted = locked | held.keys(), wanted | also.keys()
     settings = dict(settings, keepCourses=sorted(wanted))
     options, prep = _candidates(catalog, plan, current, target, settings,
-                                [fixed | stay | wanted, fixed | stay, fixed][not wanted:])
+                                [fixed | stay | wanted, fixed | stay, fixed][not wanted:], locked)
     best = None
     for route in options:
         new = {c: t for t, codes in route["quarters"].items() for c in codes}

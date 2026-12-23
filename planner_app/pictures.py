@@ -209,6 +209,7 @@ button.chip:hover { background: color-mix(in srgb, var(--soft), var(--ink) 7%); 
 .chip.problem { box-shadow: inset 0 0 0 1.5px var(--red); }
 .chip.slot { background: transparent; outline: 1.5px dashed var(--role); outline-offset: -1.5px; }
 .chip.slot .side { color: var(--ink); font-weight: 600; }
+.chip.slot .code { white-space: normal; }  /* A long GE name wraps instead of running under its label. */
 .chip[draggable="true"] { cursor: grab; -webkit-user-drag: element; user-select: none; }
 .chip.dragging { opacity: 0.45; }
 .cell.over { background: color-mix(in srgb, var(--gold) 16%, transparent); }

@@ -317,3 +317,85 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
     if best is None:
         return result("infeasible", blocked or "No feasible schedule for this course set within the selected terms.")
     return result("optimal", "Every placement for these courses was checked under the stated assumptions.")
+
+
+CROWDED = 2  # More minor-only classes than this in one quarter only happens when there's no other way.
+
+
+def _uneven(courses, kinds):
+    """How far one quarter is from "a major class, a minor class and a GE". 0 is best."""
+    count = {k: sum(kinds.get(c) == k for c in courses) for k in ("major", "minor", "ge")}
+    cost = 1000 * max(0, count["minor"] - CROWDED)
+    if courses and not count["major"]:
+        cost += 80
+    if count["minor"]:
+        cost += 100 * ((not count["major"]) + (not count["ge"])) + 10 * (count["minor"] - 1)
+    return cost
+
+
+def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priority=(), allowed=None, tries=400):
+    """Trade classes between quarters so minor classes sit next to major classes and GEs.
+
+    It starts from a finished schedule and only makes trades that keep every class ready, stay
+    under `cap`, leave `fixed` classes and `closed` quarters alone, use no later quarter than the
+    schedule already does, and don't end the `priority` classes later. So mixing never costs time.
+
+    kinds: {class: "major", "minor" or "ge"}. allowed(class, term): False to keep a class out of a quarter.
+    """
+    plan = [list(rows.get(t, ())) for t in terms]
+    pinned = {c for q in (fixed or {}).values() for c in q}
+    used = [i for i, q in enumerate(plan) if q and terms[i] not in closed]
+    if not used:
+        return {t: list(q) for t, q in zip(terms, plan)}
+    last_first = max((i for i, q in enumerate(plan) if set(priority).intersection(q)), default=-1)
+    # An upper-division class doesn't move ahead of the first quarter that has one now.
+    high = next((i for i, q in enumerate(plan) if any(c.split()[-1].startswith("1") for c in q)), 0)
+
+    def may(c, i):
+        return not (c in priority and i > last_first or c.split()[-1].startswith("1") and i < high
+                    or allowed and not allowed(c, terms[i]))
+
+    def works(trial, low, top):
+        """Is every class from quarter `low` to `top` still ready? Quarters outside don't change."""
+        earlier = {c for q in trial[:low] for c in q}
+        for i in range(low, top + 1):
+            if not all(ready(c, terms[i], earlier, trial[i]) for c in trial[i]):
+                return False
+            earlier.update(trial[i])
+        return True
+
+    def trades():
+        """Every trade that helps, best first: two classes change places, or one moves where there's room."""
+        found = []
+        units = [sum(loads[c] for c in q) for q in plan]
+        cost = [_uneven(q, kinds) for q in plan]
+        for n, i in enumerate(used):
+            for j in used[n + 1:]:
+                here, there = [[c for c in plan[k] if c not in pinned] for k in (i, j)]
+                for a in [None, *here]:
+                    for b in [None, *there]:
+                        if a is b or kinds.get(a) == kinds.get(b) and a and b or a and not may(a, j) or b and not may(b, i):
+                            continue
+                        shift = (loads[b] if b else 0) - (loads[a] if a else 0)
+                        if units[i] + shift > cap or units[j] - shift > cap:
+                            continue
+                        # A class moves on its own only if both quarters stay full-time, or were lighter already.
+                        if not (a and b) and min(units[i] + shift, units[j] - shift) < min(12, units[i], units[j]):
+                            continue
+                        new_i = [c for c in plan[i] if c != a] + [b] * bool(b)
+                        new_j = [c for c in plan[j] if c != b] + [a] * bool(a)
+                        gain = cost[i] + cost[j] - _uneven(new_i, kinds) - _uneven(new_j, kinds)
+                        if gain > 0:
+                            found.append((-gain, abs(shift), j - i, i, j, a or "", b or "", new_i, new_j))
+        return sorted(found, key=lambda x: x[:7])
+
+    for _ in range(tries):
+        for *_, i, j, _a, _b, new_i, new_j in trades():
+            trial = list(plan)
+            trial[i], trial[j] = new_i, new_j
+            if works(trial, i, j):
+                plan = trial
+                break
+        else:
+            break
+    return {t: list(q) for t, q in zip(terms, plan)}

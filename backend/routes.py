@@ -716,6 +716,20 @@ def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, lo
     return {c: units for c, units in credit.items() if units < catalog["courses"][c]["units"]}
 
 
+def _kinds(rows):
+    """{class: "major", "minor" or "ge"}: what each class counts for, the way the plan labels it."""
+    found = {}
+    for name in ("ge", "minor", "major"):  # The last one wins: a shared class is a major class.
+        for row in rows:
+            if row["id"].startswith("ge-") if name == "ge" else row["area"] == name:
+                found.update(dict.fromkeys(row["counted"], name))
+    return found
+
+
+def _open(check):
+    return sum(r["status"] == "remaining" for r in check["requirements"])
+
+
 def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None):
     terms = catalog["terms"]
     start = terms.index(settings["start"])
@@ -890,16 +904,30 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                                  balance_until=goal-start if strategy == "balanced" else None)
     if rows is None:
         return fail(info["detail"], search_info=info)
-    quarters = {t: rows.get(t, []) for t in terms}
-    # Normalize the changed schedule as a fresh input to the same credit and
-    # prerequisite engines used for manual edits and weekly section checks.
-    scheduled, ledger = _normalized(catalog, {**raw, "quarters": quarters}, major)
-    scheduled["_majorCodes"] = core
-    scheduled["_plannedByTerm"] = ledger["plannedByTerm"]
-    scheduled["_gpaAttempts"] = ledger["gpaAttempts"]
-    check = _audit(catalog, scheduled, ledger, major, series, {**raw, "quarters": quarters})
-    errors = [i for i in check["checks"] if i["status"] == "missing"]
-    short = _tally(ledger)["remaining"]
+
+    def audited(rows):
+        # Normalize the changed schedule as a fresh input to the same credit and
+        # prerequisite engines used for manual edits and weekly section checks.
+        quarters = {t: rows.get(t, []) for t in terms}
+        scheduled, ledger = _normalized(catalog, {**raw, "quarters": quarters}, major)
+        scheduled["_majorCodes"] = core
+        scheduled["_plannedByTerm"] = ledger["plannedByTerm"]
+        scheduled["_gpaAttempts"] = ledger["gpaAttempts"]
+        check = _audit(catalog, scheduled, ledger, major, series, {**raw, "quarters": quarters})
+        errors = [i for i in check["checks"] if i["status"] == "missing"]
+        return quarters, scheduled, ledger, check, errors, _tally(ledger)["remaining"]
+
+    quarters, scheduled, ledger, check, errors, short = audited(rows)
+    if extra and not errors:
+        # With a minor: put its classes next to major classes and GEs, without finishing any later.
+        # Classes in `movable` only held their quarter so the search would change as little as it can.
+        posted, movable = catalog.get("available", {}), set(settings.get("movable", ()))
+        still = {t: [c for c in q if t in frozen or c not in movable] for t, q in locked.items()}
+        mixed = audited(search.mix(active, rows, loads, cap, ready, _kinds(check["requirements"]), fixed=still,
+                                   closed=frozen | breaks, priority=prep,
+                                   allowed=lambda c, t: not posted.get(t) or c in posted[t]))
+        if not mixed[4] and mixed[5] <= short and _open(mixed[3]) <= _open(check):
+            quarters, scheduled, ledger, check, errors, short = mixed
     if (errors or short) and not cuts:
         # The quarters the search chose can put a class after related work and cut its
         # credit. Only now is that order known, so try once more with the real credit.

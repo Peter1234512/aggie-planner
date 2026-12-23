@@ -65,6 +65,8 @@ def _preview(found, minor, keep):
     st.markdown(f"This adds the **{minors.name(minor)}** in this planner only. It doesn't file anything with UC Davis.")
     route = found and found["route"]
     if route:
+        st.caption("We put its classes next to major classes and GEs, with no more than 2 minor classes in a quarter when "
+                   "that fits. That's why some of your classes can move.")
         switching.changes(found, profile, keep, "Locked or picked by you")
     else:
         st.warning("We couldn't fit this minor with your goals. Try unlocking classes, more units a quarter or a later "
