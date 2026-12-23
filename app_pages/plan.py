@@ -30,14 +30,15 @@ def answer():
         return None
     if not done["quarters"]:
         return "Every class you still need, put into quarters in the right order."
-    return ("Your four years, quarter by quarter. Drag a class to another quarter, or press it to "
-            "move, swap, lock or remove it.")
+    return "Your four years, quarter by quarter."
 
 
 ui.page_head("Graduation plan", answer())
 if ui.need_setup():
     st.stop()
 
+if not st.session_state.get("choosing"):  # While picking a new plan, these would still show the old one.
+    units.card(evaluation, profile["major"])
 ui.undo_bar()
 start = engine.start_term(plan, profile["summers"])
 modeled = engine.modeled(profile["major"])
@@ -504,8 +505,7 @@ else:
 for note in look["notes"]:
     st.caption(f":material/info: {note}")
 
-units.card(evaluation, profile["major"])
-
+st.caption(":material/touch_app: Drag a class to another quarter, or press it to move, swap, lock or remove it.")
 rows, _ = progress.timeline(plan, profile)
 years, seasons = board_years(rows, start, problems, grid=view, holds=slots)
 pictures.board(years, seasons, key=BOARD_KEY, legend=legend_for(years, problems),

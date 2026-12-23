@@ -112,13 +112,8 @@
   color: #586a81;
 }
 
-/* The unit counter on Graduation plan (planner_app/units.py). Major, minor and GE use the board's colors
-   (pictures.ROLES). Solid is done, striped is planned and empty is still needed. */
-.stApp .units {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 22px 36px;
-}
+/* The unit counters at the top of Graduation plan (planner_app/units.py). Major, minor and GE use the board's
+   colors (pictures.ROLES). Solid is done, striped is planned and empty is still needed. */
 .stApp .unit {
   --hue: #123664;
   --empty: #e4eaf2;
@@ -181,10 +176,53 @@
   margin-right: 6px;
   border-radius: 2px;
 }
-.stApp .unit .unit-note {
+.stApp .unit .unit-open {
   font-size: 14px;
+  color: #a9460a;
+}
+.stApp .unit-blank .unit-big {
+  padding: 6px 0;
   color: #586a81;
 }
-.stApp .unit-note a {
-  color: #215b9c;
+/* On a phone: four short rows, so all four fit on the first screen. The big number already says what's done. */
+@media (max-width: 640px) {
+  .stApp:has(.st-key-card_units) .st-key-page_banner {
+    padding-bottom: 18px;
+  }
+  .stApp:has(.st-key-card_units) .st-key-page_banner::after {
+    width: min(54%, 215px);
+  }
+  .stApp .st-key-card_units [data-testid="stHeading"] h2 {
+    padding: 0 0 6px;
+  }
+  .stApp .st-key-card_units [data-testid="stHorizontalBlock"] {
+    gap: 12px;
+  }
+  .stApp .unit {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 12px;
+  }
+  .stApp .unit .unit-big {
+    text-align: right;
+    padding: 0;
+  }
+  .stApp .unit .unit-big b {
+    font-size: 19px;
+  }
+  .stApp .unit-bar,
+  .stApp .unit .unit-key,
+  .stApp .unit .unit-open {
+    grid-column: 1 / -1;
+  }
+  .stApp .unit-bar {
+    margin: 3px 0 4px;
+  }
+  .stApp .unit .unit-key {
+    margin: 0;
+  }
+  .stApp .unit-key .key-done {
+    display: none;
+  }
 }
