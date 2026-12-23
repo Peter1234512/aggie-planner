@@ -78,6 +78,8 @@ There won't always be enough GEs to go around, so the goal is "as many quarters 
 
 ## 3. A Minor counter at the top, next to Major and GE
 
+**Status: built.**
+
 **What:** four unit counters at the top of **Graduation plan**: Major, Minor, GE and All together.
 
 **Today:** the counter is there, but it's easy to miss. **Minor only shows after you pick one**, and the card sits below the title, the buttons and the messages.

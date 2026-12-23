@@ -3,7 +3,8 @@
 It adds up nothing new. Each counter reads rows the plan check already made
 (routes.audit): the major's catalog unit minimum, the minor's catalog total, the 52 units of
 topical breadth and the 180-unit ledger. Units still needed are never below zero, and a class you're taking
-now counts as planned until it has a grade.
+now counts as planned until it has a grade. A counter's `open` names the requirements its units
+don't settle, because enough units isn't the same as the right classes.
 
 One class can count for the major, a minor and GE at once, so those can add up to more than
 the total, which counts each class once.
@@ -15,7 +16,12 @@ from .breadth import CORE, TOP
 
 def _counter(key, name, target, done, planned, source=None):
     return dict(id=key, name=name, target=target, done=done, planned=planned,
-                need=max(0, target - done - planned), source=source, notes=[])
+                need=max(0, target - done - planned), source=source, notes=[], open=[])
+
+
+def _blank(key, name, short, note):
+    """A counter with nothing to count yet, so its place never goes missing."""
+    return dict(_counter(key, name, 0, 0, 0), target=None, short=short, notes=[note])
 
 
 def _open(rows):
@@ -24,13 +30,13 @@ def _open(rows):
 
 
 def major(evaluation):
-    """The major's units, or None when the app has no unit minimum for the major."""
+    """The major's units. No target when the app has no unit minimum for the major."""
     rows = [r for r in evaluation["requirements"] if r["area"] == "major"]
     row = next((r for r in rows if r["id"] == "major-units"), None)
     if not row:
-        return None
+        return _blank("major", "Major", "No unit total yet", "We don't have this major's unit total yet.")
     out = _counter("major", "Major", row["target"], row["completed"], row["planned"], row["source"])
-    missing = [r["label"] for r in rows if r is not row and r["status"] == "remaining"]
+    missing = out["open"] = [r["label"] for r in rows if r is not row and r["status"] == "remaining"]
     if missing and not out["need"]:
         out["notes"].append("Enough units, but these still need classes: " + ", ".join(missing) + ".")
     if out["need"] and not missing:
@@ -40,13 +46,17 @@ def major(evaluation):
 
 
 def minor(evaluation):
-    """The minor's units, or None without a minor this major can have."""
+    """The minor's units. No target without a minor, or with one this major can't have."""
     rows = [r for r in evaluation["requirements"] if r["area"] == "minor"]
     row = next((r for r in rows if r["id"] == "minor-units"), None)
     if not row:
-        return None
+        info = evaluation.get("minor") or {}
+        why = info.get("blocked")
+        if why:
+            return _blank("minor", "Minor", "Not with your major", f"Your major can't have the {info['name']}. {why['text']}")
+        return _blank("minor", "Minor", "No minor yet", "You haven't picked a minor. You don't need one to graduate.")
     out = _counter("minor", "Minor", row["target"], row["completed"], row["planned"], row["source"])
-    missing = [r["label"].split(": ", 1)[1] for r in rows if r is not row and r["status"] == "remaining"]
+    missing = out["open"] = [r["label"].split(": ", 1)[1] for r in rows if r is not row and r["status"] == "remaining"]
     if missing:
         out["notes"].append("Still open: " + ", ".join(missing) + ".")
     elif out["need"]:
@@ -88,5 +98,5 @@ def shared(evaluation, first="major-units", second="ge-topical"):
 
 
 def counters(evaluation):
-    """The counters to show, in order. The major is left out when its minimum isn't known."""
-    return [c for c in (major(evaluation), minor(evaluation), ge(evaluation), everything(evaluation)) if c]
+    """The four counters, always all of them and always in this order."""
+    return [major(evaluation), minor(evaluation), ge(evaluation), everything(evaluation)]

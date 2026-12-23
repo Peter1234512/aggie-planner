@@ -118,9 +118,8 @@ class CountingTest(unittest.TestCase):
         evaluation = engine.evaluate(plan("MAT 108"), profile(minor=None))
         self.assertIsNone(evaluation.get("minor"))
         self.assertFalse([r for r in evaluation["requirements"] if r["area"] == "minor"])
-        self.assertEqual([c["id"] for c in units.counters(evaluation)], ["major", "ge", "all"])
-        with_one = engine.evaluate(plan("MAT 108"), profile())
-        self.assertEqual([c["id"] for c in units.counters(with_one)], ["major", "minor", "ge", "all"])
+        self.assertIsNone(units.minor(evaluation)["target"])
+        self.assertEqual(units.minor(engine.evaluate(plan("MAT 108"), profile()))["target"], 20)
 
 
 class PlanningTest(unittest.TestCase):

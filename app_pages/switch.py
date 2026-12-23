@@ -24,8 +24,11 @@ ui.undo_bar()
 plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 
-topic = st.segmented_control("What are you thinking about?", ["A new major", "A minor"], default="A new major",
-                             required=True, key="w_switch_topic")
+if st.session_state.pop("switch_to_minor", False):  # From "Pick a minor" on the Graduation plan page.
+    st.session_state.w_switch_topic = "A minor"
+st.session_state.setdefault("w_switch_topic", "A new major")
+topic = st.segmented_control("What are you thinking about?", ["A new major", "A minor"], required=True,
+                             key="w_switch_topic")
 if topic == "A minor":
     minor.page()
     st.stop()
