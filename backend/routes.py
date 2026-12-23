@@ -663,7 +663,8 @@ def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, lo
         for h in plan["history"]:
             if h["course"].split()[-1].startswith("1") and h.get("origin") not in {"exam", "ib"}:
                 upper += h.get("earnedUnits", 0) + h.get("inProgressUnits", 0)
-        return {**plan, "quarters": q, "_majors": core, "_plannedUnits": ledger["planned"]}, upper, credit
+        return {**plan, "quarters": q, "_majors": core, "projectedCredit": credit,
+                "_plannedUnits": sum(credit.values())}, upper, credit
 
     def include(rows):
         for item in rows:

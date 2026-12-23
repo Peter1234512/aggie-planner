@@ -334,6 +334,19 @@ class RouteTests(TestCase):
             styles = {r["id"].rsplit("-", 1)[-1] for r in self.result(current=major, targets=[])["routes"]}
             self.assertLessEqual({"early", "balanced"}, styles, major)
 
+    def test_ge_areas_count_reduced_credit(self):
+        # A class that earns fewer units counts fewer toward its GE area too, as MAT 021B does after
+        # MAT 017B. Counting its catalog units left an area short and the plan with no finish quarter.
+        taking = dict(course="ECS 032B", status="in_progress", term="Fall 2026")
+        for major, history in ((CE, [done("MAT 017B", term="Spring 2026")]), (STA_BS, [taking]),
+                               (CS, [done("MAT 017B", term="Spring 2026"), done("CHE 002A", term="Spring 2026")])):
+            with self.subTest(major=major):
+                self.plan["history"] = history
+                routes = self.result(current=major, targets=[])["routes"]
+                self.assertTrue(routes)
+                for r in routes:
+                    self.assertTrue(r["finishTerm"], r["messages"])
+
     def test_retake_and_grade_evidence_are_separate_from_degree_units(self):
         self.plan["history"] = [done("MAT 021A", "D+", term="Fall 2026")]
         r = self.result(targets=[STA_BS])["routes"][0]
