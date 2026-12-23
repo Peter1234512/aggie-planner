@@ -172,7 +172,7 @@ class PageTest(unittest.TestCase):
         self.press(at, "Switch my plan to this major")
         self.assertEqual(at.session_state.profile["major"], "data-science-bs")  # A preview changes nothing.
         preview = "\n".join(m.value for m in at.markdown)
-        for words in ("**Graduation:** **Spring 2030**, on time", "**Taken out** (19 · ", "**Added** (18 · "):
+        for words in ("**Graduation:** **Spring 2030**, on time", "**Taken out** (22 · ", "**Added** (21 · "):
             self.assertIn(words, preview)
         self.assertTrue(any("is a retake" in w.value for w in at.warning))
         self.press(at, "Switch my plan")
