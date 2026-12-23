@@ -2,7 +2,11 @@
 
 The route planner uses seven scoped academic models. The other 118 of 125 catalog entries offer reference-only comparisons. A matching catalog code can indicate a possible carryover even when a department must decide which choices count. The planner leaves those groups under review and does not produce an automatic path for that entry.
 
-The [versioned rules](../data/rules.v2.json) were checked against the General Catalog and the following advising resources on December 20, 2026. Each modeled degree links to its program page. The [catalog import](catalog-import.md) retains the subject source, units, prerequisite text and published credit restrictions. The route engine uses 117 supplemental prerequisite expressions including two cross-listed copies. Together with the original 32 course records, 142 distinct course records have individually curated handling. This includes explicit placement and review cases. Unparsed prerequisite text requires review.
+The [versioned rules](../data/rules.v2.json) were checked against the General Catalog and the following advising resources on December 20, 2026. Each modeled degree links to its program page. The [catalog import](catalog-import.md) retains the subject source, units, prerequisite text and published credit restrictions. The route engine uses 166 supplemental prerequisite expressions including two cross-listed copies. Together with the original 32 course records, 191 distinct course records have individually curated handling. This includes explicit placement and review cases. Unparsed prerequisite text requires review.
+
+### Prerequisites for minor classes
+
+On December 23, 2026, 49 expressions were added for upper-division classes that can count toward a [minor](sources.md#minors), mostly ECN and MAT, plus ARE 139, 175 and 176, ESP 175 and STA 101. Each was converted from the imported 2026–27 text and compared with it by hand. Wording the app can't check, such as consent of the instructor, stays a review branch. None of them is in the published sections counted below.
 
 ### Prerequisites for published sections
 
