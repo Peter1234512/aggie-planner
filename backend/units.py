@@ -1,12 +1,12 @@
-"""The unit counter: units done, planned and still needed for the major, GE and the whole degree.
+"""The unit counter: units done, planned and still needed for the major, a minor, GE and the whole degree.
 
 It adds up nothing new. Each counter reads rows the plan check already made
-(routes.audit): the major's catalog unit minimum, the 52 units of topical breadth and
-the 180-unit ledger. Units still needed are never below zero, and a class you're taking
+(routes.audit): the major's catalog unit minimum, the minor's catalog total, the 52 units of
+topical breadth and the 180-unit ledger. Units still needed are never below zero, and a class you're taking
 now counts as planned until it has a grade.
 
-One class can count for the major and for GE, so those two can add up to more than the
-total, which counts each class once.
+One class can count for the major, a minor and GE at once, so those can add up to more than
+the total, which counts each class once.
 """
 from __future__ import annotations
 
@@ -39,6 +39,21 @@ def major(evaluation):
     return out
 
 
+def minor(evaluation):
+    """The minor's units, or None without a minor this major can have."""
+    rows = [r for r in evaluation["requirements"] if r["area"] == "minor"]
+    row = next((r for r in rows if r["id"] == "minor-units"), None)
+    if not row:
+        return None
+    out = _counter("minor", "Minor", row["target"], row["completed"], row["planned"], row["source"])
+    missing = [r["label"].split(": ", 1)[1] for r in rows if r is not row and r["status"] == "remaining"]
+    if missing:
+        out["notes"].append("Still open: " + ", ".join(missing) + ".")
+    elif out["need"]:
+        out["notes"].append("Every class is there, but the units fall short of the catalog's total. Ask the department.")
+    return out
+
+
 def ge(evaluation):
     """Topical breadth units, with the areas and skills (core literacies) still open."""
     rows = {r["id"]: r for r in evaluation["breadth"]["rows"]}
@@ -66,12 +81,12 @@ def everything(evaluation, target=180):
     return _counter("all", "All together", target, ledger["earned"], ledger["inProgress"] + ledger["planned"])
 
 
-def shared(evaluation):
-    """Classes in both the major counter and the GE counter."""
+def shared(evaluation, first="major-units", second="ge-topical"):
+    """Classes in two of the counters, by default the major's and GE."""
     counted = {r["id"]: set(r["counted"]) for r in evaluation["requirements"] + evaluation["breadth"]["rows"]}
-    return sorted(counted.get("major-units", set()) & counted.get("ge-topical", set()))
+    return sorted(counted.get(first, set()) & counted.get(second, set()))
 
 
 def counters(evaluation):
     """The counters to show, in order. The major is left out when its minimum isn't known."""
-    return [c for c in (major(evaluation), ge(evaluation), everything(evaluation)) if c]
+    return [c for c in (major(evaluation), minor(evaluation), ge(evaluation), everything(evaluation)) if c]

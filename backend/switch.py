@@ -154,17 +154,19 @@ OTHER_RULES = {"writing-lower", "writing-upper", "ahi", "elwr"}
 
 
 def roles(evaluation):
-    """{class: {"major": [labels], "other": [labels]}} for rows that ask for particular classes."""
+    """{class: {"major": [labels], "minor": [...], "other": [...]}} for rows that ask for particular classes."""
     found = {}
     for row in evaluation["requirements"]:
         if row["area"] == "major" and row["id"] != "major-units":
             kind = "major"
+        elif row["area"] == "minor" and row["kind"] in ("pick", "prep"):
+            kind = "minor"
         elif row["id"].startswith("ge-") or row["id"] in OTHER_RULES:
             kind = "other"
         else:
             continue
         for code in row["counted"]:
-            labels = found.setdefault(code, dict(major=[], other=[]))[kind]
+            labels = found.setdefault(code, dict(major=[], minor=[], other=[]))[kind]
             if row["label"] not in labels and row["id"] != "ge-topical":
                 labels.append(row["label"])
     return found
@@ -210,7 +212,7 @@ def _candidates(catalog, plan, current, target, settings, keeps):
     in the new major, because a few rules (such as a first-year class) depend on that.
     """
     found, prep = [], []
-    for now, targets in ((current, [target]), (target, [])):
+    for now, targets in ((current, [target]), (target, []))[target == current:]:
         for keep in keeps:
             goals = dict(settings, current=now, targets=targets, lockedCourses=sorted(keep))
             result = routes.generate(catalog, dict(plan, currentMajor=now, tracks=goals["tracks"]), goals)
@@ -227,11 +229,13 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
 
     unneeded: planned classes for the current major that count for nothing in the new one,
               except as units toward 180, and that no needed class waits on.
-    only_ge:  planned classes for the current major that would only count for a GE or
-              university rule.
+    only_ge:  planned classes for the current major that would only count for a GE or a
+              university rule. Classes for the student's minor (plan["minor"]) are in neither list.
     route:    the new plan. It keeps locked classes. It tries keeping every other class
               that still counts too, and picks the plan that is complete, finishes first,
               ends the prep classes first and changes the fewest classes, in that order.
+
+    With target == current it fits a newly picked minor into the plan, the same way.
     """
     if target not in routes.PROGRAMS:
         return None
@@ -241,15 +245,19 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
     before = roles(routes.evaluate_selected(catalog, dict(record, currentMajor=current), current))
     after = roles(routes.evaluate_selected(catalog, record, target))
     known = current in routes.PROGRAMS
-    nothing = dict(major=[], other=[])
+    nothing = dict(major=[], minor=[], other=[])
 
     def was(code):
         return before.get(code, nothing)["major"]
 
-    useful = {c for c in mine if after.get(c, nothing)["major"] or after.get(c, nothing)["other"] and not was(c)}
+    def useful(code):
+        now = after.get(code, nothing)
+        return now["major"] or now["minor"] or now["other"] and not was(code)
+
+    keep = {c for c in mine if useful(c)}
     locked = {c for c in locks if c in mine}
     held = _with_prerequisites(catalog, record, target, mine, locked)
-    options, prep = _candidates(catalog, plan, current, target, settings, [held | useful, held])
+    options, prep = _candidates(catalog, plan, current, target, settings, [held | keep, held])
     taken = {h["course"] for h in plan.get("history", []) if course_state(h["course"], plan)["state"]
              in ("done", "in_progress")}
     best = None
@@ -277,7 +285,7 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
     pools = [(r["label"], r["courses"]) for r in routes.major_rules(catalog, record, target)]
     for code, term in mine.items():
         old, now = was(code), after.get(code, nothing)
-        if now["major"] or code in ELWR or known and not old:
+        if now["major"] or now["minor"] or code in ELWR or known and not old:
             continue
         had = course_state(code, plan)
         row = dict(course=code, term=term, was=old[:1], locked=code in locked,
