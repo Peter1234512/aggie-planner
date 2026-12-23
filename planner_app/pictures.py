@@ -11,20 +11,20 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Role colors: the first three slots of the validated default palette (light, dark), and a plum for
+# Role colors: the first three slots of the validated default palette, and a plum for
 # the minor that passes the same check against those three and the retake red (violet is too close to the blue).
 # They sit beside a text label on every class, which is the relief for the
 # light-mode slots that are under 3:1 on white.
 ROLES = {
-    "major": ("Major", "#257de0", "#338ced"),
-    "minor": ("Minor", "#8e3a8c", "#c65fc0"),
-    "ge": ("GE", "#f47230", "#e76624"),
-    "writing": ("Writing", "#00b894", "#00a888"),
-    "retake": ("Retake", "#D0372F", "#F0706A"),
-    "free": ("Free choice", "#8A96A6", "#7D8A9C"),
+    "major": ("Major", "#257de0"),
+    "minor": ("Minor", "#8e3a8c"),
+    "ge": ("GE", "#f47230"),
+    "writing": ("Writing", "#00b894"),
+    "retake": ("Retake", "#D0372F"),
+    "free": ("Free choice", "#8A96A6"),
 }
-GOLD = ("#D79A00", "#F2C14E")  # Next quarter. A shape, never text.
-RED_TEXT = ("#A8231C", "#F4A19B")
+GOLD = "#D79A00"  # Next quarter. A shape, never text.
+RED_TEXT = "#A8231C"
 LOW_GRADES = ("F", "NP", "D+", "D", "D-")
 
 _SHARED_CSS = """
@@ -125,7 +125,7 @@ export default function (component) {
 _PATH = st.components.v2.component("aggie_path", html=_PATH_HTML, css=_PATH_CSS, js=_PATH_JS)
 
 
-def path(quarters, *, label, dark=False, key="path"):
+def path(quarters, *, label, key="path"):
     """quarters: dicts with term, state (done/next/plan/empty/late), goal (bool), title."""
     years, seen = [], {}
     for q in quarters:
@@ -139,10 +139,8 @@ def path(quarters, *, label, dark=False, key="path"):
     legend = [(c, t) for c, t in (("done", "Done"), ("next", "Next up"), ("plan", "Planned"),
                                   ("late", "After your goal")) if c in states]
     legend.append(("goal", "Your goal"))
-    i = 1 if dark else 0
-    _PATH(key=key, data=dict(years=years, label=label, key=legend, gold=GOLD[i],
-                             plan=ROLES["major"][1 + i], late=ROLES["retake"][1 + i],
-                             mix="45%" if dark else "24%"))
+    _PATH(key=key, data=dict(years=years, label=label, key=legend, gold=GOLD, plan=ROLES["major"][1],
+                             late=ROLES["retake"][1], mix="24%"))
 
 
 # ---------------------------------------------------------------- plan board
@@ -418,20 +416,19 @@ export default function (component) {
 _BOARD = st.components.v2.component("aggie_plan_board", html=_BOARD_HTML, css=_BOARD_CSS, js=_BOARD_JS)
 
 
-def role_color(kind, dark=False):
-    return ROLES[kind][2 if dark else 1]
+def role_color(kind):
+    return ROLES[kind][1]
 
 
-def board(years, seasons, *, key, dark=False, interactive=True, legend=(), on_pick=None, on_add=None,
+def board(years, seasons, *, key, interactive=True, legend=(), on_pick=None, on_add=None,
           on_move=None, before=None):
     """years: dicts with label, sub and quarters {season: quarter}. See app_pages/plan.py.
 
     `before`: (bold, rest) words for credit that comes before the first quarter.
     """
-    i = 1 if dark else 0
-    data = dict(years=years, seasons=seasons, interactive=interactive, gold=GOLD[i], before=before,
-                late=ROLES["retake"][1 + i], red=RED_TEXT[i],
-                legend=[[role_color("ge" if k == "slot" else k, dark) if k in ROLES or k == "slot" else RED_TEXT[i], text,
+    data = dict(years=years, seasons=seasons, interactive=interactive, gold=GOLD, before=before,
+                late=ROLES["retake"][1], red=RED_TEXT,
+                legend=[[role_color("ge" if k == "slot" else k) if k in ROLES or k == "slot" else RED_TEXT, text,
                          "dashed" if k == "slot" else k == "problem"] for k, text in legend])
     callbacks = {}
     if interactive:

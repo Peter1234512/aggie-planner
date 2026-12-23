@@ -299,8 +299,7 @@ if row["options"]:
             st.segmented_control("Pick a schedule", list(range(count)), format_func=lambda i: f"Option {i + 1}",
                                  required=True, key=pick_key, on_change=save_pick, label_visibility="collapsed")
             st.caption(f"{words.plural(count, 'option')} that fit. The first fits what you like best.")
-        calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}",
-                               dark=st.context.theme.type == "dark")
+        calendar.week_calendar(meetings, week["blocked"], key=f"cal_{term}")
         review_card(reviews, unplaced, row["untimed"])
         with st.expander("See as a table", icon=":material/table:"):
             st.dataframe(pd.DataFrame(table), hide_index=True,

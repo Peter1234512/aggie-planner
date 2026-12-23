@@ -47,7 +47,6 @@ slots = st.session_state.meta.get("slots") or {}
 locked = set(state.locks())
 retakes = {h["course"] for h in plan["history"] if h.get("grade") in LOW}
 problems = progress.problems(evaluation)
-dark = st.context.theme.type == "dark"
 
 if not modeled:
     st.warning(f"We don't have every rule for {words.major_name(profile['major'])} yet, so we can't build "
@@ -139,10 +138,10 @@ def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=
                 role, tag = kind(code)
                 issue = trouble.get((code, term), "")
                 item = dict(code=code, title=words.course_title(code), kind=role, tag=tag,
-                            color=pictures.role_color(role, dark), problem=issue)
+                            color=pictures.role_color(role), problem=issue)
                 if code in holds:
                     item.update(slot=slot_name(holds[code]) + " GE", tag="Pick one", kind="ge",
-                                title=f"Holding {code} for now", color=pictures.role_color("ge", dark))
+                                title=f"Holding {code} for now", color=pictures.role_color("ge"))
                 if interactive and code in locked:
                     item.update(locked=True, tag="Locked")
                 if grid and grid["offerings"].get(term, {}).get(code) == "missing":
@@ -437,7 +436,7 @@ def options_view(locked):
     rows, first = progress.timeline(plan, profile, new["quarters"])
     rows = [r for r in rows if not r["past"]]
     years, seasons = board_years(rows, first, interactive=False, kind=new_kind)
-    pictures.board(years, seasons, key=f"route_{choice}", dark=dark, interactive=False,
+    pictures.board(years, seasons, key=f"route_{choice}", interactive=False,
                    legend=legend_for(years, ()))
 
 
@@ -509,7 +508,7 @@ units.card(evaluation, profile["major"])
 
 rows, _ = progress.timeline(plan, profile)
 years, seasons = board_years(rows, start, problems, grid=view, holds=slots)
-pictures.board(years, seasons, key=BOARD_KEY, dark=dark, legend=legend_for(years, problems),
+pictures.board(years, seasons, key=BOARD_KEY, legend=legend_for(years, problems),
                on_pick=picked, on_add=add_to, on_move=moved, before=before_words(view))
 if any(c.get("unsure") for y in years for q in y["quarters"].values() for c in q["classes"]):
     st.caption(":red[**?**] Not in that quarter's posted sections, so it may not be offered then. Check Schedule Builder.")

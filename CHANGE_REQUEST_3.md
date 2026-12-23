@@ -94,6 +94,8 @@ There won't always be enough GEs to go around, so the goal is "as many quarters 
 
 ## 4. White, like the original design
 
+**Status: built.**
+
 **What:** the app looks white for everyone, like the first version of the website.
 
 **Today:** the light look already uses the original colors: white cards and white top bar on a very pale page. But the app copies your device's setting, so **on a phone or computer in dark mode it turns dark navy.** The original never did that.

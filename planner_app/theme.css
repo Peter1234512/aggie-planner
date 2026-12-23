@@ -1,12 +1,10 @@
 /* The look of the original web/ app, on top of the theme in .streamlit/config.toml.
    Serif page titles, a white top bar, a pale blue banner with the UC Davis drawing behind
-   each page title, and white cards. Dark mode uses the same shapes with dark colors:
-   Streamlit sets color-scheme on the app, so light-dark() picks the right color.
-   Each light-dark() line follows a plain light line, for browsers that don't know it. */
+   each page title, and white cards. Always light, even on a device in dark mode. */
 
 /* Page titles: Source Serif 4, tight like the original. Section headings stay DM Sans. */
 .stApp [data-testid="stHeading"] h1 {
-  font-family: "Source Serif 4", Georgia, serif;
+  font-family: SourceSerif4, Georgia, serif;
   letter-spacing: -0.035em;
   line-height: 1.12;
 }
@@ -18,9 +16,7 @@
 /* Top bar: white, with a line under it and a blue underline on the page you're on. */
 .stApp header[data-testid="stHeader"] {
   background: #fff;
-  background: light-dark(#fff, #0e1726);
   border-bottom: 1px solid #dce5ef;
-  border-bottom-color: light-dark(#dce5ef, #243146);
 }
 .stApp [data-testid="stTopNavLink"] {
   border-radius: 0;
@@ -28,67 +24,57 @@
 }
 .stApp [data-testid="stTopNavLink"] * {
   color: #586a81;
-  color: light-dark(#586a81, #a9b6c7);
   font-weight: 600;
 }
 .stApp [data-testid="stTopNavLink"]:hover * ,
 .stApp [data-testid="stTopNavLink"][aria-current="page"] * {
   color: #164e93;
-  color: light-dark(#164e93, #b9d0f5);
 }
 .stApp [data-testid="stTopNavLink"][aria-current="page"] {
   box-shadow: inset 0 -3px 0 #21589b;
-  box-shadow: inset 0 -3px 0 light-dark(#21589b, #9dbcf0);
 }
 
-/* The banner behind each page title (ui.page_head). The drawing sits at the right. */
+/* The banner behind each page title (ui.page_head). Like the original, its pale blue runs edge to edge right
+   under the top bar. border-image paints past the page's margins without making the page scroll sideways. */
 .stApp .st-key-page_banner {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  padding: 12px 30px 22px;
-  padding-right: max(30px, min(38%, 520px));
-  min-height: 150px;
-  border-radius: 16px;
-  border: 1px solid #d9e5f1;
-  border-color: light-dark(#d9e5f1, #22324a);
-  background: linear-gradient(104deg, #eef5fc 15%, #e5f1fd 80%, #edf5fe);
-  background: linear-gradient(104deg, light-dark(#eef5fc, #101c2e) 15%, light-dark(#e5f1fd, #13233a) 80%,
-                              light-dark(#edf5fe, #112036));
+  overflow-x: visible;
+  overflow-y: clip;
+  margin-top: -1.5rem; /* paddingTop in config.toml */
+  padding: 20px 0 22px;
+  padding-right: min(46%, 560px);
+  min-height: 143px;
 }
-.stApp .st-key-page_banner::before,
+.stApp .st-key-page_banner::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-image: linear-gradient(#e9f3fd calc(100% - 1px), #d9e5f1 0) fill 0 / 0 / 0 100vw;
+  pointer-events: none;
+}
+/* The drawing sits at the right. */
 .stApp .st-key-page_banner::after {
   content: "";
   position: absolute;
   z-index: -1;
-  right: -1.5%;
+  right: -2.5%;
   bottom: -7%;
-  width: min(46%, 620px);
+  width: min(52%, 640px);
   aspect-ratio: 3 / 1;
   background: url("app/static/art/davis.webp") right bottom / contain no-repeat;
   pointer-events: none;
 }
-/* Only one of the two drawings shows: the light one in light mode, the dark one in dark mode. */
-.stApp .st-key-page_banner::before {
-  mask-image: linear-gradient(#000, #000);
-  mask-image: linear-gradient(light-dark(#000, transparent), light-dark(#000, transparent));
-}
-.stApp .st-key-page_banner::after {
-  background-image: url("app/static/art/davis-dark.webp");
-  mask-image: linear-gradient(transparent, transparent);
-  mask-image: linear-gradient(light-dark(transparent, #000), light-dark(transparent, #000));
-}
 .stApp .st-key-page_banner [data-testid="stMarkdownContainer"] p {
   color: #465e78;
-  color: light-dark(#465e78, #b4c2d4);
   font-weight: 500;
 }
 /* On narrow screens the text gets the full width and the drawing moves under it. */
 @media (max-width: 900px) {
   .stApp .st-key-page_banner {
-    padding: 8px 18px 96px;
+    padding: 14px 0 100px;
   }
-  .stApp .st-key-page_banner::before,
   .stApp .st-key-page_banner::after {
     width: min(92%, 330px);
     bottom: -4px;
@@ -104,7 +90,6 @@
 .stApp [class*="st-key-card_"],
 .stApp [data-testid="stExpander"] details {
   background: #fff;
-  background: light-dark(#fff, #131d2c);
   border-radius: 16px;
   box-shadow: 0 2px 5px #1a385008;
 }
@@ -125,7 +110,6 @@
 .stApp [data-testid="stCaptionContainer"] {
   opacity: 1;
   color: #586a81;
-  color: light-dark(#586a81, #97a3b4);
 }
 
 /* The unit counter on Graduation plan (planner_app/units.py). Major, minor and GE use the board's colors
@@ -147,21 +131,6 @@
 }
 .stApp .unit-ge {
   --hue: #f47230;
-}
-@supports (color: light-dark(#fff, #000)) {
-  .stApp .unit {
-    --hue: light-dark(#123664, #9dbcf0);
-    --empty: light-dark(#e4eaf2, #26344a);
-  }
-  .stApp .unit-major {
-    --hue: light-dark(#257de0, #338ced);
-  }
-  .stApp .unit-minor {
-    --hue: light-dark(#8e3a8c, #c65fc0);
-  }
-  .stApp .unit-ge {
-    --hue: light-dark(#f47230, #e76624);
-  }
 }
 .stApp .unit p {
   margin: 0;
@@ -215,9 +184,7 @@
 .stApp .unit .unit-note {
   font-size: 14px;
   color: #586a81;
-  color: light-dark(#586a81, #a9b6c7);
 }
 .stApp .unit-note a {
   color: #215b9c;
-  color: light-dark(#215b9c, #9dbcf0);
 }

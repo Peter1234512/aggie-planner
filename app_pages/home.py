@@ -59,7 +59,7 @@ summary = [f"Your path: {words.plural(past, 'quarter')} done", f"next up {start}
 if ahead:
     summary.append(f"then {words.plural(ahead, 'more quarter')} planned")
 summary.append(f"your goal is {profile['graduation']}")
-pictures.path(quarters, label=", ".join(summary) + ".", dark=st.context.theme.type == "dark")
+pictures.path(quarters, label=", ".join(summary) + ".")
 
 # ---- What to do next
 needs = engine.ge_needs(plan, profile)
