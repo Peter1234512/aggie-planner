@@ -90,7 +90,7 @@ Professors listed as TBA say "Not announced yet".
 
 ## 5. Tell me when a seat opens in a class I want
 
-**Status: researched, nothing built yet.** See [docs/seat-alerts.md](docs/seat-alerts.md). UC Davis blocks programs from the public seat page, so real alerts need the registrar's permission. The watch list is next, if the owner says so.
+**Status: the watch list is built. Real alerts aren't.** See [docs/seat-alerts.md](docs/seat-alerts.md). UC Davis blocks programs from the public seat page, so real alerts need the registrar's permission first.
 
 **What:** Watch a class (or one section by CRN) and get told when a seat opens.
 
