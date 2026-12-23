@@ -193,6 +193,54 @@ class StreamlitAppTest(unittest.TestCase):
         options = at.select_slider(key="w_goal_load_popover").options
         self.assertEqual(options, [str(n) for n in range(12, 18)])
 
+    def plan_page(self, boards):
+        """The Graduation plan page for a Computer Science student with nothing planned.
+
+        `boards` collects {class: (kind, label)} each time the page draws a board."""
+        def board(years, seasons, **_):
+            boards.append({c["code"]: (c["kind"], "GE" if c.get("slot") else c["tag"]) for y in years
+                           for q in y["quarters"].values() for c in q["classes"] if not c.get("past")})
+        patch = mock.patch("planner_app.pictures.board", board)
+        patch.start()
+        self.addCleanup(patch.stop)
+        at = start()
+        button(at, "Try a sample student").click().run()
+        at.session_state.profile = {**at.session_state.profile, "major": "computer-science-bs", "minor": None}
+        at.session_state.plan = {**at.session_state.plan, "quarters": {t: [] for t in at.session_state.plan["quarters"]}}
+        at.session_state.meta = {**at.session_state.meta, "reasons": {}, "swaps": {}, "slots": {}}
+        at.switch_page("app_pages/plan.py").run()
+        self.assertFalse(at.exception)
+        return at
+
+    def test_preview_labels_classes_like_the_plan_it_makes(self):
+        boards = []
+        at = self.plan_page(boards)
+        preview = boards[-1]
+        self.assertEqual({preview[c][0] for c in ("ECS 036A", "MAT 021B", "PHY 009A")}, {"major"})
+        self.assertEqual({kind for kind, _ in preview.values()}, {"major", "ge", "writing", "free"})
+        button(at, "Use this plan").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(boards[-1], preview)
+
+    def test_electives_stay_free_choice_after_filling_the_gaps(self):
+        boards = []
+        at = self.plan_page(boards)
+        button(at, "Use this plan").click().run()
+        free = {c for c, (kind, _) in boards[-1].items() if kind == "free"}
+        self.assertTrue(free)
+        # Take out a year, then fill it again. The electives left were kept, not required.
+        quarters = dict(at.session_state.plan["quarters"])
+        for term in ("Fall 2027", "Winter 2028", "Spring 2028"):
+            quarters[term] = []
+        at.session_state.plan = {**at.session_state.plan, "quarters": quarters}
+        at.run()
+        button(at, "Fill the gaps for me").click().run()
+        button(at, "Use this plan").click().run()
+        self.assertFalse(at.exception)
+        left = free & {c for codes in quarters.values() for c in codes}
+        self.assertTrue(left)
+        self.assertEqual({boards[-1][c] for c in left}, {("free", "Free choice")})
+
     def test_late_goal_says_why(self):
         at = start()
         button(at, "Try a sample student").click().run()

@@ -57,8 +57,8 @@ if not modeled:
 
 # ---- What each class is for
 
-def kind(code):
-    """(role, words): Major, Minor, GE, Writing, Retake or Free choice."""
+def kind(code, roles=roles, reasons=reasons):
+    """(role, words): Major, Minor, GE, Writing, Retake or Free choice. Reads the current plan unless given another's."""
     found = roles.get(code, [])
     reason = reasons.get(code, "")
     if code in retakes:
@@ -73,7 +73,7 @@ def kind(code):
         return "ge", "GE"
     if reason.startswith("Preparation for "):
         goal = reason.removeprefix("Preparation for ")
-        return "minor" if kind(goal)[0] == "minor" else "major", "Prep for " + goal
+        return "minor" if kind(goal, roles, reasons)[0] == "minor" else "major", "Prep for " + goal
     if reason.startswith("Elective") or not found:
         return "free", "Free choice"
     return "major", "Required"
@@ -96,11 +96,12 @@ def slot_name(areas):
     return " + ".join(words.area_name(a) for a in areas)
 
 
-def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=None):
+def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=None, kind=kind):
     """The board's data: school years down, quarters across.
 
     `grid` is the four-year view (running totals and offering marks); `holds`
-    maps a GE class the plan holds a place with to the areas it holds.
+    maps a GE class the plan holds a place with to the areas it holds; `kind`
+    says what each class is for.
     """
     holds = holds or {}
     trouble = {(p["course"], p["term"]): short_problem(p) for p in issues}
@@ -424,10 +425,12 @@ def options_view(locked):
     if done["quarters"] and cols.button("Cancel"):
         st.session_state.pop("choosing", None)
         st.rerun()
-    quarters = {t: route["quarters"].get(t, []) for t in TERMS}
-    rows, first = progress.timeline(plan, profile, quarters)
+    # Label the classes by what they'd count for in this new plan, not in the current one.
+    new, why = state.with_route(route, found["start"])
+    counts = progress.roles(engine.evaluate(new, profile))
+    rows, first = progress.timeline(plan, profile, new["quarters"])
     rows = [r for r in rows if not r["past"]]
-    years, seasons = board_years(rows, first, interactive=False)
+    years, seasons = board_years(rows, first, interactive=False, kind=lambda c: kind(c, counts, why))
     pictures.board(years, seasons, key=f"route_{choice}", dark=dark, interactive=False,
                    legend=legend_for(years, ()))
 
