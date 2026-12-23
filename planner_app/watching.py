@@ -181,3 +181,6 @@ def card(term, planned, chosen, sections, blocked, plan_b=()):
         st.caption(":material/info: **Join the waitlist if the class has one.** When a seat opens, UC Davis signs up "
                    "the first student in line and sends an email. This needs review: check "
                    f"[Waitlists ↗]({watch.WAITLISTS}).")
+        st.caption(f":material/notifications: **Want a real alert?** [Coursicle ↗]({watch.COURSICLE}) is another company "
+                   "that says it tells you when a UC Davis class opens. We haven't tested it, and it may cost money. "
+                   "Never give another app your UC Davis password.")

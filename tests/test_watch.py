@@ -158,6 +158,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(text.count(f"[Schedule Builder ↗]({watch.SCHEDULE_BUILDER})"), 2)
         self.assertIn("Noon every day and 8pm on weekdays, from Mon Dec 28 to Fri Jan 15: 34 reminders.", text)
         self.assertIn("needs review", text)
+        self.assertIn(f"[Coursicle ↗]({watch.COURSICLE}) is another company", text)
+        self.assertIn("We haven't tested it, and it may cost money.", text)
 
     def test_watch_a_section_then_stop(self):
         self.at.selectbox(key=f"w_watch_class_{WINTER}").select("ECS 032B").run()
