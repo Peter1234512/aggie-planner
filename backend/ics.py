@@ -181,3 +181,29 @@ def build_days(entries, *, name="Due dates", stamp=None):
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(line) for line in lines) + "\r\n"
+
+
+def build_reminders(entries, *, name, stamp=None):
+    """An .ics file of short repeating events that ring when they start:
+    {key, summary, description, minutes, length, first, last, weekdays}. `first` must be a day it repeats on."""
+    if not entries:
+        raise ValueError("There are no days left for those reminders.")
+    stamp = (stamp or dt.datetime.now(dt.timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aggie Course Planner//Reminders//EN",
+             "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{_escape(name)}",
+             f"X-WR-TIMEZONE:{TZID}", *_VTIMEZONE]
+    for e in entries:
+        repeat = "FREQ=WEEKLY;BYDAY=" + ",".join(WEEKDAYS[:5]) if e["weekdays"] else "FREQ=DAILY"
+        lines += ["BEGIN:VEVENT",
+                  f"UID:{hashlib.sha1(e['key'].encode()).hexdigest()[:20]}@aggie-course-planner",
+                  f"DTSTAMP:{stamp}",
+                  f"DTSTART;TZID={TZID}:{_local(e['first'], e['minutes'])}",
+                  f"DTEND;TZID={TZID}:{_local(e['first'], e['minutes'] + e['length'])}",
+                  f"RRULE:{repeat};UNTIL={_until(e['last'])}",
+                  f"SUMMARY:{_escape(e['summary'])}",
+                  f"DESCRIPTION:{_escape(e['description'])}",
+                  "TRANSP:TRANSPARENT",
+                  "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", f"DESCRIPTION:{_escape(e['summary'])}", "END:VALARM",
+                  "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(_fold(line) for line in lines) + "\r\n"
