@@ -311,6 +311,29 @@ class RouteTests(TestCase):
                 self.assertFalse([row for row in e["requirements"] if row["status"] == "remaining"])
                 self.assertIn("after", r["milestones"]["degree"]["detail"].lower())
 
+    def test_reduced_credit_never_leaves_a_plan_short_of_180(self):
+        # Overlapping classes earn less than the catalog lists. Electives have to cover the difference.
+        cases = [(CS, ["ECS 032A"], "ECS 036A", 2), (CS, ["MAT 017A"], "MAT 021A", 2), (DS, ["MAT 017A"], "MAT 021A", 2),
+                 (DS, ["MAT 017A", "MAT 017B"], "MAT 021B", 2), (DS, ["STA 013"], "STA 035A", 2)]
+        for major, taken, code, units in cases:
+            with self.subTest(major=major, taken=taken):
+                self.plan["history"] = [done(c, "B", term="Fall 2026") for c in taken]
+                routes = self.result(current=major, targets=[])["routes"]
+                self.assertTrue(routes)
+                for r in routes:
+                    self.assertEqual(r["tally"]["remaining"], 0)
+                    self.assertTrue(r["finishTerm"])
+                    audit = evaluate_selected(CATALOG, {**self.plan, "quarters": r["quarters"]}, major)
+                    earned = {e["course"]: e["units"] for e in audit["ledger"]["entries"] if e["category"] == "planned"}
+                    self.assertEqual(earned[code], units)
+
+    def test_standing_counts_reduced_credit(self):
+        # EEC and ECS classes with a 90-unit minimum wait for units that really count, so no style is lost.
+        self.plan["history"] = [done("PHY 001A", "B", term="Fall 2026")]
+        for major in (CS, CSE, CE, EE):
+            styles = {r["id"].rsplit("-", 1)[-1] for r in self.result(current=major, targets=[])["routes"]}
+            self.assertLessEqual({"early", "balanced"}, styles, major)
+
     def test_retake_and_grade_evidence_are_separate_from_degree_units(self):
         self.plan["history"] = [done("MAT 021A", "D+", term="Fall 2026")]
         r = self.result(targets=[STA_BS])["routes"][0]

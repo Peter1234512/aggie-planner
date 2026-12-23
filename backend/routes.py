@@ -642,8 +642,13 @@ def _tally(ledger):
     return result
 
 
-def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum, slots, minor=()):
-    """Reserve all chosen major and minor courses before assigning scarce GE slots."""
+def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, locked, swaps, minimum, slots, minor=()):
+    """Reserve all chosen major and minor courses before assigning scarce GE slots.
+
+    Returns {class: degree units} for the classes that earn less than the catalog lists,
+    like ECS 036A after ECS 032A (2 of 4 units). The credit ledger decides, so the
+    electives fill the real gap to 180 units.
+    """
     records = {h["course"]: h for h in plan["history"]}
     base = plan["_earnedUnits"] + plan["_progressUnits"]
     prior = set(records) - set(repeat)
@@ -652,22 +657,13 @@ def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, 
     def preview():
         q = {t: list(ids) for t, ids in locked.items()}
         q.setdefault(first, []).extend(c for c in reasons if c not in prior and c not in fixed)
-        planned = 0
-        upper = 0
+        _, ledger = _normalized(catalog, {**raw, "quarters": q}, major)
+        credit = {e["course"]: e["units"] for e in ledger["entries"] if e["category"] == "planned"}
+        upper = sum(units for c, units in credit.items() if c.split()[-1].startswith("1"))
         for h in plan["history"]:
             if h["course"].split()[-1].startswith("1") and h.get("origin") not in {"exam", "ib"}:
                 upper += h.get("earnedUnits", 0) + h.get("inProgressUnits", 0)
-        for ids in q.values():
-            for c in ids:
-                load = catalog["courses"][c]["units"]
-                if records.get(c, {}).get("earnedUnits"):
-                    load = 0
-                if "STA 013" in known and c in ("STA 035A", "STA 032"):
-                    load = min(load, 2)
-                planned += load
-                if c.split()[-1].startswith("1"):
-                    upper += load
-        return {**plan, "quarters": q, "_majors": core, "_plannedUnits": planned}, upper
+        return {**plan, "quarters": q, "_majors": core, "_plannedUnits": ledger["planned"]}, upper, credit
 
     def include(rows):
         for item in rows:
@@ -682,14 +678,15 @@ def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, 
             if item.get("requiresElwr"):
                 minimum["elwr:" + c] = 1
 
-    view, _ = preview()
+    view, _, _ = preview()
     include(breadth.suggestions(catalog, view, major))
-    view, upper = preview()
+    view, upper, credit = preview()
     # Letters & Science requires at least 64 upper division units. The free
     # elective pool consists of upper division classes and can fill both gaps.
     extra = max(0, 180 - base - view["_plannedUnits"], 64 - upper if major in LETTERS else 0)
     if extra:
         include(breadth.electives(catalog, view, major, extra))
+    return {c: units for c, units in credit.items() if units < catalog["courses"][c]["units"]}
 
 
 def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache):
@@ -764,11 +761,11 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     cache_key = tuple(sorted(reasons))
     slots = {}
     if cache_key not in cache:
-        _complete_goals(catalog, plan, major, reasons, known, fixed, repeats,
-                        settings["start"], locked, swaps, minimum, slots, extra)
-        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots)
+        credit = _complete_goals(catalog, plan, raw, major, reasons, fixed, repeats,
+                                 settings["start"], locked, swaps, minimum, slots, extra)
+        cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots), credit
     else:
-        base_reasons, swaps, minimum, slots = cache[cache_key]
+        base_reasons, swaps, minimum, slots, credit = cache[cache_key]
         reasons = dict(base_reasons)
     for c in reasons:
         if c.startswith(("UWP 101", "UWP 102", "UWP 104")):
@@ -812,7 +809,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         if c in repeats and grade_terms[c] >= term_rank(term):
             return False
         if minimum.get(c, 0):
-            prior_units = opening + sum(courses[d]["units"] for d in earlier if not history.get(d, {}).get("earnedUnits"))
+            prior_units = opening + sum(credit.get(d, courses[d]["units"]) for d in earlier)
             if prior_units < minimum[c]:
                 return False
         if any((c, t) in prereq_approvals for t in (term, None, "")):
