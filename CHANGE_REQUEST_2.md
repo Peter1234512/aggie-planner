@@ -33,6 +33,8 @@ Suggested order, easiest and safest first: 1, 2, 3, 4, 5.
 
 ## 2. Switching majors: classes you won't need anymore
 
+**Status: built.**
+
 **What:** On **Switch major**, for the major you're thinking about, add a list: **You won't need these if you switch**. These are planned classes (not finished ones) that count only toward your current major, and toward nothing in the new major, GE or college and university rules.
 
 **Rules:**

@@ -187,6 +187,27 @@ def plan_menu():
             start_over()
 
 
+def undo_bar():
+    """After a major switch: say what changed and offer the way back."""
+    before = st.session_state.before
+    if not before:
+        return
+    with st.container(border=True, key="card_undo", horizontal=True, vertical_alignment="center", gap="small"):
+        st.markdown(f":material/swap_horiz: **You switched majors in this plan:** {words.major_name(before['major'])} → "
+                    f"{words.major_name(state.profile()['major'])}")
+        if st.button("Undo the switch", icon=":material/undo:",
+                     help="Puts back your old major and plan, without changes you made since. Grades and due "
+                          "dates you added stay."):
+            error = state.undo_switch()
+            show_message(error, "Your old plan is back.")
+            if not error:
+                state.forget_widgets()
+            st.rerun()
+        if st.button("Keep it", type="tertiary"):
+            st.session_state.before = None
+            st.rerun()
+
+
 def need_setup():
     """Stop a page politely until the student has set goals."""
     if state.profile().get("ready"):

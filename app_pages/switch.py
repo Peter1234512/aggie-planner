@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from planner_app import engine, state, ui, words
+from planner_app import engine, state, switching, ui, words
 
 ICONS = {
     "done": ":green[:material/check_circle:]",
@@ -19,6 +19,7 @@ ui.page_head("Switch major", f"Right now you're in **{words.major_name(profile['
 if ui.need_setup():
     st.stop()
 
+ui.undo_bar()
 plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 
@@ -114,6 +115,9 @@ if fast and not info["current"]:
         note += "It assumes you pass and classes are offered as planned. Confirm with an advisor."
         st.caption(note)
 
+if info["modeled"]:
+    switching.card(info, target, track)
+
 if info["lottery"]:
     st.info("This major has limited space. Meeting the minimums doesn't promise you a spot.", icon=":material/info:")
 if not info["modeled"]:
@@ -169,21 +173,8 @@ if info.get("source"):
     st.caption(f"[Read the official major page]({info['source']})")
 
 
-@st.dialog("Make this your major?")
-def confirm():
-    st.write(f"This changes your major to **{info['name']}** in the planner. It doesn't file anything with "
-             "UC Davis. Your classes and grades stay.")
-    if st.button("Yes, change my major", type="primary"):
-        tracks = dict(profile.get("tracks") or {})
-        if track:
-            tracks[target] = track
-        ui.show_message(state.set_profile(major=target, tracks=tracks), f"Your major is now {info['name']}.")
-        state.forget_widgets()
-        st.rerun()
-
-
-if st.button("Plan as if I switched", icon=":material/swap_horiz:"):
-    confirm()
+if not info["modeled"]:
+    switching.only_major(info, target, track)
 
 compare = st.expander("Compare a few majors", icon=":material/compare_arrows:", key="w_switch_compare_open",
                       on_change="rerun")

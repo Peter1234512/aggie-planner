@@ -214,6 +214,20 @@ def switch_summary(plan, profile, target, track=None):
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
+def _switch_plan(key):
+    plan, current, target, goals, locks = json.loads(key)
+    return switch.switch_plan(CATALOG, plan, current, target, goals, locks)
+
+
+def switch_plan(plan, profile, target, track=None, locks=()):
+    """The planned classes a switch makes unneeded, and a new plan for the target major."""
+    goals = settings(plan, profile)
+    # A plan that can't work is found out well before this limit; a higher one only makes the page wait.
+    goals.update(searchLimit=300, tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
+    return _switch_plan(_key(plan, profile["major"], target, goals, sorted(locks)))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
 def _year(key):
     quarters, custom, blocked, prefs, pins, fall, summer = json.loads(key)
     return year_tools.build(quarters, REAL_OFFERINGS, custom, blocked, prefs, pins, fall, summer)

@@ -32,6 +32,7 @@ SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
 # Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
 DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
 PER_DAY = (1.0, 6.0)
+NOT_PASSED = ("F", "NP", "D+", "D", "D-", "W", "I")  # Grades a student can plan to retake.
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
 SAMPLE_HISTORY = [
@@ -62,6 +63,8 @@ def init():
         ss.meta = copy.deepcopy(DEFAULT_META)
     if "due" not in ss:
         ss.due = copy.deepcopy(DEFAULT_DUE)
+    if "before" not in ss:
+        ss.before = None  # The plan before a major switch, for undo_switch.
     if "revision" not in ss:
         ss.revision = 0
     if "restored" not in ss:
@@ -155,7 +158,7 @@ def add_history(course, term, grade):
     status = "in_progress" if grade is None else "completed"
     new["history"].append(dict(course=course, status=status, grade=grade, term=term))
     # Taking it now or done: it no longer belongs in a future quarter.
-    if grade is None or grade not in ("F", "NP", "D+", "D", "D-", "W", "I"):
+    if grade is None or grade not in NOT_PASSED:
         for t, codes in new["quarters"].items():
             new["quarters"][t] = [c for c in codes if c != course]
     return set_plan(new)
@@ -288,6 +291,65 @@ def check_profile(p):
     return None
 
 
+# ---- Switching majors
+
+PLAN_DETAILS = ("route", "reasons", "swaps", "slots")
+
+
+def switch_major(target, track=None, route=None, start=None):
+    """Make `target` the major and, with a route, plan for it. undo_switch puts the old plan back."""
+    old = profile()
+    before = copy.deepcopy(dict(
+        major=old["major"], tracks=old.get("tracks") or {}, kept=st.session_state.kept, locks=locks(),
+        quarters={t: codes for t, codes in plan()["quarters"].items() if codes},
+        meta={k: st.session_state.meta.get(k) or DEFAULT_META[k] for k in PLAN_DETAILS}))
+    tracks = {**before["tracks"], **({target: track} if track else {})}
+    error = set_profile(major=target, tracks=tracks)
+    if error:
+        return error
+    if route:
+        error = apply_route(route, start)
+        if error:
+            set_profile(major=before["major"], tracks=before["tracks"])
+            return error
+    st.session_state.before = before
+    return None
+
+
+def undo_switch():
+    """Put back the major and plan from before the switch. Grades and due dates added since stay."""
+    before = st.session_state.before
+    if not before:
+        return "There's no major switch to undo."
+    new = copy.deepcopy(plan())
+    finished = {h["course"] for h in new["history"] if h.get("grade") not in NOT_PASSED}
+    new["quarters"] = {t: [c for c in before["quarters"].get(t, []) if c not in finished] for t in TERMS}
+    error = set_plan(new) or set_profile(major=before["major"], tracks=before["tracks"])
+    if error:
+        return error
+    planned = {c for codes in new["quarters"].values() for c in codes}
+    st.session_state.kept = [c for c in before["kept"] if c in planned]
+    st.session_state.locks = [c for c in before["locks"] if c in planned]
+    st.session_state.meta = {**DEFAULT_META, **copy.deepcopy(before["meta"]), "questions": questions()}
+    st.session_state.before = None
+    return None
+
+
+def _saved_before(raw, history):
+    """The undo part of a saved plan, or None when it's missing or damaged. The plan itself still opens."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("quarters"), dict) or set(raw["quarters"]) - set(TERMS):
+        return None
+    meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
+    lists = {k: [c for c in raw.get(k) or [] if isinstance(c, str)] for k in ("kept", "locks")
+             if isinstance(raw.get(k) or [], list)}
+    if (len(lists) < 2 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "tracks": raw.get("tracks")})
+            or engine.validate(dict(history=history, quarters={**empty_plan()["quarters"], **raw["quarters"]}))):
+        return None
+    return dict(major=raw["major"], tracks=raw.get("tracks") or {}, quarters=raw["quarters"], **lists,
+                meta=dict(route=str(meta.get("route", ""))[:80],
+                          **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
+
+
 # ---- Whole-plan actions
 
 def reset():
@@ -298,6 +360,7 @@ def reset():
     st.session_state.week = copy.deepcopy(DEFAULT_WEEK)
     st.session_state.meta = copy.deepcopy(DEFAULT_META)
     st.session_state.due = copy.deepcopy(DEFAULT_DUE)
+    st.session_state.before = None
     forget_widgets()
     _bump()
 
@@ -437,7 +500,7 @@ def snapshot():
             "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
                      "exams": p.get("exams", [])},
             "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta,
-            "due": due()}
+            "due": due(), "before": st.session_state.before}
 
 
 def export_text():
@@ -516,6 +579,7 @@ def import_text(text):
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
                                  swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
                                  slots=slots, questions=meta.get("questions") or "")
+    st.session_state.before = _saved_before(data.get("before"), new["history"])
     forget_widgets()
     _bump()
     return None
