@@ -158,6 +158,23 @@ class AdvisorPageTest(unittest.TestCase):
         self.assertEqual(at.session_state.meta["questions"], "Can I study abroad?\nShould I add a minor?")
         self.assertFalse(at.exception)
 
+    def test_remaking_the_plan_keeps_your_questions(self):
+        def script():
+            import streamlit as st
+
+            from planner_app import engine, state
+
+            state.init()
+            state.load_sample()
+            found = engine.make_routes(state.plan(), state.profile())
+            st.session_state.error = state.apply_route(found["routes"][0], found["start"])
+            st.session_state.after = state.questions()
+
+        at = AppTest.from_function(script, default_timeout=120).run()
+        self.assertFalse(at.exception)
+        self.assertIsNone(at.session_state.error)
+        self.assertEqual(at.session_state.after, "Is 16 units a quarter too much while I retake STA 035A?")
+
     def test_questions_round_trip_and_older_saves(self):
         def script():
             import json

@@ -38,6 +38,7 @@ ui.page_head("Graduation plan", answer())
 if ui.need_setup():
     st.stop()
 
+ui.undo_bar()
 start = engine.start_term(plan, profile["summers"])
 modeled = engine.modeled(profile["major"])
 roles = progress.roles(evaluation)

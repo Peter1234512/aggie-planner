@@ -254,6 +254,13 @@ def evaluate_selected(catalog, plan, major_id):
     return _audit(catalog, normalized, ledger, major_id, series, plan)
 
 
+def major_rules(catalog, plan, major):
+    """The major's own requirement rules, each with every class that can count for it."""
+    normalized, _ = _normalized(catalog, plan, major)
+    series = _series(normalized, normalized.get("currentMajor") or major)
+    return [r for r in _rules(catalog, major, series, plan=normalized) if r["area"] == "major" and r.get("courses")]
+
+
 def _normalized(catalog, plan, major):
     from . import credits
     normalized, ledger = credits.normalize(catalog, plan, major)
