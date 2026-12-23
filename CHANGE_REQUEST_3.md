@@ -18,6 +18,8 @@ The numbers below were measured on December 23, 2026 with the made-up sample stu
 
 ## 1. Check a box to skip classes you won't need
 
+**Status: built.** Three things turned out differently. Skipping the STA 35 series also takes out the classes that need it (STA 104, 108, 137, 141A and 141B), because a class can't stay without its prerequisite. ECS 117 has no box when you switch to Computer Science: it shares credit with ECS 122A, which that major requires. And if you skip STA 35A and 35B, a Statistics or Economics minor can use STA 32 instead, so they only come back when nothing else works.
+
 **What:** You're switching majors. Next to each class or series the new major doesn't need, there's a box: **Skip the STA 35 series**. Check it, and the app leaves those classes out of your plan.
 
 **Today:** **Switch major** lists these classes under *You won't need these if you switch*, but you can't choose. The new plan just takes them out. For the sample student going from Data Science to Computer Science B.S., 13 planned classes aren't needed, including STA 35A and STA 35B.
