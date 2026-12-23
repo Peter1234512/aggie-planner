@@ -13,17 +13,16 @@ import streamlit as st
 
 _LIB = (Path(__file__).parent / "vendor" / "fullcalendar.global.min.js").read_text(encoding="utf-8")
 WEEK_OF = "2027-01-04"  # Any Monday works: the calendar shows weekdays only.
-# The original app's class colors, fixed order: (fill, edge, text) for light, then dark.
-# Text on its fill is at least 5.7:1 in both.
-COLORS = [(("#dfebff", "#4d88ec", "#204f97"), ("#21375a", "#4d88ec", "#b9d3ff")),
-          (("#eee6ff", "#9867e4", "#643ca1"), ("#332f58", "#9867e4", "#d5c2ff")),
-          (("#d8f2e9", "#31ac85", "#12624e"), ("#1a3f41", "#31ac85", "#9fe6cb")),
-          (("#ffead9", "#ef904a", "#954712"), ("#483933", "#ef904a", "#ffc79c")),
-          (("#fce0ec", "#e36297", "#8b285b"), ("#452e46", "#e36297", "#ffb6d3")),
-          (("#d6f1f9", "#3d9fc6", "#125574"), ("#1d3c51", "#3d9fc6", "#a3dcf2")),
-          (("#fff2c2", "#d4a324", "#795b08"), ("#413d2a", "#d4a324", "#f5d77f")),
-          (("#e2efd0", "#83af43", "#416418"), ("#2e4032", "#83af43", "#c7e59a"))]
-BUSY = (("#eef2f6", "#8a96a6", "#3e4d60"), ("#1a2433", "#7d8a9c", "#c9d2de"))
+# The original app's class colors, fixed order: (fill, edge, text). Text on its fill is at least 5.7:1.
+COLORS = [("#dfebff", "#4d88ec", "#204f97"),
+          ("#eee6ff", "#9867e4", "#643ca1"),
+          ("#d8f2e9", "#31ac85", "#12624e"),
+          ("#ffead9", "#ef904a", "#954712"),
+          ("#fce0ec", "#e36297", "#8b285b"),
+          ("#d6f1f9", "#3d9fc6", "#125574"),
+          ("#fff2c2", "#d4a324", "#795b08"),
+          ("#e2efd0", "#83af43", "#416418")]
+BUSY = ("#eef2f6", "#8a96a6", "#3e4d60")
 
 _HTML = """<div class="frame"><div class="cal" role="region" aria-label="Weekly class calendar"></div></div>"""
 
@@ -158,12 +157,12 @@ def _date(day):
     return f"2027-01-{4 + int(day):02d}"
 
 
-def events(meetings, busy, dark=False):
+def events(meetings, busy):
     """meetings: dicts with course, slot, day, start, end, kind, room, who, when, and review=True for a
     review block (backend/review.py)."""
     rows = []
     for m in meetings:
-        fill, edge, ink = COLORS[m["slot"] % len(COLORS)][1 if dark else 0]
+        fill, edge, ink = COLORS[m["slot"] % len(COLORS)]
         title = f"{m['course']} review" if m.get("review") else m["course"]  # Short blocks show only the title.
         rows.append(dict(title=title, start=f"{_date(m['day'])}T{_time(m['start'])}",
                          end=f"{_date(m['day'])}T{_time(m['end'])}", borderColor=edge,
@@ -171,7 +170,7 @@ def events(meetings, busy, dark=False):
                                             when=m.get("when", ""), fill=fill, edge=edge, ink=ink,
                                             review=bool(m.get("review")))))
     for b in busy:
-        fill, edge, ink = BUSY[1 if dark else 0]
+        fill, edge, ink = BUSY
         for day in b["days"]:
             rows.append(dict(title=b["label"], start=f"{_date(day)}T{_time(b['start'])}",
                              end=f"{_date(day)}T{_time(b['end'])}", borderColor=edge,
@@ -180,11 +179,11 @@ def events(meetings, busy, dark=False):
     return rows
 
 
-def week_calendar(meetings, busy, *, key, dark=False):
+def week_calendar(meetings, busy, *, key):
     starts = [m["start"] for m in meetings] + [b["start"] for b in busy]
     ends = [m["end"] for m in meetings] + [b["end"] for b in busy]
     # Show the hours that have something in them, so the classes are on screen right away.
     low = min(starts) // 60 if starts else 8
     high = max(-(-max(ends) // 60) if ends else 17, low + 4)
-    _CALENDAR(key=key, data={"weekOf": WEEK_OF, "events": events(meetings, busy, dark),
+    _CALENDAR(key=key, data={"weekOf": WEEK_OF, "events": events(meetings, busy),
                              "min": f"{low:02d}:00:00", "max": f"{min(high, 24):02d}:00:00"})
