@@ -6,7 +6,7 @@ from backend.degree import term_rank
 from . import engine
 from .engine import TERMS
 
-KINDS = {"major": "Major", "ge": "GE", "college": "College rule", "university": "UC rule"}
+KINDS = {"major": "Major", "minor": "Minor", "ge": "GE", "college": "College rule", "university": "UC rule"}
 
 
 def future_terms(plan, profile):

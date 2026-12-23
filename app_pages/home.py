@@ -1,5 +1,6 @@
 import streamlit as st
 
+from backend import minors
 from planner_app import ap, engine, pictures, progress, state, ui, weekly, words
 
 ui.flash()
@@ -41,7 +42,8 @@ elif not done["quarters"]:
 else:
     headline = "Your plan has a few gaps"
 evidence = [f"GPA **{words.gpa_text(gpa['overall'])}**", f"**{earned:g}** of {engine.TOTAL_UNITS} units",
-            words.major_name(profile["major"]), f"goal {profile['graduation']}"]
+            words.major_name(profile["major"]) + (f" + {minors.name(profile['minor'])}" if profile.get("minor") else ""),
+            f"goal {profile['graduation']}"]
 ui.page_head(headline, " · ".join(evidence), tools=ui.goals_popover)
 
 rows, start = progress.timeline(plan, profile)
@@ -78,7 +80,7 @@ steps.append((False, f"See your weekly schedule for {start}", "Find class times 
 due = state.due()
 steps.append((bool(due["items"]), "Add your due dates", "Put in each due date from your syllabi once. "
               "We'll tell you when to start.", "app_pages/due.py", "Add due dates"))
-steps.append((False, "Thinking about another major?", "See which classes and grades you'd need to switch.",
+steps.append((False, "Thinking about another major or a minor?", "See which classes and grades you'd need.",
               "app_pages/switch.py", "Compare majors"))
 
 left, right = st.columns([3, 2], gap="large")

@@ -41,7 +41,10 @@ elif done["complete"]:
     finishes = f"{done['last']}, {words.plural(late, 'quarter')} late"
 else:
     finishes = "not finished yet: the plan has gaps"
+minor = evaluation.get("minor") or {}
 facts = [("Major", major + (f", {track} track" if track else "")),
+         *([("Minor", f"{minor['name'].removesuffix(' minor')}, {minor['done']} of {minor['slots']} classes done and "
+                      f"{minor['planned']} planned")] if minor.get("slots") else []),
          ("Goal", f"Graduate in {profile['graduation']}"),
          ("Plan finishes", finishes),
          ("GPA", words.gpa_text(gpa["overall"])),

@@ -10,11 +10,6 @@ def _units(codes):
     return f"{sum(words.units(c) for c in codes):g} units"
 
 
-def _codes(codes):
-    """Codes in a sentence. The space inside a code never breaks across lines."""
-    return ", ".join(c.replace(" ", "\u00a0") for c in codes)
-
-
 def _line(row):
     """One class you'd no longer need, with anything to know before dropping it."""
     text = f"**{row['course']}** {words.course_title(row['course'])} · {row['term']}"
@@ -29,11 +24,41 @@ def _line(row):
     return "- " + text
 
 
-def _finish_words(found, goal):
+def finish_words(found, goal):
     if not found["finish"]:
         return "not known yet"
     late = engine.TERMS.index(found["finish"]) > engine.TERMS.index(goal) if found["finish"] in engine.TERMS else True
     return f"**{found['finish']}**, " + (f"after your goal of {goal}" if late else "on time")
+
+
+def changes(found, profile, stay=(), why="Locked"):
+    """What a new plan changes: the finish date, classes in, out and moved, warnings, and the plan by quarter."""
+    route = found["route"]
+    lines = [f"**Graduation:** {finish_words(found, profile['graduation'])}"]
+    if found["prep_done"]:
+        lines.append("**Prep classes done:** " + ("already" if found["prep_done"] == "done" else found["prep_done"]))
+    for label, codes in (("Taken out", found["removed"]), ("Added", found["added"]),
+                         ("Moved to another quarter", found["moved"])):
+        if codes:
+            lines.append(f"**{label}** ({len(codes)} · {_units(codes)}): " + words.codes(codes))
+    if stay:
+        lines.append(f"**{why}, so they stay:** " + words.codes(stay))
+    st.markdown("\n\n".join(lines))
+    for row in found["unneeded"]:
+        if row["retake"] and row["course"] in found["removed"]:
+            st.warning(f"**{row['course']}** is a retake. Without it, the {row['retake']} stays in your GPA. "
+                       "Lock it on the Graduation plan page first if you want to keep it.", icon=":material/warning:")
+    if found["missing"]:
+        st.warning("The new plan still misses: " + ", ".join(found["missing"]) + ".", icon=":material/warning:")
+    for row in found["problems"]:
+        st.warning(f"**{row['course']}** in {row['term']}: {row['message']}", icon=":material/warning:")
+    with st.expander("See the new plan by quarter", icon=":material/calendar_view_week:"):
+        added = set(found["added"])
+        for term in engine.TERMS:
+            codes = route["quarters"].get(term)
+            if codes:
+                st.markdown(f"**{term}** · {_units(codes)}\n" + "\n".join(
+                    f"- {c} {words.course_title(c)}" + (" :blue-badge[New]" if c in added else "") for c in codes))
 
 
 @st.dialog("Switch my plan", width="large")
@@ -43,31 +68,7 @@ def _preview(found, info, target, track):
     st.markdown(f"From **{words.major_name(profile['major'])}** to **{info['name']}** in this planner only. "
                 "It doesn't file anything with UC Davis, and you still have to apply.")
     if route:
-        lines = [f"**Graduation:** {_finish_words(found, profile['graduation'])}"]
-        if found["prep_done"]:
-            lines.append("**Prep classes done:** " + ("already" if found["prep_done"] == "done" else found["prep_done"]))
-        for label, codes in (("Taken out", found["removed"]), ("Added", found["added"]),
-                             ("Moved to another quarter", found["moved"])):
-            if codes:
-                lines.append(f"**{label}** ({len(codes)} · {_units(codes)}): " + _codes(codes))
-        if state.locks():
-            lines.append("**Locked, so they stay:** " + _codes(state.locks()))
-        st.markdown("\n\n".join(lines))
-        for row in found["unneeded"]:
-            if row["retake"] and row["course"] in found["removed"]:
-                st.warning(f"**{row['course']}** is a retake. Without it, the {row['retake']} stays in your GPA. "
-                           "Lock it on the Graduation plan page first if you want to keep it.", icon=":material/warning:")
-        if found["missing"]:
-            st.warning("The new plan still misses: " + ", ".join(found["missing"]) + ".", icon=":material/warning:")
-        for row in found["problems"]:
-            st.warning(f"**{row['course']}** in {row['term']}: {row['message']}", icon=":material/warning:")
-        with st.expander("See the new plan by quarter", icon=":material/calendar_view_week:"):
-            added = set(found["added"])
-            for term in engine.TERMS:
-                codes = route["quarters"].get(term)
-                if codes:
-                    st.markdown(f"**{term}** · {_units(codes)}\n" + "\n".join(
-                        f"- {c} {words.course_title(c)}" + (" :blue-badge[New]" if c in added else "") for c in codes))
+        changes(found, profile, state.locks())
     elif not found.get("prep_only"):
         st.warning("We couldn't fit a plan for this major with your goals. Try unlocking classes, more units a "
                    "quarter or a later graduation quarter. You can still change only your major.",
@@ -95,22 +96,23 @@ def _preview(found, info, target, track):
 
 def _unneeded(found, info, current):
     rows, name = found["unneeded"], info["name"]
+    needs = f"{name}, a GE or your minor" if state.profile().get("minor") else f"{name} or a GE"
     if not any(state.plan()["quarters"].values()):
         st.markdown(f"You don't have planned classes yet. We can make a plan for {name}.")
         return
     if rows:
         count = words.plural(len(rows), "planned class", "planned classes")
-        why = (f"{'counts' if len(rows) == 1 else 'count'} for {current} but not for {name} or a GE" if found["known"] else
-               f"{'does' if len(rows) == 1 else 'do'}n't count for {name} or a GE")
+        why = (f"{'counts' if len(rows) == 1 else 'count'} for {current} but not for {needs}" if found["known"] else
+               f"{'does' if len(rows) == 1 else 'do'}n't count for {needs}")
         st.markdown(f"**{count}** ({_units([r['course'] for r in rows])}) {why}. "
                     "They still count toward your 180 units, so if you drop them, other classes have to fill those units.")
         half = (len(rows) + 1) // 2
         for column, part in zip(st.columns(2, gap="large"), (rows[:half], rows[half:])):
             column.markdown("\n".join(_line(r) for r in part))
     else:
-        st.markdown(f"None. Every class you've planned still counts for {name} or a GE.")
+        st.markdown(f"None. Every class you've planned still counts for {needs}.")
     if found["only_ge"]:
-        st.markdown("**These would only count for a GE:** " + _codes(r["course"] for r in found["only_ge"]) +
+        st.markdown("**These would only count for a GE:** " + words.codes(r["course"] for r in found["only_ge"]) +
                     ". Keep one if you like it, or pick a GE that sounds more fun.")
     if not found["known"]:
         st.caption(f"We don't have every rule for {current}, so this list can include classes you picked just for units.")

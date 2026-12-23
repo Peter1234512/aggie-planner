@@ -80,7 +80,7 @@ class PlanPageTest(unittest.TestCase):
         self.assertIn("Your units", [h.value for h in at.header])
         html = next(h.proto.body for h in at.get("html") if 'class="units"' in h.proto.body)
         for words in ("<b>8</b> of 92 units done", "<b>13</b> of 52 units done", "<b>13</b> of 180 units done",
-                      "<b>84</b> planned", "<b>167</b> planned", "Big areas covered: 3 of 3. Skills covered: 8 of 8.",
+                      "<b>84</b> planned", "<b>168</b> planned", "<b>0</b> of 20 units done", "<b>20</b> planned", "Big areas covered: 3 of 3. Skills covered: 8 of 8.",
                       "statistics/data-science-bs/"):
             self.assertIn(words, html)
         self.assertTrue(any("count for both your major and GE" in c.value and "only once in All together" in c.value

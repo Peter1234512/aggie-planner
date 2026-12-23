@@ -99,6 +99,16 @@ def plural(count, word, many=None):
     return f"{count} {word if count == 1 else (many or word + 's')}"
 
 
+def codes(items):
+    """Class codes in a sentence. The space inside a code never breaks across lines."""
+    return ", ".join(c.replace(" ", "\u00a0") for c in items)
+
+
+def an(word):
+    """a or an, by the first letter."""
+    return "an" if word[:1].upper() in "AEIOU" else "a"
+
+
 def average_words(points):
     """3.0 -> 'a B'; 3.02 -> 'a little better than a B'; 3.9 -> 'a little better than an A-'."""
     from backend.credits import POINTS

@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from planner_app import engine, state, switching, ui, words
+from planner_app import engine, minor, state, switching, ui, words
 
 ICONS = {
     "done": ":green[:material/check_circle:]",
@@ -14,14 +14,20 @@ ICONS = {
 ui.flash()
 profile = state.profile()
 ui.page_head("Switch major", f"Right now you're in **{words.major_name(profile['major'])}**. "
-                             "See the classes and grades another major needs, and when you'd graduate."
-             if profile.get("ready") else "See what it takes to change majors.")
+                             "See the classes and grades another major needs, or add a minor, and when you'd graduate."
+             if profile.get("ready") else "See what it takes to change majors or add a minor.")
 if ui.need_setup():
     st.stop()
 
 ui.undo_bar()
 plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
+
+topic = st.segmented_control("What are you thinking about?", ["A new major", "A minor"], default="A new major",
+                             required=True, key="w_switch_topic")
+if topic == "A minor":
+    minor.page()
+    st.stop()
 
 others = [m for m in words.major_ids() if m != profile["major"]]
 target = st.selectbox("Which major are you thinking about?", others, index=None, key="w_switch_target",
@@ -117,6 +123,7 @@ if fast and not info["current"]:
 
 if info["modeled"]:
     switching.card(info, target, track)
+minor.with_major(target, info["name"])
 
 if info["lottery"]:
     st.info("This major has limited space. Meeting the minimums doesn't promise you a spot.", icon=":material/info:")
@@ -192,7 +199,8 @@ if compare.open:
                          "Earliest you can apply": apply or "Ask",
                          "You'd graduate": other["finish"] or "Ask",
                          "Prep classes done": f"{sum(c['state'] == 'done' for c in prep)} of {len(prep)}",
-                         "GPA rules met": f"{sum(g['met'] for g in met)} of {len(met)}" if met else "Ask"}))
+                         "GPA rules met": f"{sum(g['met'] for g in met)} of {len(met)}" if met else "Ask",
+                         **({"Your minor": minor.cell(major)} if profile.get("minor") else {})}))
         if rows:
             rows.sort(key=lambda pair: list(pair[0]))
             st.caption("Fastest first: soonest you can apply, then soonest graduation.")

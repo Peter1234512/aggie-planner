@@ -24,7 +24,7 @@ class SwitchPlanTest(unittest.TestCase):
             from planner_app import engine, state
 
             state.init()
-            state.load_sample()
+            state.load_sample(minor=None)
             st.session_state.found = engine.switch_plan(state.plan(), state.profile(), "computer-science-bs")
             st.session_state.mine = {c: t for t, codes in state.plan()["quarters"].items() for c in codes}
             st.session_state.terms = engine.TERMS
@@ -134,7 +134,7 @@ class UndoTest(unittest.TestCase):
         self.assertNotEqual(ss.switched[1]["quarters"], ss.old[1]["quarters"])
         self.assertEqual(ss.switched[4]["questions"], ss.old[4]["questions"])
         self.assertEqual(json.dumps(ss.undone, sort_keys=True), json.dumps(ss.old, sort_keys=True))
-        self.assertIn("no major switch", ss.again)
+        self.assertIn("nothing to undo", ss.again)
         profile, plan = ss.later[:2]
         self.assertEqual(profile["major"], "data-science-bs")
         self.assertIn(("MAT 021B", "A"), [(h["course"], h["grade"]) for h in plan["history"]])
@@ -166,12 +166,12 @@ class PageTest(unittest.TestCase):
         at = self.open("computer-science-bs")
         self.assertIn("You won't need these if you switch", [h.value for h in at.subheader])
         text = "\n".join(m.value for m in at.markdown)
-        self.assertIn("**13 planned classes** (52 units) count for Data Science B.S. but not for Computer Science B.S.", text)
+        self.assertIn("**10 planned classes** (40 units) count for Data Science B.S. but not for Computer Science B.S., a GE or your minor.", text)
         self.assertIn("If you drop it, the F stays in your GPA.", text)
         self.press(at, "Switch my plan to this major")
         self.assertEqual(at.session_state.profile["major"], "data-science-bs")  # A preview changes nothing.
         preview = "\n".join(m.value for m in at.markdown)
-        for words in ("**Graduation:** **Spring 2030**, on time", "**Taken out** (18 · ", "**Added** (18 · "):
+        for words in ("**Graduation:** **Spring 2030**, on time", "**Taken out** (19 · ", "**Added** (18 · "):
             self.assertIn(words, preview)
         self.assertTrue(any("is a retake" in w.value for w in at.warning))
         self.press(at, "Switch my plan")

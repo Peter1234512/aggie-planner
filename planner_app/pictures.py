@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Role colors: the first three slots of the validated default palette (light, dark).
+# Role colors: the first three slots of the validated default palette (light, dark), and a plum for
+# the minor that passes the same check against those three and the retake red (violet is too close to the blue).
 # They sit beside a text label on every class, which is the relief for the
 # light-mode slots that are under 3:1 on white.
 ROLES = {
     "major": ("Major", "#257de0", "#338ced"),
+    "minor": ("Minor", "#8e3a8c", "#c65fc0"),
     "ge": ("GE", "#f47230", "#e76624"),
     "writing": ("Writing", "#00b894", "#00a888"),
     "retake": ("Retake", "#D0372F", "#F0706A"),

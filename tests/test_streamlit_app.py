@@ -184,7 +184,7 @@ class StreamlitAppTest(unittest.TestCase):
         at.switch_page("app_pages/plan.py").run()
         self.assertFalse(at.exception)
         # The sample student fails STA 035A, retakes it and still finishes in four years.
-        self.assertEqual([s.value for s in at.success], ["On track: you finish in Spring 2030 with 180 units."])
+        self.assertEqual([s.value for s in at.success], ["On track: you finish in Spring 2030 with 181 units."])
         self.assertTrue(any("Confirm your plan with an advisor" in c.value for c in at.caption))
         slots = at.session_state.meta["slots"]
         self.assertTrue(slots)

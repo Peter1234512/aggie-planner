@@ -37,6 +37,7 @@ def card(evaluation, major_id):
     rows = units.counters(evaluation)
     name = words.major_name(major_id)
     detail = {"major": lambda r: f"{escape(name)} minimum in the {_link(r['source'], 'catalog')}.",
+              "minor": lambda r: f"{escape(evaluation['minor']['name'])} total in the {_link(r['source'], 'catalog')}.",
               "ge": lambda r: f"From the three big areas, per the {_link(r['source'], 'GE rules')}.",
               "all": lambda r: "Every class that gives credit, counted once."}
     with st.container(border=True, key="card_units", gap="small"):
@@ -51,6 +52,9 @@ def card(evaluation, major_id):
             some = both[:3] + ([f"{len(both) - 3} more"] if len(both) > 3 else [])
             lines.append(f"{words.join_and(some)} {'counts' if len(both) == 1 else 'count'} for both your major and GE. "
                          "They show in both, but only once in All together.")
+        twice = (evaluation.get("minor") or {}).get("shared")
+        if twice:
+            lines.append(f"{words.join_and(twice)} {'counts' if len(twice) == 1 else 'count'} for both your major and minor.")
         if evaluation["ledger"]["inProgress"]:
             lines.append("Classes you're taking now are in planned.")
         lines.append("Units are this app's estimate, and you need the right classes too. Confirm with an advisor.")
