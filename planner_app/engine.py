@@ -105,8 +105,9 @@ def record(plan, profile):
 
 
 def with_minor(plan, profile):
-    """The plan with the student's minor in it, so every check and every new plan includes it."""
-    return dict(plan, minor=profile["minor"]) if profile.get("minor") else plan
+    """The plan with the student's minor and skipped classes in it, so every check and every new plan knows them."""
+    extra = {k: profile[k] for k in ("minor", "skipped") if profile.get(k)}
+    return dict(plan, **extra) if extra else plan
 
 
 def minor_ids(major):
@@ -170,11 +171,27 @@ def _routes(key):
     return routes.generate(CATALOG, plan, goals)
 
 
+@st.cache_data(max_entries=64, show_spinner=False)
+def _needed_first(key):
+    plan, major, tracks, start, kept = json.loads(key)
+    return sorted(switch.needed_first(CATALOG, dict(plan, currentMajor=major, tracks=tracks), major, start, kept))
+
+
 def make_routes(plan, profile, kept=()):
     """Route options for the current major. Kept classes stay where they are."""
     goals = settings(plan, profile, kept)
     result = _routes(_key(with_minor(plan, profile), goals))
     mine = [r for r in result["routes"] if r["major"] == profile["major"]]
+    if not mine and goals["lockedCourses"] and modeled(profile["major"]):
+        # A new plan can drop the class a kept one needs first. Keep that one where it is too.
+        extra = _needed_first(_key(with_minor(plan, profile), profile["major"], goals["tracks"], goals["start"],
+                                   goals["lockedCourses"]))
+        if extra:
+            again = dict(goals, lockedCourses=sorted({*goals["lockedCourses"], *extra}))
+            second = _routes(_key(with_minor(plan, profile), again))
+            if any(r["major"] == profile["major"] for r in second["routes"]):
+                result = second
+                mine = [r for r in result["routes"] if r["major"] == profile["major"]]
     comparison = next((c for c in result["comparisons"] if c["id"] == profile["major"]), None)
     return dict(routes=mine, comparison=comparison, messages=result["messages"], start=goals["start"],
                 graduation=goals["graduation"])
@@ -185,7 +202,10 @@ def _ge(key):
     plan, major, tracks, area, term, query = json.loads(key)
     rec = dict(plan, currentMajor=major, tracks=tracks)
     evaluation = _evaluate(_key(plan, major, tracks))
-    return ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60)
+    found = ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60)
+    if not query:  # Don't suggest a class the student skipped. Searching for it still finds it.
+        found = dict(found, options=[o for o in found["options"] if o["course"] not in rec.get("skipped", ())])
+    return found
 
 
 def ge_options(plan, profile, area, term, query=""):
@@ -226,16 +246,58 @@ def switch_summary(plan, profile, target, track=None):
 
 @st.cache_data(max_entries=64, show_spinner=False)
 def _switch_plan(key):
-    plan, current, target, goals, locks = json.loads(key)
-    return switch.switch_plan(CATALOG, plan, current, target, goals, locks)
+    plan, current, target, goals, locks, keep = json.loads(key)
+    return switch.switch_plan(CATALOG, plan, current, target, goals, locks, keep)
 
 
-def switch_plan(plan, profile, target, track=None, locks=()):
-    """The planned classes a switch makes unneeded, and a new plan for the target major."""
+def switch_plan(plan, profile, target, track=None, locks=(), keep=()):
+    """The planned classes a switch makes unneeded, and a new plan for the target major.
+
+    `locks` stay in their quarters. `keep` classes stay in the plan, in any quarter.
+    """
     goals = settings(plan, profile)
     # A plan that can't work is found out well before this limit; a higher one only makes the page wait.
     goals.update(searchLimit=300, tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
-    return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks)))
+    return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks), sorted(keep)))
+
+
+@st.cache_data(max_entries=128, show_spinner=False)
+def _dependents(key):
+    plan, current, target, goals, codes, skip = json.loads(key)
+    return switch.dependents(CATALOG, plan, current, target, goals, codes, skip)
+
+
+def switch_choice(plan, profile, target, track, locks, skip):
+    """The new plan when the student skips only the classes they checked, and keeps the rest.
+
+    also: {class: the skipped classes it needs first}, which come out with them. skipped: everything that comes out by choice.
+    """
+    found = switch_plan(plan, profile, target, track, locks)
+    boxes = [r["course"] for r in found["unneeded"] + found["only_ge"] if r["box"]]
+    skip = sorted(set(skip) & set(boxes))
+    also = _dependents(_key(plan, profile["major"], target, settings(plan, profile), sorted(boxes), skip)) if skip else {}
+    out = sorted({*skip, *also})
+    chosen = switch_plan(plan, dict(profile, skipped=sorted({*(profile.get("skipped") or ()), *out})), target, track,
+                         locks, [c for c in boxes if c not in out])
+    return dict(chosen, also=also, skipped=out, kept=[c for c in boxes if c not in out])
+
+
+def put_back(plan, profile, code, keep=()):
+    """(classes, new plan) with a skipped class in the plan again, plus any other skipped class it needs first.
+
+    `keep` classes stay in their quarters. The new plan is None when the app can't plan this major.
+    """
+    skipped, back = list(profile.get("skipped") or ()), [code]
+    expressions = routes.structured_prereqs()
+    for one in back:  # Grows while it runs: a class put back can need another one.
+        last = dict(plan, quarters={**plan["quarters"], TERMS[-1]: plan["quarters"].get(TERMS[-1], []) + [one]})
+        if any(c["course"] == one and c["status"] == "missing" for c in evaluate(last, profile)["checks"]):
+            refs = routes._refs(expressions.get(one) or CATALOG["courses"][one].get("prereq"))
+            back += [c for c in dict.fromkeys(refs) if c in skipped and c not in back]
+    start = start_term(plan, profile["summers"])
+    trial = dict(plan, quarters={**plan["quarters"], start: plan["quarters"].get(start, []) + back})
+    rest = dict(profile, skipped=[c for c in skipped if c not in back])
+    return back, switch_plan(trial, rest, profile["major"], profile_tracks(profile).get(profile["major"]), keep, back)
 
 
 def minor_plan(plan, profile, minor, keep=()):

@@ -65,6 +65,7 @@ def candidates(plan, profile, meta, code, term):
     """Classes that count for the same thing as `code`, best first."""
     planned = {c for codes in plan["quarters"].values() for c in codes}
     done = {h["course"] for h in plan["history"] if h.get("grade") not in (None, "F", "NP", "W", "I")}
+    done.update(profile.get("skipped") or ())
     found = list(meta.get("swaps", {}).get(code, []))
     for area in meta.get("slots", {}).get(code, []):
         options = engine.ge_options(plan, profile, area, term).get("options", [])
