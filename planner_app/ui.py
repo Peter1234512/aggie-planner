@@ -212,11 +212,12 @@ def undo_bar():
     if major != before["major"]:
         said = f"**You switched majors in this plan:** {words.major_name(before['major'])} → {words.major_name(major)}"
         what, undo = "major", "Undo the switch"
-    elif minor:
+    elif minor and minor != old:
         said, what, undo = f"**You added a minor to this plan:** {minors.name(minor)}", "minor", "Undo the minor"
+    elif old:
+        said, what, undo = f"**You dropped a minor from this plan:** {minors.name(old)}", "minor", "Undo it"
     else:
-        said = f"**You dropped a minor from this plan:** {minors.name(old)}" if old else "**You changed this plan.**"
-        what, undo = "minor", "Undo it"
+        said, what, undo = "**You put back a class you had skipped.**", "list of skipped classes", "Undo it"
     with st.container(border=True, key="card_undo", horizontal=True, vertical_alignment="center", gap="small"):
         st.markdown(f":material/swap_horiz: {said}")
         if st.button(undo, icon=":material/undo:",

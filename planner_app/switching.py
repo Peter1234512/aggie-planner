@@ -10,18 +10,22 @@ def _units(codes):
     return f"{sum(words.units(c) for c in codes):g} units"
 
 
-def _line(row):
-    """One class you'd no longer need, with anything to know before dropping it."""
-    text = f"**{row['course']}** {words.course_title(row['course'])} · {row['term']}"
-    if row["was"]:
-        text += f"  \n:gray[Was for {row['was'][0]}.]"
-    if row["option"]:
-        text += f" :gray[It could also fill {row['option']}, but your other classes already do.]"
+def _facts(row, also=None):
+    """What to know before dropping one class: when it's planned, what it was for, and what happens without it."""
+    lines = [row["term"] + (f" · Was for {row['was'][0]}" if row["was"] else "")]
+    if row.get("counts"):
+        lines.append(f"Only counts for a GE now ({words.join_and(row['counts'])}). Skip it and the plan picks another GE.")
+    if row.get("option"):
+        lines.append(f"It could also fill {row['option']}, but your other classes already do.")
     if row["retake"]:
-        text += f"  \n:orange[:material/warning:] It's a retake. If you drop it, the {row['retake']} stays in your GPA."
-    if row["locked"]:
-        text += "  \n:material/lock: Locked, so it stays in your plan."
-    return "- " + text
+        lines.append(f":orange[:material/warning:] It's a retake. If you skip it, the {row['retake']} stays in your GPA.")
+    if also:
+        lines.append(f":blue[:material/link:] Comes out too, because it needs {words.join_and(also)} first.")
+    return "  \n".join(lines)
+
+
+def _name(code):
+    return f"**{code}** {words.course_title(code)}"
 
 
 def finish_words(found, goal):
@@ -37,6 +41,9 @@ def changes(found, profile, stay=(), why="Locked"):
     lines = [f"**Graduation:** {finish_words(found, profile['graduation'])}"]
     if found["prep_done"]:
         lines.append("**Prep classes done:** " + ("already" if found["prep_done"] == "done" else found["prep_done"]))
+    again = [c for c in found["added"] if c in (profile.get("skipped") or ())]
+    if again:
+        lines.append("**You skipped these before, but they're needed now:** " + words.codes(again))
     for label, codes in (("Taken out", found["removed"]), ("Added", found["added"]),
                          ("Moved to another quarter", found["moved"])):
         if codes:
@@ -47,7 +54,7 @@ def changes(found, profile, stay=(), why="Locked"):
     for row in found["unneeded"]:
         if row["retake"] and row["course"] in found["removed"]:
             st.warning(f"**{row['course']}** is a retake. Without it, the {row['retake']} stays in your GPA. "
-                       "Lock it on the Graduation plan page first if you want to keep it.", icon=":material/warning:")
+                       "Go back and clear its box if you want to keep it.", icon=":material/warning:")
     if found["missing"]:
         st.warning("The new plan still misses: " + ", ".join(found["missing"]) + ".", icon=":material/warning:")
     for row in found["problems"]:
@@ -75,7 +82,8 @@ def _preview(found, info, target, track):
                    icon=":material/warning:")
 
     def switch(route=None):
-        error = state.switch_major(target, track, route, found["start"])
+        choice = dict(skipped=found.get("skipped", ()), keep=found.get("kept", ())) if route else {}
+        error = state.switch_major(target, track, route, found["start"], **choice)
         if error:
             st.error(error, icon=":material/error:")
             return
@@ -94,43 +102,164 @@ def _preview(found, info, target, track):
                "you're signed up for.")
 
 
-def _unneeded(found, info, current):
-    rows, name = found["unneeded"], info["name"]
+# ---- The boxes: pick what to skip
+
+PICKED = "w_skipping"  # Which boxes are checked, for which major. Cleared with the page's other form values.
+
+
+def _picked(target):
+    saved = st.session_state.get(PICKED) or {}
+    return set(saved.get("codes", ())) if saved.get("major") == target else set()
+
+
+def _pick(target, codes, key=None):
+    """Check or clear the boxes for these classes. Without a key, exactly these are checked."""
+    if key is None:
+        new = set(codes)
+    else:
+        new = _picked(target) | set(codes) if st.session_state[key] else _picked(target) - set(codes)
+    st.session_state[PICKED] = dict(major=target, codes=sorted(new))
+
+
+def _groups(rows):
+    """Classes with the same subject and number (STA 035A, 035B, 035C) go together, soonest first."""
+    found = {}
+    for row in rows:
+        subject, number = row["course"].split()
+        found.setdefault(f"{subject} {int(number[:3])}", []).append(row)
+    return list(found.items())
+
+
+def _box(target, label, rows, chosen, key):
+    """One checkbox for these classes. A class that comes out with another one is checked and can't be cleared."""
+    codes = [r["course"] for r in rows]
+    out = [c for c in codes if c in chosen["skipped"]]
+    state.bind(key, len(out) == len(codes))
+    st.checkbox(label, key=key, disabled=all(c in chosen["also"] for c in codes), on_change=_pick, args=(target, codes, key))
+    return len(out)
+
+
+def _one(target, row, chosen):
+    code = row["course"]
+    with st.container(gap=None, key=f"skipbox_{code}"):
+        _box(target, f"Skip {_name(code)}", [row], chosen, f"w_skip_{code}")
+        st.caption(_facts(row, chosen["also"].get(code)))
+
+
+def _group(target, name, rows, chosen):
+    if len(rows) == 1:
+        _one(target, rows[0], chosen)
+        return
+    with st.container(gap=None, key=f"skipbox_{name}"):
+        out = _box(target, f"Skip the **{name} series** ({len(rows)} classes)", rows, chosen, f"w_skip_{name}")
+        lines = [", ".join(f"{r['course']} in {r['term']}" for r in rows) +
+                 (f". {out} of {len(rows)} skipped." if 0 < out < len(rows) else ".")]
+        lines += [f":orange[:material/warning:] {r['course']} is a retake. If you skip it, the {r['retake']} stays in your GPA."
+                  for r in rows if r["retake"]]
+        st.caption("  \n".join(lines))
+    with st.expander(f"Choose {name} class by class"):
+        for row in rows:
+            _one(target, row, chosen)
+
+
+def _summary(found, chosen, info):
+    """What the checked boxes would do, before anything is saved."""
+    goal, route = state.profile()["graduation"], chosen["route"]
+    st.markdown("**If you switch with these choices**")
+    out = chosen["skipped"]
+    lines = ["- **Taken out:** " + (f"{words.plural(len(out), 'class', 'classes')}, {_units(out)}" if out else
+                                    "nothing yet. Check a box to skip a class.")]
+    if route:
+        left = route["tally"]["remaining"]
+        lines.append(f"- **Still needed to reach 180:** {left:g} units" +
+                     ("" if left else f", because the new plan adds classes for {info['name']}"))
+        lines.append(f"- **Graduation:** {finish_words(chosen, goal)}")
+    st.markdown("\n".join(lines))
+    if not route:
+        st.warning("We can't fit every class you're keeping into your quarters. Skip some more, or allow more units a "
+                   "quarter.", icon=":material/warning:")
+    elif found["finish"] and engine.TERMS.index(found["finish"]) < engine.TERMS.index(chosen["finish"]):
+        st.caption(f":material/lightbulb: The classes you're keeping make your plan longer. Skip more and you could finish "
+                   f"in **{found['finish']}**.")
+
+
+def _stays(found, info):
+    """Classes on the list with no box, and why."""
+    name, done = info["name"], {h["course"] for h in state.plan()["history"]}
+    lines = []
+    for row in found["unneeded"] + found["only_ge"]:
+        if row["box"]:
+            continue
+        if row["locked"]:
+            lines.append(f"- {_name(row['course'])}: :material/lock: Locked, so it stays in your plan.")
+        elif row["repeats"]:
+            why = "you already have" if row["repeats"] in done else f"{name} needs"
+            lines.append(f"- {_name(row['course'])}: comes out if you switch. It overlaps **{row['repeats']}**, which {why}, "
+                         "so you wouldn't get full credit for both.")
+        elif found["route"]:
+            lines.append(f"- {_name(row['course'])}: stays, because another class in the new plan needs it first.")
+        else:
+            lines.append(f"- {_name(row['course'])} · {row['term']}")
+    if lines:
+        st.markdown("\n".join(lines))
+
+
+def _choose(found, info, current, target, track):
+    """The list with a box for each class. Returns the plan that fits the student's choices."""
+    rows, name = found["unneeded"] + found["only_ge"], info["name"]
     needs = f"{name}, a GE or your minor" if state.profile().get("minor") else f"{name} or a GE"
     if not any(state.plan()["quarters"].values()):
         st.markdown(f"You don't have planned classes yet. We can make a plan for {name}.")
-        return
-    if rows:
-        count = words.plural(len(rows), "planned class", "planned classes")
-        why = (f"{'counts' if len(rows) == 1 else 'count'} for {current} but not for {needs}" if found["known"] else
-               f"{'does' if len(rows) == 1 else 'do'}n't count for {needs}")
-        st.markdown(f"**{count}** ({_units([r['course'] for r in rows])}) {why}. "
-                    "They still count toward your 180 units, so if you drop them, other classes have to fill those units.")
-        half = (len(rows) + 1) // 2
-        for column, part in zip(st.columns(2, gap="large"), (rows[:half], rows[half:])):
-            column.markdown("\n".join(_line(r) for r in part))
-    else:
+        return found
+    if not rows:
         st.markdown(f"None. Every class you've planned still counts for {needs}.")
-    if found["only_ge"]:
-        st.markdown("**These would only count for a GE:** " + words.codes(r["course"] for r in found["only_ge"]) +
-                    ". Keep one if you like it, or pick a GE that sounds more fun.")
+        return found
+    count = words.plural(len(rows), "planned class", "planned classes")
+    if found["known"]:
+        why = f"{'was' if len(rows) == 1 else 'were'} for {current}, and {name} doesn't ask for {'it' if len(rows) == 1 else 'them'}"
+    else:
+        why = f"{'isn' if len(rows) == 1 else 'aren'}'t on {name}'s list"
+    st.markdown(f"**{count}** ({_units([r['course'] for r in rows])}) {why}. ")
+    boxes = [r for r in rows if r["box"]]
+    if not boxes:
+        _stays(found, info)
+        return found
+    codes = [r["course"] for r in boxes]
+    st.markdown("Check the ones you want to **skip**. A class you don't check stays in your plan.")
+    picked = _picked(target) & set(codes)
+    with st.container(horizontal=True, gap="small"):
+        st.button(f"Skip all {len(codes)}", icon=":material/done_all:", key="skip_all", on_click=_pick, args=(target, codes),
+                  disabled=picked == set(codes))
+        st.button("Clear the boxes", icon=":material/remove_done:", key="skip_none", on_click=_pick, args=(target, ()),
+                  disabled=not picked)
+    with st.spinner("Checking your choices..."):
+        chosen = engine.switch_choice(state.plan(), state.profile(), target, track, state.locks(), sorted(picked))
+    groups = _groups(sorted(boxes, key=lambda r: engine.TERMS.index(r["term"])))
+    half = (len(groups) + 1) // 2
+    for column, part in zip(st.columns(2, gap="large"), (groups[:half], groups[half:])):
+        with column:
+            for label, members in part:
+                _group(target, label, members, chosen)
+    _stays(found, info)
     if not found["known"]:
         st.caption(f"We don't have every rule for {current}, so this list can include classes you picked just for units.")
+    _summary(found, chosen, info)
+    return chosen
 
 
 def card(info, target, track):
-    """The list and the switch button, for majors whose rules the app has."""
+    """The list, the boxes and the switch button, for majors whose rules the app has."""
     profile = state.profile()
     current = words.major_name(profile["major"])
     found = engine.switch_plan(state.plan(), profile, target, track, state.locks())
     with st.container(border=True, key="card_unneeded"):
         st.subheader("You won't need these if you switch", anchor=False)
-        _unneeded(found, info, current)
+        chosen = _choose(found, info, current, target, track)
         if st.button("Switch my plan to this major", type="primary", icon=":material/swap_horiz:",
                      help="Shows what would change first."):
-            _preview(found, info, target, track)
-        st.caption("This is the app's own check with the 2026–27 catalog rules. No class you need for the new major "
-                   "waits on the ones listed. Confirm with an advisor.")
+            _preview(chosen, info, target, track)
+        st.caption("This is the app's own check with the 2026–27 catalog rules. A class only gets a box when nothing you need "
+                   "waits on it. Confirm with an advisor before you drop a class you're signed up for.")
 
 
 def only_major(info, target, track):

@@ -226,3 +226,8 @@
     display: none;
   }
 }
+
+/* The notes under a "Skip this class" box line up with its label. */
+.stApp [class*="st-key-skipbox_"] [data-testid="stCaptionContainer"] {
+  padding-left: 1.5rem;
+}

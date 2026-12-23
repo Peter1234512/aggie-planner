@@ -28,7 +28,7 @@ plan = state.plan()
 evaluation = engine.evaluate(plan, profile)
 gpa = engine.gpa(plan, profile)
 done = progress.finish(plan, profile, evaluation)
-fix = progress.to_fix(gpa)
+fix = [row for row in progress.to_fix(gpa) if row["course"] not in (profile.get("skipped") or ())]
 earned = evaluation["ledger"]["earned"]
 
 # ---- The answer: will I graduate on time?
