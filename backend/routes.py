@@ -642,28 +642,52 @@ def _tally(ledger):
     return result
 
 
-def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, locked, swaps, minimum, slots, minor=()):
+def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, locked, swaps, minimum, slots, minor=(),
+                    cuts=None):
     """Reserve all chosen major and minor courses before assigning scarce GE slots.
 
     Returns {class: degree units} for the classes that earn less than the catalog lists,
     like ECS 036A after ECS 032A (2 of 4 units). The credit ledger decides, so the
-    electives fill the real gap to 180 units.
+    electives fill the real gap to 180 units. `cuts` holds classes an earlier schedule of
+    the same plan showed to earn even less.
     """
     records = {h["course"]: h for h in plan["history"]}
     base = plan["_earnedUnits"] + plan["_progressUnits"]
     prior = set(records) - set(repeat)
     core = [c for c in reasons if c not in minor]
+    needs, cuts = structured_prereqs(), cuts or {}
+
+    def in_order(ids):
+        """Each class after the planned classes it needs. Credit depends on order: a locked
+        ECS 036A earns full credit before ECS 032B, but none after it."""
+        when = {c: t for t, q in locked.items() for c in q}
+        rows = {t: list(q) for t, q in locked.items()}
+
+        def place(c, trail=()):
+            if c not in when and c not in trail:
+                refs = _refs(needs.get(c) or catalog["courses"][c].get("prereq"))
+                after = [place(d, (*trail, c)) for d in refs if d in when or d in ids]
+                when[c] = max([first, *after], key=term_rank)
+                rows.setdefault(when[c], []).append(c)
+            return when.get(c, first)
+
+        for c in ids:
+            place(c)
+        return rows
 
     def preview():
         q = {t: list(ids) for t, ids in locked.items()}
-        q.setdefault(first, []).extend(c for c in reasons if c not in prior and c not in fixed)
-        _, ledger = _normalized(catalog, {**raw, "quarters": q}, major)
-        credit = {e["course"]: e["units"] for e in ledger["entries"] if e["category"] == "planned"}
+        fresh = [c for c in reasons if c not in prior and c not in fixed]
+        q.setdefault(first, []).extend(fresh)
+        _, ledger = _normalized(catalog, {**raw, "quarters": in_order(fresh)}, major)
+        credit = {e["course"]: min(e["units"], cuts.get(e["course"], e["units"]))
+                  for e in ledger["entries"] if e["category"] == "planned"}
         upper = sum(units for c, units in credit.items() if c.split()[-1].startswith("1"))
         for h in plan["history"]:
             if h["course"].split()[-1].startswith("1") and h.get("origin") not in {"exam", "ib"}:
                 upper += h.get("earnedUnits", 0) + h.get("inProgressUnits", 0)
-        return {**plan, "quarters": q, "_majors": core, "_plannedUnits": ledger["planned"]}, upper, credit
+        return {**plan, "quarters": q, "_majors": core, "projectedCredit": credit,
+                "_plannedUnits": sum(credit.values())}, upper, credit
 
     def include(rows):
         for item in rows:
@@ -689,7 +713,7 @@ def _complete_goals(catalog, plan, raw, major, reasons, fixed, repeat, first, lo
     return {c: units for c, units in credit.items() if units < catalog["courses"][c]["units"]}
 
 
-def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache):
+def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None):
     terms = catalog["terms"]
     start = terms.index(settings["start"])
     active = terms[start:]
@@ -758,11 +782,11 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         if rule["kind"] in ("pick", "any"):
             for c in set(rule["courses"]) & reasons.keys():
                 swaps[c] = [d for d in rule["courses"] if d not in reasons and d not in known]
-    cache_key = tuple(sorted(reasons))
+    cache_key = (tuple(sorted((cuts or {}).items())), *sorted(reasons))
     slots = {}
     if cache_key not in cache:
         credit = _complete_goals(catalog, plan, raw, major, reasons, fixed, repeats,
-                                 settings["start"], locked, swaps, minimum, slots, extra)
+                                 settings["start"], locked, swaps, minimum, slots, extra, cuts)
         cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots), credit
     else:
         base_reasons, swaps, minimum, slots, credit = cache[cache_key]
@@ -867,6 +891,16 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     scheduled["_gpaAttempts"] = ledger["gpaAttempts"]
     check = _audit(catalog, scheduled, ledger, major, series, {**raw, "quarters": quarters})
     errors = [i for i in check["checks"] if i["status"] == "missing"]
+    short = _tally(ledger)["remaining"]
+    if (errors or short) and not cuts:
+        # The quarters the search chose can put a class after related work and cut its
+        # credit. Only now is that order known, so try once more with the real credit.
+        cuts = {c: units for c, units in scheduled["projectedCredit"].items()
+                if units < credit.get(c, catalog["courses"][c]["units"])}
+        if cuts:
+            route, _ = _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts)
+            if route and (errors or route["tally"]["remaining"] < short):
+                return route, None
     if errors:
         error = errors[0]
         return fail(f"{error['course']} in {error['term']} needs attention. {error['message']}")

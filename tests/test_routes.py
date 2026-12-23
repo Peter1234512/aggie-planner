@@ -334,6 +334,37 @@ class RouteTests(TestCase):
             styles = {r["id"].rsplit("-", 1)[-1] for r in self.result(current=major, targets=[])["routes"]}
             self.assertLessEqual({"early", "balanced"}, styles, major)
 
+    def test_ge_areas_count_reduced_credit(self):
+        # A class that earns fewer units counts fewer toward its GE area too, as MAT 021B does after
+        # MAT 017B. Counting its catalog units left an area short and the plan with no finish quarter.
+        taking = dict(course="ECS 032B", status="in_progress", term="Fall 2026")
+        for major, history in ((CE, [done("MAT 017B", term="Spring 2026")]), (STA_BS, [taking]),
+                               (CS, [done("MAT 017B", term="Spring 2026"), done("CHE 002A", term="Spring 2026")])):
+            with self.subTest(major=major):
+                self.plan["history"] = history
+                routes = self.result(current=major, targets=[])["routes"]
+                self.assertTrue(routes)
+                for r in routes:
+                    self.assertTrue(r["finishTerm"], r["messages"])
+
+    def test_locked_classes_are_credited_in_the_order_they_are_taken(self):
+        def routes(taken, term):
+            self.plan["history"] = [done(c, term="Fall 2026") for c in taken]
+            self.plan["quarters"] = {**empty_draft()["plan"]["quarters"], term: ["ECS 036A"]}
+            found = self.result(current=DS, targets=[], lockedCourses=["ECS 036A"])["routes"]
+            self.assertEqual([r["id"] for r in found], [DS + "-early", DS + "-balanced"])
+            for r in found:
+                self.assertEqual(r["tally"]["remaining"], 0)
+                self.assertTrue(r["finishTerm"])
+                audit = evaluate_selected(CATALOG, {**self.plan, "quarters": r["quarters"]}, DS)
+                yield r, next(e["units"] for e in audit["ledger"]["entries"] if e["course"] == "ECS 036A")
+        # Locked in a later quarter, ECS 036A still comes before ECS 032B: full credit, no extra elective.
+        for r, units in routes([], "Fall 2027"):
+            self.assertEqual((units, r["tally"]["planned"]), (4, 180))
+        # With ECS 032A done, ECS 032B can go first. ECS 036A then adds nothing, and electives make it up.
+        for r, units in routes(["ECS 032A", "MAT 017A", "SOC 001"], "Spring 2027"):
+            self.assertEqual(units, 0)
+
     def test_retake_and_grade_evidence_are_separate_from_degree_units(self):
         self.plan["history"] = [done("MAT 021A", "D+", term="Fall 2026")]
         r = self.result(targets=[STA_BS])["routes"][0]
