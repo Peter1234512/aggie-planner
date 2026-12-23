@@ -94,7 +94,7 @@ def summary(catalog, plan, current, target, settings):
                college=major.get("college", ""), source=major.get("source"),
                modeled=target in routes.PROGRAMS, current=target == current,
                groups=[], gpa=[], steps=[], milestones=None, finish=None, onTime=None,
-               lottery=target == routes.DS, fastest=None, speed=None)
+               lottery=target == routes.DS, fastest=None, speed=None, chain=[])
     if not out["modeled"]:
         out["groups"] = _catalog_groups(catalog, plan, major)
         out["steps"] = [
@@ -139,6 +139,7 @@ def summary(catalog, plan, current, target, settings):
     out["milestones"] = {k: dict(term=v.get("term"), status=v.get("status"), detail=v.get("detail"))
                          for k, v in milestones.items()}
     out["finish"] = (milestones.get("degree") or {}).get("term")
+    out["chain"] = routes.held_by(catalog, route["prep"], route["quarters"]) if route else []
     graduation = settings.get("graduation")
     if out["finish"] and graduation:
         out["onTime"] = term_rank(out["finish"]) <= term_rank(graduation)
@@ -212,28 +213,22 @@ def needed_first(catalog, plan, major, start, codes):
     return set(_waited_on(catalog, plan, major, mine, set(codes) & mine.keys()))
 
 
-def _candidates(catalog, plan, current, target, settings, keeps, locked=()):
-    """Every plan the route engine makes for the new major, and the prep classes it asks for.
+def _candidates(catalog, plan, now, target, settings, keeps, locked=()):
+    """Every plan the route engine makes for the new major.
 
-    It plans twice: as someone still applying (prep classes first) and as someone already
-    in the new major, because a few rules (such as a first-year class) depend on that.
+    `now` is the major the student is in. When it isn't the new one, they're still applying: prep
+    classes come first, and classes held for the new major's own students aren't planned.
     A kept class that isn't `locked` can still trade quarters to sit next to a minor's classes.
     """
-    found, prep = [], []
-    for now, targets in ((current, [target]), (target, []))[target == current:]:
-        for keep in keeps:
-            goals = dict(settings, current=now, targets=targets, lockedCourses=sorted(keep),
-                         movable=sorted(set(keep) - set(locked)))
-            result = routes.generate(catalog, dict(plan, currentMajor=now, tracks=goals["tracks"]), goals)
-            found += [r for r in result["routes"] if r["major"] == target]
-            if targets and not prep:
-                petition = next((c["petition"] for c in result["comparisons"] if c["id"] == target), [])
-                row = next((r for r in petition if r["id"] == "prep"), None)
-                prep = list(dict.fromkeys(row["counted"] + row["remaining"])) if row else []
-    return found, prep
+    found = []
+    for keep in keeps:
+        goals = dict(settings, current=now, targets=[] if target == now else [target], only=[target],
+                     lockedCourses=sorted(keep), movable=sorted(set(keep) - set(locked)))
+        found += routes.generate(catalog, dict(plan, currentMajor=now, tracks=goals["tracks"]), goals)["routes"]
+    return found
 
 
-def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
+def switch_plan(catalog, plan, current, target, settings, locks=(), keep=(), prefer="switch"):
     """What happens to the planned classes in a switch, and a new plan for the target major.
 
     unneeded: planned classes for the current major that count for nothing in the new one,
@@ -241,8 +236,14 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
     only_ge:  planned classes for the current major that would only count for a GE or a
               university rule. Classes for the student's minor (plan["minor"]) are in neither list.
     route:    the new plan. It keeps locked classes. It tries keeping every other class
-              that still counts too, and picks the plan that is complete, finishes first,
-              ends the prep classes first and changes the fewest classes, in that order.
+              that still counts too, and picks the plan that is complete, lets the student apply
+              first, finishes first and changes the fewest classes, in that order.
+              With prefer="graduate", finishing comes before applying.
+    apply:    the first quarter the student could apply with that plan.
+    other:    {prefer, apply, finish} when the other way round gives different dates, else None.
+
+    settings["current"] is the major the student is in now. It can differ from `current`, the major
+    the plan is for, when they've planned a switch and haven't been approved yet.
 
     held:     {class: the locked or kept classes that need it first}, so it stays too.
 
@@ -255,10 +256,13 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
     """
     if target not in routes.PROGRAMS:
         return None
-    start = settings["start"]
-    record = dict(plan, currentMajor=target, tracks=settings["tracks"])
+    start, now_in = settings["start"], settings["current"]
+    record = dict(plan, currentMajor=now_in, tracks=settings["tracks"])
     mine = _planned(plan, start)
-    before = roles(routes.evaluate_selected(catalog, dict(record, currentMajor=current), current))
+    before = roles(routes.evaluate_selected(catalog, record, current))
+    if now_in not in (current, target):  # Classes left from the major they're still in.
+        for code, found in roles(routes.evaluate_selected(catalog, record, now_in)).items():
+            before.setdefault(code, dict(major=[], minor=[], other=[]))["major"] += found["major"]
     after = roles(routes.evaluate_selected(catalog, record, target))
     known = current in routes.PROGRAMS
     nothing = dict(major=[], minor=[], other=[])
@@ -283,9 +287,9 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
     also = {c: waiting for c, waiting in _waited_on(catalog, record, target, mine, wanted).items() if c not in repeats}
     fixed, wanted = locked | held.keys(), wanted | also.keys()
     settings = dict(settings, keepCourses=sorted(wanted))
-    options, prep = _candidates(catalog, plan, current, target, settings,
+    options = _candidates(catalog, plan, now_in, target, settings,
                                 [fixed | stay | wanted, fixed | stay, fixed][not wanted:], locked)
-    best = None
+    found = []
     for route in options:
         new = {c: t for t, codes in route["quarters"].items() for c in codes}
         trial = dict(record, quarters={t: list(route["quarters"].get(t, [])) if term_rank(t) >= term_rank(start) else codes
@@ -293,20 +297,26 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
         evaluation = routes.evaluate_selected(catalog, trial, target)
         missing = _left(evaluation)
         last = max(new.values(), key=term_rank, default=None)
-        ready = None
-        if prep and all(c in new or c in taken for c in prep):
-            ready = max((new[c] for c in prep if c in new), key=term_rank, default="done")
+        ready = None if now_in == target else max((new[c] for c in route["prep"] if c in new), key=term_rank, default="done")
         gone, added = [c for c in mine if c not in new], [c for c in new if c not in mine]
         moved = [c for c in new if c in mine and new[c] != mine[c]]
-        rank = (len(missing), term_rank(last) if last else 0,
-                {None: 10 ** 9, "done": 0}.get(ready) if ready in (None, "done") else term_rank(ready),
-                len(gone) + len(added) + len(moved))
-        if best is None or rank < best[0]:
-            best = rank, dict(route=route, finish=last, missing=missing, prep_done=ready, removed=gone, added=added,
-                              moved=moved, trial=trial,
-                              problems=[c for c in evaluation["checks"] if c["status"] == "missing"])
-    out = dict(best[1] if best else dict(route=None), start=start, known=known, unneeded=[], only_ge=[],
+        found.append(dict(route=route, finish=last, missing=missing, prep_done=ready, removed=gone, added=added,
+                          moved=moved, trial=trial, apply=(route["milestones"].get("apply") or {}).get("term"),
+                          problems=[c for c in evaluation["checks"] if c["status"] == "missing"]))
+
+    def rank(option, prefer):
+        dates = [term_rank(option["apply"]) if option["apply"] else 10 ** 9, term_rank(option["finish"]) if option["finish"] else 0]
+        return (len(option["missing"]), *(dates if prefer == "switch" else dates[::-1]),
+                len(option["removed"]) + len(option["added"]) + len(option["moved"]))
+
+    best = min(found, key=lambda o: rank(o, prefer), default=None)
+    out = dict(best or dict(route=None, apply=None), start=start, known=known, unneeded=[], only_ge=[], other=None,
                held={c: sorted({*held.get(c, ()), *also.get(c, ())}) for c in {**held, **also} if c not in locked | set(keep)})
+    if best and now_in != target:
+        flip = "graduate" if prefer == "switch" else "switch"
+        second = min(found, key=lambda o: rank(o, flip))
+        if (second["apply"], second["finish"]) != (best["apply"], best["finish"]):
+            out["other"] = dict(prefer=flip, apply=second["apply"], finish=second["finish"])
     trial = out.pop("trial", None)
     pools = [(r["label"], r["courses"]) for r in rules]
     rows, placed = [], {c for q in trial["quarters"].values() for c in q} if trial else set()
@@ -344,7 +354,7 @@ def _overlap(catalog, one, two):
 
 def dependents(catalog, plan, current, target, settings, codes, skip):
     """{class in `codes`: the skipped classes it needs first}. It can't stay when those go."""
-    record = dict(plan, currentMajor=target, tracks=settings["tracks"])
+    record = dict(plan, currentMajor=settings["current"], tracks=settings["tracks"])
     before, gone = _checks(catalog, record, target), set(skip)
     while True:
         less = dict(record, quarters={t: [c for c in q if c not in gone] for t, q in plan["quarters"].items()})

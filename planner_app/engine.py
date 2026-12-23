@@ -81,6 +81,12 @@ def start_term(plan, summers, today=None):
     return TERMS[-1]
 
 
+def quarters_between(first, second):
+    """How many regular quarters `second` comes after `first`. Summers don't count."""
+    a, b = TERMS.index(first), TERMS.index(second)
+    return sum(not t.startswith("Summer") for t in TERMS[a + 1:b + 1]) if b >= a else -quarters_between(second, first)
+
+
 def plain_error(error):
     """The first validation message, without Pydantic's wording."""
     if isinstance(error, ValidationError):
@@ -99,14 +105,20 @@ def validate(plan):
     return None
 
 
+def major_now(profile):
+    """The major the student is in. It isn't the plan's major while they wait to be approved for a switch."""
+    return profile.get("now") or profile["major"]
+
+
 def record(plan, profile):
-    major = profile["major"]
-    return dict(plan, currentMajor=major, tracks=profile_tracks(profile))
+    return dict(plan, currentMajor=major_now(profile), tracks=profile_tracks(profile))
 
 
 def with_minor(plan, profile):
-    """The plan with the student's minor and skipped classes in it, so every check and every new plan knows them."""
+    """The plan with the student's minor, skipped classes and present major in it, so every check and every new plan knows them."""
     extra = {k: profile[k] for k in ("minor", "skipped") if profile.get(k)}
+    if major_now(profile) != profile["major"]:
+        extra["currentMajor"] = profile["now"]
     return dict(plan, **extra) if extra else plan
 
 
@@ -124,7 +136,7 @@ def profile_tracks(profile):
 @st.cache_data(max_entries=256, show_spinner=False)
 def _evaluate(key):
     plan, major, tracks = json.loads(key)
-    return routes.evaluate_selected(CATALOG, dict(plan, currentMajor=major, tracks=tracks), major)
+    return routes.evaluate_selected(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major)
 
 
 def evaluate(plan, profile):
@@ -135,7 +147,7 @@ def evaluate(plan, profile):
 def _gpa(key):
     plan, major, tracks = json.loads(key)
     ledger = _evaluate(key)["ledger"]
-    return gpa_tools.summary(CATALOG, dict(plan, currentMajor=major, tracks=tracks), ledger, major)
+    return gpa_tools.summary(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, ledger, major)
 
 
 def gpa(plan, profile):
@@ -160,7 +172,7 @@ def settings(plan, profile, kept=(), targets=()):
     if TERMS.index(graduation) < TERMS.index(start):
         graduation = start
     return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
-                current=profile["major"], targets=list(targets), year=CATALOG["year"], start=start,
+                current=major_now(profile), targets=list(targets), year=CATALOG["year"], start=start,
                 graduation=graduation, load=min(max(int(profile["load"]), 12), 17),
                 lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=[])
 
@@ -174,12 +186,13 @@ def _routes(key):
 @st.cache_data(max_entries=64, show_spinner=False)
 def _needed_first(key):
     plan, major, tracks, start, kept = json.loads(key)
-    return sorted(switch.needed_first(CATALOG, dict(plan, currentMajor=major, tracks=tracks), major, start, kept))
+    return sorted(switch.needed_first(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major, start, kept))
 
 
 def make_routes(plan, profile, kept=()):
-    """Route options for the current major. Kept classes stay where they are."""
-    goals = settings(plan, profile, kept)
+    """Route options for the plan's major. Kept classes stay where they are."""
+    goals = settings(plan, profile, kept, [profile["major"]] if major_now(profile) != profile["major"] else ())
+    goals["only"] = [profile["major"]]
     result = _routes(_key(with_minor(plan, profile), goals))
     mine = [r for r in result["routes"] if r["major"] == profile["major"]]
     if not mine and goals["lockedCourses"] and modeled(profile["major"]):
@@ -200,7 +213,7 @@ def make_routes(plan, profile, kept=()):
 @st.cache_data(max_entries=128, show_spinner=False)
 def _ge(key):
     plan, major, tracks, area, term, query = json.loads(key)
-    rec = dict(plan, currentMajor=major, tracks=tracks)
+    rec = {"currentMajor": major, **plan, "tracks": tracks}
     evaluation = _evaluate(_key(plan, major, tracks))
     found = ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60)
     if not query:  # Don't suggest a class the student skipped. Searching for it still finds it.
@@ -216,7 +229,7 @@ def ge_options(plan, profile, area, term, query=""):
 def _four(key):
     plan, major, tracks, goals = json.loads(key)
     evaluation = _evaluate(_key(plan, major, tracks))
-    return fouryear.view(CATALOG, dict(plan, currentMajor=major, tracks=tracks), goals, evaluation)
+    return fouryear.view(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, goals, evaluation)
 
 
 def four_year(plan, profile):
@@ -241,24 +254,61 @@ def switch_summary(plan, profile, target, track=None):
     if track and track in tracks_for(target):
         tracks[target] = track
     goals.update(tracks=tracks, lockedCourses=[])
-    return _switch(_key(with_minor(plan, profile), profile["major"], target, goals))
+    return _switch(_key(with_minor(plan, profile), major_now(profile), target, goals))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _dates(key):
+    plan, major, goals = json.loads(key)
+    return routes.plan_dates(CATALOG, plan, major, goals)
+
+
+def switch_dates(plan, profile):
+    """While a switch is planned: when the classes in the plan let the student apply, and what holds it back. Else None."""
+    if major_now(profile) == profile["major"] or not modeled(profile["major"]):
+        return None
+    return _dates(_key(with_minor(plan, profile), profile["major"], settings(plan, profile)))
+
+
+def sooner(plan, profile, target, track, apply, kept=()):
+    """[(what to change, quarter)] for each change that lets the student apply before `apply`.
+
+    It tries summer classes, 17 units a quarter and both. When the plan is already for `target`,
+    it also tries another order for the same goals. Only a sooner quarter the planner finds is listed.
+    """
+    if not apply or major_now(profile) == target:
+        return []
+    found, load = [], 17
+    tries = [("summer", dict(summers=True)), ("units", dict(load=load)), ("both", dict(summers=True, load=load))]
+    for name, change in ([("order", {})] if profile["major"] == target else []) + tries:
+        if change and all(profile[k] == v for k, v in change.items()) or name == "both" and (profile["summers"] or profile["load"] == load):
+            continue
+        if name == "order":
+            dates = (make_routes(plan, profile, kept)["comparison"] or {}).get("milestones") or {}
+        else:
+            dates = switch_summary(plan, {**profile, **change}, target, track)["milestones"] or {}
+        term = (dates.get("apply") or {}).get("term")
+        best = min([apply, *(t for _, t in found)], key=term_rank)
+        if term and term_rank(term) < term_rank(best if name == "both" else apply):
+            found.append((name, term))
+    return found
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
 def _switch_plan(key):
-    plan, current, target, goals, locks, keep = json.loads(key)
-    return switch.switch_plan(CATALOG, plan, current, target, goals, locks, keep)
+    plan, current, target, goals, locks, keep, prefer = json.loads(key)
+    return switch.switch_plan(CATALOG, plan, current, target, goals, locks, keep, prefer)
 
 
-def switch_plan(plan, profile, target, track=None, locks=(), keep=()):
+def switch_plan(plan, profile, target, track=None, locks=(), keep=(), prefer="switch"):
     """The planned classes a switch makes unneeded, and a new plan for the target major.
 
     `locks` stay in their quarters. `keep` classes stay in the plan, in any quarter.
+    prefer: "switch" to apply as soon as possible, or "graduate" to finish as soon as possible.
     """
     goals = settings(plan, profile)
-    # A plan that can't work is found out well before this limit; a higher one only makes the page wait.
-    goals.update(searchLimit=300, tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
-    return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks), sorted(keep)))
+    goals.update(tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
+    return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks), sorted(keep), prefer))
 
 
 @st.cache_data(max_entries=128, show_spinner=False)
@@ -267,18 +317,18 @@ def _dependents(key):
     return switch.dependents(CATALOG, plan, current, target, goals, codes, skip)
 
 
-def switch_choice(plan, profile, target, track, locks, skip):
+def switch_choice(plan, profile, target, track, locks, skip, prefer="switch"):
     """The new plan when the student skips only the classes they checked, and keeps the rest.
 
     also: {class: the skipped classes it needs first}, which come out with them. skipped: everything that comes out by choice.
     """
-    found = switch_plan(plan, profile, target, track, locks)
+    found = switch_plan(plan, profile, target, track, locks, prefer=prefer)
     boxes = [r["course"] for r in found["unneeded"] + found["only_ge"] if r["box"]]
     skip = sorted(set(skip) & set(boxes))
     also = _dependents(_key(plan, profile["major"], target, settings(plan, profile), sorted(boxes), skip)) if skip else {}
     out = sorted({*skip, *also})
     chosen = switch_plan(plan, dict(profile, skipped=sorted({*(profile.get("skipped") or ()), *out})), target, track,
-                         locks, [c for c in boxes if c not in out])
+                         locks, [c for c in boxes if c not in out], prefer)
     return dict(chosen, also=also, skipped=out, kept=[c for c in boxes if c not in out])
 
 

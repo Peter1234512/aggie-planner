@@ -21,6 +21,7 @@ LETTERS = STATS | {DS}
 CS_MAJORS = {CS, CSE}
 SERIES_36 = ["ECS 036A", "ECS 036B", "ECS 036C"]
 SERIES_32 = ["ECS 032A", "ECS 032B", "ECS 032C", "ECS 034"]
+SEASON_ONLY = {"ECS 032C": "Fall", "ECS 034": "Winter"}  # Classes planned in just one season.
 ENGINEERING = set("BIM BPT EAE EAD EBS ECH ECI ECS EEC EME EMS ENG MAE MDD STE WRE".split())
 POINTS = dict(zip(GRADES, [0, .7, 1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 4]))
 OVERLAPS = [
@@ -847,7 +848,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         allowed[t] = (graded, in_progress)
 
     def ready(c, term, earlier, present):
-        if c in ("ECS 032C", "ECS 034") and not term.startswith("Fall" if c == "ECS 032C" else "Winter"):
+        if not term.startswith(SEASON_ONLY.get(c, "")):
             return False
         cutoff = courses[c].get("unavailableFrom")
         if cutoff and term_rank(term) >= term_rank(cutoff):
@@ -1038,6 +1039,58 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 messages=list(dict.fromkeys(messages)), shared=sum(overlap[c] > 1 for c in pending)), None
 
 
+def plan_dates(catalog, plan, major, settings):
+    """When the classes planned right now let the student apply to `major` and graduate.
+
+    Returns {dates, needed, chain}: the milestones, the prep classes that aren't done or planned,
+    and the prep classes that hold the date back, first to last.
+    """
+    current = settings["current"]
+    raw = {**plan, "currentMajor": current, "tracks": settings.get("tracks", {})}
+    normalized, ledger = _normalized(catalog, raw, major)
+    series = _series(normalized, current)
+    evaluation = _audit(catalog, normalized, ledger, major, series, raw)
+    ledger, blocked = evaluation["ledger"], set(evaluation["excludedCourses"])
+    plan, _ = _distinct(normalized, catalog["terms"], catalog["courses"])
+    plan["quarters"] = {t: [c for c in q if c not in blocked] for t, q in plan["quarters"].items()}
+    petition = _petition(catalog, plan, major, current, evaluation["requirements"], series, settings["start"])
+    prep = next((r for r in petition if r["id"] == "prep"), None)
+    if prep is None:
+        return dict(dates=milestones.unknown(SOURCES["registrar"], "", major == current), needed=[], chain=[])
+    codes = {c for r in evaluation["requirements"] if r["area"] == "major" for c in r["counted"]}
+    plan.update(_majorCodes=codes, _plannedByTerm=ledger["plannedByTerm"], _gpaAttempts=ledger["gpaAttempts"])
+    ready = not any(r["status"] == "remaining" and r["id"] not in {"units", "scholarship"}
+                    and not r["id"].startswith("gpa-") for r in evaluation["requirements"])
+    dates = milestones.estimate(catalog, plan, settings, major, set(prep["counted"] + prep["remaining"]),
+                                plan["quarters"], _tally(ledger), SOURCES, ready)
+    return dict(dates=dates, needed=prep["remaining"], chain=held_by(catalog, prep["counted"], plan["quarters"]))
+
+
+def held_by(catalog, prep, quarters):
+    """The prep classes that decide when a student can apply: the last one, and the ones it waits on.
+
+    [{course, term, only}], first to last. only: the one season this app plans the class in, or None.
+    """
+    when = {c: t for t, q in quarters.items() for c in q if c in prep}
+    if not when:
+        return []
+    needs = structured_prereqs()
+
+    def refs(c):
+        return list(_refs(needs.get(c) or catalog["courses"][c].get("prereq")))
+
+    last = max(when.values(), key=term_rank)
+    # Among the classes in the last quarter, one with a season or a class before it says the most.
+    code = max((c for c in when if when[c] == last),
+               key=lambda c: (c in SEASON_ONLY, any(d in when for d in refs(c)), c))
+    chain = []
+    while code:
+        chain.append(dict(course=code, term=when[code], only=SEASON_ONLY.get(code)))
+        before = [d for d in refs(code) if d in when and term_rank(when[d]) < term_rank(when[code])]
+        code = max(before, key=lambda c: (term_rank(when[c]), c), default=None)
+    return chain[::-1]
+
+
 LATER = 10 ** 6  # "not known": sorts last and, unlike infinity, survives JSON
 
 
@@ -1120,6 +1173,8 @@ def generate(catalog, plan, settings):
             rules = _rules(catalog, major, series, plan=normalized)
             overlap.update({c for rule in rules if rule["area"] == "major" for c in rule["courses"]})
     for major in majors:
+        if settings.get("only") and major not in settings["only"]:
+            continue
         normalized, ledger, series = records[major]
         distinct, conflicts = _distinct(normalized, catalog["terms"], catalog["courses"])
         _, fixed_conflicts = _distinct({**normalized, "quarters": kept}, catalog["terms"], catalog["courses"])

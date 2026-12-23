@@ -22,11 +22,12 @@ APP = "aggie-course-planner"
 VERSION = 1
 WIDGET_PREFIX = "w_"
 
+# major: the one the plan is for. now: the one the student is in, while a switch waits for approval. None: the same one.
 # minor: one of backend/minors.py's minors, or None.
 # skipped: classes the student checked off on Switch major. No new plan or suggestion brings one back,
 # unless the major or minor can't be finished without it.
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
-                       summers=False, ready=False, minor=None, skipped=[])
+                       summers=False, ready=False, now=None, minor=None, skipped=[])
 # difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
 # watch: classes and sections the student wants a seat in, and reminder times (backend/watch.py).
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
@@ -347,6 +348,8 @@ def set_profile(**changes):
     lost = new.get("minor") if "major" in changes and "minor" not in changes and _no_minor(new) else None
     if lost:
         new["minor"] = None
+    if new.get("now") == new["major"]:
+        new["now"] = None
     error = check_profile(new)
     if error:
         return error
@@ -366,6 +369,8 @@ def _no_minor(p):
 def check_profile(p):
     if p.get("major") not in CATALOG["majors"]:
         return "Pick a major from the list."
+    if p.get("now") is not None and (not isinstance(p["now"], str) or p["now"] not in CATALOG["majors"]):
+        return "That saved plan has a major this app doesn't know."
     if p.get("graduation") not in TERMS:
         return "Pick a graduation quarter from the list."
     if not isinstance(p.get("load"), int) or p["load"] not in LOADS:
@@ -393,12 +398,18 @@ PLAN_DETAILS = ("route", "reasons", "swaps", "slots")
 
 
 def switch_major(target, track=None, route=None, start=None, skipped=(), keep=()):
-    """Make `target` the major and, with a route, plan for it. undo_switch puts the old plan back.
+    """Plan for `target` and, with a route, use it. undo_switch puts the old plan back.
 
+    The student is still in their old major until in_new_major, so classes are planned that way.
     skipped: classes the student chose to leave out. keep: ones they chose to keep, so a remade plan keeps them too.
     """
-    return _replan(route, start, keep, major=target, skipped=[*(profile().get("skipped") or []), *skipped],
+    return _replan(route, start, keep, major=target, now=engine.major_now(profile()), skipped=[*(profile().get("skipped") or []), *skipped],
                    tracks={**(profile().get("tracks") or {}), **({target: track} if track else {})})
+
+
+def in_new_major():
+    """The switch was approved: from now on, plan as a student in the new major."""
+    return _replan(None, None, now=None)
 
 
 def change_minor(minor, route=None, start=None):
@@ -432,7 +443,7 @@ def put_back(code):
 def _replan(route, start, keep=(), **changes):
     old = profile()
     before = copy.deepcopy(dict(
-        major=old["major"], tracks=old.get("tracks") or {}, minor=old.get("minor"), kept=st.session_state.kept, locks=locks(),
+        major=old["major"], now=old.get("now"), tracks=old.get("tracks") or {}, minor=old.get("minor"), kept=st.session_state.kept, locks=locks(),
         skipped=old.get("skipped") or [],
         quarters={t: codes for t, codes in plan()["quarters"].items() if codes},
         meta={k: st.session_state.meta.get(k) or DEFAULT_META[k] for k in PLAN_DETAILS}))
@@ -442,7 +453,7 @@ def _replan(route, start, keep=(), **changes):
     if route:
         error = apply_route(route, start)
         if error:
-            set_profile(major=before["major"], tracks=before["tracks"], minor=before["minor"], skipped=before["skipped"])
+            set_profile(major=before["major"], now=before["now"], tracks=before["tracks"], minor=before["minor"], skipped=before["skipped"])
             return error
     planned = {c for codes in plan()["quarters"].values() for c in codes}
     st.session_state.kept = list(dict.fromkeys(st.session_state.kept + [c for c in keep if c in planned]))
@@ -459,7 +470,7 @@ def undo_switch():
     new = copy.deepcopy(plan())
     finished = {h["course"] for h in new["history"] if h.get("grade") not in NOT_PASSED}
     new["quarters"] = {t: [c for c in before["quarters"].get(t, []) if c not in finished] for t in TERMS}
-    error = set_plan(new) or set_profile(major=before["major"], tracks=before["tracks"], minor=before.get("minor"),
+    error = set_plan(new) or set_profile(major=before["major"], now=before.get("now"), tracks=before["tracks"], minor=before.get("minor"),
                                          skipped=before.get("skipped") or [])
     if error:
         return error
@@ -479,11 +490,11 @@ def _saved_before(raw, history):
     meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
     lists = {k: [c for c in raw.get(k) or [] if isinstance(c, str)] for k in ("kept", "locks", "skipped")
              if isinstance(raw.get(k) or [], list)}
-    if (len(lists) < 3 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "tracks": raw.get("tracks"),
+    if (len(lists) < 3 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "now": raw.get("now"), "tracks": raw.get("tracks"),
                                          "minor": raw.get("minor"), "skipped": lists["skipped"]})
             or engine.validate(dict(history=history, quarters={**empty_plan()["quarters"], **raw["quarters"]}))):
         return None
-    return dict(major=raw["major"], tracks=raw.get("tracks") or {}, minor=raw.get("minor"), quarters=raw["quarters"], **lists,
+    return dict(major=raw["major"], now=raw.get("now"), tracks=raw.get("tracks") or {}, minor=raw.get("minor"), quarters=raw["quarters"], **lists,
                 meta=dict(route=str(meta.get("route", ""))[:80],
                           **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
 
