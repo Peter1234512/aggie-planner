@@ -1,6 +1,6 @@
 # Seat alerts: what the research found
 
-Change 5 of [CHANGE_REQUEST_2.md](../CHANGE_REQUEST_2.md) asks for a message when a seat opens in a class you want. This page is for the owner to decide what to build. Researched on December 23, 2026. **The watch list (option A) is built. No alerts are built.**
+Change 5 of [CHANGE_REQUEST_2.md](../CHANGE_REQUEST_2.md) asks for a message when a seat opens in a class you want. This page is for the owner to decide what to build. Researched on December 23, 2026. **The watch list (option A) and a plain link to Coursicle (option D) are built. No alerts are built.**
 
 ## Short answer
 
@@ -31,7 +31,7 @@ So an alert helps most when a class has no waitlist, when the department control
 | [Class Search Tool](https://registrar-apps.ucdavis.edu/courses/search/index.cfm) (public) | Yes. It has an "Open Only" choice, and the registrar says to use it [as a guide only](https://registrar.ucdavis.edu/registration/schedule/class-search) because seats change all the time. In Fall, "Open" can include reserved seats during Pass One. | **Not by a program.** See below. A person can open it any time. |
 | [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder) | Yes: Open, Reserved and Waitlist counts. | **No.** It needs a UC Davis login. The app never asks for a UC Davis password or reads pages behind the login. |
 | An official data feed | We found no public one. A [CAES student API](https://studentservice.caes.ucdavis.edu/) exists, but it needs a key and deals in class rosters, which are private student records. | **No**, unless the registrar offers something else. |
-| [Coursicle](https://www.coursicle.com/ucdavis/) (another company) | It has a UC Davis page and says it alerts you when a class opens. One class is free. Prices we saw disagree, so check in their app. | Students can use it on their own. We can link to it, not copy it. We don't know where its seat data comes from. |
+| [Coursicle](https://www.coursicle.com/ucdavis/) (another company) | It has a UC Davis page with Winter 2027 classes, and says it alerts you when a class goes from Closed to Open. One search said one class is free, and a later one couldn't confirm it. Prices we saw disagree too, so check in their app. | Students can use it on their own. We can link to it, not copy it. We don't know where its seat data comes from. |
 | Student-made scripts | One [public example](https://github.com/JapanPanda/Notify-Me-Schedule-Builder) needs your UC Davis login. | **No.** Never give your UC Davis password to an app or script. |
 
 ### Why not just check the public page?
@@ -50,9 +50,9 @@ The block could be broad protection, not a rule about seats. Either way, it's th
 | **A. Watch list (built)** | The classes and CRNs you want, saved with your plan. Links to Class Search and Schedule Builder, waitlist tips, your Plan B backups, and calendar reminders to check at times you pick. | Free. Runs in the app we have. | You do the checking. |
 | **B. Ask the registrar (recommended now, takes you 5 minutes)** | Permission to check the public page politely, or a feed. | Free to ask. | They may say no or take a while. |
 | **C. Real alerts (only after B says yes)** | A phone message soon after a seat opens. | Likely free at small size. | Needs a second service, upkeep and your OK on contact details. |
-| **D. Link to Coursicle** | Alerts today, from another company. | One class free, then paid. | Not ours, and we can't check how well it works for UC Davis. |
+| **D. Link to Coursicle (built)** | Alerts today, from another company. | May cost money: check in their app. | Not ours, and we can't check how well it works for UC Davis. |
 
-**Recommendation:** A is built, so B is next. Add D as a plain link if you like. Don't build C before the registrar answers.
+**Recommendation:** A and D are built, so B is next. Don't build C before the registrar answers.
 
 ## If the registrar says yes: how alerts would work
 
@@ -94,8 +94,7 @@ Send it from your own UC Davis email. The registrar's [Class Search page](https:
 
 ## What we need from you
 
-1. Will you send the message to the registrar (option B)? We won't send it for you.
-2. Should the watch list link to Coursicle (option D)? It doesn't now.
+Will you send the message to the registrar (option B)? We won't send it for you.
 
 ## How this was checked
 
