@@ -347,6 +347,24 @@ class RouteTests(TestCase):
                 for r in routes:
                     self.assertTrue(r["finishTerm"], r["messages"])
 
+    def test_locked_classes_are_credited_in_the_order_they_are_taken(self):
+        def routes(taken, term):
+            self.plan["history"] = [done(c, term="Fall 2026") for c in taken]
+            self.plan["quarters"] = {**empty_draft()["plan"]["quarters"], term: ["ECS 036A"]}
+            found = self.result(current=DS, targets=[], lockedCourses=["ECS 036A"])["routes"]
+            self.assertEqual([r["id"] for r in found], [DS + "-early", DS + "-balanced"])
+            for r in found:
+                self.assertEqual(r["tally"]["remaining"], 0)
+                self.assertTrue(r["finishTerm"])
+                audit = evaluate_selected(CATALOG, {**self.plan, "quarters": r["quarters"]}, DS)
+                yield r, next(e["units"] for e in audit["ledger"]["entries"] if e["course"] == "ECS 036A")
+        # Locked in a later quarter, ECS 036A still comes before ECS 032B: full credit, no extra elective.
+        for r, units in routes([], "Fall 2027"):
+            self.assertEqual((units, r["tally"]["planned"]), (4, 180))
+        # With ECS 032A done, ECS 032B can go first. ECS 036A then adds nothing, and electives make it up.
+        for r, units in routes(["ECS 032A", "MAT 017A", "SOC 001"], "Spring 2027"):
+            self.assertEqual(units, 0)
+
     def test_retake_and_grade_evidence_are_separate_from_degree_units(self):
         self.plan["history"] = [done("MAT 021A", "D+", term="Fall 2026")]
         r = self.result(targets=[STA_BS])["routes"][0]
