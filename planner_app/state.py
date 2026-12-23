@@ -269,15 +269,24 @@ def clear_future(start):
     return set_plan(new)
 
 
-def apply_route(route, start):
-    """Use a generated route from `start` on. Earlier quarters stay as they are."""
+def with_route(route, start):
+    """(plan, reasons) as they'd be with a generated route from `start` on. Earlier quarters stay as they are."""
     new = copy.deepcopy(plan())
-    later = TERMS[TERMS.index(start):]
-    for t in later:
+    for t in TERMS[TERMS.index(start):]:
         new["quarters"][t] = list(route["quarters"].get(t, []))
+    # A route calls a class it was told to keep "Kept by your lock". An elective is still an elective.
+    old = st.session_state.meta.get("reasons") or {}
+    reasons = {c: old[c] if why.startswith("Kept by your lock") and old.get(c, "").startswith("Elective") else why
+               for c, why in route.get("reasons", {}).items()}
+    return new, reasons
+
+
+def apply_route(route, start):
+    """Use a generated route from `start` on."""
+    new, reasons = with_route(route, start)
     error = set_plan(new)
     if not error:
-        st.session_state.meta = dict(route=route["label"], reasons=route.get("reasons", {}),
+        st.session_state.meta = dict(route=route["label"], reasons=reasons,
                                      swaps=route.get("swaps", {}), slots=route.get("slots", {}),
                                      questions=questions())
     return error
