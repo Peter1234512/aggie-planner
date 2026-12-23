@@ -193,8 +193,8 @@ class StreamlitAppTest(unittest.TestCase):
         options = at.select_slider(key="w_goal_load_popover").options
         self.assertEqual(options, [str(n) for n in range(12, 18)])
 
-    def plan_page(self, boards):
-        """The Graduation plan page for a Computer Science student with nothing planned.
+    def plan_page(self, boards, major="computer-science-bs"):
+        """The Graduation plan page for a student with nothing planned, in Computer Science unless told otherwise.
 
         `boards` collects {class: (kind, label)} each time the page draws a board."""
         def board(years, seasons, **_):
@@ -205,7 +205,7 @@ class StreamlitAppTest(unittest.TestCase):
         self.addCleanup(patch.stop)
         at = start()
         button(at, "Try a sample student").click().run()
-        at.session_state.profile = {**at.session_state.profile, "major": "computer-science-bs", "minor": None}
+        at.session_state.profile = {**at.session_state.profile, "major": major, "minor": None}
         at.session_state.plan = {**at.session_state.plan, "quarters": {t: [] for t in at.session_state.plan["quarters"]}}
         at.session_state.meta = {**at.session_state.meta, "reasons": {}, "swaps": {}, "slots": {}}
         at.switch_page("app_pages/plan.py").run()
@@ -220,6 +220,18 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertEqual({kind for kind, _ in preview.values()}, {"major", "ge", "writing", "free"})
         button(at, "Use this plan").click().run()
         self.assertFalse(at.exception)
+        self.assertEqual(boards[-1], preview)
+
+    def test_preview_marks_a_held_ge_spot_as_ge(self):
+        # In Statistics A.B. the audit fills one spot's GE areas with other classes. It's still a GE spot.
+        boards = []
+        at = self.plan_page(boards, "statistics-ab")
+        preview = boards[-1]
+        button(at, "Use this plan").click().run()
+        self.assertFalse(at.exception)
+        slots = at.session_state.meta["slots"]
+        self.assertTrue(slots)
+        self.assertEqual({c: preview[c] for c in slots}, {c: ("ge", "GE") for c in slots})
         self.assertEqual(boards[-1], preview)
 
     def test_electives_stay_free_choice_after_filling_the_gaps(self):

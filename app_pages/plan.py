@@ -428,9 +428,15 @@ def options_view(locked):
     # Label the classes by what they'd count for in this new plan, not in the current one.
     new, why = state.with_route(route, found["start"])
     counts = progress.roles(engine.evaluate(new, profile))
+    spots = route.get("slots", {})
+
+    def new_kind(code):
+        # A spot held for a GE is a GE, even when the audit fills that area with another class.
+        return ("ge", "GE") if code in spots else kind(code, counts, why)
+
     rows, first = progress.timeline(plan, profile, new["quarters"])
     rows = [r for r in rows if not r["past"]]
-    years, seasons = board_years(rows, first, interactive=False, kind=lambda c: kind(c, counts, why))
+    years, seasons = board_years(rows, first, interactive=False, kind=new_kind)
     pictures.board(years, seasons, key=f"route_{choice}", dark=dark, interactive=False,
                    legend=legend_for(years, ()))
 
