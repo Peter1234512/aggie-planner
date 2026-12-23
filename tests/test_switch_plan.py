@@ -166,8 +166,9 @@ class PageTest(unittest.TestCase):
         at = self.open("computer-science-bs")
         self.assertIn("You won't need these if you switch", [h.value for h in at.subheader])
         text = "\n".join(m.value for m in at.markdown)
-        self.assertIn("**10 planned classes** (40 units) count for Data Science B.S. but not for Computer Science B.S., a GE or your minor.", text)
-        self.assertIn("If you drop it, the F stays in your GPA.", text)
+        self.assertIn("**14 planned classes** (56 units) were for Data Science B.S., and Computer Science B.S. doesn't ask for them.", text)
+        self.assertIn("If you skip it, the F stays in your GPA.", "\n".join(c.value for c in at.caption))
+        self.press(at, "Skip all 13")
         self.press(at, "Switch my plan to this major")
         self.assertEqual(at.session_state.profile["major"], "data-science-bs")  # A preview changes nothing.
         preview = "\n".join(m.value for m in at.markdown)

@@ -53,6 +53,8 @@ if gpa["problems"]:
                   "planned": ":blue[:material/event:] Retake planned",
                   "in_progress": ":blue[:material/pending:] Retaking now"}.get(
             row["state"], ":green[:material/check_circle:] Retaken")
+        if row["state"] == "action" and row["course"] in (profile.get("skipped") or ()):
+            status = ":gray[:material/block:] You skipped it"
         text = (f"**{row['course']}** {words.course_title(row['course'])} · {status}  \n"
                 f"{row['label']} ({row['grade']}) in {row['term'] or 'an earlier quarter'}. {row['detail']}")
         if row.get("gpaAfterB") is not None and gpa["overall"] is not None:

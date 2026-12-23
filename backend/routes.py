@@ -575,15 +575,18 @@ def _petition(catalog, plan, major, current, degree, series, start):
     return rows
 
 
-def _goals(catalog, rules, known, overlap, strategy, major):
-    """Choose one representative combination, honoring previously earned alternatives."""
+def _goals(catalog, rules, known, overlap, strategy, major, skipped=()):
+    """Choose one representative combination, honoring previously earned alternatives.
+
+    A skipped class comes last, so it's only chosen when the rule can't be met without it.
+    """
     reasons = {}
     for rule in rules:
         if rule["kind"] in {"units", "review"}:
             continue
         pool = rule["courses"]
         candidates = sorted(pool, key=lambda c: (
-            c not in known, -overlap[c] if strategy == "shared" and major not in LETTERS else 0,
+            c not in known, c in skipped, -overlap[c] if strategy == "shared" and major not in LETTERS else 0,
             c not in catalog["courses"], pool.index(c)))
         needed = 1 if rule["kind"] == "any" else rule.get("target", len(pool))
         for c in candidates:
@@ -739,9 +742,12 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     grades = {c: h.get("grade") for c, h in history.items()
               if h["status"] == "completed" and h.get("grade") not in NO_CREDIT}
     progress = {c: "in progress" for c, h in history.items() if h["status"] == "in_progress"}
-    known = set(grades) | set(progress) | fixed
+    # Classes the student wants to keep, in any quarter, and classes they skipped.
+    wanted = {c for c in settings.get("keepCourses", ()) if c in catalog["courses"]} - set(grades) - set(progress) - fixed
+    skipped = set(raw.get("skipped", ())) - wanted - fixed
+    known = set(grades) | set(progress) | fixed | wanted
     rules = _rules(catalog, major, series, known, plan)
-    reasons, error = _goals(catalog, rules, known, overlap, strategy, major)
+    reasons, error = _goals(catalog, rules, known, overlap, strategy, major, skipped)
     if error:
         return fail(error)
     program = _program(major, plan)
@@ -762,15 +768,17 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         key = ("minor", *sorted(reasons))
         if key not in cache:
             cache[key] = minors.goals(catalog, plan["minor"], major, [c for c in reasons if c in listed],
-                                      known | core, grades, history, structured_prereqs())
+                                      known | core, grades, history, structured_prereqs(), skipped)
         extra, minor_swaps, unfilled = cache[key]
         reasons.update(extra)
-    repeats = {c for c in (core | extra.keys() | fixed) & history.keys()
+    repeats = {c for c in (core | extra.keys() | fixed | wanted) & history.keys()
                if eligibility.retake_allowed(history[c].get("grade")) and history[c].get("origin", "ucd") == "ucd"}
     for c in repeats:
         reasons[c] = f"Retake after {history[c]['grade']}. Earn C- or better. Credit counts once."
     for c in fixed:
         reasons.setdefault(c, "Kept by your lock")
+    for c in sorted(wanted):
+        reasons.setdefault(c, "Elective you chose to keep")
     blocked_repeat = {c for c in (core | extra.keys()) & history.keys() if c not in known and c not in repeats}
     if blocked_repeat:
         return fail("Confirm missing grades or repeat eligibility for " + ", ".join(sorted(blocked_repeat)) + ".")
@@ -963,7 +971,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         t = placed[c]
         valid = []
         for alt in choices:
-            if alt in used or alt in history or alt not in catalog["courses"]:
+            if alt in used or alt in history or alt in skipped or alt not in catalog["courses"]:
                 continue
             other = used - {c}
             if any(alt in group and group.intersection(other) for group in OVERLAPS):

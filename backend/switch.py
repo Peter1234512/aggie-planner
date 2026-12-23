@@ -197,12 +197,19 @@ def _needed_for(catalog, plan, major, code, before=None):
     return {c for c, level in after.items() if level >= 2 and level > before.get(c, 0)}
 
 
-def _with_prerequisites(catalog, plan, major, mine, codes):
-    """These planned classes plus every planned class they wait on. A locked class can't stay without them."""
+def _waited_on(catalog, plan, major, mine, codes):
+    """{planned class: which of `codes` wait on it}. Those can't stay in the plan without it."""
     if not codes:
-        return set()
+        return {}
     before = _checks(catalog, plan, major)
-    return set(codes) | {c for c in mine if c not in codes and _needed_for(catalog, plan, major, c, before) & set(codes)}
+    found = {c: _needed_for(catalog, plan, major, c, before) & set(codes) for c in mine if c not in codes}
+    return {c: sorted(waiting) for c, waiting in found.items() if waiting}
+
+
+def needed_first(catalog, plan, major, start, codes):
+    """Every planned class these ones wait on."""
+    mine = _planned(plan, start)
+    return set(_waited_on(catalog, plan, major, mine, set(codes) & mine.keys()))
 
 
 def _candidates(catalog, plan, current, target, settings, keeps):
@@ -224,7 +231,7 @@ def _candidates(catalog, plan, current, target, settings, keeps):
     return found, prep
 
 
-def switch_plan(catalog, plan, current, target, settings, locks=()):
+def switch_plan(catalog, plan, current, target, settings, locks=(), keep=()):
     """What happens to the planned classes in a switch, and a new plan for the target major.
 
     unneeded: planned classes for the current major that count for nothing in the new one,
@@ -235,6 +242,13 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
               that still counts too, and picks the plan that is complete, finishes first,
               ends the prep classes first and changes the fewest classes, in that order.
 
+    held:     {class: the locked or kept classes that need it first}, so it stays too.
+
+    Each unneeded and only_ge row says whether the student can choose: `box` is True when nothing
+    that stays needs the class first, and `repeats` names the required class it shares credit with.
+
+    `keep` classes stay in the plan but can move to another quarter; `locks` don't move. Classes in
+    plan["skipped"] stay out unless a rule can't be met without them.
     With target == current it fits a newly picked minor into the plan, the same way.
     """
     if target not in routes.PROGRAMS:
@@ -254,12 +268,21 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
         now = after.get(code, nothing)
         return now["major"] or now["minor"] or now["other"] and not was(code)
 
-    keep = {c for c in mine if useful(c)}
-    locked = {c for c in locks if c in mine}
-    held = _with_prerequisites(catalog, record, target, mine, locked)
-    options, prep = _candidates(catalog, plan, current, target, settings, [held | keep, held])
+    stay = {c for c in mine if useful(c)}
+    locked, wanted = {c for c in locks if c in mine}, {c for c in keep if c in mine}
+    held = _waited_on(catalog, record, target, mine, locked)
     taken = {h["course"] for h in plan.get("history", []) if course_state(h["course"], plan)["state"]
              in ("done", "in_progress")}
+    rules = routes.major_rules(catalog, record, target)
+    must = taken | {c for r in rules if r["kind"] != "any" and r.get("target", len(r["courses"])) >= len(r["courses"])
+                    for c in r["courses"]}
+    repeats = {c: other for c in mine if (other := next((o for o in sorted(must - {c}) if _overlap(catalog, c, o)), None))}
+    # The new major's own version of a class stands in for the one it repeats.
+    also = {c: waiting for c, waiting in _waited_on(catalog, record, target, mine, wanted).items() if c not in repeats}
+    fixed, wanted = locked | held.keys(), wanted | also.keys()
+    settings = dict(settings, keepCourses=sorted(wanted))
+    options, prep = _candidates(catalog, plan, current, target, settings,
+                                [fixed | stay | wanted, fixed | stay, fixed][not wanted:])
     best = None
     for route in options:
         new = {c: t for t, codes in route["quarters"].items() for c in codes}
@@ -280,20 +303,56 @@ def switch_plan(catalog, plan, current, target, settings, locks=()):
             best = rank, dict(route=route, finish=last, missing=missing, prep_done=ready, removed=gone, added=added,
                               moved=moved, trial=trial,
                               problems=[c for c in evaluation["checks"] if c["status"] == "missing"])
-    out = dict(best[1] if best else dict(route=None), start=start, known=known, unneeded=[], only_ge=[])
+    out = dict(best[1] if best else dict(route=None), start=start, known=known, unneeded=[], only_ge=[],
+               held={c: sorted({*held.get(c, ()), *also.get(c, ())}) for c in {**held, **also} if c not in locked | set(keep)})
     trial = out.pop("trial", None)
-    pools = [(r["label"], r["courses"]) for r in routes.major_rules(catalog, record, target)]
+    pools = [(r["label"], r["courses"]) for r in rules]
+    rows, placed = [], {c for q in trial["quarters"].values() for c in q} if trial else set()
     for code, term in mine.items():
         old, now = was(code), after.get(code, nothing)
         if now["major"] or now["minor"] or code in ELWR or known and not old:
             continue
         had = course_state(code, plan)
         row = dict(course=code, term=term, was=old[:1], locked=code in locked,
-                   retake=had["grade"] if had.get("retake") else None)
-        if now["other"]:
-            if old:
-                out["only_ge"].append(dict(row, counts=now["other"]))
-        elif not (trial and code in {c for q in trial["quarters"].values() for c in q}
-                  and _needed_for(catalog, trial, target, code)):
-            out["unneeded"].append(dict(row, option=next((label for label, pool in pools if code in pool), None)))
+                   retake=had["grade"] if had.get("retake") else None,
+                   repeats=repeats.get(code))
+        if now["other"] and old:
+            rows.append(dict(row, counts=now["other"]))
+        elif not now["other"]:
+            rows.append(dict(row, option=next((label for label, pool in pools if code in pool), None)))
+    # A class can go when only classes that can go too wait on it. A locked class never goes.
+    waiting = {r["course"]: _needed_for(catalog, trial, target, r["course"]) for r in rows if r["course"] in placed}
+    free = {r["course"] for r in rows if not r["locked"]}
+    while stuck := {c for c in free if waiting.get(c, set()) - free}:
+        free -= stuck
+    for row in rows:
+        code = row["course"]
+        row["box"] = bool(trial) and code in free and not row["repeats"]
+        if "counts" in row:
+            out["only_ge"].append(row)
+        elif code in free or row["locked"]:
+            out["unneeded"].append(row)
     return out
+
+
+def _overlap(catalog, one, two):
+    """True when UC Davis limits the credit for taking both classes."""
+    return any({one, two} <= pair for pair in routes.OVERLAPS) or one in catalog["courses"].get(two, {}).get("aliases", ())
+
+
+def dependents(catalog, plan, current, target, settings, codes, skip):
+    """{class in `codes`: the skipped classes it needs first}. It can't stay when those go."""
+    record = dict(plan, currentMajor=target, tracks=settings["tracks"])
+    before, gone = _checks(catalog, record, target), set(skip)
+    while True:
+        less = dict(record, quarters={t: [c for c in q if c not in gone] for t, q in plan["quarters"].items()})
+        after = _checks(catalog, less, target)
+        new = {c for c in codes if c not in gone and after.get(c, 0) >= 2 and after[c] > before.get(c, 0)}
+        if not new:
+            break
+        gone |= new
+    expressions, found = routes.structured_prereqs(), {}
+    for code in sorted(gone - set(skip)):
+        refs = routes._refs(expressions.get(code) or catalog["courses"][code].get("prereq"))
+        found[code] = [c for c in dict.fromkeys(refs) if c in gone]
+    return found

@@ -352,16 +352,21 @@ class _Needs:
         return min(options, key=lambda o: (o[1], sum(self.courses[c]["units"] for c in o[0])))
 
 
-def goals(catalog, minor, major, used, have, grades, history, expressions):
+def goals(catalog, minor, major, used, have, grades, history, expressions, skipped=()):
     """Classes to add for the minor: ({class: reason}, {class: other choices}, what couldn't be filled).
 
     used: classes the major's own rules take. have: those plus everything else already finished,
     in progress, locked or planned for the major (a prerequisite, say), which the minor is free to use.
     It tries each class the two could share, and keeps the choice that adds the fewest units.
     A class with a prerequisite the app can check beats one it can't, then one with posted sections.
+    skipped: classes the student doesn't want. They only come back when the minor can't be filled without them.
     """
     if blocked(catalog, minor, major):
         return {}, {}, []
+    if skipped:
+        found = goals(catalog, minor, major, used, have, grades, {**dict.fromkeys(skipped), **history}, expressions)
+        if not found[2]:
+            return found
     courses, entry = catalog["courses"], MINORS[minor]
     limit = share_rule(catalog, minor, major)["max"]
     label = name(minor)

@@ -654,15 +654,17 @@ GENERAL = tuple(dict.fromkeys((*SHORTLIST, *SCIENCE, *(c for c in OPEN if _upper
 
 
 def _pool(catalog, plan, ids):
+    """(classes already used, open classes to choose from). A class the student skipped is never offered."""
     used = {r.get("course") for r in plan.get("history", ())}
     used.update(c for terms in plan.get("quarters", {}).values() for c in terms)
     used.update(plan.get("examCourses", ()))
+    skipped = set(plan.get("skipped", ()))
     available = set().union(*catalog.get("available", {}).values())
     courses = catalog["courses"]
     choices = []
     for code in ids:
         c = courses.get(code)
-        if not c or code in used or c.get("units") not in (3, 4, 5) or c.get("variableUnits"):
+        if not c or code in used or code in skipped or c.get("units") not in (3, 4, 5) or c.get("variableUnits"):
             continue
         if (c.get("creditLimit") or c.get("prerequisiteText") or c.get("prereq") or c.get("aliases") or
                 c.get("unavailableFrom") or c.get("aliasReview")):

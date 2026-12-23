@@ -535,6 +535,21 @@ if any(kind(c)[0] == "free" for codes in plan["quarters"].values() for c in code
 
 st.caption(look["note"])
 
+skipped = profile.get("skipped") or []
+if skipped:
+    with st.expander(f"Classes you skipped ({len(skipped)})", icon=":material/block:", key="skipped_open"):
+        st.caption("Your major or minor doesn't need these, so we leave them out when you remake your plan, fill gaps or pick "
+                   "GEs. If you pick a major or minor that needs one, it comes back.")
+        for code in skipped:
+            with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                st.markdown(f"**{code}** {words.course_title(code)} · {words.units(code):g} units" +
+                            ("  \n:gray[Without a retake, your old grade stays in your GPA.]" if code in retakes else ""),
+                            width="stretch")
+                if st.button("Put it back", icon=":material/undo:", key=f"put_back_{code}"):
+                    with st.spinner("Making room for it..."):
+                        ui.show_message(state.put_back(code))
+                    st.rerun()
+
 checks = progress.double_checks(evaluation)
 if checks:
     with st.expander(f"Double-check with an advisor ({len(checks)})", icon=":material/fact_check:"):
