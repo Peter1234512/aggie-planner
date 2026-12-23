@@ -42,7 +42,7 @@ elif not done["quarters"]:
 else:
     headline = "Your plan has a few gaps"
 evidence = [f"GPA **{words.gpa_text(gpa['overall'])}**", f"**{earned:g}** of {engine.TOTAL_UNITS} units",
-            words.major_name(profile["major"]) + (f" + {minors.name(profile['minor'])}" if profile.get("minor") else ""),
+            words.plan_major(profile) + (f" + {minors.name(profile['minor'])}" if profile.get("minor") else ""),
             f"goal {profile['graduation']}"]
 ui.page_head(headline, " · ".join(evidence), tools=ui.goals_popover)
 

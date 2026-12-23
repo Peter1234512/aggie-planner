@@ -32,7 +32,7 @@ sheet = advising.gather(evaluation, gpa["problems"], four.get("offerings", {}), 
                         own=advising.own_questions(state.questions()))
 total = advising.count(sheet)
 
-major = words.major_name(profile["major"])
+major = words.plan_major(profile)
 track = engine.tracks_for(profile["major"]).get(profile["tracks"].get(profile["major"]))
 if done["complete"] and done["on_time"]:
     finishes = f"{done['last']}, on time"

@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from planner_app import engine, minor, state, switching, ui, words
+from planner_app import engine, minor, state, switchdate, switching, ui, words
 
 ICONS = {
     "done": ":green[:material/check_circle:]",
@@ -13,7 +13,8 @@ ICONS = {
 
 ui.flash()
 profile = state.profile()
-name = words.major_name(profile["major"])
+now = engine.major_now(profile)  # Not the plan's major while a switch waits for approval.
+name = words.major_name(now)
 ui.page_head("Switch major", f"Right now you're in **{name}**{'' if name.endswith('.') else '.'} "
                              "See the classes and grades another major needs, or add a minor, and when you'd graduate."
              if profile.get("ready") else "See what it takes to change majors or add a minor.")
@@ -33,7 +34,9 @@ if topic == "A minor":
     minor.page()
     st.stop()
 
-others = [m for m in words.major_ids() if m != profile["major"]]
+others = [m for m in words.major_ids() if m != now]
+if profile.get("now"):
+    st.session_state.setdefault("w_switch_target", profile["major"])
 target = st.selectbox("Which major are you thinking about?", others, index=None, key="w_switch_target",
                       format_func=words.major_name, placeholder="Pick a major", width=520)
 if not target:
@@ -69,6 +72,17 @@ def describe(course):
     return "still needed"
 
 
+planned_switch = target == profile["major"]  # The plan is already for this major.
+if info["modeled"]:
+    kept = st.session_state.kept + state.locks()
+    mine = engine.switch_dates(plan, profile) if planned_switch and any(plan["quarters"].values()) else None
+    dates, chain = (mine["dates"], mine["chain"]) if mine else (info["milestones"], info["chain"])
+    with st.spinner("Looking for a faster way..."):
+        sooner = engine.sooner(plan, profile, target, track, (dates.get("apply") or {}).get("term"), kept)
+    switchdate.card(target, dates, chain, sooner)
+elif planned_switch:
+    switchdate.in_new_major(target, "switch")
+
 courses = [c for g in info["groups"] for c in g["courses"]]
 ready = sum(c["state"] == "done" for c in courses)
 st.header(info["name"], anchor=False)
@@ -86,24 +100,12 @@ if facts:
     st.markdown((", ".join(facts[:-1]) + " and " + facts[-1] if len(facts) > 1 else facts[0]) + ".")
 
 
-def quarters(delay):
-    if delay is None:
-        return ""
-    if delay == 0:
-        return " · on time"
-    amount = words.plural(abs(delay), "quarter", "quarters")
-    return f" · {amount} {'after' if delay > 0 else 'before'} your goal"
-
-
 fast = info.get("fastest")
 if fast and not info["current"]:
     with st.container(border=True, key="card_fastest"):
         st.subheader("Fastest way to switch", anchor=False)
-        st.caption("This is the fastest plan we found. It can pick different classes than your plan below.")
         first = ", ".join(fast["needed"]) if fast["needed"] else "none, your prep classes are done"
-        st.markdown(f"**Earliest you can apply:** {fast['apply'] or 'not known yet. Ask an advisor.'}  \n"
-                    f"**Take these first:** {first}  \n"
-                    f"**Graduation:** {fast['finish'] or 'not known yet'}{quarters(fast['delay'])}")
+        st.markdown(f"**Take these first:** {first}")
         have, lose = st.columns(2)
         with have:
             st.markdown(f"**Counts toward {info['name']}**")
@@ -127,7 +129,8 @@ if fast and not info["current"]:
 
 if info["modeled"]:
     switching.card(info, target, track)
-minor.with_major(target, info["name"])
+if not planned_switch:
+    minor.with_major(target, info["name"])
 
 if info["lottery"]:
     st.info("This major has limited space. Meeting the minimums doesn't promise you a spot.", icon=":material/info:")
@@ -184,7 +187,7 @@ if info.get("source"):
     st.caption(f"[Read the official major page]({info['source']})")
 
 
-if not info["modeled"]:
+if not info["modeled"] and not planned_switch:
     switching.only_major(info, target, track)
 
 compare = st.expander("Compare a few majors", icon=":material/compare_arrows:", key="w_switch_compare_open",

@@ -72,9 +72,11 @@ def goals_form(where, submit=None):
             tracks[major] = next(iter(choices))
         save(major=major, tracks=tracks)
 
-    major = st.selectbox("What's your major?", words.major_ids(), key=keys["major"], on_change=save_major,
+    now = p.get("now")
+    major = st.selectbox("Which major is your plan for?" if now else "What's your major?", words.major_ids(), key=keys["major"], on_change=save_major,
                          format_func=words.major_name,
-                         help="Pick the major you're in now. You can explore other majors on the Switch major page.")
+                         help=f"You're in {words.major_name(now)} until you say you're in the new major." if now else
+                         "Pick the major you're in now. You can explore other majors on the Switch major page.")
     choices = engine.tracks_for(major)
     if len(choices) > 1:
         track_key = f"w_goal_track_{where}_{major}"
@@ -112,7 +114,7 @@ def goals_form(where, submit=None):
 
 def goal_line():
     p = state.profile()
-    parts = [words.major_name(p["major"])]
+    parts = [words.plan_major(p)]
     track = engine.profile_tracks(p).get(p["major"])
     if track and len(engine.tracks_for(p["major"])) > 1:
         parts.append(engine.tracks_for(p["major"])[track])
@@ -209,13 +211,17 @@ def undo_bar():
     if not before:
         return
     major, minor, old = state.profile()["major"], state.profile().get("minor"), before.get("minor")
-    if major != before["major"]:
+    if major == before["major"] and before.get("now") and not state.profile().get("now"):
+        said, what, undo = f"**You said you're in {words.major_name(major)} now.**", "answer", "Undo it"
+    elif major != before["major"]:
         said = f"**You switched majors in this plan:** {words.major_name(before['major'])} → {words.major_name(major)}"
         what, undo = "major", "Undo the switch"
     elif minor and minor != old:
         said, what, undo = f"**You added a minor to this plan:** {minors.name(minor)}", "minor", "Undo the minor"
     elif old:
         said, what, undo = f"**You dropped a minor from this plan:** {minors.name(old)}", "minor", "Undo it"
+    elif len(state.profile().get("skipped") or ()) >= len(before.get("skipped") or ()):
+        said, what, undo = "**You updated this plan.**", "plan", "Undo it"
     else:
         said, what, undo = "**You put back a class you had skipped.**", "list of skipped classes", "Undo it"
     with st.container(border=True, key="card_undo", horizontal=True, vertical_alignment="center", gap="small"):

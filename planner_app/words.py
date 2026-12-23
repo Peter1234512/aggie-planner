@@ -30,6 +30,12 @@ def major_name(major_id):
     return " ".join(filter(None, [major.get("title"), major.get("degree")])) or major_id or "No major yet"
 
 
+def plan_major(profile):
+    """The plan's major, and the one the student is still in while a switch waits for approval."""
+    name = major_name(profile["major"])
+    return f"{name} (switching from {major_name(profile['now'])})" if profile.get("now") else name
+
+
 def major_ids():
     return sorted(CATALOG["majors"], key=major_name)
 

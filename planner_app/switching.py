@@ -35,10 +35,12 @@ def finish_words(found, goal):
     return f"**{found['finish']}**, " + (f"after your goal of {goal}" if late else "on time")
 
 
-def changes(found, profile, stay=(), why="Locked"):
+def changes(found, profile, stay=(), why="Locked", target=None):
     """What a new plan changes: the finish date, classes in, out and moved, warnings, and the plan by quarter."""
     route = found["route"]
     lines = [f"**Graduation:** {finish_words(found, profile['graduation'])}"]
+    if found.get("apply") and engine.major_now(profile) != target:
+        lines.append(f"**You could apply:** {found['apply']}")
     if found["prep_done"]:
         lines.append("**Prep classes done:** " + ("already" if found["prep_done"] == "done" else found["prep_done"]))
     again = [c for c in found["added"] if c in (profile.get("skipped") or ())]
@@ -72,10 +74,11 @@ def changes(found, profile, stay=(), why="Locked"):
 def _preview(found, info, target, track):
     profile = state.profile()
     route = found["route"]
-    st.markdown(f"From **{words.major_name(profile['major'])}** to **{info['name']}** in this planner only. "
-                "It doesn't file anything with UC Davis, and you still have to apply.")
+    again = profile["major"] == target
+    st.markdown(("Your plan stays for" if again else f"From **{words.major_name(profile['major'])}** to") +
+                f" **{info['name']}** in this planner only. It doesn't file anything with UC Davis, and you still have to apply.")
     if route:
-        changes(found, profile, state.locks())
+        changes(found, profile, state.locks(), target=target)
     elif not found.get("prep_only"):
         st.warning("We couldn't fit a plan for this major with your goals. Try unlocking classes, more units a "
                    "quarter or a later graduation quarter. You can still change only your major.",
@@ -91,9 +94,9 @@ def _preview(found, info, target, track):
         st.switch_page("app_pages/plan.py")
 
     with st.container(horizontal=True, gap="small"):
-        if route and st.button("Switch my plan", type="primary", icon=":material/swap_horiz:"):
+        if route and st.button("Update my plan" if again else "Switch my plan", type="primary", icon=":material/swap_horiz:"):
             switch(route)
-        if st.button("Only change my major", type="secondary" if route else "primary",
+        if not again and st.button("Only change my major", type="secondary" if route else "primary",
                      help="Keeps every class where it is now. You can fix the plan yourself."):
             switch()
         st.download_button("Save my old plan first", state.export_text(), file_name="my-aggie-plan.json",
@@ -162,7 +165,30 @@ def _group(target, name, rows, chosen):
             _one(target, row, chosen)
 
 
-def _summary(found, chosen, info):
+PREFER = "w_switch_prefer"
+WAYS = {"switch": "Switching soonest", "graduate": "Graduating soonest"}
+
+
+def _prefer():
+    return st.session_state.get(PREFER) or "switch"
+
+
+def _dates(option):
+    return f"apply in {option['apply'] or 'a quarter we don’t know yet'}, graduate in {option['finish']}"
+
+
+def _pick_way(chosen):
+    """When the soonest switch and the soonest graduation are different plans, the student picks."""
+    other = chosen.get("other")
+    if not other:
+        return
+    both = {_prefer(): _dates(chosen), other["prefer"]: _dates(other)}
+    state.bind(PREFER, _prefer())
+    st.radio("The fastest switch and the fastest graduation are two different plans. Which matters more to you?", list(WAYS),
+             format_func=lambda way: f"{WAYS[way]}: {both[way]}", key=PREFER)
+
+
+def _summary(found, chosen, info, soonest):
     """What the checked boxes would do, before anything is saved."""
     goal, route = state.profile()["graduation"], chosen["route"]
     st.markdown("**If you switch with these choices**")
@@ -173,6 +199,10 @@ def _summary(found, chosen, info):
         left = route["tally"]["remaining"]
         lines.append(f"- **Still needed to reach 180:** {left:g} units" +
                      ("" if left else f", because the new plan adds classes for {info['name']}"))
+        if chosen["apply"]:
+            late = engine.quarters_between(soonest, chosen["apply"]) if soonest else 0
+            lines.append(f"- **You could apply:** {chosen['apply']}" + (
+                f", {words.plural(late, 'quarter')} later than the soonest we found" if late > 0 else ""))
         lines.append(f"- **Graduation:** {finish_words(chosen, goal)}")
     st.markdown("\n".join(lines))
     if not route:
@@ -204,7 +234,7 @@ def _stays(found, info):
         st.markdown("\n".join(lines))
 
 
-def _choose(found, info, current, target, track):
+def _choose(found, info, current, target, track, soonest):
     """The list with a box for each class. Returns the plan that fits the student's choices."""
     rows, name = found["unneeded"] + found["only_ge"], info["name"]
     needs = f"{name}, a GE or your minor" if state.profile().get("minor") else f"{name} or a GE"
@@ -233,7 +263,7 @@ def _choose(found, info, current, target, track):
         st.button("Clear the boxes", icon=":material/remove_done:", key="skip_none", on_click=_pick, args=(target, ()),
                   disabled=not picked)
     with st.spinner("Checking your choices..."):
-        chosen = engine.switch_choice(state.plan(), state.profile(), target, track, state.locks(), sorted(picked))
+        chosen = engine.switch_choice(state.plan(), state.profile(), target, track, state.locks(), sorted(picked), _prefer())
     groups = _groups(sorted(boxes, key=lambda r: engine.TERMS.index(r["term"])))
     half = (len(groups) + 1) // 2
     for column, part in zip(st.columns(2, gap="large"), (groups[:half], groups[half:])):
@@ -243,19 +273,22 @@ def _choose(found, info, current, target, track):
     _stays(found, info)
     if not found["known"]:
         st.caption(f"We don't have every rule for {current}, so this list can include classes you picked just for units.")
-    _summary(found, chosen, info)
+    _pick_way(chosen)
+    _summary(found, chosen, info, soonest)
     return chosen
 
 
 def card(info, target, track):
     """The list, the boxes and the switch button, for majors whose rules the app has."""
     profile = state.profile()
-    current = words.major_name(profile["major"])
-    found = engine.switch_plan(state.plan(), profile, target, track, state.locks())
+    now, again = engine.major_now(profile), profile["major"] == target
+    current = words.major_name(now if again else profile["major"])
+    found = engine.switch_plan(state.plan(), profile, target, track, state.locks(), prefer=_prefer())
+    soonest = ((info["milestones"] or {}).get("apply") or {}).get("term")
     with st.container(border=True, key="card_unneeded"):
         st.subheader("You won't need these if you switch", anchor=False)
-        chosen = _choose(found, info, current, target, track)
-        if st.button("Switch my plan to this major", type="primary", icon=":material/swap_horiz:",
+        chosen = _choose(found, info, current, target, track, soonest)
+        if st.button("Update my plan with these choices" if again else "Switch my plan to this major", type="primary", icon=":material/swap_horiz:",
                      help="Shows what would change first."):
             _preview(chosen, info, target, track)
         st.caption("This is the app's own check with the 2026–27 catalog rules. A class only gets a box when nothing you need "

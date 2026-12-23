@@ -3,7 +3,7 @@ import re
 
 import streamlit as st
 
-from planner_app import engine, pictures, progress, state, ui, units, words
+from planner_app import engine, pictures, progress, state, switchdate, ui, units, words
 from planner_app.engine import TERMS
 
 PLAIN_ROUTES = {
@@ -22,7 +22,9 @@ plan = state.plan()
 ready = profile.get("ready")
 evaluation = engine.evaluate(plan, profile) if ready else None
 done = progress.finish(plan, profile, evaluation) if ready else None
+switching_to = engine.switch_dates(plan, profile) if ready and done["quarters"] else None
 view = engine.four_year(plan, profile) if ready else None
+modeled = engine.modeled(profile["major"])
 
 
 def answer():
@@ -38,10 +40,11 @@ if ui.need_setup():
     st.stop()
 
 if not st.session_state.get("choosing"):  # While picking a new plan, these would still show the old one.
+    if done["quarters"] or not modeled:
+        switchdate.plan_line(profile, switching_to)
     units.card(evaluation, profile["major"])
 ui.undo_bar()
 start = engine.start_term(plan, profile["summers"])
-modeled = engine.modeled(profile["major"])
 roles = progress.roles(evaluation)
 reasons = st.session_state.meta.get("reasons", {})
 slots = st.session_state.meta.get("slots") or {}
@@ -96,12 +99,12 @@ def slot_name(areas):
     return " + ".join(words.area_name(a) for a in areas)
 
 
-def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=None, kind=kind):
+def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=None, kind=kind, apply_in=None):
     """The board's data: school years down, quarters across.
 
     `grid` is the four-year view (running totals and offering marks); `holds`
     maps a GE class the plan holds a place with to the areas it holds; `kind`
-    says what each class is for.
+    says what each class is for; `apply_in` is the quarter to apply to a new major.
     """
     holds = holds or {}
     trouble = {(p["course"], p["term"]): short_problem(p) for p in issues}
@@ -131,6 +134,8 @@ def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=
             units = f"{total:g} units" if row["codes"] else ""
             if term == start_term:
                 marks.append(dict(text="Next up"))
+            if term == apply_in:
+                marks.append(dict(text="Apply"))
             if total > 20:
                 marks.append(dict(text="Heavy", warn=True))
             if look == "late":
@@ -436,7 +441,8 @@ def options_view(locked):
 
     rows, first = progress.timeline(plan, profile, new["quarters"])
     rows = [r for r in rows if not r["past"]]
-    years, seasons = board_years(rows, first, interactive=False, kind=new_kind)
+    years, seasons = board_years(rows, first, interactive=False, kind=new_kind,
+                                 apply_in=route["milestones"]["apply"]["term"] if profile.get("now") else None)
     pictures.board(years, seasons, key=f"route_{choice}", interactive=False,
                    legend=legend_for(years, ()))
 
@@ -507,7 +513,8 @@ for note in look["notes"]:
 
 st.caption(":material/touch_app: Drag a class to another quarter, or press it to move, swap, lock or remove it.")
 rows, _ = progress.timeline(plan, profile)
-years, seasons = board_years(rows, start, problems, grid=view, holds=slots)
+years, seasons = board_years(rows, start, problems, grid=view, holds=slots,
+                             apply_in=switching_to and (switching_to["dates"].get("apply") or {}).get("term"))
 pictures.board(years, seasons, key=BOARD_KEY, legend=legend_for(years, problems),
                on_pick=picked, on_add=add_to, on_move=moved, before=before_words(view))
 if any(c.get("unsure") for y in years for q in y["quarters"].values() for c in q["classes"]):
