@@ -7,8 +7,8 @@ A prompt for the next round of work on Aggie Course Planner. Give it to your cod
 - **Build it in the Streamlit app**, the one that's live: `streamlit_app.py`, `app_pages/`, `planner_app/` and `backend/`. Don't build these in the Next.js `web/` front end; `make check` must still pass for it.
 - **Ship every iteration.** One numbered change (or one clear piece of it) is one iteration. After each one, follow `RULES.md` Rule 1:
   1. Run `make check` and `.venv/bin/python -m pytest -q`. Fix anything that fails.
-  2. Commit (small commits), push the branch.
-  3. Open a pull request and merge it into `main` with a merge commit.
+  2. Commit (small commits).
+  3. Push `main`.
   4. Open https://aggie-course-planner.streamlit.app/ and check the change is live. Don't start the next iteration until it is.
 - **Follow the rest of `RULES.md`.** Don't invent academic facts. Anything you can't check against the UC Davis catalog or registrar gets a `needs review` label and a source link. Keep each piece of data attached to its source and verification status. Say "confirm with an advisor" where the app can't be sure. Demo students stay made up. Update `README.md` (and `docs/sources.md` for new data) for anything a user can see.
 - **Test each change.** Add unit tests and a Streamlit `AppTest` for the page. Look at it in the browser in light mode, dark mode and on a phone. Run axe and fix new issues.
@@ -112,7 +112,7 @@ Build real alerts only after the owner approves a data source and a way to send 
 
 ## Done means
 
-- All five changes are live on the Streamlit app, each merged in its own pull request (or several small ones).
+- All five changes are live on the Streamlit app, each in its own small commits.
 - Change 5 is either live with real alerts on a source the owner approved, or the watch list is live and the research is written up in `docs/seat-alerts.md` for the owner.
 - `README.md` and `docs/sources.md` describe every new feature and data source.
 - Every new academic fact has a source; anything not checked says `needs review`.
