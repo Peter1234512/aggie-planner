@@ -13,7 +13,8 @@ ICONS = {
 
 ui.flash()
 profile = state.profile()
-ui.page_head("Switch major", f"Right now you're in **{words.major_name(profile['major'])}**. "
+name = words.major_name(profile["major"])
+ui.page_head("Switch major", f"Right now you're in **{name}**{'' if name.endswith('.') else '.'} "
                              "See the classes and grades another major needs, or add a minor, and when you'd graduate."
              if profile.get("ready") else "See what it takes to change majors or add a minor.")
 if ui.need_setup():
