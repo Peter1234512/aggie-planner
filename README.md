@@ -102,8 +102,8 @@ For an existing checkout, keep the SQLite file and run `make run` here. The clon
 Use Python 3.11 or newer, Node.js 22, npm and Make on macOS or Linux. To get started with a new copy, run
 
 ```sh
-git clone https://github.com/Peter1234512/aggie-course-planner.git
-cd aggie-course-planner
+git clone https://github.com/Peter1234512/aggie-planner.git
+cd aggie-planner
 make setup
 make run
 ```
