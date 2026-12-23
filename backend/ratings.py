@@ -1,7 +1,8 @@
 """RateMyProfessors links for UC Davis instructors. Link out only.
 
 RateMyProfessors' terms forbid scraping, so the app never fetches, stores or
-shows ratings. Every instructor gets one link:
+shows their ratings. (A student can type in a difficulty number they saw there,
+kept only in their own plan: backend/professors.py.) Every instructor gets one link:
 
 - A profile link, only when the name is in the hand-checked list in
   data/professors.v2.json for the department teaching the class.

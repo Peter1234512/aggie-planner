@@ -46,6 +46,8 @@ Suggested order, easiest and safest first: 1, 2, 3, 4, 5.
 
 ## 3. Your professors, for the classes you're signing up for
 
+**Status: built**, with option (a) for difficulty.
+
 **What:** A **Your professors** section on **Weekly schedule**, for the schedule you picked in the quarter you're registering for. It lists only the professors of those classes, not everyone.
 
 **For each professor show:**
