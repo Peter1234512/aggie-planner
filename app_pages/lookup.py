@@ -1,7 +1,7 @@
 import streamlit as st
 
 from backend import breadth
-from planner_app import engine, state, ui, words
+from planner_app import engine, professors, state, ui, words
 
 ui.flash()
 ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and RateMyProfessors links.")
@@ -76,6 +76,8 @@ else:
                    "UC Davis:")
         rmp_button(query.strip())
     if not matches:
+        if not query.strip() and profile.get("ready"):
+            professors.next_quarter(plan, profile)
         st.stop()
 
     def who(n):
@@ -91,6 +93,8 @@ else:
     rows = teaching.get(name, [])
     rmp_button(name, rows[0][0] if rows else None)
     st.caption(engine.rmp_link(name, rows[0][0] if rows else None)["note"])
+    with st.container(width=320):
+        professors.difficulty(name, "lookup")
     if rows:
         st.markdown("**Teaching:** " + ", ".join(f"{c} ({t})" for c, t in rows))
     for item in info.get("evidence", []):

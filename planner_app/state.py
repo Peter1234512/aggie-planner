@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import advising, deadlines, review
+from backend import advising, deadlines, professors, review
 
 from . import engine
 from .engine import CATALOG, DS, TERMS
@@ -23,9 +23,10 @@ WIDGET_PREFIX = "w_"
 
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
                        summers=False, ready=False)
+# difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
-                    review=dict(on=False, minutes=20, where={}))
+                    review=dict(on=False, minutes=20, where={}), difficulty={})
 # questions: the student's own questions for an advisor, one a line (backend/advising.py).
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={}, questions="")
 SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
@@ -90,6 +91,22 @@ def due():
 def review_settings():
     """Review-block settings. Weeks saved before review blocks existed get the defaults."""
     return st.session_state.week.setdefault("review", copy.deepcopy(DEFAULT_WEEK["review"]))
+
+
+def difficulty():
+    """{professor: {"score", "on"}}: the RateMyProfessors difficulty the student typed in."""
+    return st.session_state.week.setdefault("difficulty", {})
+
+
+def set_difficulty(name, score):
+    """Save the difficulty for a professor, or forget it when `score` is None. None, or a plain message."""
+    new = {n: item for n, item in difficulty().items() if n != name}
+    if score is not None:
+        new[name] = professors.note(score)
+    error = professors.check(new)
+    if not error:
+        st.session_state.week["difficulty"] = new
+    return error
 
 
 def set_review(**changes):
@@ -544,7 +561,7 @@ def import_text(text):
             or any(v not in ("later", "gaps", "days") for v in w["likes"])
             or any(not isinstance(v, int) or not 0 <= v <= 2 for v in w["picks"].values())):
         return "That saved plan has schedule settings this app doesn't understand."
-    error = engine.check_week(w) or review.check(w["review"])
+    error = engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"])
     if error:
         return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}

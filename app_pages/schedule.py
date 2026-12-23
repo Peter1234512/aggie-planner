@@ -7,7 +7,7 @@ import streamlit as st
 from backend import ics, review
 from backend.sections import REAL_OFFERINGS
 from backend.year import merged, year_of
-from planner_app import calendar, engine, planb, state, ui, words
+from planner_app import calendar, engine, planb, professors, state, ui, words
 from planner_app.engine import TERMS
 
 LIKES = {"later": "Later mornings", "gaps": "Fewer gaps between classes", "days": "Fewer days on campus"}
@@ -336,10 +336,12 @@ elif not row["timed"]:
 else:
     head(f"**{term}**: {label}.")
 
-# ---- Plan B: backups if a class is full
+# ---- Your professors, then Plan B: backups if a class is full
 chosen = row["options"][st.session_state.get(f"w_pick_{term}") or 0]["bundles"] if row["options"] else []
+sections = merged(term, REAL_OFFERINGS, week["custom"])
+professors.card(term, row["courses"], chosen, sections, week["blocked"], start)
 planb.card(plan, profile, st.session_state.meta, term, row["courses"], chosen,
-           merged(term, REAL_OFFERINGS, week["custom"]), week["blocked"], engine.preferences(week["likes"]),
+           sections, week["blocked"], engine.preferences(week["likes"]),
            week["pins"].get(term))
 
 # ---- Typed-in class times
