@@ -4,7 +4,7 @@ A prompt for the next round of work on Aggie Course Planner. Give it to your cod
 
 ## How to work
 
-The rules in [CHANGE_REQUEST_2.md](CHANGE_REQUEST_2.md#how-to-work) and [RULES.md](RULES.md) apply here too. In short:
+The rules in [CHANGE_REQUEST_2.md](CHANGE_REQUEST_2.md#how-to-work) and [AGENTS.md](AGENTS.md) apply here too. In short:
 
 - Build it in the live Streamlit app, not in `web/`.
 - Finish one change, then test, push, merge into `main` and check the live app before starting the next.

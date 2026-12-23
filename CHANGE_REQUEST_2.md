@@ -5,12 +5,12 @@ A prompt for the next round of work on Aggie Course Planner. Give it to your cod
 ## How to work
 
 - **Build it in the Streamlit app**, the one that's live: `streamlit_app.py`, `app_pages/`, `planner_app/` and `backend/`. Don't build these in the Next.js `web/` front end; `make check` must still pass for it.
-- **Ship every iteration.** One numbered change (or one clear piece of it) is one iteration. After each one, follow `RULES.md` Rule 1:
+- **Ship every iteration.** One numbered change (or one clear piece of it) is one iteration. After each one, follow `AGENTS.md` Rule 1:
   1. Run `make check` and `.venv/bin/python -m pytest -q`. Fix anything that fails.
   2. Commit (small commits).
   3. Push `main`.
   4. Open https://aggie-course-planner.streamlit.app/ and check the change is live. Don't start the next iteration until it is.
-- **Follow the rest of `RULES.md`.** Don't invent academic facts. Anything you can't check against the UC Davis catalog or registrar gets a `needs review` label and a source link. Keep each piece of data attached to its source and verification status. Say "confirm with an advisor" where the app can't be sure. Demo students stay made up. Update `README.md` (and `docs/sources.md` for new data) for anything a user can see.
+- **Follow the rest of `AGENTS.md`.** Don't invent academic facts. Anything you can't check against the UC Davis catalog or registrar gets a `needs review` label and a source link. Keep each piece of data attached to its source and verification status. Say "confirm with an advisor" where the app can't be sure. Demo students stay made up. Update `README.md` (and `docs/sources.md` for new data) for anything a user can see.
 - **Test each change.** Add unit tests and a Streamlit `AppTest` for the page. Look at it in the browser in light mode, dark mode and on a phone. Run axe and fix new issues.
 - **Saved plans keep working.** New saved fields are checked in `planner_app/state.import_text`, plans saved before the change still open, and the sample student shows the new feature.
 - **Stop and ask** when a check can't pass or when a decision below belongs to the owner.
@@ -56,7 +56,7 @@ Suggested order, easiest and safest first: 1, 2, 3, 4, 5.
 - whether the RateMyProfessors link is a checked profile or a UC Davis search;
 - a clear button: **See ratings and difficulty on RateMyProfessors ↗**.
 
-**Difficulty ratings: owner decision first.** RateMyProfessors' terms forbid scraping or copying their ratings, and `RULES.md` says links only. RateMyProfessors has no public API that we know of. Don't scrape it. Options:
+**Difficulty ratings: owner decision first.** RateMyProfessors' terms forbid scraping or copying their ratings, and `AGENTS.md` says links only. RateMyProfessors has no public API that we know of. Don't scrape it. Options:
 - **(a) Recommended:** the student types the difficulty they saw on RateMyProfessors (1 to 5) for each of their professors. It's saved only in their plan, and labeled "You entered this from RateMyProfessors on <date>".
 - **(b)** Show ratings inline only if the owner says so in writing and a source that permits it exists.
 
