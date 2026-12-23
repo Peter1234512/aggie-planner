@@ -28,6 +28,8 @@ HOURS_SOURCE = ("https://catalog.ucdavis.edu/academic-information-policies-regul
 CLASS_SEARCH = "https://registrar-apps.ucdavis.edu/courses/search/index.cfm"
 SCHEDULE_BUILDER = "https://my.ucdavis.edu/schedulebuilder/"
 WAITLISTS = "https://registrar.ucdavis.edu/registration/register-for-classes/wait-lists"
+# Another company's seat alerts. A plain link: we send it nothing and copy nothing from it.
+COURSICLE = "https://www.coursicle.com/ucdavis/"
 
 ADD_DAYS = 10  # The last day to add is the 10th day of instruction.
 WEEKEND = (10 * 60, 18 * 60)  # When students can sign up on a Saturday or Sunday.
