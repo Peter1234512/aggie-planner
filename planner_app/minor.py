@@ -1,0 +1,225 @@
+"""Switch major, the minor part: what a minor takes, adding it with a preview, and what a new major does to it."""
+from __future__ import annotations
+
+import streamlit as st
+
+from backend import minors
+
+from . import engine, state, switching, ui, words
+
+ICONS = {"completed": (":green[:material/check_circle:]", "done"), "planned": (":blue[:material/event:]", "planned"),
+         "remaining": (":orange[:material/radio_button_unchecked:]", "still needed"),
+         "review": (":gray[:material/help:]", "ask an advisor")}
+
+
+def _rule(text, status, source):
+    """One rule, with a plain label when this app couldn't check it."""
+    mark = " :orange-badge[needs review]" if status == minors.REVIEW else ""
+    return f"- {text}{mark} [Source ↗]({source})"
+
+
+def _look(minor):
+    """(facts, rows) for a minor with the plan as it is now."""
+    evaluation = engine.evaluate(state.plan(), dict(state.profile(), minor=minor))
+    return evaluation["minor"], [r for r in evaluation["requirements"] if r["area"] == "minor"]
+
+
+def _covered(info):
+    return f"**{info['done'] + info['planned']} of {info['slots']}** classes covered"
+
+
+def _line(row, added=()):
+    """One requirement: what covers it, or what the app would add."""
+    icon, status = ICONS[row["status"]]
+    label = words.first_upper(row["label"].split(": ", 1)[1])
+    text = f"{icon} **{label}**"
+    if row["kind"] == "pick" and row["target"] > 1:
+        text += f" · {row['completed'] + row['planned']} of {row['target']}"
+    else:
+        text += f" · {status}"
+    if row["counted"]:
+        text += ": " + words.codes(row["counted"])
+    if row["status"] == "review":
+        text += f"  \n:gray[{row['detail']}]"
+    elif row["status"] == "remaining":
+        ours, some = [c for c in row["remaining"] if c in added], [c for c in row["remaining"] if c != label][:4]
+        if ours or some:
+            text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
+    return text
+
+
+def not_offered(major):
+    """The minors this major can't have, in one line each, with the reason and its source."""
+    lines = []
+    for minor in minors.ids():
+        why = minors.blocked(engine.CATALOG, minor, major)
+        if why:
+            lines.append(_rule(f"**{minors.name(minor)}:** not for {words.major_name(major)} majors. {why['text']}",
+                               why["status"], why["source"]))
+    return "\n".join(lines)
+
+
+@st.dialog("Add this minor", width="large")
+def _preview(found, minor, keep):
+    profile = state.profile()
+    st.markdown(f"This adds the **{minors.name(minor)}** in this planner only. It doesn't file anything with UC Davis.")
+    route = found and found["route"]
+    if route:
+        switching.changes(found, profile, keep, "Locked or picked by you")
+    else:
+        st.warning("We couldn't fit this minor with your goals. Try unlocking classes, more units a quarter or a later "
+                   "graduation quarter. You can still save the minor and add its classes yourself.",
+                   icon=":material/warning:")
+
+    def add(route=None):
+        error = state.change_minor(minor, route, found and found["start"])
+        if error:
+            st.error(error, icon=":material/error:")
+            return
+        state.forget_widgets()
+        st.switch_page("app_pages/plan.py")
+
+    with st.container(horizontal=True, gap="small"):
+        if route and st.button("Add it to my plan", type="primary", icon=":material/add:"):
+            add(route)
+        if st.button("Only save the minor", type="secondary" if route else "primary",
+                     help="Keeps every class where it is. The Graduation plan page then shows what's missing."):
+            add()
+        st.download_button("Save my old plan first", state.export_text(), file_name="my-aggie-plan.json",
+                           mime="application/json", icon=":material/download:", on_click="ignore", key="save_before_minor")
+    st.caption("You can undo this on the Graduation plan page. Confirm with an advisor before you drop a class "
+               "you're signed up for.")
+
+
+def _finish(found, profile):
+    """The graduation date with the minor, next to today's plan."""
+    before = engine.four_year(state.plan(), profile)["outlook"]
+    text = f"**Graduation with this minor:** {switching.finish_words(found, profile['graduation'])}"
+    if before["onTime"] and found["finish"] == before["finish"]:
+        text += ", the same as your plan now"
+    return text + "."
+
+
+def page():
+    """The whole minor side of Switch major."""
+    profile, plan = state.profile(), state.plan()
+    major, mine = profile["major"], profile.get("minor")
+    options = engine.minor_ids(major)
+    pick = st.selectbox("Which minor are you thinking about?", options, format_func=minors.name, key="w_minor_pick",
+                        index=options.index(mine) if mine in options else None, placeholder="Pick a minor", width=520)
+    if not pick:
+        with st.container(border=True, key="card_minors"):
+            st.subheader("How close are you?", anchor=False)
+            lines = []
+            for minor in options:
+                info, rows = _look(minor)
+                prep = sum(len(r["remaining"]) > 0 for r in rows if r["kind"] == "prep")
+                extra = f", plus {words.plural(prep, 'prep class', 'prep classes')} to add" if prep else ""
+                lines.append(f"- **{info['name']}:** {_covered(info)}{extra}")
+            st.markdown("\n".join(lines))
+            st.caption("Counts classes you've finished, are taking or have planned. Pick one above to see the details. "
+                       "These are the minors in the app so far.")
+        blocked = not_offered(major)
+        if blocked:
+            st.markdown(blocked)
+        return
+
+    info, rows = _look(pick)
+    keep = list(dict.fromkeys(st.session_state.kept + state.locks()))
+    planned = any(plan["quarters"].values())
+    found = None
+    if engine.modeled(major) and planned:
+        with st.spinner("Fitting it into your plan..."):
+            found = engine.minor_plan(plan, profile, pick, keep)
+    complete = not any(r["status"] == "remaining" for r in rows)
+    with st.container(border=True, key="card_minor"):
+        st.subheader(info["name"], anchor=False)
+        summary = _covered(info)
+        if info["shared"]:
+            summary += f". {words.codes(info['shared'])} would count for both your major and this minor"
+        st.markdown(summary + ".")
+        if found and found["route"] and not complete:
+            st.markdown(_finish(found, profile))
+        elif complete and pick != mine:
+            st.markdown("The classes already in your plan cover this minor.")
+        added = found["added"] if found and found["route"] else ()
+        st.markdown("\n\n".join(_line(r, added) for r in rows if r["kind"] in ("pick", "prep")))
+        for code in info["ask"]:
+            st.caption(f"{code} isn't counted. {info['askText']}")
+        for item in info["conflicts"]:
+            st.caption(f":material/warning: {item['why']} [Source ↗]({item['source']})")
+        if pick == mine and complete:
+            st.markdown(":green[:material/check_circle:] This minor is in your plan.")
+        elif not planned:
+            if st.button("Add this minor", type="primary", icon=":material/add:"):
+                error = state.set_profile(minor=pick)
+                if error:
+                    st.session_state.flash = error
+                    st.rerun()
+                state.forget_widgets()
+                st.switch_page("app_pages/plan.py")
+            st.caption("You don't have a plan yet. We'll make one with this minor in it.")
+        elif engine.modeled(major):
+            if st.button("Fit it into my plan" if pick == mine else "Add this minor to my plan", type="primary",
+                         icon=":material/add:", help="Shows what would change first."):
+                _preview(found, pick, keep)
+        elif pick != mine:
+            if st.button("Save this minor", type="primary", icon=":material/add:"):
+                ui.show_message(state.change_minor(pick), f"Saved. Your plan now checks the {info['name']} too.")
+                st.rerun()
+            st.caption(f"We don't have every rule for {words.major_name(major)}, so we can't fit the classes in for you. "
+                       "You can add them yourself.")
+        if pick == mine and st.button("Drop this minor", icon=":material/close:",
+                                      help="Its classes stay in your plan until you remove them or remake the plan."):
+            ui.show_message(state.change_minor(None), "You dropped the minor.")
+            state.forget_widgets()
+            st.rerun()
+    st.markdown("**Rules to know**\n" + "\n".join(
+        [_rule(r["text"], r["status"], r["source"]) for r in info["rules"]]
+        + [f"- {note} [Source ↗]({info['source']})" for note in info["notes"]]))
+    st.caption(f"[Read the official minor page]({info['source']}). Many of these classes let students in that major sign "
+               "up first. Confirm with an advisor.")
+
+
+def with_major(target, name):
+    """On a major you're comparing: how much of your minor still counts there, and whether its rules change."""
+    profile = state.profile()
+    mine = profile.get("minor")
+    if not mine:
+        return
+    now, new = compare(target)
+    with st.container(border=True, key="card_minor_switch"):
+        st.subheader(f"Your {minors.name(mine)}", anchor=False)
+        if new["blocked"]:
+            st.markdown(f":red[:material/cancel:] **You couldn't keep it as {words.an(name)} {name} major.** "
+                        "Switching your plan takes it off.")
+            st.markdown(_rule(new["blocked"]["text"], new["blocked"]["status"], new["blocked"]["source"]))
+            return
+        count, before = new["done"] + new["planned"], now["done"] + now["planned"]
+        change = "the same as now" if count == before else f"{'up' if count > before else 'down'} from {before} now"
+        st.markdown(f"{_covered(new)} by the classes in your plan, {change}. A new plan for {name} includes this minor.")
+        lines = []
+        if new["shared"] != now["shared"]:
+            lines.append(f"- Counts for both your major and minor: now {words.codes(now['shared']) or 'none'}, "
+                         f"then {words.codes(new['shared']) or 'none'}.")
+        if new["over"]:
+            lines.append(f"- {words.codes(new['over'])} would fit the minor too, but your new major would need "
+                         f"{'it' if len(new['over']) == 1 else 'them'} and only {new['rule']['max']} class can count for both.")
+        same = (now["rule"]["max"], now["rule"]["source"]) == (new["rule"]["max"], new["rule"]["source"])
+        lines.append(_rule(("The sharing rule stays the same. " if same else "This major is in another college, so check its rule. ")
+                           + new["rule"]["text"], new["rule"]["status"], new["rule"]["source"]))
+        if not new["known"]:
+            lines.append("- We don't have every rule for this major, so we can't tell which classes it would share.")
+        st.markdown("\n".join(lines))
+
+
+def compare(target):
+    """The minor's facts under the major now and under another one, for the same planned classes."""
+    profile, plan = state.profile(), state.plan()
+    return engine.evaluate(plan, profile)["minor"], engine.evaluate(plan, dict(profile, major=target))["minor"]
+
+
+def cell(target):
+    """The minor in the table that compares majors."""
+    new = compare(target)[1]
+    return "Can't keep it" if new["blocked"] else f"{new['done'] + new['planned']} of {new['slots']} classes count"

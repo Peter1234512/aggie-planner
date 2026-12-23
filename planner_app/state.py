@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import advising, deadlines, professors, review
+from backend import advising, deadlines, minors, professors, review
 
 from . import engine
 from .engine import CATALOG, DS, TERMS
@@ -21,8 +21,9 @@ APP = "aggie-course-planner"
 VERSION = 1
 WIDGET_PREFIX = "w_"
 
+# minor: one of backend/minors.py's minors, or None.
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
-                       summers=False, ready=False)
+                       summers=False, ready=False, minor=None)
 # difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
@@ -284,12 +285,24 @@ def apply_route(route, start):
 
 def set_profile(**changes):
     new = {**profile(), **changes}
+    # A new major can come from the minor's own department. Then the minor can't stay.
+    lost = new.get("minor") if "major" in changes and "minor" not in changes and _no_minor(new) else None
+    if lost:
+        new["minor"] = None
     error = check_profile(new)
     if error:
         return error
     st.session_state.profile = new
+    if lost:
+        st.session_state.flash_info = (f"We took the {minors.name(lost)} off your plan, because the same department runs "
+                                       "your new major. Confirm with an advisor.")
     _bump()
     return None
+
+
+def _no_minor(p):
+    """True when this major can't have this minor."""
+    return p.get("minor") in minors.MINORS and bool(minors.blocked(CATALOG, p["minor"], p["major"]))
 
 
 def check_profile(p):
@@ -305,43 +318,56 @@ def check_profile(p):
     if not isinstance(tracks, dict) or any(
             not isinstance(v, str) or v not in engine.tracks_for(k) for k, v in tracks.items()):
         return "Pick a track from the list."
+    if p.get("minor") is not None and p["minor"] not in minors.ids():
+        return "Pick a minor from the list."
+    if _no_minor(p):
+        return f"The {minors.name(p['minor'])} is run by your major's department, so you can't add it. Pick another minor."
     return None
 
 
-# ---- Switching majors
+# ---- Switching majors and adding a minor
 
 PLAN_DETAILS = ("route", "reasons", "swaps", "slots")
 
 
 def switch_major(target, track=None, route=None, start=None):
     """Make `target` the major and, with a route, plan for it. undo_switch puts the old plan back."""
+    return _replan(route, start, major=target,
+                   tracks={**(profile().get("tracks") or {}), **({target: track} if track else {})})
+
+
+def change_minor(minor, route=None, start=None):
+    """Add or drop (None) the minor and, with a route, plan for it. undo_switch puts the old plan back."""
+    return _replan(route, start, minor=minor)
+
+
+def _replan(route, start, **changes):
     old = profile()
     before = copy.deepcopy(dict(
-        major=old["major"], tracks=old.get("tracks") or {}, kept=st.session_state.kept, locks=locks(),
+        major=old["major"], tracks=old.get("tracks") or {}, minor=old.get("minor"), kept=st.session_state.kept, locks=locks(),
         quarters={t: codes for t, codes in plan()["quarters"].items() if codes},
         meta={k: st.session_state.meta.get(k) or DEFAULT_META[k] for k in PLAN_DETAILS}))
-    tracks = {**before["tracks"], **({target: track} if track else {})}
-    error = set_profile(major=target, tracks=tracks)
+    error = set_profile(**changes)
     if error:
         return error
     if route:
         error = apply_route(route, start)
         if error:
-            set_profile(major=before["major"], tracks=before["tracks"])
+            set_profile(major=before["major"], tracks=before["tracks"], minor=before["minor"])
             return error
     st.session_state.before = before
     return None
 
 
 def undo_switch():
-    """Put back the major and plan from before the switch. Grades and due dates added since stay."""
+    """Put back the major, minor and plan from before the switch. Grades and due dates added since stay."""
     before = st.session_state.before
     if not before:
-        return "There's no major switch to undo."
+        return "There's nothing to undo."
     new = copy.deepcopy(plan())
     finished = {h["course"] for h in new["history"] if h.get("grade") not in NOT_PASSED}
     new["quarters"] = {t: [c for c in before["quarters"].get(t, []) if c not in finished] for t in TERMS}
-    error = set_plan(new) or set_profile(major=before["major"], tracks=before["tracks"])
+    error = set_plan(new) or set_profile(major=before["major"], tracks=before["tracks"], minor=before.get("minor"))
     if error:
         return error
     planned = {c for codes in new["quarters"].values() for c in codes}
@@ -359,10 +385,11 @@ def _saved_before(raw, history):
     meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
     lists = {k: [c for c in raw.get(k) or [] if isinstance(c, str)] for k in ("kept", "locks")
              if isinstance(raw.get(k) or [], list)}
-    if (len(lists) < 2 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "tracks": raw.get("tracks")})
+    if (len(lists) < 2 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "tracks": raw.get("tracks"),
+                                         "minor": raw.get("minor")})
             or engine.validate(dict(history=history, quarters={**empty_plan()["quarters"], **raw["quarters"]}))):
         return None
-    return dict(major=raw["major"], tracks=raw.get("tracks") or {}, quarters=raw["quarters"], **lists,
+    return dict(major=raw["major"], tracks=raw.get("tracks") or {}, minor=raw.get("minor"), quarters=raw["quarters"], **lists,
                 meta=dict(route=str(meta.get("route", ""))[:80],
                           **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
 
@@ -382,10 +409,10 @@ def reset():
     _bump()
 
 
-def load_sample():
-    """A fictional Data Science student who failed one class."""
+def load_sample(minor="mathematics"):
+    """A fictional Data Science student with a Mathematics minor who failed one class."""
     reset()
-    st.session_state.profile = {**DEFAULT_PROFILE, "ready": True}
+    st.session_state.profile = {**DEFAULT_PROFILE, "ready": True, "minor": minor}
     new = empty_plan()
     new["history"] = copy.deepcopy(SAMPLE_HISTORY)
     st.session_state.plan = new

@@ -15,7 +15,7 @@ The [General Catalog](https://catalog.ucdavis.edu/index.html), [Courses A–Z](h
 
 Seven degree entries have selected rules modeled. They cover Computer Science B.S., Computer Science & Engineering B.S., Computer Engineering B.S., Electrical Engineering B.S., Statistics A.B., all four tracks of Statistics B.S. and the Foundations track of Data Science B.S. The other **118 entries need rule review**. This count describes automatic planning coverage. It is independent of the number of pages with linked course groups.
 
-[Route scope and sources](routes.md) give each program’s modeled groups and exclusions. The planner combines the [original structured course records](../data/catalog.v1.json) with [supplemental course and program rules](../data/rules.v2.json). The original 32 course records and 117 supplemental expressions cover 142 distinct codes after overlap. Some explicitly require human review. The public index points to official prerequisites. An optional local import includes their full wording. Unparsed prerequisite text cannot establish eligibility.
+[Route scope and sources](routes.md) give each program’s modeled groups and exclusions. The planner combines the [original structured course records](../data/catalog.v1.json) with [supplemental course and program rules](../data/rules.v2.json). The original 32 course records and 166 supplemental expressions cover 191 distinct codes after overlap. Some explicitly require human review. The public index points to official prerequisites. An optional local import includes their full wording. Unparsed prerequisite text cannot establish eligibility.
 
 | Question | What the planner can show | What still needs confirmation |
 | --- | --- | --- |
@@ -64,6 +64,21 @@ Among 86 instructor labels, 46 have hand-checked RateMyProfessors profile links,
 ## Unit counter
 
 [`backend/units.py`](../backend/units.py) adds no UC Davis data and no new totals. It shows rows the plan check already makes. **Major** is the "Major unit minimum" row: the program unit minimum in [`data/rules.v2.json`](../data/rules.v2.json), from the major's catalog page linked on the card, for the 7 majors with modeled rules. For Engineering majors the catalog's program table includes writing classes, so the major counter does too. **GE** is the 52-unit topical breadth row from the [GE requirements](https://catalog.ucdavis.edu/undergraduate-education/university-degree-requirements/general-education-ge-requirements/); core literacies ("skills") are listed as covered or open, not added to the 52. A posted IGETC or similar certificate shows GE as covered. **All together** is the unit ledger toward 180, which counts each class once. Classes in progress count as planned until they have a grade.
+
+## Minors
+
+[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover four minors. Classes, counts, prep and unit totals come from each minor's 2026–27 General Catalog page, read on 2026-12-23: [Computer Science](https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/), [Economics](https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/), [Mathematics](https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/) and [Statistics](https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/).
+
+| Rule | Status | Source |
+| --- | --- | --- |
+| Which classes count, prep and units | Verified | The four catalog pages above |
+| Adding a minor takes a Change of Program petition before the Graduation Application | Verified | [Completing your degree](https://catalog.ucdavis.edu/academic-information-policies-regulations/completing-your-degree/) |
+| At most one class counts for both the major and the minor; the minor is outside the major's department; 2.0 GPA in the minor | Verified for Mathematics only | [Math department](https://www.math.ucdavis.edu/undergrad/majors_minor/minor) |
+| The same three rules for Computer Science, Economics and Statistics | **Needs review** | The student's college: [Letters & Science](https://lettersandscience.ucdavis.edu/major-and-minor-advising/minor-declaration), [Engineering](https://engineering.ucdavis.edu/undergraduates/majors-and-minors), [Agricultural & Environmental Sciences](https://caes.ucdavis.edu/students/academics/minors), [Biological Sciences](https://basc.biology.ucdavis.edu/undergraduate/majors-minors) |
+
+The college and department pages refuse automated requests. Web search summaries of them agree with these rules, but a summary isn't enough to call a rule verified. Until a person reads the pages, the app plans with the Math department's stricter limits and labels them. "Same department" means the major and the minor share a department in their catalog links, which is why Data Science B.S. (listed under Statistics) can't have the Statistics minor here. After checking a rule, change its status in the data file.
+
+The app never guesses a stand-in. STA 035A and 035B, for example, aren't on the catalog's list of intro statistics prep for the Economics and Statistics minors, so they show as "ask the department". Special study, seminars and variable-unit classes aren't counted either. Second minors aren't supported.
 
 ## Plan B
 

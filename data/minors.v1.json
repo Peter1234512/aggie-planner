@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "year": "2026–27",
+  "checked": "2026-12-23",
+  "about": "Requirements come from each minor's General Catalog page. Rules with status 'needs review' come from pages this app couldn't open; the app plans with them but says so.",
+  "declare": {
+    "text": "A minor is added with a Change of Program petition, before you file your Graduation Application.",
+    "source": "https://catalog.ucdavis.edu/academic-information-policies-regulations/completing-your-degree/",
+    "status": "verified"
+  },
+  "share": {
+    "max": 1,
+    "status": "needs review",
+    "text": "The app lets only one class count for both your major and this minor. The Math department's page gives that limit for its minor, but we couldn't open your college's page to check it for this one."
+  },
+  "colleges": {
+    "College of Letters & Science": "https://lettersandscience.ucdavis.edu/major-and-minor-advising/minor-declaration",
+    "College of Engineering": "https://engineering.ucdavis.edu/undergraduates/majors-and-minors",
+    "College of Agricultural & Environmental Sciences": "https://caes.ucdavis.edu/students/academics/minors",
+    "College of Biological Sciences": "https://basc.biology.ucdavis.edu/undergraduate/majors-minors"
+  },
+  "department": {
+    "status": "needs review",
+    "text": "A minor has to come from outside your major's department. The Math department's page says so for its minor, but we couldn't open your college's page to check it for this one."
+  },
+  "avoid": [
+    {
+      "classes": ["MAT 135A", "STA 131A"],
+      "why": "STA 131A gives no credit after MAT 135A.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/sta/"
+    },
+    {
+      "classes": ["BIS 107", "MAT 135A"],
+      "why": "BIS 107 gives only 2 units after MAT 135A.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/bis/"
+    },
+    {
+      "classes": ["BIS 107", "STA 131A"],
+      "why": "BIS 107 gives only 2 units after STA 131A.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/bis/"
+    },
+    {
+      "classes": ["ECN 100A", "ARE 100A"],
+      "why": "ECN 100A gives no credit after ARE 100A.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecn/"
+    },
+    {
+      "classes": ["ECN 100B", "ARE 100B"],
+      "why": "ECN 100B gives no credit after ARE 100B.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecn/"
+    },
+    {
+      "classes": ["ECN 160A", "ECN 162"],
+      "why": "ECN 160A gives only 2 units after ECN 162.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecn/"
+    },
+    {
+      "classes": ["ECN 160B", "ECN 162"],
+      "why": "ECN 160B gives only 2 units after ECN 162.",
+      "source": "https://catalog.ucdavis.edu/courses-subject-code/ecn/"
+    }
+  ],
+  "minors": {
+    "computer-science": {
+      "label": "Computer Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/",
+      "units": 19,
+      "slots": [
+        {"label": "three upper-division ECS classes", "count": 3, "range": ["ECS 100-188", "ECS 193-193"]},
+        {
+          "label": "two more from ECS, Math or the short list",
+          "count": 2,
+          "range": ["ECS 100-188", "ECS 193-193", "MAT 100-188"],
+          "except": ["MAT 111"],
+          "classes": ["EEC 100", "EEC 171", "EEC 172", "EEC 180", "ECN 122", "STA 131A", "STA 131B", "STA 141B", "STA 141C", "PSC 120", "LIN 127", "LIN 177"]
+        }
+      ],
+      "prep": [],
+      "ask": {
+        "range": ["ECS 189-192", "ECS 197-199"],
+        "text": "The catalog allows one approved class of 3 to 5 units from ECS 192 or 199. ECS 189 and the other special classes have changing units, so ask the department which count."
+      },
+      "notes": ["The catalog gives a total of 19 to 22 units."]
+    },
+    "economics": {
+      "label": "Economics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/",
+      "units": 20,
+      "slots": [
+        {"label": "ECN 100A", "count": 1, "classes": ["ECN 100A", "ECN 100AV"]},
+        {"label": "ECN 101", "count": 1, "classes": ["ECN 101"]},
+        {
+          "label": "two classes from the elective list",
+          "count": 2,
+          "classes": ["ECN 100B", "ECN 103", "ECN 106", "ECN 106Y", "ECN 116", "ECN 121A", "ECN 121B", "ECN 122", "ECN 125", "ECN 130", "ECN 130Y", "ECN 131", "ECN 131V", "ECN 131Y", "ECN 132", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 136", "ECN 137", "ECN 140", "ECN 141", "ECN 145", "ECN 151A", "ECN 151B", "ECN 152", "ECN 160A", "ECN 160AY", "ECN 160B", "ECN 167", "ECN 167Y", "ARE 139", "ARE 156", "ARE 166", "ARE 175", "ESP 175", "ARE 176"]
+        },
+        {"label": "one more upper-division ECN class", "count": 1, "range": ["ECN 100-190"], "except": ["ECN 190X"]}
+      ],
+      "prep": [
+        {"label": "ECN 1A", "any": [["ECN 001A"], ["ECN 001AV"], ["ECN 001AY"]]},
+        {"label": "ECN 1B", "any": [["ECN 001B"], ["ECN 001BV"]]},
+        {
+          "label": "statistics",
+          "any": [["STA 013"], ["STA 013V"], ["STA 013Y"], ["STA 032"]],
+          "ask": ["STA 035A", "STA 035B", "STA 100"]
+        },
+        {
+          "label": "calculus",
+          "any": [["MAT 021A", "MAT 021B"], ["MAT 017A", "MAT 017B"], ["MAT 019A", "MAT 019B", "MAT 019C"]]
+        }
+      ],
+      "ask": {
+        "range": ["ECN 191-199"],
+        "classes": ["ECN 190X"],
+        "text": "Seminars, internships and special study need the department's approval to count."
+      },
+      "notes": ["The catalog expects ECN 100A, 100B and 101 to be taken at UC Davis, and normally no more than two economics classes a quarter.", "MAT 016A, B and C also cover the calculus prep."]
+    },
+    "mathematics": {
+      "label": "Mathematics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "five upper-division Math classes",
+          "count": 5,
+          "classes": ["BIS 107", "MAT 107", "MAT 108", "MAT 108V", "MAT 111", "MAT 114", "MAT 115A", "MAT 115B", "MAT 116", "MAT 118A", "MAT 118B", "MAT 118C", "MAT 119A", "MAT 119B", "MAT 124", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 128A", "MAT 128B", "MAT 128C", "MAT 129", "MAT 133", "MAT 135A", "MAT 135B", "MAT 141", "MAT 145", "MAT 146", "MAT 147", "MAT 148", "MAT 150A", "MAT 150B", "MAT 150C", "MAT 165", "MAT 167", "MAT 167V", "MAT 168", "MAT 168V", "MAT 170", "MAT 180", "MAT 185A", "MAT 185B"]
+        }
+      ],
+      "prep": [],
+      "ask": {"range": ["MAT 189-199"], "text": "The catalog leaves out MAT 189, 192, 194, 197TC, 198 and 199."},
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://www.math.ucdavis.edu/undergrad/majors_minor/minor",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "department": {
+        "status": "verified",
+        "source": "https://www.math.ucdavis.edu/undergrad/majors_minor/minor",
+        "text": "The Math department's page says the minor must be outside the department of your major."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://www.math.ucdavis.edu/undergrad/majors_minor/minor",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "notes": ["The Math department expects you to finish every prerequisite too: at least MAT 21A, 21B, 21C and 22A (or 27A)."]
+    },
+    "statistics": {
+      "label": "Statistics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/",
+      "units": 20,
+      "slots": [
+        {"label": "STA 106", "count": 1, "classes": ["STA 106"]},
+        {"label": "STA 108", "count": 1, "classes": ["STA 108"]},
+        {
+          "label": "a series: STA 130A and 130B, or 131A and 131B",
+          "series": [["STA 130A", "STA 130B"], ["STA 131A", "STA 131B"]]
+        },
+        {
+          "label": "one class from the elective list",
+          "count": 1,
+          "classes": ["STA 101", "STA 104", "STA 135", "STA 137", "STA 138", "STA 141A", "STA 141B", "STA 141C", "STA 142A", "STA 142B", "STA 144", "STA 145", "STA 160"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "intro statistics",
+          "any": [["STA 013"], ["STA 013V"], ["STA 013Y"], ["STA 032"], ["STA 100"]],
+          "ask": ["STA 035A", "STA 035B"]
+        },
+        {"label": "calculus", "any": [["MAT 021C"], ["MAT 017C"], ["MAT 019C"]]}
+      ],
+      "ask": null,
+      "notes": ["Prep classes don't count toward the minor's 20 units. MAT 016C also covers the calculus prep."]
+    }
+  },
+  "gpa": {
+    "minimum": 2.0,
+    "status": "needs review",
+    "text": "You need at least a 2.0 GPA in the minor's upper-division classes. The Math department's page gives a 2.0 minimum for its minor, but we couldn't open your college's page to check it for this one."
+  }
+}

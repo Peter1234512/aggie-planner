@@ -144,14 +144,14 @@ class AdvisorPageTest(unittest.TestCase):
                       "to you?", lines)
         self.assertIn("2. **STA 035A**: I got an F in Fall 2026. Retake planned for Winter 2027. Is that my "
                       "best next step?", lines)
-        self.assertIn("3. **My question**: Is 16 units a quarter too much while I retake STA 035A?", lines)
+        self.assertIn("4. **My question**: Is 16 units a quarter too much while I retake STA 035A?", lines)
         self.assertTrue(any(e.label.startswith("Degree rules the app can't check") for e in at.expander))
         self.assertIn("Download my sheet", [d.proto.label for d in at.get("download_button")])
         self.assertTrue(at.code[0].value.startswith("Questions for my advising meeting"))
 
         at.text_area(key="w_advisor_questions").input("Can I study abroad?\n\n  Should I   add a minor? ").run()
         self.assertEqual(at.session_state.meta["questions"], "Can I study abroad?\nShould I add a minor?")
-        self.assertIn("4. **My question**: Should I add a minor?", [m.value for m in at.markdown])
+        self.assertIn("5. **My question**: Should I add a minor?", [m.value for m in at.markdown])
 
         at.text_area(key="w_advisor_questions").input("\n".join(f"Q{n}?" for n in range(9))).run()
         self.assertTrue(at.error)  # Too many questions: nothing saved.

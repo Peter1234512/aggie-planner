@@ -7,7 +7,7 @@ Catalog heading matches are evidence for review, never executable degree rules.
 from collections import Counter
 from pathlib import Path
 import json
-from . import breadth, eligibility, milestones, search
+from . import breadth, eligibility, milestones, minors, search
 
 from .degree import GRADES, NO_CREDIT, _check, credit_units, evaluate, term_rank
 
@@ -361,6 +361,12 @@ def _audit(catalog, plan, ledger, major, series, raw):
             kind="units", status=status, target=minimum, completed=completed, planned=progress + future,
             counted=sorted(major_codes), remaining=[], detail=detail, source=program["source"], effective=RULES["year"]))
     result["requirements"].extend(extras["rows"])
+    if plan.get("minor") in minors.MINORS:
+        pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan) if r["kind"] in ("any", "pick")}
+        uses = [dict(counted=r["counted"], pool=pools.get(r["id"], ())) for r in result["requirements"]
+                if r["area"] == "major" and r["id"] != "major-units"]
+        rows, result["minor"] = minors.evaluate(catalog, plan, ledger, plan["minor"], major, uses, bool(program))
+        result["requirements"].extend(rows)
     for message in ledger.get("messages", []):
         if message not in (i["message"] for i in result["issues"]):
             result["issues"].append(dict(term="History", course="", status="review", message=message))
@@ -636,12 +642,12 @@ def _tally(ledger):
     return result
 
 
-def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum, slots):
-    """Reserve all chosen major courses before assigning scarce GE slots."""
+def _complete_goals(catalog, plan, major, reasons, known, fixed, repeat, first, locked, swaps, minimum, slots, minor=()):
+    """Reserve all chosen major and minor courses before assigning scarce GE slots."""
     records = {h["course"]: h for h in plan["history"]}
     base = plan["_earnedUnits"] + plan["_progressUnits"]
     prior = set(records) - set(repeat)
-    core = list(reasons)
+    core = [c for c in reasons if c not in minor]
 
     def preview():
         q = {t: list(ids) for t, ids in locked.items()}
@@ -729,19 +735,28 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                             history[c].get("term")) < term_rank("Spring 2027") for c in candidate)):
                 prep = candidate
     core = set(reasons)
-    repeats = {c for c in (core | fixed) & history.keys()
+    extra, minor_swaps, unfilled = {}, {}, []
+    if plan.get("minor") in minors.MINORS:
+        listed = {c for r in rules if r["area"] == "major" for c in r["courses"]}
+        key = ("minor", *sorted(reasons))
+        if key not in cache:
+            cache[key] = minors.goals(catalog, plan["minor"], major, [c for c in reasons if c in listed],
+                                      known | core, grades, history, structured_prereqs())
+        extra, minor_swaps, unfilled = cache[key]
+        reasons.update(extra)
+    repeats = {c for c in (core | extra.keys() | fixed) & history.keys()
                if eligibility.retake_allowed(history[c].get("grade")) and history[c].get("origin", "ucd") == "ucd"}
     for c in repeats:
         reasons[c] = f"Retake after {history[c]['grade']}. Earn C- or better. Credit counts once."
     for c in fixed:
         reasons.setdefault(c, "Kept by your lock")
-    blocked_repeat = {c for c in core & history.keys() if c not in known and c not in repeats}
+    blocked_repeat = {c for c in (core | extra.keys()) & history.keys() if c not in known and c not in repeats}
     if blocked_repeat:
         return fail("Confirm missing grades or repeat eligibility for " + ", ".join(sorted(blocked_repeat)) + ".")
     if any(c not in catalog["courses"] for c in reasons):
         return fail("Missing catalog data for a required course. Confirm a substitution with advising.")
     minimum = {**eligibility.STANDING_MINIMUM, "EEC 175A": 90}
-    swaps = {}
+    swaps = dict(minor_swaps)
     for rule in rules:
         if rule["kind"] in ("pick", "any"):
             for c in set(rule["courses"]) & reasons.keys():
@@ -750,7 +765,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     slots = {}
     if cache_key not in cache:
         _complete_goals(catalog, plan, major, reasons, known, fixed, repeats,
-                        settings["start"], locked, swaps, minimum, slots)
+                        settings["start"], locked, swaps, minimum, slots, extra)
         cache[cache_key] = dict(reasons), dict(swaps), dict(minimum), dict(slots)
     else:
         base_reasons, swaps, minimum, slots = cache[cache_key]
@@ -861,7 +876,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     placed = {c: t for t, q in quarters.items() for c in q}
     if placed.keys() != pending or len(check["checks"]) != len(pending):
         return fail("Confirm repeat, duplicate-credit and equivalency decisions before using this path.")
-    messages = []
+    messages = [f"We couldn't pick a class for your minor's rule: {label}. Ask the department." for label in unfilled]
     unresolved = [i["course"] for i in check["checks"] if i["status"] == "review"]
     if unresolved:
         messages.append("Check prerequisite, placement or permission evidence for " + ", ".join(unresolved) + ".")

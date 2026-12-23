@@ -19,7 +19,7 @@ Suggested order, easiest and safest first: 1, 2, 3, 4, 5.
 
 ## 1. A unit counter on the Graduation plan page
 
-**Status: built** (Major, GE and All together). Add the Minor counter with change 4.
+**Status: built.** The Minor counter came with change 4.
 
 **What:** At the top of **Graduation plan**, four counters: **Major**, **Minor** (only once a minor is picked, see change 4), **GE** and **All together** (toward 180 units).
 
@@ -65,6 +65,8 @@ If the owner hasn't chosen, build (a).
 Professors listed as TBA say "Not announced yet".
 
 ## 4. Minors
+
+**Status: built** with Computer Science, Economics, Mathematics and Statistics. The sharing, department and GPA rules are verified for Mathematics and `needs review` for the other three (see [docs/sources.md](docs/sources.md#minors)).
 
 **What:** Students can pick a minor (start with one; maybe allow two later). The app then plans and checks the minor's classes too.
 

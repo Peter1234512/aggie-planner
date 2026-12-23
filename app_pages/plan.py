@@ -58,19 +58,22 @@ if not modeled:
 # ---- What each class is for
 
 def kind(code):
-    """(role, words): Major, GE, Writing, Retake or Free choice."""
+    """(role, words): Major, Minor, GE, Writing, Retake or Free choice."""
     found = roles.get(code, [])
     reason = reasons.get(code, "")
     if code in retakes:
         return "retake", "Retake"
     if "Major" in found:
-        return "major", "Major · GE" if "GE" in found else "Major"
+        return "major", "Major · Minor" if "Minor" in found else "Major · GE" if "GE" in found else "Major"
+    if "Minor" in found:
+        return "minor", "Minor · GE" if "GE" in found else "Minor"
     if code.startswith("UWP") or "composition" in reason.lower():
         return "writing", "Writing"
     if "GE" in found:
         return "ge", "GE"
     if reason.startswith("Preparation for "):
-        return "major", "Prep for " + reason.removeprefix("Preparation for ")
+        goal = reason.removeprefix("Preparation for ")
+        return "minor" if kind(goal)[0] == "minor" else "major", "Prep for " + goal
     if reason.startswith("Elective") or not found:
         return "free", "Free choice"
     return "major", "Required"
@@ -162,7 +165,7 @@ def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=
 def legend_for(years, issues):
     chips = [c for y in years for q in y["quarters"].values() for c in q["classes"] if not c.get("past")]
     present = {c["kind"] for c in chips}
-    names = [(k, pictures.ROLES[k][0]) for k in ("major", "ge", "writing", "retake", "free") if k in present]
+    names = [(k, pictures.ROLES[k][0]) for k in ("major", "minor", "ge", "writing", "retake", "free") if k in present]
     if any(c.get("slot") for c in chips):
         names.append(("slot", "Dashed: a GE you pick"))
     if issues:
@@ -439,8 +442,18 @@ if st.session_state.get("choosing") and modeled:
     mode = st.session_state["choosing"]
     if mode == "fill":
         st.header("Fill the gaps", anchor=False)
-        st.caption("Keeps every class in your plan and adds what's still missing.")
+        mine = set(st.session_state.kept + state.locks())
         locked = [c for codes in plan["quarters"].values() for c in codes]
+        if any(r["area"] == "minor" for r in done["missing"]):
+            # A minor needs room, often early: only pin what stays put in the plan that fits it best.
+            fit = engine.minor_plan(plan, profile, profile["minor"], [c for c in locked if c in mine])
+            new = fit["route"]["quarters"] if fit and fit["route"] else {}
+            locked = [c for t, codes in plan["quarters"].items() for c in codes
+                      if c in mine or (c in new.get(t, []) if new else kind(c)[0] != "free")]
+            st.caption("Adds what's still missing. Classes you added, moved or locked stay where they are. Others can "
+                       "move or make room for your minor.")
+        else:
+            st.caption("Keeps every class in your plan and adds what's still missing.")
     else:
         st.header("Remake my plan", anchor=False)
         st.caption("Classes you added, moved or swapped yourself stay where they are.")

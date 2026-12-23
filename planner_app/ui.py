@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+from backend import minors
+
 from . import device, engine, state, words
 from .engine import TERMS
 
@@ -27,6 +29,9 @@ def flash():
     message = st.session_state.pop("flash", None)
     if message:
         st.error(message, icon=":material/error:")
+    note = st.session_state.pop("flash_info", None)
+    if note:
+        st.info(note, icon=":material/info:")
     done = st.session_state.pop("flash_ok", None)
     if done:
         st.success(done, icon=":material/check_circle:")
@@ -43,13 +48,13 @@ def graduation_options():
 
 
 def goals_form(where, submit=None):
-    """Major, track, graduation quarter, units per quarter and summers.
+    """Major, track, minor, graduation quarter, units per quarter and summers.
 
     Each answer saves as soon as it changes, so the track list always matches
     the major. `submit` adds a button that marks setup as finished.
     """
     p = state.profile()
-    keys = {name: f"w_goal_{name}_{where}" for name in ("major", "graduation", "load", "summers")}
+    keys = {name: f"w_goal_{name}_{where}" for name in ("major", "minor", "graduation", "load", "summers")}
     state.bind(keys["major"], p["major"])
     state.bind(keys["graduation"], p["graduation"])
     state.bind(keys["load"], min(max(p["load"], state.LOADS[0]), state.LOADS[-1]))
@@ -83,6 +88,15 @@ def goals_form(where, submit=None):
 
         st.segmented_control("Which track?", list(choices), format_func=choices.get, required=True,
                              key=track_key, on_change=save_track)
+    allowed = [None, *engine.minor_ids(major)]
+    state.bind(keys["minor"], p.get("minor") if p.get("minor") in allowed else None)
+    st.selectbox("Do you want a minor?", allowed, key=keys["minor"], format_func=lambda m: minors.name(m) if m else "No minor",
+                 on_change=lambda: save(minor=st.session_state[keys["minor"]]),
+                 help="A minor is a smaller set of classes in another subject. You can compare them on the Switch major "
+                      "page. These are the minors in the app so far.")
+    out = [minors.name(m) for m in minors.ids() if m not in allowed]
+    if out:
+        st.caption(f"Not listed: the {words.join_and(out)}, because its department runs your major too.")
     st.selectbox("When do you want to graduate?", graduation_options(), key=keys["graduation"],
                  on_change=lambda: save(graduation=st.session_state[keys["graduation"]]),
                  help="Most students finish in the Spring of their fourth year.")
@@ -102,6 +116,8 @@ def goal_line():
     track = engine.profile_tracks(p).get(p["major"])
     if track and len(engine.tracks_for(p["major"])) > 1:
         parts.append(engine.tracks_for(p["major"])[track])
+    if p.get("minor"):
+        parts.append(minors.name(p["minor"]))
     parts += [f"graduate by {p['graduation']}", f"{p['load']} units a quarter",
               "summers okay" if p["summers"] else "no summer classes"]
     return " · ".join(parts)
@@ -188,15 +204,23 @@ def plan_menu():
 
 
 def undo_bar():
-    """After a major switch: say what changed and offer the way back."""
+    """After a major switch or a new minor: say what changed and offer the way back."""
     before = st.session_state.before
     if not before:
         return
+    major, minor, old = state.profile()["major"], state.profile().get("minor"), before.get("minor")
+    if major != before["major"]:
+        said = f"**You switched majors in this plan:** {words.major_name(before['major'])} → {words.major_name(major)}"
+        what, undo = "major", "Undo the switch"
+    elif minor:
+        said, what, undo = f"**You added a minor to this plan:** {minors.name(minor)}", "minor", "Undo the minor"
+    else:
+        said = f"**You dropped a minor from this plan:** {minors.name(old)}" if old else "**You changed this plan.**"
+        what, undo = "minor", "Undo it"
     with st.container(border=True, key="card_undo", horizontal=True, vertical_alignment="center", gap="small"):
-        st.markdown(f":material/swap_horiz: **You switched majors in this plan:** {words.major_name(before['major'])} → "
-                    f"{words.major_name(state.profile()['major'])}")
-        if st.button("Undo the switch", icon=":material/undo:",
-                     help="Puts back your old major and plan, without changes you made since. Grades and due "
+        st.markdown(f":material/swap_horiz: {said}")
+        if st.button(undo, icon=":material/undo:",
+                     help=f"Puts back your old {what} and plan, without changes you made since. Grades and due "
                           "dates you added stay."):
             error = state.undo_switch()
             show_message(error, "Your old plan is back.")

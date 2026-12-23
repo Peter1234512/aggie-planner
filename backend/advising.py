@@ -88,6 +88,12 @@ def gather(evaluation, trouble, offerings, done, *, goal, terms, own=()):
         if row["state"] in ("action", "planned"):
             first.append(_item(row["course"], f"I got {_an(row['grade'])} {row['grade']} in {row['term']}. "
                                               f"{row['detail']} Is that my best next step?"))
+    minor = evaluation.get("minor") or {}
+    if minor.get("slots"):
+        shared = minor["shared"]
+        first.append(_item(minor["name"], "I want to add this minor. Do my classes cover it"
+                           + (f", and can {' and '.join(shared)} count for both my major and the minor?" if shared else "?"),
+                           minor["source"]))
     first += [_item("My question", q) for q in own]
 
     by_term = {}

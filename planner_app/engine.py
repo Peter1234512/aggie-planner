@@ -14,7 +14,8 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import breadth, find, fouryear, ge_picker, gpa as gpa_tools, ics, ratings as rmp, routes, switch, year as year_tools
+from backend import (breadth, find, fouryear, ge_picker, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
+                     year as year_tools)
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
 from backend.sections import PROFESSORS, REAL_OFFERINGS
@@ -103,6 +104,16 @@ def record(plan, profile):
     return dict(plan, currentMajor=major, tracks=profile_tracks(profile))
 
 
+def with_minor(plan, profile):
+    """The plan with the student's minor in it, so every check and every new plan includes it."""
+    return dict(plan, minor=profile["minor"]) if profile.get("minor") else plan
+
+
+def minor_ids(major):
+    """The minors this major can add."""
+    return [m for m in minors.ids() if not minors.blocked(CATALOG, m, major)]
+
+
 def profile_tracks(profile):
     major = profile["major"]
     track = (profile.get("tracks") or {}).get(major)
@@ -116,7 +127,7 @@ def _evaluate(key):
 
 
 def evaluate(plan, profile):
-    return _evaluate(_key(plan, profile["major"], profile_tracks(profile)))
+    return _evaluate(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile)))
 
 
 @st.cache_data(max_entries=256, show_spinner=False)
@@ -127,7 +138,7 @@ def _gpa(key):
 
 
 def gpa(plan, profile):
-    return _gpa(_key(plan, profile["major"], profile_tracks(profile)))
+    return _gpa(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile)))
 
 
 @st.cache_data(max_entries=256, show_spinner=False)
@@ -162,7 +173,7 @@ def _routes(key):
 def make_routes(plan, profile, kept=()):
     """Route options for the current major. Kept classes stay where they are."""
     goals = settings(plan, profile, kept)
-    result = _routes(_key(plan, goals))
+    result = _routes(_key(with_minor(plan, profile), goals))
     mine = [r for r in result["routes"] if r["major"] == profile["major"]]
     comparison = next((c for c in result["comparisons"] if c["id"] == profile["major"]), None)
     return dict(routes=mine, comparison=comparison, messages=result["messages"], start=goals["start"],
@@ -178,7 +189,7 @@ def _ge(key):
 
 
 def ge_options(plan, profile, area, term, query=""):
-    return _ge(_key(plan, profile["major"], profile_tracks(profile), area, term, query))
+    return _ge(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile), area, term, query))
 
 
 @st.cache_data(max_entries=128, show_spinner=False)
@@ -191,7 +202,7 @@ def _four(key):
 def four_year(plan, profile):
     """The four-year grid: running units toward 180, offering marks and the on-time answer."""
     goals = settings(plan, profile)
-    return _four(_key(plan, profile["major"], profile_tracks(profile), goals))
+    return _four(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile), goals))
 
 
 def ge_needs(plan, profile):
@@ -210,7 +221,7 @@ def switch_summary(plan, profile, target, track=None):
     if track and track in tracks_for(target):
         tracks[target] = track
     goals.update(tracks=tracks, lockedCourses=[])
-    return _switch(_key(plan, profile["major"], target, goals))
+    return _switch(_key(with_minor(plan, profile), profile["major"], target, goals))
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
@@ -224,7 +235,15 @@ def switch_plan(plan, profile, target, track=None, locks=()):
     goals = settings(plan, profile)
     # A plan that can't work is found out well before this limit; a higher one only makes the page wait.
     goals.update(searchLimit=300, tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
-    return _switch_plan(_key(plan, profile["major"], target, goals, sorted(locks)))
+    return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks)))
+
+
+def minor_plan(plan, profile, minor, keep=()):
+    """The plan with this minor added: which classes go in, come out or move, and the new finish date.
+
+    `keep` classes stay in their quarters. None when the app can't plan this major.
+    """
+    return switch_plan(plan, dict(profile, minor=minor), profile["major"], profile_tracks(profile).get(profile["major"]), keep)
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
