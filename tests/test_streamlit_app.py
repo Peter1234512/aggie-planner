@@ -212,6 +212,16 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         return at
 
+    def test_preview_labels_classes_like_the_plan_it_makes(self):
+        boards = []
+        at = self.plan_page(boards)
+        preview = boards[-1]
+        self.assertEqual({preview[c][0] for c in ("ECS 036A", "MAT 021B", "PHY 009A")}, {"major"})
+        self.assertEqual({kind for kind, _ in preview.values()}, {"major", "ge", "writing", "free"})
+        button(at, "Use this plan").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(boards[-1], preview)
+
     def test_electives_stay_free_choice_after_filling_the_gaps(self):
         boards = []
         at = self.plan_page(boards)
