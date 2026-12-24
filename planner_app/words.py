@@ -1,11 +1,14 @@
 """Plain words for everything the app shows. No jargon on screen."""
 from __future__ import annotations
 
+import re
+
 from backend.degree import term_rank
 from backend.ge_picker import AREAS
 
 from .engine import CATALOG, TERMS
 
+CODE = re.compile(r"\b[A-Z]{2,4} \d{3}[A-Z]?\b")
 SEASONS = ("Fall", "Winter", "Spring", "Summer")
 SEASON_ICONS = {"Fall": ":material/eco:", "Winter": ":material/ac_unit:",
                 "Spring": ":material/local_florist:", "Summer": ":material/sunny:"}
@@ -106,6 +109,10 @@ def join_or(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" or {items[-1]}"
 
 
+def unit_count(count):
+    return f"{count:g} unit" + ("" if count == 1 else "s")
+
+
 def plural(count, word, many=None):
     return f"{count} {word if count == 1 else (many or word + 's')}"
 
@@ -143,6 +150,23 @@ def date_text(day, today=None):
 
 def hours_text(hours):
     return plural(int(hours), "hour") if float(hours).is_integer() else f"{hours:g} hours"
+
+
+def needs_first(row):
+    """A failed prerequisite check in a few words: "Needs STA 108 first"."""
+    codes = [c for c in dict.fromkeys(CODE.findall(row["message"])) if c != row["course"]]
+    if not codes:
+        return "Can't take it yet"
+    return "Needs " + (" or " if "One option" in row["message"] else " and ").join(codes[:3]) + " first"
+
+
+def plain_check(message):
+    """A prerequisite message as one sentence: "Take MUS 003A in an earlier quarter, or get the instructor's consent."."""
+    return message.replace("One option is needed. ", "").replace(". OR Or ", ", or ").replace(" OR ", " or ")
+
+
+def first_lower(text):
+    return text[:1].lower() + text[1:]
 
 
 def first_upper(text):

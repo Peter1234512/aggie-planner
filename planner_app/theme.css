@@ -107,7 +107,8 @@
 
 /* Small gray text (captions): the original muted gray, 5.4:1 on the pale page.
    Streamlit fades captions with opacity, which is too light there. */
-.stApp [data-testid="stCaptionContainer"] {
+.stApp [data-testid="stCaptionContainer"],
+[role="dialog"] [data-testid="stCaptionContainer"] {
   opacity: 1;
   color: #586a81;
 }

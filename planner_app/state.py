@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import advising, deadlines, minors, professors, review, watch
+from backend import advising, deadlines, ge_likes as liking, minors, professors, review, watch
 from backend.sections import REAL_OFFERINGS
 
 from . import engine
@@ -70,6 +70,8 @@ def init():
         ss.meta = copy.deepcopy(DEFAULT_META)
     if "due" not in ss:
         ss.due = copy.deepcopy(DEFAULT_DUE)
+    if "ge_likes" not in ss:
+        ss.ge_likes = copy.deepcopy(liking.DEFAULT)  # What the student likes, for picking GEs (backend/ge_likes.py).
     if "before" not in ss:
         ss.before = None  # The plan before a major switch, for undo_switch.
     if "revision" not in ss:
@@ -92,6 +94,20 @@ def week():
 
 def due():
     return st.session_state.due
+
+
+def ge_likes():
+    """What the student likes, for picking GE classes. (week["likes"] is something else: schedule choices.)"""
+    return st.session_state.ge_likes
+
+
+def set_ge_likes(**changes):
+    """Save topics, the student's own words and the two filters. None, or a plain message."""
+    new = {**ge_likes(), **changes}
+    error = liking.check(new)
+    if not error:
+        st.session_state.ge_likes = new
+    return error
 
 
 def review_settings():
@@ -285,6 +301,31 @@ def fill_slot(old, new_code):
         st.session_state.kept.append(new_code)
     _bump()
     return None
+
+
+def replace_ge(old, new_code, extra=None):
+    """The student's own pick instead of a GE. extra: (class, quarter) to add with it, so nothing is lost."""
+    before = copy.deepcopy(plan())
+    error = fill_slot(old, new_code)
+    if error or not extra:
+        return error
+    error = add_class(*extra, keep=False)
+    if error:
+        set_plan(before)
+        return error
+    st.session_state.meta.setdefault("reasons", {})[extra[0]] = "Elective. Keeps your plan covered."
+    return None
+
+
+def use_trades(quarters, traded):
+    """Use a plan whose GE picks were traded for classes the student likes. undo_switch puts the old plan back."""
+    meta, new = st.session_state.meta, dict(quarters={t: list(q) for t, q in quarters.items()})
+    slots = {c: a for c, a in (meta.get("slots") or {}).items() if c not in traded}
+    route = dict(label=meta.get("route", ""), quarters=new["quarters"], slots=slots, kept=(),
+                 reasons={**{c: why for c, why in (meta.get("reasons") or {}).items() if c not in traded},
+                          **{c: "Covers GE. Matches what you like." for c in traded.values()}},
+                 swaps={c: o for c, o in (meta.get("swaps") or {}).items() if c not in traded})
+    return _replan(route, TERMS[0])
 
 
 def locks():
@@ -523,6 +564,7 @@ def reset():
     st.session_state.week = copy.deepcopy(DEFAULT_WEEK)
     st.session_state.meta = copy.deepcopy(DEFAULT_META)
     st.session_state.due = copy.deepcopy(DEFAULT_DUE)
+    st.session_state.ge_likes = copy.deepcopy(liking.DEFAULT)
     st.session_state.before = None
     forget_widgets()
     _bump()
@@ -674,7 +716,7 @@ def snapshot():
             "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
                      "exams": p.get("exams", [])},
             "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta,
-            "due": due(), "before": st.session_state.before}
+            "due": due(), "ge_likes": ge_likes(), "before": st.session_state.before}
 
 
 def export_text():
@@ -722,6 +764,10 @@ def import_text(text):
              or watch.check(w["watch"], TERMS, CATALOG["courses"]))
     if error:
         return error
+    likes = data.get("ge_likes") or {}
+    error = liking.check(likes)
+    if error:
+        return error
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
     saved_due = {**DEFAULT_DUE, **(data.get("due") or {})}
     error = deadlines.check(saved_due.get("items"))
@@ -749,6 +795,7 @@ def import_text(text):
     st.session_state.kept = kept
     st.session_state.locks = locked
     st.session_state.week = w
+    st.session_state.ge_likes = {**copy.deepcopy(liking.DEFAULT), **likes}
     st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset}
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
                                  reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},

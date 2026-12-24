@@ -36,10 +36,17 @@ def double_checks(evaluation):
     return [c for c in evaluation["checks"] if c["status"] == "review"]
 
 
+# Rules that count nearly every class. They don't say what a class is for.
+EVERY = {"units", "college-upper", "residence-terms", "residence-units", "ls-residence", "ls-major-residence", "ls-area",
+         "gpa-university", "gpa-major", "gpa-upper-major"}
+
+
 def roles(evaluation):
     """What each planned or finished class counts for, in plain words."""
     found = {}
     for row in evaluation["requirements"] + evaluation.get("breadth", {}).get("rows", []):
+        if row.get("id") in EVERY:
+            continue
         kind = KINDS.get(row.get("area"), "")
         if row.get("id", "").startswith("ge-"):
             kind = "GE"
@@ -75,7 +82,7 @@ def kind(code, roles, reasons, retakes=()):
         return "minor", "Minor · GE" if "GE" in found else "Minor"
     if code.startswith("UWP") or "composition" in reason.lower():
         return "writing", "Writing"
-    if "GE" in found:
+    if "GE" in found or reason.startswith("Covers "):  # A GE pick is still one when another class fills its area.
         return "ge", "GE"
     if reason.startswith("Preparation for "):
         goal = reason.removeprefix("Preparation for ").split(" · ")[0]

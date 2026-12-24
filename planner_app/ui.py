@@ -251,10 +251,21 @@ def need_setup():
 
 def unit_change(term, before, after):
     """Say the quarter's new unit total before a class goes in, and warn when it's over the student's limit."""
-    now, then, limit = (sum(words.units(c) for c in before), sum(words.units(c) for c in after), state.profile()["load"])
+    unit_line(term, sum(words.units(c) for c in before), sum(words.units(c) for c in after))
+
+
+def unit_line(term, now, then):
+    limit = state.profile()["load"]
     st.caption(f"{term} goes from {now:g} to {then:g} units.")
-    if then > limit:
+    if then > limit and then > now:
         st.warning(f"That's over your limit of {limit} units a quarter.", icon=":material/warning:")
+
+
+def times_words(term, codes, code, week):
+    """Whether a planned class fits the week. Never says it fits when its times aren't posted."""
+    if engine.times_fit(term, codes, code, week):
+        return "posted times fit your week"
+    return "times are posted, but they clash" if engine.has_times(term, code, week) else "no times yet"
 
 
 def course_label(code):
