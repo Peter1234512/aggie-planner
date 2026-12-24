@@ -37,8 +37,7 @@ track = engine.tracks_for(profile["major"]).get(profile["tracks"].get(profile["m
 if done["complete"] and done["on_time"]:
     finishes = f"{done['last']}, on time"
 elif done["complete"]:
-    late = engine.TERMS.index(done["last"]) - engine.TERMS.index(profile["graduation"])
-    finishes = f"{done['last']}, {words.plural(late, 'quarter')} late"
+    finishes = f"{done['last']}, {engine.late_words(profile['graduation'], done['last'])}"
 else:
     finishes = "not finished yet: the plan has gaps"
 minor = evaluation.get("minor") or {}

@@ -35,8 +35,7 @@ earned = evaluation["ledger"]["earned"]
 if done["complete"] and done["on_time"]:
     headline = f"You're on track to graduate in {done['last']}"
 elif done["complete"]:
-    late = engine.TERMS.index(done["last"]) - engine.TERMS.index(profile["graduation"])
-    headline = f"Your plan finishes in {done['last']}, {words.plural(late, 'quarter')} late"
+    headline = f"Your plan finishes in {done['last']}, {engine.late_words(profile['graduation'], done['last'])}"
 elif not done["quarters"]:
     headline = "Let's make your graduation plan"
 else:

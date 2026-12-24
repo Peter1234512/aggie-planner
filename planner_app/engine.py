@@ -96,6 +96,12 @@ def quarters_between(first, second):
     return sum(not t.startswith("Summer") for t in TERMS[a + 1:b + 1]) if b >= a else -quarters_between(second, first)
 
 
+def late_words(goal, last):
+    """How late a finish is, like "1 quarter late"."""
+    late = quarters_between(goal, last)
+    return "a summer late" if not late else f"{late} quarter{'' if late == 1 else 's'} late"
+
+
 def plain_error(error):
     """The first validation message, without Pydantic's wording."""
     if isinstance(error, ValidationError):
