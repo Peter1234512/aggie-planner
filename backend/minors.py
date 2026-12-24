@@ -323,6 +323,14 @@ def _row(minor, key, label, status, **values):
     return row
 
 
+def _open_units(courses, match, slots, number):
+    """About how many units this open slot will bring, so "the rest" doesn't count them too."""
+    index, pool = slots[number][:2]
+    if match.short(index) is not None:
+        return match.short(index) if "units" in match.entry["slots"][index] else 0
+    return min((courses[c]["units"] for c in pool if c in courses), default=0)
+
+
 def evaluate(catalog, plan, ledger, minor, major, uses, known):
     """(requirement rows, facts) for the minor under this major.
 
@@ -357,7 +365,8 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
         else:
             got = sum(units[c] for c in done)
             more, unit = match.total(index) - got, " units"
-            need = slot.get("units") or got + more + short
+            need = slot.get("units") or got + more + max(1, short - sum(_open_units(courses, match, slots, n) for n in match.open()
+                                                                          if n not in mine))
         open_ = [n for n in match.open() if n in mine]
         ended = any(n not in match.held and _ended(courses, slots[n][1]) for n in mine) and not open_ and got + more < need
         status = "completed" if got >= need else "review" if ended else "planned" if not open_ else "remaining"
@@ -385,7 +394,7 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
         detail = "Prep class. It doesn't count toward the minor's units."
         if stand_in:
             detail = (f"{' and '.join(stand_in)} {'isn' if len(stand_in) == 1 else 'aren'}'t on the catalog's list for this "
-                      "prep rule. Ask the department if it counts.")
+                      f"prep rule. Ask the department if {'it counts' if len(stand_in) == 1 else 'they count'}.")
         rows.append(_row(minor, f"prep-{index}", f"{prep['label']} prep", status, target=len(best), kind="prep",
                          completed=len(best) - unfinished, planned=unfinished - missing,
                          counted=stand_in or [c for c in best if c in have],
