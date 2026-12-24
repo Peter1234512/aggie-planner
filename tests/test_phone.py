@@ -152,6 +152,7 @@ class GradesTest(PhoneTest):
         self.assertEqual(messages(at.error), ["You already added MAT 021A for Fall 2026. Change its grade in the table, "
                                               "or pick the other quarter you took it."])
         self.assertEqual(len(at.session_state.plan["history"]), 4)
+        self.assertFalse(at.toast)  # It's in the form; a pop-up would cover the button.
 
     def test_no_empty_ap_heading(self):
         at = new_student("grades")

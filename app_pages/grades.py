@@ -40,11 +40,15 @@ def add_form():
     grade = right.selectbox("What grade did you get?", words.GRADE_OPTIONS, key="w_add_grade",
                             format_func=words.grade_label,
                             help="Pick \"Taking it now\" if the class isn't finished yet.")
+    wrong = st.container()  # Above the button: the top of the page is behind this menu on a phone.
     if st.button("Add class", type="primary", icon=":material/add:", disabled=code is None):
         error = state.add_history(code, term, None if grade == words.TAKING_NOW else grade)
-        ui.show_message(error, f"Added {code}.")
-        st.session_state.added_class = not error
-        st.rerun()
+        if error:
+            wrong.error(error, icon=":material/error:")
+        else:
+            ui.show_message(None, f"Added {code}.")
+            st.session_state.added_class = True
+            st.rerun()
 
 
 # ---- Failed and low grades come first: they're the thing to act on.
