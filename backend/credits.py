@@ -270,12 +270,12 @@ class _Ledger:
         prior = self.applied | self.awards.keys()
         for cap, restrictions in RULES["after"].get(code, {}).items():
             overlap = prior.intersection(restrictions)
-            if overlap and amount > int(cap):
+            if overlap and amount > float(cap):  # BIS 102 gives 1.5 units after BIS 105.
                 other = sorted(overlap)[0]
                 if term and term_rank(term) < term_rank("Fall 2026"):
                     return 0, (f"Confirm the {term} credit restriction after {other}. "
                                "Units withheld until the historical rule is verified."), source
-                return int(cap), f"After {other}, {code} earns at most {cap} units for overlapping material.", source
+                return int(cap) if float(cap).is_integer() else float(cap), f"After {other}, {code} earns at most {cap} units for overlapping material.", source
         if origin == "ucd" and code.split()[-1] in ("192", "194H", "199"):
             rank = term_rank(term)
             before = sum(u for t, u in self.on_record if t < rank)
