@@ -42,6 +42,7 @@ KINDS = {
         ("Start", 0.0),
         ("Finish", 1.0)]},
 }
+YEARS = range(2000, 2100)  # Counting back from year 1 for a start date isn't possible.
 LIMITS = {"title": 80, "course": 16, "hours": 200.0, "items": 200}
 RATIO_RANGE = (0.5, 3.0)
 
@@ -121,8 +122,10 @@ def check(items):
         if not isinstance(i.get("course", ""), str) or len(i.get("course", "")) > LIMITS["course"]:
             return "Those due dates are damaged."
         try:
-            parse_date(i.get("due"))
+            real = parse_date(i.get("due")).year in YEARS
         except (TypeError, ValueError):
+            real = False
+        if not real:
             return "A due date isn't a real date."
         for field in ("hours", "actual"):
             value = i.get(field)

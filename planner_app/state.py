@@ -44,6 +44,7 @@ SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
 # Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
 DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
 PER_DAY = (1.0, 6.0)
+DAMAGED = "That saved plan is damaged."
 NOT_PASSED = ("F", "NP", "D+", "D", "D-", "W", "I")  # Grades a student can plan to retake.
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
@@ -617,7 +618,12 @@ def _saved_before(raw, history, deep=True):
     """The undo part of a saved plan, or None when it's missing or damaged. The plan itself still opens."""
     if not isinstance(raw, dict) or not isinstance(raw.get("quarters"), dict) or set(raw["quarters"]) - set(TERMS):
         return None
+    if any(not isinstance(codes, list) for codes in raw["quarters"].values()):
+        return None
     meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
+    # As in undo_switch: a class finished since the switch is on My grades, not in the old plan.
+    finished = {h["course"] for h in history if h.get("grade") not in NOT_PASSED}
+    raw = dict(raw, quarters={t: [c for c in codes if c not in finished] for t, codes in raw["quarters"].items()})
     lists = {k: [c for c in raw.get(k) or [] if isinstance(c, str)] for k in ("kept", "locks", "skipped")
              if isinstance(raw.get(k) or [], list)}
     if (len(lists) < 3 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "now": raw.get("now"), "tracks": raw.get("tracks"),
@@ -632,12 +638,7 @@ def _saved_before(raw, history, deep=True):
                 meta=dict(route=str(meta.get("route", ""))[:80],
                           **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
 
-    if any(not isinstance(codes, list) for codes in raw["quarters"].values()):
-        return None
 
-    # As in undo_switch: a class finished since the switch is on My grades, not in the old plan.
-    finished = {h["course"] for h in history if h.get("grade") not in NOT_PASSED}
-    raw = dict(raw, quarters={t: [c for c in codes if c not in finished] for t, codes in raw["quarters"].items()})
 # ---- Whole-plan actions
 
 def reset():
@@ -815,90 +816,116 @@ def export_text():
 
 
 def import_text(text):
-    """Replace everything with a saved plan. None on success, else a message."""
+    """Replace everything with a saved plan. None on success, else a message.
+
+    The whole file is read and checked first, so one that can't be opened changes nothing.
+    """
     try:
-        data = json.loads(text)
+        error, found = _read(text)
+    except (TypeError, ValueError, KeyError, AttributeError, RecursionError):
+        return DAMAGED  # A value of a kind the checks below don't expect.
+    if error:
+        return error
+    before = found.pop("before")
+    for key, value in found.items():
+        st.session_state[key] = value
+    _set_skipped(profile().get("skipped") or [])
+    st.session_state.before = before
+    forget_widgets()
+    _bump()
+    return None
+
+
+def _trimmed(saved):
+    """A plan without stray spaces around its words. The check ignores them, but nothing else does."""
+    return dict(saved, history=[{k: (v.strip() or None if isinstance(v, str) else v) for k, v in row.items()} for row in saved["history"]],
+                quarters={t: [c.strip() for c in codes] for t, codes in saved["quarters"].items()})
+
+
+def _read(text):
+    """(None, everything a saved plan holds), or (a message, None)."""
+    try:
+        data = json.loads(text.removeprefix("\ufeff"))  # Some editors put this mark at the start of a file.
     except (ValueError, TypeError):
-        return "That file isn't a saved plan from this app."
+        return "That file isn't a saved plan from this app.", None
     if not isinstance(data, dict) or data.get("app") != APP:
-        return "That file isn't a saved plan from this app."
+        return "That file isn't a saved plan from this app.", None
     if data.get("version") != VERSION:
-        return "That plan was saved by a different version of this app."
+        return "That plan was saved by a different version of this app.", None
     p = {**DEFAULT_PROFILE, **(data.get("profile") or {})}
     if isinstance(p.get("load"), int) and 8 <= p["load"] <= 24:
         # Plans saved before the 12-17 range keep the nearest allowed load.
         p["load"] = min(max(p["load"], LOADS[0]), LOADS[-1])
     error = check_profile(p)
     if error:
-        return error
+        return error, None
     raw = data.get("plan") or {}
     new = empty_plan()
     if (not isinstance(raw.get("history", []), list) or not isinstance(raw.get("quarters", {}), dict)
             or not isinstance(raw.get("exams", []), list)):
-        return "That saved plan is damaged."
+        return DAMAGED, None
     new["history"] = raw.get("history", [])
     if raw.get("exams"):
         new["exams"] = raw["exams"]
     for t, codes in raw.get("quarters", {}).items():
         if t not in TERMS:
-            return "That saved plan has a quarter this app doesn't plan for."
+            return "That saved plan has a quarter this app doesn't plan for.", None
         new["quarters"][t] = codes
     error = engine.validate(new)
     if error:
-        return error
+        return error, None
+    new = _trimmed(new)
+    new["quarters"] = _still_ahead(new)  # Older saved plans kept a failed class in the quarter it was failed.
     if "decided" not in (data.get("profile") or {}) and (new["history"] or any(new["quarters"].values())):
         p["decided"] = True  # Saved before the app asked about switching. A student with classes already knows their major.
     w = {**copy.deepcopy(DEFAULT_WEEK), **(data.get("week") or {})}
     if (not isinstance(w.get("picks"), dict) or not isinstance(w.get("likes"), list)
             or any(v not in ("later", "gaps", "days") for v in w["likes"])
             or any(not isinstance(v, int) or not 0 <= v <= 2 for v in w["picks"].values())):
-        return "That saved plan has schedule settings this app doesn't understand."
+        return "That saved plan has schedule settings this app doesn't understand.", None
     error = (engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"]) or rating.check(w["course_ratings"])
              or watch.check(w["watch"], TERMS, CATALOG["courses"]))
     if error:
-        return error
+        return error, None
+    if any(day not in range(5) for busy in w["blocked"] for day in busy["days"]):
+        return "That saved plan has a busy time on a day this app doesn't show.", None
     likes = data.get("ge_likes") or {}
     error = liking.check(likes)
     if error:
-        return error
+        return error, None
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
     saved_due = {**DEFAULT_DUE, **(data.get("due") or {})}
     error = deadlines.check(saved_due.get("items"))
     if error:
-        return error
+        return error, None
     per_day = saved_due.get("per_day")
     if isinstance(per_day, bool) or not isinstance(per_day, (int, float)) or not PER_DAY[0] <= per_day <= PER_DAY[1]:
-        return "That saved plan has due-date settings this app doesn't understand."
+        return "That saved plan has due-date settings this app doesn't understand.", None
     last_reset = saved_due.get("reset")
     try:
         last_reset = None if last_reset is None else dt.date.fromisoformat(last_reset).isoformat()
     except (TypeError, ValueError):
-        return "That saved plan has due-date settings this app doesn't understand."
+        return "That saved plan has due-date settings this app doesn't understand.", None
     error = advising.check_questions(meta.get("questions") or "")
     if error:
-        return "That saved plan has advisor questions this app can't read. " + error
+        return "That saved plan has advisor questions this app can't read. " + error, None
     kept = [c for c in data.get("kept") or [] if isinstance(c, str)]
     planned = {c for codes in new["quarters"].values() for c in codes}
     locked = [c for c in data.get("locks") or [] if isinstance(c, str) and c in planned]
+    reasons = meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {}
+    reasons = {c: why for c, why in reasons.items() if isinstance(why, str)}
     slots = meta.get("slots") if isinstance(meta.get("slots"), dict) else {}
     slots = {c: [a for a in v if isinstance(a, str)] for c, v in slots.items()
              if c in planned and isinstance(v, list)}
-    st.session_state.profile = p
-    st.session_state.plan = new
-    st.session_state.kept = kept
-    st.session_state.locks = locked
-    st.session_state.week = {**w, "course_ratings": rating.keep(w["course_ratings"], new["history"])}
-    st.session_state.ge_likes = {**copy.deepcopy(liking.DEFAULT), **likes}
-    st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset}
-    st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
-                                 reasons=meta.get("reasons") if isinstance(meta.get("reasons"), dict) else {},
-                                 swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
-                                 slots=slots, questions=meta.get("questions") or "")
-    _set_skipped(p.get("skipped") or [])
-    st.session_state.before = _saved_before(data.get("before"), new["history"])
-    forget_widgets()
-    _bump()
-    return None
+    return None, dict(
+        profile=p, plan=new, kept=kept, locks=locked,
+        week={**w, "course_ratings": rating.keep(w["course_ratings"], new["history"])},
+        ge_likes={**copy.deepcopy(liking.DEFAULT), **likes},
+        due={"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset},
+        meta=dict(route=str(meta.get("route", ""))[:80], reasons=reasons,
+                  swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
+                  slots=slots, questions=meta.get("questions") or ""),
+        before=_saved_before(data.get("before"), new["history"]))
 
 
 def has_data():
