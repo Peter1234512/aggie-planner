@@ -176,3 +176,11 @@ class DegreeTests(TestCase):
         self.assertEqual(result["units"]["planned"], 0)
         self.assertEqual(len(result["issues"]), 4)
         self.assertTrue(all(i["status"] == "review" for i in result["issues"]))
+
+    def test_every_end_date_in_the_catalog_can_be_read(self):
+        from backend.degree import term_rank
+        from planner_app import engine
+
+        self.assertEqual(term_rank("Summer Session 1 2027"), term_rank("Summer 2027"))
+        ends = {c["unavailableFrom"] for c in engine.CATALOG["courses"].values() if c.get("unavailableFrom")}
+        self.assertTrue(all(term_rank(end) > 0 for end in ends))

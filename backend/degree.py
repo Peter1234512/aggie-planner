@@ -88,7 +88,7 @@ def term_rank(term):
     """Sort season/year labels chronologically. Omitted history precedes the plan."""
     if not term:
         return -1
-    season, year = term.split()
+    season, *_, year = term.split()  # The catalog can say "Summer Session 1 2027".
     return 4 * int(year) + ("Winter", "Spring", "Summer", "Fall").index(season)
 
 
