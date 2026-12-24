@@ -74,9 +74,9 @@ class SwitchPlanTest(unittest.TestCase):
 
             state.init()
             state.load_sample()
-            other = dict(state.profile(), major="economics-ab", tracks={})
+            other = dict(state.profile(), major="sociology-ab", tracks={})
             st.session_state.unknown_now = engine.switch_plan(state.plan(), other, "statistics-bs")
-            st.session_state.unknown_new = engine.switch_plan(state.plan(), state.profile(), "economics-ab")
+            st.session_state.unknown_new = engine.switch_plan(state.plan(), state.profile(), "sociology-ab")
 
         result = run(script)
         self.assertFalse(result.unknown_now["known"])
@@ -183,13 +183,13 @@ class PageTest(unittest.TestCase):
         self.assertNotIn("Undo the switch", [b.label for b in at.button])
 
     def test_major_with_only_prep_classes(self):
-        at = self.open("economics-ab")
+        at = self.open("sociology-ab")
         self.assertNotIn("You won't need these if you switch", [h.value for h in at.subheader])
         self.assertTrue(any("we can't tell which planned classes" in c.value for c in at.caption))
         before = json.dumps(at.session_state.plan["quarters"])
         self.press(at, "Plan as if I switched")
         self.press(at, "Only change my major")
-        self.assertEqual(at.session_state.profile["major"], "economics-ab")
+        self.assertEqual(at.session_state.profile["major"], "sociology-ab")
         self.assertEqual(json.dumps(at.session_state.plan["quarters"]), before)
 
 

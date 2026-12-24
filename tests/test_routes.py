@@ -85,7 +85,7 @@ class RouteTests(TestCase):
         self.assertEqual(next(r for r in target["degree"] if r["id"] == "units")["completed"], 20)
 
     def test_non_major_sequence_respects_seasons_and_unsupported_comparison(self):
-        result = self.result(current="mathematics-bs", targets=[CS])
+        result = self.result(current="applied-mathematics-bs", targets=[CS])
         current, target = result["comparisons"]
         self.assertFalse(current["supported"])
         self.assertTrue(target["supported"])
@@ -96,7 +96,7 @@ class RouteTests(TestCase):
             self.assertTrue(terms["ECS 032C"].startswith("Fall"))
             self.assertTrue(terms["ECS 034"].startswith("Winter"))
             self.assertNotIn("ECS 036B", terms)
-        unknown = self.result(targets=["mathematics-bs"])["comparisons"][1]
+        unknown = self.result(targets=["applied-mathematics-bs"])["comparisons"][1]
         self.assertFalse(unknown["supported"])
         self.assertTrue(any("OASIS" in row["label"] for row in unknown["petition"]))
 
@@ -409,7 +409,7 @@ class RouteTests(TestCase):
         none = self.result(lockedCourses=["MAT 021A"])
         self.assertFalse(none["routes"])
         self.assertEqual(none["comparisons"][0]["search"]["status"], "infeasible")
-        unmodeled = self.result(current="mathematics-bs", targets=[])["comparisons"][0]
+        unmodeled = self.result(current="applied-mathematics-bs", targets=[])["comparisons"][0]
         self.assertEqual(unmodeled["search"]["status"], "insufficient_information")
 
     def test_late_posting_pushes_lottery_to_next_regular_quarter(self):

@@ -196,13 +196,13 @@ class PlanPageTest(unittest.TestCase):
 
             state.init()
             state.load_sample()
-            profile = dict(state.profile(), major="economics-ab", tracks={})
+            profile = dict(state.profile(), major="sociology-ab", tracks={})
             with mock.patch("streamlit.page_link"):  # This script has no pages to link to.
                 units.bar(units.place(), engine.evaluate(state.plan(), profile), profile["major"])
 
         at = AppTest.from_function(script, default_timeout=120).run()
         self.assertFalse(at.exception)
-        self.assertTrue(any("We don't have the unit total for Economics A.B. yet" in m.value
+        self.assertTrue(any("We don't have the unit total for Sociology A.B. yet" in m.value
                             and "catalog.ucdavis.edu" in m.value for m in at.markdown))
         self.assertFalse(any("both your major and GE" in m.value for m in at.markdown))
         self.assertTrue(any("No unit total yet" in h.proto.body for h in at.get("html")))

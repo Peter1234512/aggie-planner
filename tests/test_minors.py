@@ -129,7 +129,7 @@ class CountingTest(unittest.TestCase):
         self.assertEqual(row["status"], "review")
         self.assertTrue(row["source"].startswith("https://lettersandscience.ucdavis.edu/"))
         # A major this app doesn't have every rule for: it can't tell what's shared.
-        self.assertIn("can't tell", look(["MAT 108"], "economics-ab")[1]["minor-share"]["detail"])
+        self.assertIn("can't tell", look(["MAT 108"], "sociology-ab")[1]["minor-share"]["detail"])
 
     def test_no_minor_changes_nothing(self):
         evaluation = engine.evaluate(plan("MAT 108"), profile(minor=None))
