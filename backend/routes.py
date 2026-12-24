@@ -1012,8 +1012,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         listed = {c for r in rules if r["area"] == "major" for c in r["courses"]}
         key = ("minor", *sorted(reasons))
         if key not in cache:
-            cache[key] = minors.goals(catalog, plan["minor"], major, [c for c in reasons if c in listed],
-                                      known | core, grades, history, structured_prereqs(), skipped)
+            again = {c for c in minors.too_low(catalog, plan["minor"], grades) if eligibility.retake_allowed(grades[c])} - fixed - progress.keys()
+            cache[key] = minors.goals(catalog, plan["minor"], major, [c for c in reasons if c in listed], (known - again) | core,
+                                      {c: g for c, g in grades.items() if c not in again}, history, structured_prereqs(), skipped)
         extra, minor_swaps, unfilled = cache[key]
         reasons.update(extra)
     repeats = {c for c in (core | extra.keys() | fixed | wanted) & history.keys()

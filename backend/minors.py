@@ -290,11 +290,15 @@ def _records(plan, ledger):
     return units, finished, now, planned
 
 
+def _ahead(plan):
+    """Every class being taken now or planned, retakes too."""
+    return {h["course"] for h in plan["history"] if h["status"] == "in_progress"} | {c for q in plan["quarters"].values() for c in q}
+
+
 def _graded(entry, plan, codes):
     """The classes whose grade counts: not under the minor's lowest grade, and not too many P's."""
-    again = {h["course"] for h in plan["history"] if h["status"] == "in_progress"} | {c for q in plan["quarters"].values() for c in q}
-    grades = {h["course"]: h.get("grade") for h in plan["history"]
-              if h["status"] == "completed" and h["course"] not in again}  # A retake can still earn a better one.
+    again = _ahead(plan)  # A retake can still earn a better grade.
+    grades = {h["course"]: h.get("grade") for h in plan["history"] if h["status"] == "completed" and h["course"] not in again}
     floor, passes = entry.get("floor"), 0 if entry.get("letter") else entry.get("pass")
     found, used = [], 0
     for code in codes:
@@ -384,7 +388,8 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
     for index, part in enumerate(entry.get("manual", ())):
         rows.append(_row(minor, f"manual-{index}", part["label"], "review", kind="manual",
                          detail=part["text"] + " Ask the department."))
-    ahead = now + planned
+    again = _ahead(plan)
+    ahead = {*now, *planned, *again}
     grades = {h["course"]: h.get("grade") for h in plan["history"]}
     for index, prep in enumerate(entry["prep"]):
         passed = [c for c in finished if not (prep.get("floor") and grades.get(c) in GRADES
@@ -413,7 +418,8 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
         detail += " Every class is there, but the units fall short of the catalog's total. Ask the department."
     rows.append(_row(minor, "units", "units", status, kind="units", target=entry["units"], completed=done_units,
                      planned=more_units, counted=counted, detail=detail))
-    grades = [a for a in plan.get("_gpaAttempts", ()) if a["course"] in counted and a.get("grade") in POINTS and a.get("units")]
+    grades = [a for a in plan.get("_gpaAttempts", ()) if a["course"] in counted and a["course"] not in again
+              and a.get("grade") in POINTS and a.get("units")]
     gpa_rule = _rule(catalog, minor, major, "gpa")
     gpa = sum(POINTS[a["grade"]] * a["units"] for a in grades) / sum(a["units"] for a in grades) if grades else None
     rows.append(dict(_row(minor, "gpa", "GPA", "review" if gpa is None else "completed" if gpa >= gpa_rule["minimum"] else "remaining",
@@ -533,6 +539,17 @@ def first_for(catalog, expressions, codes, added):
     """The classes in `added` that `codes` need as prerequisites, directly or not."""
     after = _after(catalog["courses"], expressions, {*codes, *added})
     return [c for c in added if c not in codes and after[c] & set(codes)]
+
+
+def too_low(catalog, minor, grades):
+    """Classes with a grade under the lowest one this minor takes, for the class itself or as prep. They need a retake."""
+    entry = MINORS[minor]
+    floors = [(prep["floor"], {c for option in prep["any"] for c in option}) for prep in entry["prep"] if prep.get("floor")]
+    if entry.get("floor"):
+        slots = [slot for way in _slots(catalog, minor) for slot in way]
+        floors.append((entry["floor"]["grade"], set(entry["floor"].get("classes") or [c for c in grades if _fits(slots, c)])))
+    return {c for c, grade in grades.items() if grade in GRADES
+            and any(c in codes and GRADES.index(grade) < GRADES.index(floor) for floor, codes in floors)}
 
 
 def goals(catalog, minor, major, used, have, grades, history, expressions, skipped=()):
