@@ -87,6 +87,48 @@
   }
 }
 
+/* On a phone the drawing is smaller and sits beside the plan menu, so the page itself starts sooner.
+   Pages with a second button there (ui.page_head's tools) keep a strip for it below. */
+@media (max-width: 640px) {
+  .stApp .st-key-page_banner {
+    padding-bottom: 18px;
+  }
+  .stApp .st-key-page_banner::after {
+    width: min(54%, 215px);
+  }
+  .stApp .st-key-page_banner:has(.st-key-banner_tools) {
+    padding-bottom: 58px;
+  }
+}
+
+/* On a phone: say what the arrows next to the logo open. The other pages are only in there. */
+@media (max-width: 640px) {
+  .stApp [data-testid="stExpandSidebarButton"] {
+    width: auto;
+    padding: 0 10px 0 6px;
+  }
+  .stApp [data-testid="stExpandSidebarButton"]::after {
+    content: "Menu";
+    margin-left: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #164e93;
+  }
+  /* Short notes pop up at the bottom, not over the page title. */
+  [data-testid="stToastContainer"] {
+    top: auto;
+    bottom: 16px;
+    max-width: calc(100vw - 32px);
+  }
+  [data-testid="stToast"] {
+    max-width: 100%;
+  }
+  /* Choices wrap, so none is hidden off to the side. */
+  .stApp [data-testid="stButtonGroup"] [role="radiogroup"] {
+    flex-wrap: wrap;
+  }
+}
+
 /* White cards on the pale page, like the original. Cards are bordered containers
    with a key that starts with card_, plus forms and expanders. */
 .stApp [data-testid="stForm"],
@@ -243,12 +285,6 @@
 }
 /* On a phone: four short rows, so all four fit on the first screen. The big number already says what's done. */
 @media (max-width: 640px) {
-  .stApp:has(.st-key-units_bar) .st-key-page_banner {
-    padding-bottom: 18px;
-  }
-  .stApp:has(.st-key-units_bar) .st-key-page_banner::after {
-    width: min(54%, 215px);
-  }
   :root .st-key-units_all [data-testid="stHeading"] h2 {
     padding: 0 0 6px;
   }
@@ -281,6 +317,10 @@
     margin: 0;
   }
   :root .unit-key .key-done {
+    display: none;
+  }
+  /* A covered type of GE already says so in words, so its card can be shorter. */
+  .stApp [class*="st-key-gecount_"] .unit:has(.ge-ok) .unit-key {
     display: none;
   }
 }
@@ -435,7 +475,7 @@
   padding-left: 1.5rem;
 }
 
-/* On a touch screen the table's own buttons always show, just above it. Leave room, so they don't cover the switches there. */
+/* On a touch screen a table's own buttons always show, just above it. Leave room, so they don't cover what's there. */
 @media (hover: none) {
-  [class*="st-key-w_ge_table"] { margin-top: 2rem; }
+  [data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] [data-testid="stDataFrame"]) { margin-top: 2rem; }
 }

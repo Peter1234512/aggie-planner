@@ -220,7 +220,8 @@ def page_head(title, line=None, tools=None):
             st.markdown(line)
         with st.container(horizontal=True, vertical_alignment="center", gap="small"):
             if tools:
-                tools()
+                with st.container(key="banner_tools", width="content"):
+                    tools()
             plan_menu()
             device.remember()
 
