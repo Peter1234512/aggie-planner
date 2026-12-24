@@ -36,8 +36,8 @@ def _open(evaluation):
 
 
 def swapped(plan, old, new, extra=None):
-    """The plan with one class for another and, maybe, one more: extra is (class, quarter)."""
-    quarters = {t: [new if c == old else c for c in q] for t, q in plan["quarters"].items()}
+    """The plan with one class for another and, maybe, one more: extra is (class, quarter). No new class takes the old one out."""
+    quarters = {t: [new if c == old else c for c in q if new or c != old] for t, q in plan["quarters"].items()}
     if extra:
         quarters[extra[1]] = quarters[extra[1]] + [extra[0]]
     return dict(plan, quarters=quarters)
@@ -83,6 +83,21 @@ def _need_words(ident, name, was, short, row):
     return f"**{name}** wouldn't be covered."
 
 
+OKAY = {"met": 0, "conditional": 0, "review": 1, "missing": 2}
+
+
+def _out_of_order(before, after):
+    """Checks a change makes worse: a planned class loses one it needs first, or a new class doesn't have one."""
+    was = {(c["course"], c["term"]): OKAY[c["status"]] for c in before["checks"]}
+    return [c for c in after["checks"] if OKAY[c["status"]] > was.get((c["course"], c["term"]), 1)]
+
+
+def _overlap(evaluation, code):
+    """Why a class doesn't get all its units, like when it repeats part of one the student has."""
+    row = next((e for e in evaluation["ledger"]["entries"] if e.get("course") == code and e["units"] < words.units(code)), None)
+    return f" {code} doesn't get all its units. {row['detail']}" if row and row.get("detail") else ""
+
+
 @st.cache_data(max_entries=256, show_spinner=False)
 def _check(key):
     plan, profile, old, new, extra = json.loads(key)
@@ -92,16 +107,17 @@ def _check(key):
     opened = _opened(before, after)
     problems = [_need_words(*item, rows[item[0]]) for item in opened]
     short, was = (max(0, e["ledger"].get("remaining", 0)) for e in (after, before))
-    if short > was:
-        problems.append(f"Your plan would be {words.unit_count(short)} short of 180.")
-    old_order = {(c["course"], c["term"]) for c in progress.problems(before)}
-    problems += [f"**{c['course']}** in {c['term']}: {words.first_lower(words.needs_first(c))}." for c in progress.problems(after)
-                 if (c["course"], c["term"]) not in old_order]
+    late = _out_of_order(before, after)
+    if short > was and new not in [c["course"] for c in late]:  # A class that can't be taken yet earns nothing. Say only why.
+        problems.append(f"Your plan would be {words.unit_count(short)} short of 180." + _overlap(after, new))
+    problems += [f"**{c['course']}** in {c['term']}: {words.first_lower(words.needs_first(c))}." for c in late]
     limits = []
     for term in dict.fromkeys(t for t in TERMS if trial["quarters"].get(t) != plan["quarters"].get(t)):
         now, then = (sum(map(words.units, p["quarters"].get(term, []))) for p in (plan, trial))
         limits.append(dict(term=term, before=now, after=then, over=then > profile["load"] and then > now))
     here, done = progress.finish(plan, profile, before), progress.finish(trial, profile, after)
+    if here["complete"] and done["complete"] and TERMS.index(done["last"]) > TERMS.index(here["last"]):
+        problems.append(f"You'd finish in {done['last']}, not {here['last']}.")
     term = next((t for t, q in trial["quarters"].items() if new in q), None)
     return dict(problems=problems, opened=[(i, name) for i, name, *_ in opened], short=max(0, short - was), limits=limits,
                 was_complete=here["complete"], complete=done["complete"], last=done["last"], on_time=done["on_time"],
@@ -114,20 +130,34 @@ def _slim(profile):
 
 
 def check(plan, profile, old, new, extra=None):
-    """Everything a swap would change, in plain words, before it's saved."""
+    """Everything a swap would change, in plain words, before it's saved.
+
+    No new class: what taking the old one out would change. No old class: what adding extra (class, quarter) would change.
+    """
     return _check(engine._key(plan, _slim(profile), old, new, extra))
 
 
-@st.cache_data(max_entries=128, show_spinner=False)
-def _covers(key):
+@st.cache_data(max_entries=256, show_spinner=False)
+def _apart(key):
     plan, profile, code = json.loads(key)
-    without = dict(plan, quarters={t: [c for c in q if c != code] for t, q in plan["quarters"].items()})
-    return [(i, name) for i, name, *_ in _opened(engine.evaluate(plan, profile), engine.evaluate(without, profile))]
+    before, after = engine.evaluate(plan, profile), engine.evaluate(swapped(plan, code, None), profile)
+    short, was = (max(0, e["ledger"].get("remaining", 0)) for e in (after, before))
+    return dict(covers=[(i, name) for i, name, *_ in _opened(before, after)], short=short - was,
+                first=[c["course"] for c in _out_of_order(before, after)])
+
+
+def apart(plan, profile, code):
+    """What depends on this class, found by taking it out.
+
+    covers: [(id, name)] of the rules that open up. short: the units the plan would be missing.
+    first: the classes that need it first.
+    """
+    return _apart(engine._key(plan, _slim(profile), code))
 
 
 def covers(plan, profile, code):
     """[(id, name)]: the rules that open up when this class is taken out."""
-    return _covers(engine._key(plan, _slim(profile), code))
+    return apart(plan, profile, code)["covers"]
 
 
 # ---- Which classes to show, and fixes

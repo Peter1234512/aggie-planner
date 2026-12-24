@@ -260,7 +260,12 @@ def undo_bar():
     if not before:
         return
     major, minor, old = state.profile()["major"], state.profile().get("minor"), before.get("minor")
-    if major == before["major"] and before.get("now") and not state.profile().get("now"):
+    if change := before.get("change"):
+        kind, code, *rest = change
+        said = {"swap": f"**You swapped {code} for {rest[0] if rest else 'another class'}**" + (f" and added {rest[1]}" if rest[1:] else ""),
+                "add": f"**You added {code}**", "remove": f"**You removed {code}**"}[kind] + "."
+        what, undo = "plan", "Undo the swap" if kind == "swap" else "Undo it"
+    elif major == before["major"] and before.get("now") and not state.profile().get("now"):
         said, what, undo = f"**You said you're in {words.major_name(major)} now.**", "answer", "Undo it"
     elif major != before["major"]:
         said = f"**You switched majors in this plan:** {words.major_name(before['major'])} → {words.major_name(major)}"
@@ -284,7 +289,7 @@ def undo_bar():
                 state.forget_widgets()
             st.rerun()
         if st.button("Keep it", type="tertiary"):
-            st.session_state.before = None
+            state.forget_undo()
             st.rerun()
 
 
@@ -304,7 +309,7 @@ def unit_change(term, before, after):
 
 def unit_line(term, now, then):
     limit = state.profile()["load"]
-    st.caption(f"{term} goes from {now:g} to {then:g} units.")
+    st.caption(f"{term} stays at {now:g} units." if now == then else f"{term} goes from {now:g} to {then:g} units.")
     if then > limit and then > now:
         st.warning(f"That's over your limit of {limit} units a quarter.", icon=":material/warning:")
 

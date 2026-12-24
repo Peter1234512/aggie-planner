@@ -472,6 +472,7 @@ def check_profile(p):
 # ---- Switching majors and adding a minor
 
 PLAN_DETAILS = ("route", "reasons", "swaps", "slots")
+CHANGES = ("swap", "add", "remove")  # What with_undo can say it undoes.
 
 
 def switch_major(target, track=None, route=None, start=None, skipped=(), keep=()):
@@ -524,7 +525,8 @@ def put_back(code):
     error = _replan(found["route"], found["start"], back, skipped=rest)
     if error:
         return error
-    st.session_state.before = first or st.session_state.before
+    if first and not first.get("change"):
+        st.session_state.before = first
     now = {c for codes in plan()["quarters"].values() for c in codes}
     said = [f"{code} is back in {planned_term(code)}."]
     if len(back) > 1:
@@ -535,13 +537,35 @@ def put_back(code):
     return None
 
 
-def _replan(route, start, keep=(), **changes):
+def _snapshot():
+    """The goals and the plan as they are, for undo_switch."""
     old = profile()
-    before = copy.deepcopy(dict(
+    return copy.deepcopy(dict(
         major=old["major"], now=old.get("now"), tracks=old.get("tracks") or {}, minor=old.get("minor"), kept=st.session_state.kept, locks=locks(),
         skipped=old.get("skipped") or [], decided=old.get("decided"),
         quarters={t: codes for t, codes in plan()["quarters"].items() if codes},
         meta={k: st.session_state.meta.get(k) or DEFAULT_META[k] for k in PLAN_DETAILS}))
+
+
+def with_undo(change, action, *args):
+    """Make one small change to the plan, and keep the way back.
+
+    change: [one of CHANGES, class, ...], so the undo bar can say what it undoes. A switch from before it can still be undone after.
+    """
+    last, before = st.session_state.before, _snapshot()
+    error = action(*args)
+    if not error:
+        st.session_state.before = {**before, "change": list(change), "older": last.get("older") if last and last.get("change") else last}
+    return error
+
+
+def forget_undo():
+    """The student keeps the last change. An older one can still be undone."""
+    st.session_state.before = (st.session_state.before or {}).get("older")
+
+
+def _replan(route, start, keep=(), **changes):
+    before = _snapshot()
     error = set_profile(**changes)
     if error:
         return error
@@ -575,11 +599,11 @@ def undo_switch():
     st.session_state.kept = [c for c in before["kept"] if c in planned]
     st.session_state.locks = [c for c in before["locks"] if c in planned]
     st.session_state.meta = {**DEFAULT_META, **copy.deepcopy(before["meta"]), "questions": questions()}
-    st.session_state.before = None
+    forget_undo()
     return None
 
 
-def _saved_before(raw, history):
+def _saved_before(raw, history, deep=True):
     """The undo part of a saved plan, or None when it's missing or damaged. The plan itself still opens."""
     if not isinstance(raw, dict) or not isinstance(raw.get("quarters"), dict) or set(raw["quarters"]) - set(TERMS):
         return None
@@ -590,7 +614,11 @@ def _saved_before(raw, history):
                                          "minor": raw.get("minor"), "skipped": lists["skipped"], "decided": raw.get("decided", True)})
             or engine.validate(dict(history=history, quarters={**empty_plan()["quarters"], **raw["quarters"]}))):
         return None
-    return dict(major=raw["major"], now=raw.get("now"), tracks=raw.get("tracks") or {}, minor=raw.get("minor"), decided=raw.get("decided", True), quarters=raw["quarters"], **lists,
+    change = raw.get("change")
+    small = isinstance(change, list) and len(change) > 1 and change[0] in CHANGES and all(
+        isinstance(c, str) and c in CATALOG["courses"] for c in change[1:4])
+    more = dict(change=change[:4], older=_saved_before(raw.get("older"), history, False) if deep else None) if small else {}
+    return dict(**more, major=raw["major"], now=raw.get("now"), tracks=raw.get("tracks") or {}, minor=raw.get("minor"), decided=raw.get("decided", True), quarters=raw["quarters"], **lists,
                 meta=dict(route=str(meta.get("route", ""))[:80],
                           **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
 
