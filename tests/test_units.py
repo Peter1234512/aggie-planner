@@ -1,5 +1,6 @@
 """The unit counter: done, planned and still needed for the major, GE and everything."""
 import os
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -84,6 +85,67 @@ class PlanPageTest(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
+    def bar(self, at):
+        """The bar's words: "With this plan Major 8 done + 84 planned of 92 ...". There's always exactly one."""
+        found = [h.proto.body for h in at.get("html") if 'class="ubar' in h.proto.body]
+        self.assertEqual(len(found), 1)
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", found[0])).strip()
+
+    def expected(self, plan, profile):
+        """The same words, straight from the plan check."""
+        from planner_app import engine
+
+        rows = units.counters(engine.evaluate(plan, profile))
+        return " ".join(f"{r['name']} {r['done']:g} done + {r['planned']:g} planned of {r['target']:g}" if r["target"] else
+                        f"{r['name']} {r['short']}" for r in rows)
+
+    def test_the_bar_counts_the_plan_on_screen_in_every_state(self):
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        press = lambda label: next(b for b in at.button if b.label == label).click().run()  # noqa: E731
+        press("Try a sample student")
+        ss = at.session_state
+        ss["plan"] = dict(ss.plan, quarters={t: [] for t in ss.plan["quarters"]})
+        ss["profile"] = dict(ss.profile, minor=None)
+        at.switch_page("app_pages/plan.py").run()
+
+        first = self.bar(at)  # No plan yet: the bar counts the one on screen, not zero.
+        self.assertTrue(first.startswith("With this plan Major 8 done + 84 planned of 92 Minor No minor yet"), first)
+        styles = at.segmented_control(key="w_route_style")
+        self.assertGreater(len(styles.options), 1)
+        press("Use this plan")
+        self.assertFalse(at.exception)
+        self.assertEqual(self.bar(at), "Your units " + self.expected(ss.plan, ss.profile))
+        self.assertEqual(self.bar(at).removeprefix("Your units"), first.removeprefix("With this plan"))
+
+        press("Remake my plan")
+        self.assertTrue(self.bar(at).startswith("With this plan Major 8 done"))
+        press("Cancel")
+        self.assertTrue(self.bar(at).startswith("Your units"))
+
+        gone = next(c for c in ss.plan["quarters"]["Fall 2028"] if c.startswith("STA") or c.startswith("ECS"))
+        ss["plan"] = dict(ss.plan, quarters={t: [c for c in q if c != gone] for t, q in ss.plan["quarters"].items()})
+        at.run()
+        short = self.bar(at)
+        self.assertIn("still open", short)
+        self.assertIn("80 planned of 92", short)
+        press("Fill the gaps for me")
+        self.assertTrue(self.bar(at).startswith("With this plan Major 8 done + 84 planned of 92"), self.bar(at))
+
+    def test_the_bar_says_when_ge_is_covered_or_there_is_no_total(self):
+        from planner_app import units as page
+
+        covered = page._short(units.ge(evaluation([], [row("ge-cert", "ge", 1, 1, 0, "completed", label="Posted IGETC")])))
+        self.assertIn(">Covered<", covered)
+        self.assertIn(">No unit total yet<", page._short(units.major(evaluation([CALCULUS], GE))))
+
+    def test_the_bar_is_not_read_out_after_every_change(self):
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        next(b for b in at.button if b.label == "Try a sample student").click().run()
+        at.switch_page("app_pages/plan.py").run()
+        html = next(h.proto.body for h in at.get("html") if 'class="ubar' in h.proto.body)
+        self.assertNotIn("aria-live", html)
+        self.assertNotIn("role=\"status\"", html)
+
     def test_sample_student_card(self):
         at = AppTest.from_file(APP, default_timeout=120).run()
         next(b for b in at.button if b.label == "Try a sample student").click().run()
@@ -121,7 +183,7 @@ class PlanPageTest(unittest.TestCase):
             state.load_sample()
             profile = dict(state.profile(), major="economics-ab", tracks={})
             with mock.patch("streamlit.page_link"):  # This script has no pages to link to.
-                units.card(engine.evaluate(state.plan(), profile), profile["major"])
+                units.bar(units.place(), engine.evaluate(state.plan(), profile), profile["major"])
 
         at = AppTest.from_function(script, default_timeout=120).run()
         self.assertFalse(at.exception)

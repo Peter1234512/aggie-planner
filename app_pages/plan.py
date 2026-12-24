@@ -38,10 +38,11 @@ ui.page_head("Graduation plan", answer())
 if ui.need_setup():
     st.stop()
 
-if not st.session_state.get("choosing"):  # While picking a new plan, these would still show the old one.
-    if done["quarters"] or not modeled:
-        switchdate.plan_line(profile, switching_to)
-    units.card(evaluation, profile["major"])
+counter = units.place()  # Every state below fills it, before the page can stop: it's never missing.
+choosing = modeled and (not done["quarters"] or st.session_state.get("choosing"))
+if not choosing:  # While picking a plan, the bar counts that plan instead (options_view).
+    units.bar(counter, evaluation, profile["major"])
+    switchdate.plan_line(profile, switching_to)
 ui.undo_bar()
 start = engine.start_term(plan, profile["summers"])
 roles = progress.roles(evaluation)
@@ -329,6 +330,7 @@ def options_view(locked):
     # The GEs the planner picks become classes the student likes. Ones already in the plan stay when it only fills gaps.
     found = dict(found, routes=[likes.on_route(r, plan, profile, state.ge_likes(), locked, state.week()) for r in found["routes"]])
     if not found["routes"]:
+        units.bar(counter, evaluation, profile["major"])
         st.warning("We couldn't build a plan with these goals. " + " ".join(found["messages"][:2]),
                    icon=":material/warning:")
         st.caption("Try more units per quarter, allowing summer classes, or a later graduation quarter.")
@@ -361,7 +363,9 @@ def options_view(locked):
         st.rerun()
     # Label the classes by what they'd count for in this new plan, not in the current one.
     new, why = state.with_route(route, found["start"])
-    counts = progress.roles(engine.evaluate(new, profile))
+    after = engine.evaluate(new, profile)
+    units.bar(counter, after, profile["major"], trial=True)
+    counts = progress.roles(after)
     spots = route.get("slots", {})
 
     def new_kind(code):
@@ -395,7 +399,7 @@ if not done["quarters"] and modeled:
     options_view(state.own_picks())
     st.stop()
 
-if st.session_state.get("choosing") and modeled:
+if choosing:
     mode = st.session_state["choosing"]
     if mode == "fill":
         st.header("Fill the gaps", anchor=False)

@@ -113,33 +113,35 @@
   color: #586a81;
 }
 
-/* The unit counters at the top of Graduation plan (planner_app/units.py). Major, minor and GE use the board's
-   colors (pictures.ROLES). Solid is done, striped is planned and empty is still needed. */
-.stApp .unit {
+/* The unit counters on Graduation plan (planner_app/units.py) and Pick GEs. Major, minor and GE use the board's colors
+   (pictures.ROLES). Solid is done, striped is planned and empty is still needed. The details open in a pop-up, which
+   isn't inside .stApp, so these start with :root. */
+:root .unit,
+:root .ub {
   --hue: #123664;
   --empty: #e4eaf2;
 }
-.stApp .unit-major {
+:root .unit-major {
   --hue: #257de0;
 }
-.stApp .unit-minor {
+:root .unit-minor {
   --hue: #8e3a8c;
 }
-.stApp .unit-ge {
+:root .unit-ge {
   --hue: #f47230;
 }
-.stApp .unit p {
+:root .unit p {
   margin: 0;
 }
-.stApp .unit .unit-name {
+:root .unit .unit-name {
   font-weight: 650;
 }
-.stApp .unit .unit-big b {
+:root .unit .unit-big b {
   font-size: 28px;
   font-weight: 650;
   letter-spacing: -0.03em;
 }
-.stApp .unit-bar {
+:root .unit-bar {
   display: flex;
   gap: 2px;
   height: 10px;
@@ -148,16 +150,16 @@
   overflow: hidden;
   background: var(--empty);
 }
-.stApp .unit i.done {
+:root :is(.unit, .ub) i.done {
   background: var(--hue);
 }
-.stApp .unit i.planned {
+:root :is(.unit, .ub) i.planned {
   background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 5px);
 }
-.stApp .unit i.need {
+:root .unit i.need {
   background: var(--empty);
 }
-.stApp .unit .unit-key {
+:root .unit .unit-key {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
@@ -166,30 +168,30 @@
   list-style: none;
   font-size: 14px;
 }
-.stApp .unit-key li {
+:root .unit-key li {
   margin: 0;
   padding: 0;
 }
-.stApp .unit-key i {
+:root .unit-key i {
   display: inline-block;
   width: 10px;
   height: 10px;
   margin-right: 6px;
   border-radius: 2px;
 }
-.stApp .unit .unit-open {
+:root .unit .unit-open {
   font-size: 14px;
   color: #a9460a;
 }
-.stApp .unit-blank .unit-big {
+:root .unit-blank .unit-big {
   padding: 6px 0;
   color: #586a81;
 }
-.stApp .st-key-card_units [data-testid="stPageLink"] a {
+:root .st-key-units_all [data-testid="stPageLink"] a {
   margin: 0;
   padding: 0;
 }
-.stApp .st-key-card_units [data-testid="stPageLink"] a p {
+:root .st-key-units_all [data-testid="stPageLink"] a p {
   font-size: 14px;
   color: #164e93;
 }
@@ -223,60 +225,205 @@
 .stApp [class*="st-key-gecount_"] :is(button, a) p {
   font-weight: 650;
 }
-.stApp .unit .ge-left,
-.stApp .unit .ge-by {
+:root .unit .ge-left,
+:root .unit .ge-by {
   font-size: 14px;
 }
-.stApp .unit .ge-ok {
+:root .unit .ge-ok {
   color: #1a6b3c;
 }
-.stApp .unit .ge-open {
+:root .unit .ge-open {
   color: #a9460a;
 }
-.stApp .unit .ge-by {
+:root .unit .ge-by {
   color: #586a81;
 }
 /* On a phone: four short rows, so all four fit on the first screen. The big number already says what's done. */
 @media (max-width: 640px) {
-  .stApp:has(.st-key-card_units) .st-key-page_banner {
+  .stApp:has(.st-key-units_bar) .st-key-page_banner {
     padding-bottom: 18px;
   }
-  .stApp:has(.st-key-card_units) .st-key-page_banner::after {
+  .stApp:has(.st-key-units_bar) .st-key-page_banner::after {
     width: min(54%, 215px);
   }
-  .stApp .st-key-card_units [data-testid="stHeading"] h2 {
+  :root .st-key-units_all [data-testid="stHeading"] h2 {
     padding: 0 0 6px;
   }
-  .stApp .st-key-card_units [data-testid="stHorizontalBlock"] {
+  :root .st-key-units_all [data-testid="stHorizontalBlock"] {
     gap: 12px;
   }
-  .stApp .unit {
+  :root .unit {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: baseline;
     column-gap: 12px;
   }
-  .stApp .unit .unit-big {
+  :root .unit .unit-big {
     text-align: right;
     padding: 0;
   }
-  .stApp .unit .unit-big b {
+  :root .unit .unit-big b {
     font-size: 19px;
   }
-  .stApp .unit-bar,
-  .stApp .unit .unit-key,
-  .stApp .unit .unit-open,
-  .stApp .unit :is(.ge-left, .ge-by) {
+  :root .unit-bar,
+  :root .unit .unit-key,
+  :root .unit .unit-open,
+  :root .unit :is(.ge-left, .ge-by) {
     grid-column: 1 / -1;
   }
-  .stApp .unit-bar {
+  :root .unit-bar {
     margin: 3px 0 4px;
   }
-  .stApp .unit .unit-key {
+  :root .unit .unit-key {
     margin: 0;
   }
-  .stApp .unit-key .key-done {
+  :root .unit-key .key-done {
     display: none;
+  }
+}
+
+/* The bar that stays on screen on Graduation plan. The wrapper around it is what sticks, under the 60px top bar. */
+.stApp [data-testid="stLayoutWrapper"]:has(> .st-key-units_bar) {
+  position: sticky;
+  top: 60px;
+  z-index: 90; /* Over the plan, under the menu, dialogs and pop-up messages. */
+}
+.stApp .st-key-units_bar {
+  position: relative;
+  min-height: 62px; /* So nothing jumps while the numbers are on their way. */
+  padding: 6px 12px 6px 16px;
+  border: 1px solid #dce5ef;
+  border-radius: 0 0 12px 12px;
+  background: #fff;
+  box-shadow: 0 4px 10px #1a385014;
+}
+/* What you jump to with the keyboard stops below the bar, never behind it. */
+[data-testid="stMain"]:has(.st-key-units_bar) {
+  scroll-padding-top: 136px;
+}
+.ubar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ubar p,
+.ubar ul {
+  margin: 0;
+  padding: 0;
+}
+.stApp .ubar .ub-lead {
+  flex: none;
+  width: 62px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #586a81;
+}
+.stApp .ubar-trial .ub-lead {
+  color: #164e93;
+}
+.ubar ul {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  list-style: none;
+}
+.stApp .ubar .ub {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ub .ub-name {
+  font-weight: 650;
+}
+.ub .ub-open {
+  color: #a9460a;
+}
+.ub .ub-said {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+.ub-blank .ub-said {
+  color: #586a81;
+}
+:root .ub .unit-bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  margin: 3px 0 0;
+}
+/* The whole bar is the button for the details. */
+.stApp .st-key-units_details button {
+  position: static;
+  min-height: 50px; /* As tall as the bar, so the details open below it. */
+  border: 0;
+  background: transparent;
+}
+.stApp .st-key-units_details button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.stApp .st-key-units_bar:has(button:hover) {
+  border-color: #21589b;
+}
+.stApp .st-key-units_bar:has(button:focus-visible) {
+  outline: 2px solid #21589b;
+  outline-offset: 2px;
+}
+[data-testid="stPopoverBody"]:has(.st-key-units_all) {
+  width: min(960px, 94vw) !important; /* Streamlit sets both on the element itself. */
+  max-width: 94vw !important;
+}
+@media (max-width: 640px) {
+  .stApp .st-key-units_bar {
+    min-height: 86px;
+    padding: 4px 4px 4px 10px;
+    gap: 0;
+  }
+  [data-testid="stMain"]:has(.st-key-units_bar) {
+    scroll-padding-top: 170px;
+  }
+  .ubar,
+  .ubar ul {
+    display: block;
+  }
+  .stApp .ubar .ub-lead {
+    display: none;
+  }
+  .stApp .ubar-trial .ub-lead {
+    display: block;
+    width: auto;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .stApp .ubar .ub {
+    grid-template-columns: 72px minmax(164px, auto) 1fr;
+    align-items: center;
+    font-size: 12px;
+  }
+  .ub .ub-open {
+    display: none;
+  }
+  .ub .ub-said {
+    grid-column: 2;
+  }
+  :root .ub .unit-bar {
+    grid-column: 3;
+    margin: 0;
+  }
+  .stApp .st-key-units_details button {
+    min-height: 76px;
+    padding: 0 4px;
+  }
+  .stApp .st-key-units_details button p {
+    font-size: 0;
   }
 }
 
