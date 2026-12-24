@@ -25,13 +25,16 @@ are safe:
 * a course that is never ready without another one in an earlier quarter must
   come strictly after it;
 * the units left must fit the room left.
+
+`room_for(course, others this quarter)` is a second kind of room, like at most two classes from one
+subject. It only limits what the search adds. Like units, a full quarter stays the best quarter.
 """
 from itertools import combinations
 from math import ceil
 
 
 def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), priority=(),
-             rank=None, limit=2000, balance_until=None, apply_after=None):
+             rank=None, limit=2000, balance_until=None, apply_after=None, room_for=None):
     terms = tuple(terms)
     frozen, breaks, priority = set(frozen), set(breaks), set(priority)
     fixed = {t: tuple((fixed or {}).get(t, ())) for t in terms}
@@ -40,6 +43,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
     last_pin = max((i for i, t in enumerate(terms) if fixed[t]), default=-1)
     rank = rank or (lambda c, t: (c not in priority, c))
     apply_after = apply_after or (lambda last: last)
+    room_for = room_for or (lambda c, chosen: True)
     visited, limited, best, best_key = 0, False, None, None
     budget = max(1, limit)
     blocked = ""
@@ -90,7 +94,8 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
                 order = sorted(pending, key=lambda c: rank(c, t))
                 avoid = None
                 while order:
-                    eligible = (c for c in order if loads[c] + used <= bound and ready(c, t, earlier, chosen))
+                    eligible = (c for c in order if loads[c] + used <= bound and room_for(c, chosen)
+                                and ready(c, t, earlier, chosen))
                     first = next(eligible, None)
                     if first is None:
                         break
@@ -210,12 +215,12 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
                     if not all(ready(c, t, earlier, chosen) for c in chosen):
                         return
                     # Full quarters only: a course that still fits and is ready goes now.
-                    if not any(loads[d] <= left and d not in picked and ready(d, t, earlier, chosen + [d])
+                    if not any(loads[d] <= left and d not in picked and room_for(d, chosen) and ready(d, t, earlier, chosen + [d])
                                for d in cands):
                         yield tuple(picked)
                     return
                 c = cands[k]
-                if loads[c] <= left:
+                if loads[c] <= left and room_for(c, base + picked):
                     picked.append(c)
                     yield from walk(k + 1, left - loads[c])
                     picked.pop()
@@ -303,7 +308,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
                     return
                 visited += 1
                 chosen = base + subset
-                if sum(loads[c] for c in chosen) > cap or any(not ready(c, t, earlier, chosen) for c in chosen):
+                if sum(loads[c] for c in chosen) > cap or any(not room_for(c, chosen) for c in subset) or any(not ready(c, t, earlier, chosen) for c in chosen):
                     continue
                 explore(i + 1, pending.difference(subset), earlier.union(chosen), rows + [chosen])
                 if limited:
@@ -333,7 +338,7 @@ def _uneven(courses, kinds):
     return cost
 
 
-def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priority=(), allowed=None, tries=400):
+def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priority=(), allowed=None, tries=400, room_for=None):
     """Trade classes between quarters so minor classes sit next to major classes and GEs.
 
     It starts from a finished schedule and only makes trades that keep every class ready, stay
@@ -343,6 +348,7 @@ def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priorit
     kinds: {class: "major", "minor" or "ge"}. allowed(class, term): False to keep a class out of a quarter.
     """
     plan = [list(rows.get(t, ())) for t in terms]
+    room_for = room_for or (lambda c, chosen: True)
     pinned = {c for q in (fixed or {}).values() for c in q}
     used = [i for i, q in enumerate(plan) if q and terms[i] not in closed]
     if not used:
@@ -384,6 +390,8 @@ def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priorit
                             continue
                         new_i = [c for c in plan[i] if c != a] + [b] * bool(b)
                         new_j = [c for c in plan[j] if c != b] + [a] * bool(a)
+                        if a and not room_for(a, new_j) or b and not room_for(b, new_i):
+                            continue
                         gain = cost[i] + cost[j] - _uneven(new_i, kinds) - _uneven(new_j, kinds)
                         if gain > 0:
                             found.append((-gain, abs(shift), j - i, i, j, a or "", b or "", new_i, new_j))

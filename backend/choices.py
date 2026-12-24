@@ -50,6 +50,11 @@ def follows(code, have):
     return next((c for c in before(code) if c in have), None)
 
 
+def _partners(needs):
+    """A class that only counts with another one lists its lab, or any of several classes."""
+    return needs if isinstance(needs, list) else [needs]
+
+
 def assign(courses, rows, known, required):
     """[classes in `known` that fill each row], one row a class, filling as many slots as possible.
 
@@ -61,7 +66,7 @@ def assign(courses, rows, known, required):
     pools = []
     for row in rows:
         extra = {c for group in row["one"] for c in [k for k in known if k in group][1:]}
-        pools.append({c for c in row["pool"] if c not in extra and row["needs"].get(c, c) in owned})
+        pools.append({c for c in row["pool"] if c not in extra and owned.intersection(_partners(row["needs"].get(c, c)))})
 
     def place(code, seen):
         for number, i in enumerate(slots):
@@ -86,7 +91,9 @@ def narrow(courses, rows, known, required):
     taken = set(known) | set(required)
     out = []
     for row, mine in zip(rows, filled):
-        rest = [c for c in row["suggested"] if c not in taken]
+        # Another version of a class they have (PSC 150 after PSC 150V) would count for nothing.
+        twins = {c for group in row["one"] if taken.intersection(group) for c in group}
+        rest = [c for c in row["suggested"] if c not in taken and c not in twins]
         # Suggested classes that are known but fill nothing here only pad a short list.
         spare = [c for c in row["suggested"] if c in taken and c not in mine]
         rest += spare[:max(0, row["target"] - len(mine) - len(rest))]

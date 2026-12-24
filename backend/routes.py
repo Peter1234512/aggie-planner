@@ -17,7 +17,8 @@ CS, CSE = "computer-science-bs", "computer-science-engineering-bs"
 CE, EE = "computer-engineering-bs", "electrical-engineering-bs"
 DS, STA_AB, STA_BS = "data-science-bs", "statistics-ab", "statistics-bs"
 STATS = {STA_AB, STA_BS}
-LETTERS = STATS | {DS}
+LETTERS = {m for m, p in PROGRAMS.items() if p.get("college") == "letters"}
+CHANGE = milestones.CHANGE  # Majors whose change-of-major rules are data in rules.v2.json.
 CS_MAJORS = {CS, CSE}
 SERIES_36 = ["ECS 036A", "ECS 036B", "ECS 036C"]
 SERIES_32 = ["ECS 032A", "ECS 032B", "ECS 032C", "ECS 034"]
@@ -92,6 +93,34 @@ def _rule(key, label, source, kind="review", codes=(), area="major", note="", ta
     return row
 
 
+def _version(ids, options, known):
+    """The way through a "choose one series" group that the student is furthest along: `ids` when it's a tie."""
+    def progress(option):
+        have = sum(c in known for c in option)
+        return have == len(option), have
+    return max([ids, *options], key=progress)
+
+
+def _spread(courses, p, picks, known):
+    """Set how many classes each core group needs, when two of the groups need two and the student chooses which.
+
+    The groups with the most classes so far take the extra one. A three-unit class there leaves the
+    major short of its upper-division units, so the electives list asks for one more.
+    """
+    spec, rows = p["spread"], {label: pick for (label, *_), pick in zip(p["choices"], picks)}
+    filled = {}
+    for label in spec["labels"]:
+        row = {**rows[label], "target": 2}
+        filled[label] = choices.assign(courses, [row], known, ())[0]
+    extra = sorted(spec["labels"], key=lambda label: -len(filled[label]))[:spec["extra"]]
+    counted = [c for label in spec["labels"] for c in filled[label][:2 if label in extra else 1]]
+    for label in spec["labels"]:
+        rows[label]["target"] = 2 if label in extra else 1
+        rows[label]["more"] = (rows[label]["more"] + " " + spec["note"]).strip()
+    if any(courses[c]["units"] < 4 for c in counted):
+        rows[spec["short"]]["target"] += 1
+
+
 def _rules(catalog, major, series, known=(), plan=None, everything=False):
     """The degree's rules. A "choose" row lists the classes in `known` that fill it, then what the app suggests.
 
@@ -110,8 +139,7 @@ def _rules(catalog, major, series, known=(), plan=None, everything=False):
                                     "EEC 116"]]
             else:
                 groups = groups + [["First-year introduction", "EEC 001"]]
-        groups = [[label, *next((pair for pair in p.get("instead", {}).get(label, ()) if set(pair) & set(known)
-                                 and not set(ids) & set(known)), ids)] for label, *ids in groups]
+        groups = [[label, *_version(ids, p.get("instead", {}).get(label, ()), set(known))] for label, *ids in groups]
         picks = []
         for label, target, *ids in p["choices"]:
             if major == EE and label == "Design laboratory electives" and (
@@ -122,11 +150,14 @@ def _rules(catalog, major, series, known=(), plan=None, everything=False):
             picks.append(dict(target=target, suggested=ids, pool=pool, needs=spec.get("needs", {}), one=spec.get("one", ()),
                               more=spec.get("more", "")))
         needed = {c for group in groups for c in group[1:]}
+        if p.get("spread"):
+            _spread(catalog["courses"], p, picks, [c for c in known if c not in needed])
         lists = ([r["pool"] for r in picks] if everything else
                  choices.narrow(catalog["courses"], picks, list(known), needed))
         for i, (label, *ids) in enumerate(groups):
             rows.append(_rule(f"required-{i}", label, source, "required", ids))
-        for i, ((label, target, *_), pick, ids) in enumerate(zip(p["choices"], picks, lists)):
+        for i, ((label, *_), pick, ids) in enumerate(zip(p["choices"], picks, lists)):
+            target = pick["target"]
             elective_source = {"Quantitative economics domain": "domainApplied" if major == STA_BS else "domainAb",
                                "Statistics domain electives": "domainDs", "Related elective": "domainGeneral"}.get(label)
             rows.append(_rule(f"choice-{i}", label, SOURCES.get(elective_source, source), "any" if target == 1 else "pick",
@@ -142,7 +173,7 @@ def _rules(catalog, major, series, known=(), plan=None, everything=False):
                               note="Use STA 032, 100, 013 or both 035A and 035B. Check online variants with advising."))
         rows.append(_rule("other", "Other major requirements", source, note=p["review"]))
         if major in LETTERS:
-            language = " Verify three quarters of a foreign language or equivalent." if major == STA_AB else ""
+            language = " Verify three quarters of a foreign language or equivalent." if raw.get("degree") == "A.B." else ""
             rows.append(_rule("college", "Letters & Science requirements", SOURCES["letters"], area="college",
                               note="Confirm 64 upper-division units, composition, area requirements, residence and the 225-unit limit." + language))
         else:
@@ -472,6 +503,8 @@ def _letters_targets(major, codes):
     def pick(pool):
         return next((c for c in codes if c in pool), pool[0])
 
+    if major in CHANGE:
+        return [pick(pool) for pool in CHANGE[major]["prep"]]
     linear = pick(["MAT 022A", "MAT 067", "MAT 027A", "BIS 027A"])
     if major == DS:
         return [*PROGRAMS[DS]["petition"], linear, pick(["ECS 032A", "ECS 036A"]),
@@ -488,7 +521,7 @@ def _uc_attempts(plan, records):
     return list(plan.get("_gpaAttempts", ())) + pending
 
 
-def _preparation(target, records, future, start):
+def _preparation(target, records, future, start, floor=1.7):
     existing = {h["course"]: h for h in records}
     done, projected, unknown, left = [], [], [], []
     for c in target:
@@ -496,7 +529,7 @@ def _preparation(target, records, future, start):
         grade = row.get("grade")
         if c in future or term_rank(row.get("gradePostedTerm")) >= term_rank(start):
             projected.append(c)
-        elif grade in POINTS and POINTS[grade] >= 1.7:
+        elif grade in POINTS and POINTS[grade] >= floor:
             done.append(c)
         elif row and grade not in POINTS and grade not in NO_CREDIT:
             unknown.append(c)
@@ -570,11 +603,52 @@ def _letters_petition(catalog, plan, major, degree, start):
     return rows
 
 
+def _change_petition(catalog, plan, major, degree, start):
+    """The steps for a major whose change-of-major rules are data: what its page says, or what still needs review."""
+    spec, source = CHANGE[major], CHANGE[major]["source"]
+    ask = spec.get("ask", source)
+    records = [h for h in plan["history"] if h["status"] == "completed"]
+    earned = [h["course"] for h in records if h.get("grade") not in NO_CREDIT]
+    future = [h["course"] for h in plan["history"] if h["status"] == "in_progress"]
+    future += [c for q in plan["quarters"].values() for c in q]
+    target = _letters_targets(major, earned + future)
+    done, planned, left, status, caveat = _preparation(target, records, future, start, POINTS["D-"])
+    review = spec["status"] != "verified"
+    if review and status in ("completed", "planned"):
+        status = "review"
+    label = "Needs review. " if review else ""
+    rows = [_row("prep", "Preparatory coursework", f"{label}Modeled preparation uses {', '.join(target)}.{caveat} {spec['note']}",
+                 status=status, counted=done + planned, remaining=left, target=len(target), completed=len(done),
+                 planned=len(planned))]
+    if spec["gpa"]:
+        gpa = _gpa("Preparation GPA", [h for h in records if h["course"] in target], spec["gpa"], catalog, "letters")
+        if gpa["status"] == "completed" and status != "completed":
+            gpa["status"] = "review"
+        rows.append(gpa)
+    else:
+        rows.append(_row("gpa-review", "GPA to change majors", "Needs review. We couldn't check this department's minimum GPA. "
+                         "Ask its advisors before you apply."))
+    major_courses = {c for r in degree if r["area"] == "major" for c in r["counted"]}
+    applied = [h for h in _uc_attempts(plan, records) if h["course"] in major_courses]
+    rows.append(_gpa("Recorded major GPA", applied, 2, catalog, "letters"))
+    rows.append(_row("limit", "Good standing and unit limits",
+                     f"{plan['_earnedUnits'] - plan['_examUnits']:g} recorded units. Confirm good standing and completion within "
+                     "the 225-unit college limit.", "letters"))
+    rows.append(_row("advisor", "Advising and OASIS", spec.get("steps", "Meet the department's advisors, then submit a change of major "
+                     "in OASIS. Confirm the steps with them.")))
+    for row in rows:
+        if row["id"] in ("prep", "gpa-review", "advisor", "Preparation GPA"):
+            row["source"] = ask
+    return rows
+
+
 def _petition(catalog, plan, major, current, degree, series, start):
     if current == major:
         return [_row("stay", "Current major", "No change-of-major petition is needed to stay.", "registrar", "completed")]
     rows = []
-    if major in LETTERS:
+    if major in CHANGE:
+        rows.extend(_change_petition(catalog, plan, major, degree, start))
+    elif major in LETTERS:
         rows.extend(_letters_petition(catalog, plan, major, degree, start))
     elif major in PROGRAMS:
         p = PROGRAMS[major]
@@ -741,7 +815,7 @@ def _goals(catalog, rules, known, overlap, strategy, major, skipped=(), follow=T
         reasons["MAT 021D"] = "Preparation for PHY 009C"
     if "EEC 100" in reasons and "EEC 100" not in known:
         reasons["EEC 010"] = "Standard preparation for EEC 100. Check consent or a substitution."
-    if "ECN 116" in reasons or "ECN 132" in reasons or "ECN 140" in reasons:
+    if major in STATS and ("ECN 116" in reasons or "ECN 132" in reasons or "ECN 140" in reasons):
         for c in ("ECN 001A", "ECN 001B", "ECN 100A", "ECN 100B"):
             reasons.setdefault(c, "Preparation for economics domain electives")
     if major == DS:
@@ -768,6 +842,24 @@ def _ready(expr, grades, earlier, current):
     options = [child for child in expr["any"] if child is None or "review" not in child]
     return not options or any(_ready(child, grades, earlier, current) for child in options)
 
+
+
+def _by_consent(expr, gone):
+    """The review branch ("or consent of instructor") when it's the only one left, else the expression.
+
+    gone(course): True when the class would earn no credit now, like STA 013 after STA 035A.
+    """
+    def closed(e):
+        if e is None or "review" in e:
+            return False
+        if "course" in e:
+            return gone(e["course"])
+        if "all" in e:
+            return any(closed(child) for child in e["all"])
+        return all(closed(child) for child in e["any"] if child is None or "review" not in child)
+
+    consent = [e for e in (expr or {}).get("any", ()) if e and "review" in e]
+    return consent[0] if consent and len(consent) < len(expr["any"]) and closed(expr) else expr
 
 
 def _registration(catalog, rows):
@@ -1009,7 +1101,8 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         if c.startswith("UWP 1") and (breadth.LOWER & pending) and not breadth.LOWER.intersection(earlier):
             return False
         if (c, term) not in expressions:
-            expressions[c, term] = eligibility.expression(c, courses[c], term)
+            expressions[c, term] = _by_consent(eligibility.expression(c, courses[c], term),
+                                               lambda d: d not in known and d not in pending and bool(_repeats(d, known)))
         expr = expressions[c, term]
         if not expr or "review" in expr:
             return True
@@ -1034,6 +1127,13 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         return (c not in urgent, not priority, upper, c not in core and c != "UWP 001",
                 shared, c != "UWP 001", -unlocks[c], not offered, -loads[c], c)
 
+    crowd = program.get("perQuarter")
+
+    def room(c, chosen):
+        """Whether this quarter can take one more class from a subject the department limits."""
+        return (not crowd or c.split()[0] != crowd["subject"]
+                or sum(d.split()[0] == crowd["subject"] for d in chosen if d != c) < crowd["max"])
+
     # Grades post after a quarter ends, so the earliest application is the
     # first regular (non-summer, non-break) quarter after the last prep course.
     regular = [k for k, t in enumerate(active) if not t.startswith("Summer") and t not in breaks]
@@ -1042,7 +1142,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         return next((k for k in regular if k > last), len(active))
 
     rows, info = search.schedule(active, loads, cap, ready, fixed=locked, frozen=frozen, breaks=breaks,
-                                 priority=prep, rank=rank, limit=limit, apply_after=apply_after,
+                                 priority=prep, rank=rank, limit=limit, apply_after=apply_after, room_for=room,
                                  balance_until=goal-start if strategy == "balanced" else None)
     if rows is None:
         return fail(info["detail"], search_info=info)
@@ -1066,7 +1166,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         posted, movable = catalog.get("available", {}), set(settings.get("movable", ()))
         still = {t: [c for c in q if t in frozen or c not in movable] for t, q in locked.items()}
         mixed = audited(search.mix(active, rows, loads, cap, ready, _kinds(check["requirements"]), fixed=still,
-                                   closed=frozen | breaks, priority=prep,
+                                   closed=frozen | breaks, priority=prep, room_for=room,
                                    allowed=lambda c, t: not posted.get(t) or c in posted[t]))
         if not mixed[4] and mixed[5] <= short and _open(mixed[3]) <= _open(check):
             quarters, scheduled, ledger, check, errors, short = mixed
@@ -1158,7 +1258,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 continue
             courses.setdefault(alt, candidate)
             same = (set(quarters[t]) - {c}) | {alt}
-            if not ready(alt, t, before[t], same):
+            if not ready(alt, t, before[t], same) or not room(alt, same):
                 continue
             disrupted = False
             for child in dependents.get(c, ()):

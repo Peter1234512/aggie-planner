@@ -1,11 +1,15 @@
 """Quarter estimates kept separate from permission to file or approval."""
 from math import ceil
+from pathlib import Path
+import json
 
 from .degree import GRADES, term_rank
 
 DS = "data-science-bs"
 CS = {"computer-science-bs", "computer-science-engineering-bs"}
 STATS = {"statistics-bs", "statistics-ab"}
+_PROGRAMS = json.loads((Path(__file__).resolve().parents[1] / "data/rules.v2.json").read_text())["programs"]
+CHANGE = {major: p["change"] for major, p in _PROGRAMS.items() if "change" in p}  # Petition rules kept as data.
 POINTS = dict(zip(GRADES, [0, .7, 1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 4]))
 
 
@@ -24,10 +28,11 @@ def unknown(source, reason, current=False):
 def estimate(catalog, plan, settings, major, prep, quarters, tally, sources, degree_ready, limited=False):
     """A grade posting *in* a quarter cannot establish eligibility at its start."""
     current = settings["current"] == major
-    letters = major in STATS | {DS}
+    change = CHANGE.get(major)
+    letters = major in STATS | {DS} or bool(change)
     policy = ("lottery" if major == DS else "statistics" if major in STATS else
               "department" if major in CS else "engineering")
-    source = sources[policy]
+    source = change.get("ask", change["source"]) if change else sources[policy]
     result = unknown(sources["registrar"], "Consult advising for a dated petition window.", current)
     terms = catalog["terms"]
     when = {c: t for t, q in quarters.items() for c in q}
@@ -53,7 +58,7 @@ def estimate(catalog, plan, settings, major, prep, quarters, tally, sources, deg
     latest = {}
     unknown_grades, lower = [], []
     numerator = completed = pending = 0
-    threshold = 3.2 if major == DS else 3 if major in CS | STATS else 2
+    threshold = change["gpa"] or 0 if change else 3.2 if major == DS else 3 if major in CS | STATS else 2
     for c in sorted(prep):
         h = records.get(c, {})
         grade = h.get("grade")
@@ -70,7 +75,7 @@ def estimate(catalog, plan, settings, major, prep, quarters, tally, sources, deg
             latest[c] = h.get("gradePostedTerm") or h.get("term")
             completed += amount
             numerator += amount * POINTS[grade]
-            if POINTS[grade] < 1.7:
+            if POINTS[grade] < 1.7 and not change:
                 lower.append(c)
     last = max((t for t in latest.values() if t), key=term_rank, default=None)
     constraints = []
@@ -88,9 +93,9 @@ def estimate(catalog, plan, settings, major, prep, quarters, tally, sources, deg
     evidence = "Grade timing depends on " + ", ".join(latest_codes) + "." if last else "Preparation is recorded."
     if not last and pending:
         evidence = "Confirm when in-progress grades will post before applying."
-    if pending:
+    if pending and threshold:
         need = max(0, (threshold * (completed + pending) - numerator) / pending)
-        evidence += f" Need at least {ceil(need * 100 - 1e-8)/100:.2f} on remaining preparation, with C- or higher per course."
+        evidence += f" Need at least {ceil(need * 100 - 1e-8)/100:.2f} on remaining preparation" + ("." if change else ", with C- or higher per course.")
     delayed = [c for c in latest if records.get(c, {}).get("gradePostedTerm") and c not in when and
                term_rank(records[c]["gradePostedTerm"]) > term_rank(records[c].get("term"))]
     if delayed:
@@ -150,7 +155,8 @@ def estimate(catalog, plan, settings, major, prep, quarters, tally, sources, deg
             approval.append(f"The recorded {name} GPA is below {floor:.1f}. Confirm repeats and recheck after grades post.")
     entry = ("Lottery on instructional days 10–20. All preparation must be graded before entry. " if major == DS else
              "First modeled regular quarter after grade posting. Verify the OASIS filing window. ")
-    entry += f"Requires qualifying grades, {threshold:g} GPA for the modeled group and good standing. "
+    entry += (f"Requires qualifying grades, {threshold:g} GPA for the modeled group and good standing. " if threshold else
+              "The department's own classes and minimum GPA need review. ")
     if major in CS:
         entry += "Also requires a 3.0 overall UC GPA. "
     if major in STATS:
