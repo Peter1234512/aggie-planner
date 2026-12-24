@@ -55,7 +55,7 @@ Your plan stays in your browser on that device and in the file from **Save my pl
 
 ## 3. Design rules for the simple UI
 
-1. **One question per page, answered in the first line.** Home: "Am I on track, and what next?" ("You're on track to graduate in Spring 2030"). My grades: "How am I doing?" Graduation plan: "What will I take?" Pick GEs: "Which GE classes do I like?" Weekly schedule: "When are my classes?" Switch major: "What if I change majors?" Look up: "What is this class or professor like?"
+1. **One question per page, answered in the first line.** Home: "Am I on track, and what next?" ("You're on track to graduate in Spring 2030"). My grades: "How am I doing?" Switch major: "Am I staying in my major?" It comes before the plan, because the plan is built from the major. Graduation plan: "What will I take?" Pick GEs: "Which GE classes do I like?" Weekly schedule: "When are my classes?" Look up: "What is this class or professor like?"
 2. **Plain words.** Use "Classes you still need", not "Remaining requirement groups". Use "Some times missing", not "Offering unverified".
 3. **Answer, then evidence, then details.** Each page title is the answer where it can be, with the numbers behind it on the next line. Explanations sit in (?) tooltips and closed sections. No rows of metric cards, no boxes around ordinary lists.
 4. **Time maps to position.** Home shows the quarters from the first one to graduation as a path. The graduation plan is a board: school years down, quarters across. Press a class to move, swap or remove it; the dialog shows how both quarters' units change and any prerequisite a change would break or fix, before anything is saved.
