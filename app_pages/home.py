@@ -75,6 +75,10 @@ steps.append((state.decided(), "Decide on your major",
 steps.append((done["complete"], "Make your graduation plan" if not done["quarters"] else "Finish your graduation plan",
               "We put every class you still need into quarters, in the right order.", "app_pages/plan.py",
               "Open my plan"))
+if done["complete"] and not done["on_time"]:
+    steps.append((False, f"Get back on time for {profile['graduation']}",
+                  "See what would do it, like a few extra units in one quarter. One press changes your plan.",
+                  "app_pages/plan.py", "Show me how"))
 steps.append((ge_left == 0 and done["complete"], "Pick GE classes you like",
               "Swap our GE picks for classes that sound fun to you." if ge_left == 0 else
               f"{words.plural(ge_left, 'GE area')} still need classes.", "app_pages/ge.py", "Pick GEs"))
