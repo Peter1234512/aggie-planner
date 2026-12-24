@@ -148,6 +148,7 @@ def goals_form(where, submit=None):
     st.toggle("I'm okay taking summer classes", key=keys["summers"],
               on_change=lambda: save(summers=bool(st.session_state[keys["summers"]])))
     if not submit:
+        _heavier(p, f"w_goal_heavier_{where}", save)
         return
     waiting = p.get("decided") is None
     if st.button("Say if you might switch first" if waiting else submit, type="primary", icon=":material/check:", disabled=waiting,
@@ -156,6 +157,17 @@ def goals_form(where, submit=None):
         if not state.decided():
             st.switch_page("app_pages/switch.py")
         st.rerun()
+
+
+def _heavier(p, key, save):
+    """The quarters the student allowed more units in, so they can take that back."""
+    heavier = {t: n for t, n in (p.get("heavier") or {}).items() if n > p["load"]}
+    if not heavier:
+        return
+    state.bind(key, list(heavier))
+    st.multiselect("Quarters with more units", list(heavier), key=key, format_func=lambda t: f"{t}: up to {heavier[t]:g}",
+                   on_change=lambda: save(heavier={t: n for t, n in heavier.items() if t in st.session_state[key]}),
+                   help="You picked these to graduate on time. Remove one and your next new plan goes back to your usual units there.")
 
 
 def goal_line():
@@ -271,9 +283,10 @@ def undo_bar():
         return
     major, minor, old = state.profile()["major"], state.profile().get("minor"), before.get("minor")
     if change := before.get("change"):
-        kind, code, *rest = change
+        kind, code, *rest = [*change, ""][:max(2, len(change))]
         said = {"swap": f"**You swapped {code} for {rest[0] if rest else 'another class'}**" + (f" and added {rest[1]}" if rest[1:] else ""),
-                "add": f"**You added {code}**", "remove": f"**You removed {code}**"}[kind] + "."
+                "add": f"**You added {code}**", "remove": f"**You removed {code}**",
+                "on_time": f"**You changed this plan to graduate by {state.profile()['graduation']}**"}[kind] + "."
         what, undo = "plan", "Undo the swap" if kind == "swap" else "Undo it"
     elif major == before["major"] and before.get("now") and not state.profile().get("now"):
         said, what, undo = f"**You said you're in {words.major_name(major)} now.**", "answer", "Undo it"
@@ -328,7 +341,7 @@ def unit_change(term, before, after):
 
 
 def unit_line(term, now, then):
-    limit = state.profile()["load"]
+    limit = engine.limit(state.profile(), term)
     st.caption(f"{term} stays at {now:g} units." if now == then else f"{term} goes from {now:g} to {then:g} units.")
     if then > limit and then > now:
         st.warning(f"That's over your limit of {limit} units a quarter.", icon=":material/warning:")

@@ -106,7 +106,7 @@ def _check(key):
     limits = []
     for term in dict.fromkeys(t for t in TERMS if trial["quarters"].get(t) != plan["quarters"].get(t)):
         now, then = (sum(map(words.units, p["quarters"].get(term, []))) for p in (plan, trial))
-        limits.append(dict(term=term, before=now, after=then, over=then > profile["load"] and then > now))
+        limits.append(dict(term=term, before=now, after=then, over=then > engine.limit(profile, term) and then > now))
     here, done = progress.finish(plan, profile, before), progress.finish(trial, profile, after)
     if here["complete"] and done["complete"] and TERMS.index(done["last"]) > TERMS.index(here["last"]):
         problems.append(f"You'd finish in {done['last']}, not {here['last']}.")
@@ -118,7 +118,7 @@ def _check(key):
 
 
 def _slim(profile):
-    return {k: profile.get(k) for k in ("major", "now", "minor", "tracks", "skipped", "graduation", "load", "summers")}
+    return {k: profile.get(k) for k in ("major", "now", "minor", "tracks", "skipped", "graduation", "load", "summers", "heavier")}
 
 
 def check(plan, profile, old, new, extra=None):
@@ -240,7 +240,7 @@ def _extra(key):
     short = max(0, after["ledger"].get("remaining", 0)) - now["short"]
     start = engine.start_term(plan, profile["summers"])
     ahead = [t for t in TERMS[TERMS.index(start):] if plan["quarters"].get(t)]
-    room = {t: profile["load"] - sum(map(words.units, trial["quarters"][t])) for t in ahead}
+    room = {t: engine.limit(profile, t) - sum(map(words.units, trial["quarters"][t])) for t in ahead}
 
     def helps(code):
         got = set(breadth.designations(code, ahead[-1]))

@@ -82,7 +82,7 @@ def view(plan, profile):
         found = engine.add_ges(plan, profile, mine, free, week)
     route = found["route"]
     if not route:
-        full = [f"**{t}** already has {n:g} units of classes you added, over your limit of {profile['load']}" for t, n in found["full"]]
+        full = [f"**{t}** already has {n:g} units of classes you added, over your limit of {engine.limit(profile, t)}" for t, n in found["full"]]
         st.warning("We couldn't fit your GEs in. " + (words.join_and(full) + ". Move or remove some first." if full else
                                                       " ".join(found["messages"][:2])), icon=":material/warning:")
         _fixes(plan, profile, mine, free)

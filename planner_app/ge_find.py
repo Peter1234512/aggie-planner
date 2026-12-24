@@ -126,9 +126,9 @@ def _spot_caption(rows, profile, choice, new, plan):
         return "Your units go up. Nothing comes out."
     row = rows[choice]
     total = sum(map(words.units, plan["quarters"][row["term"]]))
-    then = total - row["units"] + words.units(new)
+    then, limit = total - row["units"] + words.units(new), engine.limit(profile, row["term"])
     parts = [row["term"], "you picked this one" if row["own"] else "",
-             f"goes to {then:g} units, over your limit of {profile['load']}" if then > max(total, profile["load"]) else ""]
+             f"goes to {then:g} units, over your limit of {limit}" if then > max(total, limit) else ""]
     return " · ".join(filter(None, parts))
 
 

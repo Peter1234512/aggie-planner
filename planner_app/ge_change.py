@@ -134,7 +134,7 @@ def places(plan, profile, new, rows):
 
     def order(row):
         total = sum(map(words.units, plan["quarters"][row["term"]])) - row["units"] + size
-        return (found[row["course"]], total > profile["load"] and size > row["units"],
+        return (found[row["course"]], total > engine.limit(profile, row["term"]) and size > row["units"],
                 row["term"] in REAL_OFFERINGS and new not in REAL_OFFERINGS[row["term"]], row["own"], bool(row["needs"]), size != row["units"])
 
     return sorted((r for r in rows if r["course"] in found), key=order)
@@ -145,7 +145,7 @@ def _rooms(plan, profile, code):
     ends = [done["last"]] if done["complete"] else [profile["graduation"], *filter(None, [done["last"]])]
     last = max(map(term_rank, ends))
     found = [t for t in words.future_terms(engine.start_term(plan, profile["summers"]), profile["summers"])
-             if term_rank(t) <= last and sum(map(words.units, plan["quarters"].get(t, []))) + words.units(code) <= profile["load"]]
+             if term_rank(t) <= last and sum(map(words.units, plan["quarters"].get(t, []))) + words.units(code) <= engine.limit(profile, t)]
     found.sort(key=lambda t: t in REAL_OFFERINGS and code not in REAL_OFFERINGS[t])
     return (t for t in found if not likes.check(plan, profile, None, code, (code, t))["problems"])
 

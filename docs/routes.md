@@ -118,3 +118,13 @@ The rest can't always be fixed with trades like these: some quarters run out of 
 For a reproducible example, enter a Fall 2026 C- in MAT 021A and a posted 2026 AP English Language and Composition score of 4. Compare Computer Science B.S. to Statistics B.S., Applied Statistics, from Winter 2027 through Spring 2030 with a 16-unit limit and no summer classes. The preparation-first route plans MAT 021B, ECN 001A, ECN 001B and ECS 032A in Winter 2027. It projects Fall 2027 preparation, Winter 2028 filing after grades post, no guaranteed decision date and Spring 2030 completion. The initial 12 units comprise four Davis and eight AP units. The route projects 168 more. These dates assume the remaining preparation earns at least a 3.33 average, each required grade is sufficient and the student meets standing and advising requirements.
 
 Run the regressions from the project root with `.venv/bin/python -m unittest -v tests.test_routes tests.test_degree`.
+
+## Graduating on time
+
+When a plan misses its goal, `engine.on_time` looks for changes that fix it, and the page shows each as a button.
+
+1. **Move the late classes.** `backend/ontime.py` puts each class planned after the goal into an earlier quarter. It must be taught then, have what it needs first, and fit within 21 units (8 in a summer). A class it waits on can move up too. Classes only move earlier. It prefers the fewest units over the student's limit, spread out, then the fewest moves, then not the very next quarter. It gives up on more than 8 late classes and after 90 prerequisite checks.
+2. **Make the plan again** with the same goals, then with more units every quarter (up to 17), up to 20 units in as few quarters as it finds, summer classes, or both.
+3. **A later goal**, only when nothing above works.
+
+Every option is checked with the same code as the **Not on time** banner (`backend/fouryear.py`), so a button is only shown when the plan it makes is complete and on time. The quarters with extra units are saved in the goals as `heavier`. The search takes them as `caps`, so a new plan can use them too.

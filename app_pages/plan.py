@@ -3,7 +3,7 @@ import copy
 import streamlit as st
 
 from backend import minors, offerings
-from planner_app import engine, ge_replace, likes, pictures, progress, state, switchdate, ui, units, words
+from planner_app import engine, ge_replace, likes, on_time, pictures, progress, state, switchdate, ui, units, words
 from planner_app.engine import TERMS
 
 PLAIN_ROUTES = {
@@ -337,7 +337,8 @@ def options_view(locked):
         units.bar(counter, evaluation, profile["major"])
         st.warning("We couldn't build a plan with these goals. " + " ".join(found["messages"][:2]),
                    icon=":material/warning:")
-        st.caption("Try more units per quarter, allowing summer classes, or a later graduation quarter.")
+        if not on_time.card(plan, profile, locked, state.locks()):
+            st.caption("Try more units per quarter, allowing summer classes, or a later graduation quarter.")
         with st.container(horizontal=True, gap="small"):
             if done["quarters"] and st.button("Go back to my plan", icon=":material/arrow_back:"):
                 st.session_state.pop("choosing", None)
@@ -354,14 +355,17 @@ def options_view(locked):
     route = next(r for r in found["routes"] if r["id"] == choice)
     finish = route.get("finishTerm")
     line = labels[choice][1]
-    if finish and route.get("meetsTarget"):
+    late = finish and not route.get("meetsTarget")
+    if finish and not late:
         line += f" You'd finish in **{finish}**, on time."
     elif finish:
-        line += (f" You'd finish in **{finish}**, after your goal of {profile['graduation']}. "
-                 "Try more units per quarter or summer classes.")
+        line += f" You'd finish in **{finish}**, after your goal of {profile['graduation']}."
     st.markdown(line)
+    new, why = state.with_route(route, found["start"])
+    if late and not on_time.card(new, profile, locked, state.locks(), base=dict(route, reasons=why)):
+        st.caption("Try more units per quarter or summer classes.")
     cols = st.container(horizontal=True)
-    if cols.button("Use this plan", type="primary", icon=":material/check:"):
+    if cols.button("Use this plan", type="secondary" if late else "primary", icon=":material/check:"):
         error = state.apply_route(route, found["start"])
         if not error:
             st.session_state.pop("choosing", None)
@@ -371,7 +375,6 @@ def options_view(locked):
         st.session_state.pop("choosing", None)
         st.rerun()
     # Label the classes by what they'd count for in this new plan, not in the current one.
-    new, why = state.with_route(route, found["start"])
     after = engine.evaluate(new, profile)
     units.bar(counter, after, profile["major"], trial=True)
     counts = progress.roles(after)
@@ -459,6 +462,7 @@ if look["onTime"]:
 else:
     st.warning(f"**{look['title']}**\n\n" + "\n".join(f"- {r}" for r in look["reasons"]),
                icon=":material/schedule:")
+    on_time.card(plan, profile, state.own_picks(), state.locks())
 for note in look["notes"]:
     st.caption(f":material/info: {note}")
 

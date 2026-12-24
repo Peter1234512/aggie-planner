@@ -10,11 +10,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import time
 
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import (breadth, choices, find, fouryear, ge_picker, ge_swap, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
+from backend import (breadth, choices, find, fouryear, ge_picker, ge_swap, gpa as gpa_tools, ics, minors, ontime, ratings as rmp, routes, switch,
                      year as year_tools)
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
@@ -213,10 +214,18 @@ def settings(plan, profile, kept=(), targets=()):
     graduation = profile["graduation"]
     if TERMS.index(graduation) < TERMS.index(start):
         graduation = start
+    # A class the student put in a summer stays there, even when they don't want other summer classes.
+    summer = [] if profile["summers"] else [t for t, q in plan.get("quarters", {}).items()
+                                            if t.startswith("Summer") and TERMS.index(t) >= TERMS.index(start) and set(q) & set(kept)]
     return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
                 current=major_now(profile), targets=list(targets), year=CATALOG["year"], start=start,
                 graduation=graduation, load=min(max(int(profile["load"]), 12), 17),
-                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=[])
+                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=summer, caps=profile.get("heavier") or {})
+
+
+def limit(profile, term):
+    """The most units the student wants in this quarter: their usual limit, or more where they allowed it to graduate on time."""
+    return max(profile["load"], (profile.get("heavier") or {}).get(term, 0))
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
@@ -304,7 +313,7 @@ def add_ges(plan, profile, mine=(), free=(), week=None):
     return dict(route=route, start=found["start"], messages=found["messages"],
                 on_time=bool(route and route["finishTerm"] and route["meetsTarget"]),
                 full=[(t, n) for t, q in plan["quarters"].items()
-                      if (n := sum(course(c).get("units") or 0 for c in q if c in mine)) > profile["load"]])
+                      if (n := sum(course(c).get("units") or 0 for c in q if c in mine)) > limit(profile, t)])
 
 
 def ge_fixes(plan, profile, mine=(), free=()):
@@ -329,6 +338,113 @@ def ge_fixes(plan, profile, mine=(), free=()):
     if route and route["finishTerm"] and not route["meetsTarget"]:
         attempt(f"Graduate in {route['finishTerm']} instead", graduation=route["finishTerm"])
     return found
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _moves(key):
+    plan, major, tracks, goals, stay, summers = json.loads(key)
+    found = ontime.moves(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major, goals, stay, summers)
+    one = len(ontime.after_goal(plan, goals["graduation"])) == 1  # With more to move, a third answer is nearly the same as another.
+    return ontime.varied(found, goals["load"], 1 if summers else 3 if one else 2)
+
+
+def on_time(plan, profile, mine=(), locked=(), seconds=None):
+    """Ways to graduate by the goal, the smallest change first. Each one has been tried and does it.
+
+    mine: classes the student put in their quarters. They stay, unless they're after the goal.
+    locked: the ones they locked, which never move.
+    seconds: once it has an answer, stop trying new plans after this long. more is then True.
+
+    options: [{kind, quarters, change, ...}]. change: what has to change in the goals for it to work. kind:
+      "move"    some classes move to earlier quarters. moved: [(class, from, to)], units: {quarter: (before, after)}.
+      "remake"  a new plan. how: the "same" goals, more "units" every quarter, some "heavy" quarters, "summers", or "both"
+                units and summers. route and start: for state.finish_on_time. moves, added, out: the classes it changes.
+      "goal"    a later goal, only when nothing else works.
+    stuck: locked classes after the goal.
+    """
+    keep = {k: profile.get(k) for k in ("major", "now", "minor", "tracks", "skipped", "graduation", "load", "summers", "heavier")}
+    return _on_time(_key(plan, keep, sorted(mine), sorted(locked), seconds))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _on_time(key):
+    plan, profile, mine, locked, seconds = json.loads(key)
+    began, goals, look = time.monotonic(), settings(plan, profile), four_year(plan, profile)["outlook"]
+    start, goal, had = goals["start"], goals["graduation"], profile.get("heavier") or {}
+    late = [c for _, c in ontime.after_goal(plan, goal)]
+    stuck = [c for c in late if c in locked]
+    if look["onTime"] or not modeled(profile["major"]):
+        return dict(options=[], stuck=[], more=False)
+    kept = [c for c in mine if c not in late]
+    ahead = TERMS[TERMS.index(start):]
+
+    def move(summers):
+        rows = _moves(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile), goals, kept, summers))
+        for row in rows:
+            heavier = {} if summers else {t: after for t, (_, after) in row["units"].items() if after > limit(profile, t)}
+            yield dict(row, kind="move", summers=summers, change=dict(heavier={**had, **heavier}) if heavier else {})
+
+    def remake(how, **change):
+        """A new plan with these goals, or None when it isn't on time."""
+        trial = {**profile, **change}
+        found = make_routes(plan, trial, kept)
+        for route in found["routes"]:
+            new = dict(plan, quarters={**plan["quarters"], **{t: list(route["quarters"].get(t, [])) for t in ahead}})
+            if four_year(new, trial)["outlook"]["onTime"]:
+                old, now = ({c: t for t in ahead for c in p["quarters"].get(t, [])} for p in (plan, new))
+                units = {t: sum(course(c).get("units") or 0 for c in new["quarters"][t]) for t in TERMS if new["quarters"].get(t)}
+                if change.get("heavier"):  # Only the quarters that need it.
+                    change = dict(change, heavier={t: n for t, n in units.items() if t in change["heavier"] and n > profile["load"]})
+                return dict(kind="remake", how=how, change=change, route=route, start=found["start"], quarters=new["quarters"], units=units,
+                            summers=bool(change.get("summers")), moves=[c for c in now if old.get(c, now[c]) != now[c]],
+                            added=[c for c in now if c not in old], out=[c for c in old if c not in now])
+        return None
+
+    def every_quarter(top=17):
+        """The fewest units a quarter that work, up to the most the app plans."""
+        most = remake("units", load=top) if profile["load"] < top else None
+        return most and next((o for n in range(profile["load"] + 1, top) if (o := remake("units", load=n))), most)
+
+    def heavy(**more):
+        """More units in as few quarters as we can find, spread out."""
+        terms = fouryear.regular_terms(dict(goals, summers=False), start, goal)
+        some = lambda chosen: remake("heavy", heavier={**had, **{t: max(ontime.HEAVY, had.get(t, 0)) for t in chosen}}, **more)  # noqa: E731
+        found = some(terms)
+        if not found:
+            return None
+        used = found["change"]["heavier"]
+        least = max(1, -(-sum(n - profile["load"] for n in used.values()) // max(4, ontime.HEAVY - profile["load"])))
+        fewer = (some({terms[(2 * i + 1) * len(terms) // (2 * n)] for i in range(n)}) for n in range(least, min(least + 3, len(used))))
+        return next(filter(None, fewer), found)
+
+    def later():
+        """A later goal. The plan stays as it is when it's complete."""
+        first = dict(profile, graduation=look["finish"]) if look["finish"] and term_rank(look["finish"]) > term_rank(profile["graduation"]) else None
+        if first and four_year(plan, first)["outlook"]["onTime"]:
+            return dict(kind="goal", change=dict(graduation=look["finish"]), route=None, start=start)
+        route = next((r for r in make_routes(plan, profile, [*kept, *stuck])["routes"] if r["finishTerm"]), None)
+        if route and term_rank(route["finishTerm"]) > term_rank(profile["graduation"]):
+            return dict(kind="goal", change=dict(graduation=route["finishTerm"]), route=route, start=start)
+        return None
+
+    options, more = [], False
+    if not stuck and term_rank(profile["graduation"]) >= term_rank(start):
+        options = [*move(False), *move(True)]
+        regular, summer = (lambda: any(not o["summers"] for o in options)), (lambda: any(o["summers"] for o in options))
+        for step in (lambda: remake("same"), every_quarter, lambda: None if regular() else heavy(),
+                     lambda: None if summer() or profile["summers"] else remake("summers", summers=True),
+                     lambda: None if options or profile["summers"] else remake("both", load=17, summers=True),
+                     lambda: None if options or profile["summers"] else heavy(summers=True)):
+            if options and seconds and time.monotonic() - began > seconds:
+                more = True
+                break
+            if found := step():
+                options.append(found)
+    same = [o for o in options if o.get("how") == "same"]
+    options = [*same, *(o for o in options if o not in same)]
+    if not options and not stuck and (found := later()):
+        options = [found]
+    return dict(options=options, stuck=stuck, more=more)
 
 
 def times_fit(term, codes, code, week):
