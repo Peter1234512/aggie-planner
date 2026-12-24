@@ -237,7 +237,7 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=(), pre
               university rule. Classes for the student's minor (plan["minor"]) are in neither list.
     route:    the new plan. It keeps locked classes. It tries keeping every other class
               that still counts too, and picks the plan that is complete, lets the student apply
-              first, finishes first and changes the fewest classes, in that order.
+              first, finishes first, keeps the minor's classes and changes the fewest, in that order.
               With prefer="graduate", finishing comes before applying.
     apply:    the first quarter the student could apply with that plan.
     other:    {prefer, apply, finish} when the other way round gives different dates, else None.
@@ -306,7 +306,8 @@ def switch_plan(catalog, plan, current, target, settings, locks=(), keep=(), pre
 
     def rank(option, prefer):
         dates = [term_rank(option["apply"]) if option["apply"] else 10 ** 9, term_rank(option["finish"]) if option["finish"] else 0]
-        return (len(option["missing"]), *(dates if prefer == "switch" else dates[::-1]),
+        dropped = sum(bool(after.get(c, nothing)["minor"]) for c in option["removed"])
+        return (len(option["missing"]), *(dates if prefer == "switch" else dates[::-1]), dropped,
                 len(option["removed"]) + len(option["added"]) + len(option["moved"]))
 
     best = min(found, key=lambda o: rank(o, prefer), default=None)
