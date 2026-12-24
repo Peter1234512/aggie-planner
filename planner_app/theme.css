@@ -101,6 +101,11 @@
   }
 }
 
+/* Closes the phone menu after a page is picked (planner_app/menu.py). Nothing to see. */
+.stApp .st-key-close_menu {
+  position: absolute;
+}
+
 /* On a phone: say what the arrows next to the logo open. The other pages are only in there. */
 @media (max-width: 640px) {
   .stApp [data-testid="stExpandSidebarButton"] {

@@ -23,7 +23,7 @@ with reloading():
         for name in [n for n in sys.modules if n.split(".")[0] in ("planner_app", "backend")]:
             del sys.modules[name]
 
-    from planner_app import gate, sharing, state
+    from planner_app import gate, menu, sharing, state
 
 st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -68,4 +68,5 @@ if note:
     st.toast(note, icon=":material/devices:")
 
 sharing.sync()
+menu.close_on(page.url_path or "home")
 page.run()
