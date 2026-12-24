@@ -287,6 +287,22 @@ def evaluate_selected(catalog, plan, major_id):
     return _audit(catalog, normalized, ledger, major_id, series, plan)
 
 
+def _uses(catalog, major, series, plan, rows):
+    """The major's rows, each with what it counts and what could take its place, for the minor's sharing rule."""
+    pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan, everything=True) if r["kind"] in ("any", "pick")}
+    return [dict(counted=r["counted"], pool=pools.get(r["id"], ())) for r in rows if r["area"] == "major" and r["id"] != "major-units"]
+
+
+def closeness(catalog, plan, major):
+    """[(minor, facts, rows)] for every minor this major can add, with one check of the plan behind them all."""
+    plan = {**plan, "minor": None}
+    rows = evaluate_selected(catalog, plan, major)["requirements"]
+    plan, ledger = _normalized(catalog, plan, major)
+    uses = _uses(catalog, major, _series(plan, plan.get("currentMajor") or major), plan, rows)
+    return [(m, *minors.evaluate(catalog, plan, ledger, m, major, uses, major in PROGRAMS)[::-1])
+            for m in minors.ids() if not minors.blocked(catalog, m, major)]
+
+
 def major_rules(catalog, plan, major):
     """The major's own requirement rules, each with every class that can count for it."""
     normalized, _ = _normalized(catalog, plan, major)
@@ -396,9 +412,7 @@ def _audit(catalog, plan, ledger, major, series, raw):
             counted=sorted(major_codes), remaining=[], detail=detail, source=program["source"], effective=RULES["year"]))
     result["requirements"].extend(extras["rows"])
     if plan.get("minor") in minors.MINORS:
-        pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan, everything=True) if r["kind"] in ("any", "pick")}
-        uses = [dict(counted=r["counted"], pool=pools.get(r["id"], ())) for r in result["requirements"]
-                if r["area"] == "major" and r["id"] != "major-units"]
+        uses = _uses(catalog, major, series, plan, result["requirements"])
         rows, result["minor"] = minors.evaluate(catalog, plan, ledger, plan["minor"], major, uses, bool(program))
         result["requirements"].extend(rows)
     for message in ledger.get("messages", []):

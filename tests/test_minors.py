@@ -1,4 +1,5 @@
 """Minors: the data, which classes count, the sharing limit, adding one to a plan, saving and the pages."""
+import json
 import os
 import unittest
 from pathlib import Path
@@ -37,7 +38,11 @@ def look(planned, major=DS, minor="mathematics", history=HISTORY):
 
 class DataTest(unittest.TestCase):
     def test_every_rule_has_a_source_and_a_status(self):
-        self.assertEqual(minors.ids(), ["computer-science", "economics", "mathematics", "statistics"])
+        checked = {minor: {key for key in ("share", "department", "gpa") if minors.MINORS[minor].get(key, {}).get("status") == "verified"}
+                   for minor in minors.ids()}
+        self.assertEqual(checked["mathematics"], {"share", "department", "gpa"})
+        self.assertEqual(checked["business"], {"share", "gpa"})
+        self.assertEqual(checked["computer-science"], set())
         for minor, entry in minors.MINORS.items():
             self.assertTrue(entry["source"].startswith("https://catalog.ucdavis.edu/departments-programs-degrees/"), minor)
             for major in CATALOG["majors"]:
@@ -45,13 +50,14 @@ class DataTest(unittest.TestCase):
                     rule = minors._rule(CATALOG, minor, major, key)
                     self.assertIn(rule["status"], ("verified", minors.REVIEW))
                     self.assertRegex(rule["source"], r"^https://[a-z.]+\.ucdavis\.edu/")
-                    # Only what the Math department's own page says counts as checked.
-                    self.assertEqual(rule["status"] == "verified", minor == "mathematics", (minor, key))
+                    # Only what the minor's own page says counts as checked.
+                    self.assertEqual(rule["status"] == "verified", key in checked[minor], (minor, key))
 
     def test_every_listed_class_is_in_the_catalog(self):
         for minor, entry in minors.MINORS.items():
-            listed = [c for slot in entry["slots"] for c in slot.get("classes", [])]
-            listed += [c for slot in entry["slots"] for series in slot.get("series", []) for c in series]
+            slots = [*entry["slots"], *entry.get("areas", [])]
+            listed = [c for slot in slots for c in slot.get("classes", [])]
+            listed += [c for slot in slots for series in slot.get("series", []) for c in series]
             listed += [c for prep in entry["prep"] for option in prep["any"] for c in option]
             self.assertEqual([c for c in listed if c not in CATALOG["courses"]], [], minor)
 
@@ -59,10 +65,9 @@ class DataTest(unittest.TestCase):
         def allowed(major):
             return engine.minor_ids(major)
 
-        self.assertEqual(allowed(DS), ["computer-science", "economics", "mathematics"])
-        self.assertEqual(allowed(STATS), ["computer-science", "economics", "mathematics"])
-        self.assertEqual(allowed(CS), ["economics", "mathematics", "statistics"])
-        self.assertEqual(allowed("economics-ab"), ["computer-science", "mathematics", "statistics"])
+        for major, own in ((DS, "statistics"), (STATS, "statistics"), (CS, "computer-science"), ("economics-ab", "economics")):
+            self.assertEqual({"computer-science", "economics", "mathematics", "statistics"} - set(allowed(major)), {own})
+            self.assertIn("business", allowed(major))
         self.assertEqual(minors.blocked(CATALOG, "statistics", DS)["status"], minors.REVIEW)
         self.assertEqual(minors.blocked(CATALOG, "mathematics", "applied-mathematics-bs")["status"], "verified")
 
@@ -124,14 +129,14 @@ class CountingTest(unittest.TestCase):
 
 class PlanningTest(unittest.TestCase):
     def test_every_allowed_minor_fits_a_data_science_plan(self):
-        for minor in engine.minor_ids(DS):
+        for minor in ("business", "computer-science", "economics", "mathematics"):
             with self.subTest(minor=minor):
                 found = engine.make_routes(plan(), profile(minor=minor))
                 route = found["routes"][0]
                 done = engine.evaluate(dict(plan(), quarters=route["quarters"]), profile(minor=minor))
                 rows = [r for r in done["requirements"] if r["area"] == "minor"]
                 self.assertEqual([r["label"] for r in rows if r["status"] == "remaining"], [])
-                self.assertEqual(done["minor"]["planned"], 5)
+                self.assertEqual(done["minor"]["planned"], 6 if minor == "business" else 5)
                 self.assertLessEqual(len(done["minor"]["shared"]), 1)
                 self.assertEqual([c for c in done["checks"] if c["status"] == "missing"], [])
                 self.assertIn(f"{minors.name(minor)}: ", " ".join(route["reasons"].values()))
@@ -171,6 +176,100 @@ class PlanningTest(unittest.TestCase):
         listed = {r["course"] for r in found["unneeded"] + found["only_ge"]}
         for code in ("MAT 108", "MAT 115A", "MAT 115B", "MAT 128A", "MAT 167"):
             self.assertNotIn(code, listed | set(found["removed"]))
+
+
+class BusinessTest(unittest.TestCase):
+    """24 units: MGT 11A and five of seven choices, two of which are "one or the other"."""
+
+    def look(self, *planned, history=HISTORY, major=DS):
+        return look(planned, major, "business", history)
+
+    def test_or_means_one_of_the_two(self):
+        for pair in (("MGT 114", "MGT 140"), ("MGT 116", "MGT 160")):
+            done = [dict(course=c, grade="B", term="Fall 2026", status="completed") for c in ("MGT 011A", "MGT 120", *pair)]
+            info, rows = self.look(history=HISTORY + done)
+            self.assertEqual((info["done"], rows["minor-1"]["completed"]), (3, 2), pair)
+            self.assertEqual(rows["minor-1"]["status"], "remaining")
+        info, rows = self.look("MGT 011A", "MGT 011B", "MGT 114", "MGT 150", "MGT 151", "MGT 120", "MGT 170")
+        self.assertEqual((info["planned"], rows["minor-units"]["planned"], rows["minor-units"]["status"]), (6, 24, "planned"))
+
+    def test_two_classes_can_be_pass_no_pass(self):
+        def history(*passed):
+            return HISTORY + [dict(course=c, grade="P" if c in passed else "B", term="Fall 2026", status="completed")
+                              for c in ("MGT 011A", "MGT 120", "MGT 150", "MGT 151")]
+
+        self.assertEqual(self.look(history=history("MGT 011A", "MGT 120"))[0]["done"], 4)
+        info = self.look(history=history("MGT 011A", "MGT 120", "MGT 150"))[0]
+        self.assertEqual((info["done"], len(info["low"])), (3, 1))
+
+    def test_plan_has_prerequisites_first(self):
+        # STA 13 and 32 earn no credit after STA 35A, so the plan picks classes that don't need them.
+        for major in (DS, CS):
+            for history in ([], HISTORY):
+                with self.subTest(major=major, history=len(history)):
+                    who = profile(major, "business", graduation="Spring 2031")
+                    route = engine.make_routes(plan(history=history), who)["routes"][0]
+                    done = engine.evaluate(dict(plan(history=history), quarters=route["quarters"]), who)
+                    when = {c: engine.TERMS.index(t) for t, q in route["quarters"].items() for c in q}
+                    self.assertEqual(done["minor"]["units"]["planned"], 24)
+                    self.assertLessEqual(len(done["minor"]["shared"]), 1)
+                    self.assertEqual([c for c in done["checks"] if c["status"] == "missing"], [])
+                    if "MGT 151" in when:
+                        self.assertLess(when["MGT 150"], when["MGT 151"])
+                    if "MGT 170" in when:
+                        self.assertLess(max(when["MGT 011A"], when["MGT 011B"]), when["MGT 170"])
+                    if "STA 035A" in when or history:
+                        self.assertFalse({"STA 013", "STA 032", "MGT 116", "MGT 180"} & when.keys())
+
+
+class FormatTest(unittest.TestCase):
+    """The kinds of rules a minor can have, on a small made-up minor."""
+
+    def look(self, planned, history=(), **entry):
+        base = dict(minors.MINORS["business"], label="Made-up", units=8, share={}, gpa={}, notes=[], prep=[], ask=None)
+        base.pop("pass")
+        minor = "made-up-" + str(abs(hash(json.dumps(entry))))  # Pools are kept by name.
+        with mock.patch.dict(minors.MINORS, {minor: {**base, **entry}}):
+            history = [dict(course=c, grade=g, term="Fall 2026", status="completed") for c, g in history]
+            return look(planned, minor=minor, history=history)
+
+    def test_units_and_rest(self):
+        # Eight units of electives: a 3-unit class and a 4-unit one leave one unit open.
+        entry = dict(slots=[dict(label="eight units", units=8, classes=["MGT 120", "SAS 030", "MGT 150"])])
+        row = self.look(["MGT 120"], **entry)[1]["minor-0"]
+        self.assertEqual((row["status"], row["planned"], row["target"], row["inUnits"]), ("remaining", 4, 8, True))
+        self.assertEqual(self.look(["MGT 120", "MGT 150"], **entry)[1]["minor-0"]["status"], "planned")
+        entry = dict(slots=[dict(label="one", count=1, classes=["MGT 120"]), dict(label="the rest", rest=True, range=["MGT 100-199"])])
+        rows = self.look(["MGT 120", "MGT 150"], **entry)[1]
+        self.assertEqual([rows[k]["status"] for k in ("minor-0", "minor-1", "minor-units")], ["planned"] * 3)
+
+    def test_caps(self):
+        entry = dict(slots=[dict(label="two", count=2, classes=["MGT 011A", "MGT 011B", "MGT 120"])],
+                     most=[dict(max=1, range=["* 001-099"])])
+        self.assertEqual(self.look(["MGT 011A", "MGT 011B"], **entry)[0]["planned"], 1)
+        self.assertEqual(self.look(["MGT 011A", "MGT 120"], **entry)[0]["planned"], 2)
+
+    def test_letter_grades_and_a_lowest_grade(self):
+        entry = dict(slots=[dict(label="two", count=2, classes=["MGT 120", "MGT 150"])], letter=True, floor=dict(grade="C-"))
+        info = self.look([], history=[("MGT 120", "P"), ("MGT 150", "D")], **entry)[0]
+        self.assertEqual((info["done"], sorted(info["low"])), (0, ["MGT 120", "MGT 150"]))
+        self.assertEqual(self.look([], history=[("MGT 120", "C-")], **entry)[0]["done"], 1)
+
+    def test_a_part_for_a_person_never_shows_as_complete(self):
+        entry = dict(slots=[dict(label="two", count=2, classes=["MGT 120", "MGT 150"])], manual=[dict(label="an internship", text="Units change.")])
+        rows = self.look([], history=[("MGT 120", "A"), ("MGT 150", "A")], **entry)[1]
+        self.assertEqual((rows["minor-manual-0"]["status"], rows["minor-units"]["status"]), ("review", "review"))
+
+    def test_a_class_that_ended_is_never_planned(self):
+        entry = dict(slots=[dict(label="SPH 107V", count=1, classes=[], gone=["SPH 107V"])])
+        row = self.look([], **entry)[1]["minor-0"]
+        self.assertEqual((row["status"], row["remaining"]), ("review", []))
+        self.assertIn("SPH 107V has ended", row["detail"])
+
+    def test_who_can_not_have_it(self):
+        with mock.patch.dict(minors.MINORS, {"business": dict(minors.MINORS["business"], only=dict(colleges=["College of Engineering"], text="Engineering only."))}):
+            self.assertEqual(minors.blocked(CATALOG, "business", DS)["text"], "Engineering only.")
+            self.assertIsNone(minors.blocked(CATALOG, "business", "electrical-engineering-bs"))
 
 
 class SavingTest(unittest.TestCase):
@@ -223,7 +322,7 @@ class SavingTest(unittest.TestCase):
         self.assertEqual(out["drop"], (None, None, True))
         self.assertEqual(out["undo"], (None, "mathematics"))
         self.assertEqual(out["undo saved"], (None, None, "mathematics"))
-        self.assertIn("run by your major's department", out["no"][0])
+        self.assertIn("outside your major's department", out["no"][0])
         self.assertEqual(out["major"][:2], (None, None))
         self.assertIn("We took the Mathematics minor off your plan", out["major"][2])
         self.assertEqual(out["back"], (None, "mathematics"))
@@ -249,7 +348,7 @@ class PageTest(unittest.TestCase):
     def test_look_preview_add_and_undo(self):
         at = self.open("switch")
         at.segmented_control(key="w_switch_topic").set_value("A minor").run()
-        self.assertIn("Mathematics minor", [h.value for h in at.subheader])
+        self.assertIn("Mathematics minor", [h.value for h in at.header])
         self.assertTrue(any("This minor is in your plan" in m.value for m in at.markdown))
         at.selectbox(key="w_minor_pick").set_value("computer-science").run()
         self.assertFalse(at.exception)
@@ -265,11 +364,32 @@ class PageTest(unittest.TestCase):
         self.press(at, "Undo the minor")
         self.assertEqual(at.session_state.profile["minor"], "mathematics")
 
+    def test_business_says_who_signs_up_first(self):
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("business").run()
+        self.assertFalse(at.exception)
+        text = "\n".join(m.value for m in at.markdown)
+        self.assertIn("MGT 11A", text)
+        self.assertIn("Only 2 classes can be P/NP", text)
+        self.assertTrue(any("some students sign up first" in c.value for c in at.caption))
+
+    def test_how_close_lists_minors(self):
+        at = self.open("plan")
+        at.selectbox(key="w_goal_minor_popover").set_value(None).run()
+        at.switch_page("app_pages/switch.py").run()
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        self.assertFalse(at.exception)
+        close = next(m.value for m in at.markdown if "classes covered" in m.value).splitlines()
+        self.assertIn("**Mathematics minor:**", close[0])  # The sample plan has Math classes in it.
+        self.assertLessEqual(len(close), 8)
+
     def test_goals_offer_only_allowed_minors(self):
         at = self.open("plan")
         box = at.selectbox(key="w_goal_minor_popover")
-        self.assertEqual(box.options, ["No minor", "Computer Science minor", "Economics minor", "Mathematics minor"])
-        self.assertTrue(any("Not listed: the Statistics minor" in c.value for c in at.caption))
+        self.assertEqual(box.options, ["No minor", *(minors.name(m) for m in engine.minor_ids(DS))])
+        self.assertNotIn("Statistics minor", box.options)
+        self.assertTrue(any("Not listed: Statistics" in c.value for c in at.caption))
         box.set_value(None).run()
         self.assertFalse(at.exception)
         self.assertIsNone(at.session_state.profile["minor"])

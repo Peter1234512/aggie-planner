@@ -545,6 +545,11 @@ def no_credit(code, have):
     return next((c for c in RULES["after"].get(code, {}).get("0", ()) if c in have), None)
 
 
+def less_credit(code, have):
+    """A class in `have` that leaves this one with fewer units when it's taken first, or None."""
+    return next((c for cap in RULES["after"].get(code, {}).values() for c in cap if c in have), None)
+
+
 def normalize(catalog, plan, major_id=None):
     """Return a fresh normalized plan and fully itemized net quarter-unit ledger."""
     ledger = _Ledger(catalog, plan, major_id)

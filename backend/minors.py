@@ -1,29 +1,44 @@
 """Minors: which classes count, which ones the major already uses, and what to add.
 
-Four minors, from their UC Davis General Catalog pages (data/minors.v1.json): Computer
-Science, Economics, Mathematics and Statistics. Each rule there keeps its source and
-says whether it was checked. A rule this app couldn't check is still used for planning,
+Each minor comes from its UC Davis General Catalog page (data/minors.v1.json). Each rule
+there keeps its source and says whether it was checked. A rule this app couldn't check is still used for planning,
 because it's the stricter choice, and is shown as "needs review" with a link.
 
 A minor is a list of slots, each filled by one class from a pool. A class fills one
 slot. Only so many classes (one) may count for the major and the minor, so classes the
 major doesn't use fill slots first. A class the major counts can still be free when the
 plan has a spare from the same major list to take its place.
+
+A slot has a `label`, its pool (`classes`, number `range`s, `except`) and one of:
+  count    this many classes. `each` is the units each should have, so the total works out.
+  units    classes that add up to this many units.
+  rest     classes until the whole minor reaches its units.
+  series   one of these sets of classes, all of it.
+`most` in a slot or a minor caps how many classes from a list can count, like one of MGT 140
+and 114. A minor can also have `manual` parts only a person can check, so it never shows as
+complete, `areas` a slot can point to when the student sticks to some of them, `letter` when
+P/NP grades don't count, `pass` for how many can, and `floor` for a lowest grade. A track of a minor is its own entry, with `minor` naming the whole.
+
+Classes whose units change (internships, group study) never fill a slot: the student has to ask.
+A slot whose classes have all ended can't be planned, so it says to ask too.
 """
 from __future__ import annotations
 
 from functools import lru_cache
+from itertools import combinations
+from math import ceil
 from pathlib import Path
 import json
 import re
 
-from .credits import no_credit
+from .credits import less_credit, no_credit
 from .degree import GRADES, NO_CREDIT, term_rank
 
 DATA = json.loads((Path(__file__).resolve().parents[1] / "data/minors.v1.json").read_text(encoding="utf-8"))
 MINORS = DATA["minors"]
 POINTS = dict(zip(GRADES, [0, .7, 1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 4]))
 REVIEW = "needs review"
+ASK = "Its units change, so ask the department how many count."
 
 
 def ids():
@@ -42,7 +57,11 @@ def _department(url):
 
 def blocked(catalog, minor, major):
     """Why this major can't have this minor (text, source, status), or None."""
-    if _department((catalog["majors"].get(major) or {}).get("source")) != _department(MINORS[minor]["source"]):
+    record, limit = catalog["majors"].get(major) or {}, MINORS[minor].get("only")
+    if limit and (major in limit.get("not", ()) or record.get("college") in limit.get("notColleges", ())
+                  or "colleges" in limit and record.get("college") not in limit["colleges"]):
+        return dict(text=limit["text"], source=MINORS[minor]["source"], status="verified")
+    if _department(record.get("source")) != _department(MINORS[minor]["source"]):
         return None
     return _rule(catalog, minor, major, "department")
 
@@ -63,9 +82,9 @@ def share_rule(catalog, minor, major):
 # ---- Pools
 
 def _in_range(code, text):
-    """"ECS 100-188" covers ECS 122A and ECS 188."""
+    """"ECS 100-188" covers ECS 122A and ECS 188. "* 001-099" covers every lower-division class."""
     subject, numbers = text.split()
-    if not code.startswith(subject + " "):
+    if subject != "*" and not code.startswith(subject + " "):
         return False
     low, high = map(int, numbers.split("-"))
     return low <= int(code.split()[1][:3]) <= high
@@ -79,7 +98,12 @@ def _listed(code, spec):
 def _pool(courses, spec):
     found = [c for text in spec.get("range", ()) for c in courses if c.startswith(text.split()[0]) and _in_range(c, text)]
     found += [c for c in spec.get("classes", ()) if c in courses]
-    return [c for c in dict.fromkeys(found) if c not in spec.get("except", ())]
+    return [c for c in dict.fromkeys(found) if c not in spec.get("except", ()) and not courses[c].get("variableUnits")]
+
+
+def _offered(courses, code):
+    """False for a class the catalog says it's ending, so nothing new is planned around it."""
+    return not courses[code].get("unavailableFrom")
 
 
 _POOLS = {}  # minor -> (the catalog's courses, every way), so the catalog is read once.
@@ -89,14 +113,23 @@ def _slots(catalog, minor):
     """Every way to complete the minor: lists of (requirement number, pool). Only a series adds ways."""
     courses = catalog["courses"]
     if _POOLS.get(minor, (None,))[0] is not courses:
-        ways = [[]]
-        for index, slot in enumerate(MINORS[minor]["slots"]):
-            if "series" in slot:
-                ways = [way + [(index, (c,)) for c in series] for way in ways for series in slot["series"]]
-            else:
-                pool = tuple(_pool(courses, slot))
-                ways = [way + [(index, pool)] * slot["count"] for way in ways]
-        _POOLS[minor] = courses, ways
+        entry, every = MINORS[minor], []
+        areas = [_pool(courses, area) for area in entry.get("areas", ())]
+        for picked in combinations(areas, 2) if areas else [()]:
+            ways = [[]]
+            for index, slot in enumerate(entry["slots"]):
+                if "series" in slot:
+                    ways = [way + [(index, (c,)) for c in series] for way in ways for series in slot["series"]]
+                    continue
+                if slot.get("area") == "both":
+                    pool = tuple(c for area in picked for c in area)
+                else:
+                    pool = tuple(picked[slot["area"]] if "area" in slot else _pool(courses, slot))
+                # A slot measured in units gets more places than it needs. They stop counting once it's full.
+                places = slot["count"] if "count" in slot else ceil((slot.get("units") or entry["units"]) / 2)
+                ways = [way + [(index, pool)] * places for way in ways]
+            every += ways
+        _POOLS[minor] = courses, every
     return _POOLS[minor][1]
 
 
@@ -117,27 +150,75 @@ def _same(courses, code):
 class _Match:
     """Classes in slots, one class each. Adding a class may shuffle others but never drops one."""
 
-    def __init__(self, courses, slots):
-        self.courses, self.slots = courses, slots
+    def __init__(self, courses, slots, entry, units=None):
+        self.courses, self.slots, self.entry = courses, slots, entry
+        self.units = units or {}  # Units earned or planned, when they aren't the catalog's.
         self.held = {}  # slot number -> class
 
+    def copy(self):
+        other = _Match(self.courses, self.slots, self.entry, self.units)
+        other.held = dict(self.held)
+        return other
+
     def add(self, code):
-        if _same(self.courses, code) in {_same(self.courses, c) for c in self.held.values()}:
+        if not _fits(self.slots, code) or _same(self.courses, code) in {_same(self.courses, c) for c in self.held.values()}:
             return False
-        return self._place(code, set())
+        before = dict(self.held)
+        if self._place(code, set()) and self._allowed():
+            return True
+        self.held = before
+        return False
+
+    def _allowed(self):
+        """False when a cap is broken, like two classes from a list where only one counts."""
+        groups = [(self.entry, list(self.held.values()))] if self.entry.get("most") else []
+        groups += [(slot, [c for n, c in self.held.items() if self.slots[n][0] == index])
+                   for index, slot in enumerate(self.entry["slots"]) if slot.get("most")]
+        return all(sum(_listed(c, cap) for c in held) <= cap["max"] for spec, held in groups for cap in spec["most"])
+
+    def size(self, code):
+        return self.units.get(code) or self.courses[code]["units"]
+
+    def total(self, index=None):
+        """Units held, in one slot or in all."""
+        return sum(self.size(c) for n, c in self.held.items() if index is None or self.slots[n][0] == index)
+
+    def short(self, index):
+        """Units a slot measured in units still needs. None for one that counts classes."""
+        slot = self.entry["slots"][index]
+        if slot.get("rest"):
+            return max(0, self.entry["units"] - self.total())
+        return max(0, slot["units"] - self.total(index)) if "units" in slot else None
 
     def _place(self, code, seen):
         for number, (_, pool) in enumerate(self.slots):
             if number in seen or code not in pool:
                 continue
             seen.add(number)
+            if number not in self.held and self.short(self.slots[number][0]) == 0:
+                continue
             if number not in self.held or self._place(self.held[number], seen):
                 self.held[number] = code
                 return True
         return False
 
     def open(self):
-        return [n for n in range(len(self.slots)) if n not in self.held]
+        """Places still to fill. A slot measured in units shows one at a time."""
+        found, seen = [], set()
+        for n, (index, _) in enumerate(self.slots):
+            if n in self.held or index in seen or _ended(self.courses, self.slots[n][1]):
+                continue
+            short = self.short(index)
+            if short is not None:
+                seen.add(index)
+            if short != 0:
+                found.append(n)
+        return found
+
+
+def _ended(courses, pool):
+    """True when no class in the pool will be offered again."""
+    return not any(_offered(courses, c) for c in pool)
 
 
 def _fits(slots, code):
@@ -160,10 +241,10 @@ def _release(code, uses, spare):
     return True
 
 
-def _assign(courses, slots, have, uses, limit):
+def _assign(courses, slots, have, uses, limit, entry, units=None):
     """(match, shared, over): slots filled, classes shared with the major, and classes the limit keeps out."""
     uses = [dict(counted=set(u["counted"]), pool=list(u["pool"])) for u in uses]
-    match, shared, over = _Match(courses, slots), [], []
+    match, shared, over = _Match(courses, slots, entry, units), [], []
 
     def major():
         return set().union(*(u["counted"] for u in uses))
@@ -174,8 +255,7 @@ def _assign(courses, slots, have, uses, limit):
     for code in have:
         if code not in major() or not _fits(slots, code):
             continue
-        trial = _Match(courses, slots)
-        trial.held = dict(match.held)
+        trial = match.copy()
         if not trial.add(code):
             continue
         spare = [c for c in have if c not in major() and c not in match.held.values()]
@@ -210,9 +290,29 @@ def _records(plan, ledger):
     return units, finished, now, planned
 
 
+def _graded(entry, plan, codes):
+    """The classes whose grade counts: not under the minor's lowest grade, and not too many P's."""
+    grades = {h["course"]: h.get("grade") for h in plan["history"] if h["status"] == "completed"}
+    floor, passes = entry.get("floor"), 0 if entry.get("letter") else entry.get("pass")
+    found, used = [], 0
+    for code in codes:
+        grade = grades.get(code)
+        if floor and grade in GRADES and GRADES.index(grade) < GRADES.index(floor["grade"]) and (
+                "classes" not in floor or code in floor["classes"]):
+            continue
+        if passes is not None and grade in ("P", "S"):
+            used += 1
+            if used > passes:
+                continue
+        found.append(code)
+    return found
+
+
 def _prep(option, done, ahead):
     """How far one way to cover a prep rule is: (classes missing, classes not finished, -)."""
-    return sum(c not in done and c not in ahead for c in option), sum(c not in done for c in option)
+    done, ahead = {_plain(c) for c in done}, {_plain(c) for c in ahead}
+    return (sum(_plain(c) not in done and _plain(c) not in ahead for c in option),
+            sum(_plain(c) not in done for c in option))
 
 
 def _row(minor, key, label, status, **values):
@@ -236,29 +336,50 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
     entry, courses = MINORS[minor], catalog["courses"]
     rule = share_rule(catalog, minor, major)
     units, finished, now, planned = _records(plan, ledger)
+    counts = _graded(entry, plan, finished + now + planned)
     have = finished + now + planned
     ways = []
     for slots in _slots(catalog, minor):
-        match, shared, over = _assign(courses, slots, have, uses if known else [], rule["max"])
+        match, shared, over = _assign(courses, slots, counts, uses if known else [], rule["max"], entry, units)
         done = sum(c in finished for c in match.held.values())
-        ways.append((-len(match.held), -done, len(ways), slots, match, shared, over))
-    _, _, _, slots, match, shared, over = min(ways, key=lambda w: w[:3])
+        ways.append((len(match.open()), -len(match.held), -done, len(ways), slots, match, shared, over))
+    slots, match, shared, over = min(ways, key=lambda w: w[:4])[4:]
     owned = {_same(courses, c) for c in have}
+    stuck = bool(entry.get("manual"))
     rows, counted = [], sorted(match.held.values(), key=have.index)
     for index, slot in enumerate(entry["slots"]):
         mine = [n for n, (i, _) in enumerate(slots) if i == index]
         held = [match.held[n] for n in mine if n in match.held]
         done = [c for c in held if c in finished]
-        status = "completed" if len(done) == len(mine) else "planned" if len(held) == len(mine) else "remaining"
-        left = {_same(courses, c): c for n in mine if n not in match.held for c in reversed(slots[n][1])}
-        rows.append(_row(minor, index, slot["label"], status, target=len(mine), completed=len(done),
-                         planned=len(held) - len(done), counted=sorted(held, key=have.index),
-                         remaining=[c for k, c in reversed(left.items()) if k not in owned],
-                         detail=f"{len(done)} completed + {len(held) - len(done)} projected toward {len(mine)}."))
+        short = match.short(index)
+        if short is None:
+            need, got, more, unit = len(mine), len(done), len(held) - len(done), ""
+        else:
+            got = sum(units[c] for c in done)
+            more, unit = match.total(index) - got, " units"
+            need = slot.get("units") or got + more + short
+        open_ = [n for n in match.open() if n in mine]
+        ended = any(n not in match.held and _ended(courses, slots[n][1]) for n in mine) and not open_ and got + more < need
+        status = "completed" if got >= need else "review" if ended else "planned" if not open_ else "remaining"
+        gone = [*slot.get("gone", ()), *(c for n in mine[:1] for c in slots[n][1])] if ended else []
+        left = {_same(courses, c): c for n in open_ for c in reversed(slots[n][1])}
+        rows.append(_row(minor, index, slot["label"], status, target=need, completed=got, inUnits=short is not None,
+                         planned=more, counted=sorted(held, key=have.index),
+                         remaining=[c for k, c in reversed(left.items()) if k not in owned and _offered(courses, c)],
+                         detail=f"{' and '.join(gone)} {'has' if len(gone) == 1 else 'have'} ended, so the app can't plan this. "
+                                "Ask the department what counts instead." if ended else
+                                f"{got:g} completed + {more:g} projected toward {need:g}{unit}."))
+        stuck |= ended
+    for index, part in enumerate(entry.get("manual", ())):
+        rows.append(_row(minor, f"manual-{index}", part["label"], "review", kind="manual",
+                         detail=part["text"] + " Ask the department."))
     ahead = now + planned
+    grades = {h["course"]: h.get("grade") for h in plan["history"]}
     for index, prep in enumerate(entry["prep"]):
-        best = min(prep["any"], key=lambda option: _prep(option, finished, ahead))
-        missing, unfinished = _prep(best, finished, ahead)
+        passed = [c for c in finished if not (prep.get("floor") and grades.get(c) in GRADES
+                                              and GRADES.index(grades[c]) < GRADES.index(prep["floor"]))]
+        best = min(prep["any"], key=lambda option: _prep(option, passed, ahead))
+        missing, unfinished = _prep(best, passed, ahead)
         stand_in = [c for c in prep.get("ask", ()) if c in have] if missing else []
         status = "review" if stand_in else "remaining" if missing else "planned" if unfinished else "completed"
         detail = "Prep class. It doesn't count toward the minor's units."
@@ -275,7 +396,9 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
     status = ("completed" if done_units >= entry["units"] else "planned" if total >= entry["units"] else
               "remaining" if match.open() else "review")
     detail = f"{done_units:g} earned + {more_units:g} projected toward {entry['units']} units in the minor."
-    if status == "review":
+    if status == "review" and stuck:
+        detail += " The rest comes from the part the department has to check."
+    elif status == "review":
         detail += " Every class is there, but the units fall short of the catalog's total. Ask the department."
     rows.append(_row(minor, "units", "units", status, kind="units", target=entry["units"], completed=done_units,
                      planned=more_units, counted=counted, detail=detail))
@@ -296,9 +419,16 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
                          source=rule["source"], detail=detail))
     rows.append(_row(minor, "declare", "adding it to your record", "review", kind="review", source=DATA["declare"]["source"],
                      detail=DATA["declare"]["text"]))
-    ask = [c for c in have if _listed(c, entry["ask"])]
-    info.update(slots=len(slots), done=sum(c in finished for c in counted), planned=sum(c not in finished for c in counted),
-                counted=counted, shared=shared, over=over, ask=ask, askText=(entry["ask"] or {}).get("text"), rule=rule,
+    if stuck and not match.open():
+        for row in rows:  # The app can't see every part, so it never calls this minor complete.
+            if row["id"] == "minor-units" and row["status"] == "completed":
+                row["status"] = "review"
+    ask = [c for c in have if c not in counted and (_listed(c, entry["ask"]) or courses[c].get("variableUnits")
+                                                    and any(_listed(c, slot) for slot in entry["slots"]))]
+    low = [c for c in have if c not in counts and _fits(slots, c)]
+    left = sum(1 if match.short(slots[n][0]) is None else ceil(match.short(slots[n][0]) / 4) for n in match.open())
+    info.update(slots=len(counted) + left, manual=entry.get("manual", []), low=low, done=sum(c in finished for c in counted), planned=sum(c not in finished for c in counted),
+                counted=counted, shared=shared, over=over, ask=ask, askText=(entry["ask"] or {}).get("text") or ASK, rule=rule,
                 known=known, rules=[dict(text=r["text"], status=r["status"], source=r["source"]) for r in (rule, gpa_rule, DATA["declare"])],
                 units=dict(target=entry["units"], done=done_units, planned=more_units), gpa=gpa,
                 notes=entry["notes"], conflicts=[dict(why=a["why"], source=a["source"]) for a in DATA["avoid"]
@@ -311,8 +441,9 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
 class _Needs:
     """The cheapest classes still needed before a class, from the prerequisites the app has."""
 
-    def __init__(self, courses, expressions, grades, have):
+    def __init__(self, courses, expressions, grades, have, avoid=()):
         self.courses, self.expressions, self.grades, self.have = courses, expressions, grades, have
+        self.avoid = avoid  # Classes to leave out, because they clash with others in the same answer.
 
     def _met(self, code, minimum):
         if code in self.grades:
@@ -333,7 +464,10 @@ class _Needs:
             code = expr["course"]
             if self._met(code, expr.get("min_grade")):
                 return (), False
-            if code not in self.courses or code in path or no_credit(code, self.have):
+            if code in path:
+                return ((), False) if expr.get("concurrent") else None  # A class and its lab, taken together.
+            if (code not in self.courses or code in self.avoid or no_credit(code, self.have)
+                    or _overlaps(code, self.have) or not _offered(self.courses, code)):
                 return None
             found = self.before(self.expression(code), (*path, code))
             return None if found is None else ((*found[0], code), found[1])
@@ -348,9 +482,15 @@ class _Needs:
             return tuple(codes), unsure
         options = [self.before(child, path) for child in expr["any"] if "review" not in child]
         options = [o for o in options if o is not None]
-        if not options:
-            return ((), True) if any("review" in child for child in expr["any"]) else None
-        return min(options, key=lambda o: (o[1], sum(self.courses[c]["units"] for c in o[0])))
+        if not options:  # A placement exam is a way in. "Or get consent" isn't one to count on.
+            notes = [child["review"] for child in expr["any"] if "review" in child]
+            return ((), True) if len(notes) == len(expr["any"]) or any("plac" in note for note in notes) else None
+        return min(options, key=lambda o: (o[1], sum(self.courses[c]["units"] for c in o[0]), sum(map(_honors, o[0]))))
+
+
+def _honors(code):
+    """True for an honors version, like PHY 009HA or MAT 021AH."""
+    return bool(re.search(r"\d(H[A-Z]?|[A-Z]H)$", code))
 
 
 def goals(catalog, minor, major, used, have, grades, history, expressions, skipped=()):
@@ -376,19 +516,25 @@ def goals(catalog, minor, major, used, have, grades, history, expressions, skipp
     pairs = [set(a["classes"]) for a in DATA["avoid"]]
     best = None
     for slots in _slots(catalog, minor):
-        base = _Match(courses, slots)
+        base = _Match(courses, slots, entry)
         for code in sorted(set(have) - set(used), key=lambda c: (c not in grades, c)):
             base.add(code)
         shareable = [c for c in used if _fits(slots, c)] if limit else []
         for share in [None, *shareable]:
-            match = _Match(courses, slots)
-            match.held = dict(base.held)
+            match = base.copy()
             if share and not match.add(share):
                 continue
-            plan = _fill(catalog, entry["prep"], slots, match, set(have), grades, taken, expressions, posted, pairs)
-            score = (len(match.open()), plan["unsure"], sum(courses[c]["units"] for c in plan["add"]), len(plan["add"]))
-            if best is None or score < best[0]:
-                best = score, slots, match, plan
+            blockers = set()
+            for avoid in (set(), blockers):  # When a class it picked keeps another out, it tries once without.
+                trial = match.copy()
+                plan = _fill(catalog, entry["prep"], slots, trial, set(have), grades, taken, expressions, posted, pairs,
+                             frozenset(avoid), blockers)
+                score = (len(trial.open()) + len(plan["missing"]), plan["unsure"], max(0, entry["units"] - trial.total()),
+                         sum(courses[c]["units"] for c in plan["add"]), len(plan["add"]))
+                if best is None or score < best[0]:
+                    best = score, slots, trial, plan
+                if not blockers or not trial.open() and not plan["missing"]:
+                    break
     _, slots, match, plan = best
     reasons, swaps = {}, {}
     for number, code in match.held.items():
@@ -401,22 +547,41 @@ def goals(catalog, minor, major, used, have, grades, history, expressions, skipp
     return reasons, swaps, [entry["slots"][slots[n][0]]["label"] for n in match.open()] + plan["missing"]
 
 
-def _clash(code, have, pairs):
-    """True when credit rules make this class and one in the plan a bad pair."""
+def _overlaps(code, have):
     from .routes import OVERLAPS
-    return no_credit(code, have - {code}) or any(code in pair and pair & (have - {code}) for pair in pairs + OVERLAPS)
+    return any(code in pair and pair & (have - {code}) for pair in OVERLAPS)
 
 
-def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted, pairs):
+def _clash(code, have, pairs, after=()):
+    """True when credit rules make this class and one in the plan a bad pair. after: classes that come later anyway."""
+    others = have - {code}
+    return bool(less_credit(code, others - set(after))) or _overlaps(code, have) or any(code in p and p & others for p in pairs)
+
+
+def _after(courses, expressions, codes):
+    """{class: the ones in `codes` that name it as a prerequisite, directly or not}."""
+    named = {c: set(re.findall(r"[A-Z]{3} \d{3}[A-Z]*", json.dumps(expressions.get(c) or courses[c].get("prereq") or ""))) & codes - {c}
+             for c in codes if c in courses}
+    found = {c: set() for c in codes}
+    for code in named:
+        queue, seen = list(named[code]), set()
+        while queue:
+            first = queue.pop()
+            if first not in seen:
+                seen.add(first)
+                found[first].add(code)
+                queue += named.get(first, ())
+    return found
+
+
+def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted, pairs, never, blockers):
     """Fill the open slots, cheapest class first. A prerequisite added on the way can fill a slot too.
 
     have: the major's classes and everything finished, in progress or locked. taken: classes to leave alone.
+    never: classes it can't use this time. blockers: gets each class it picked that keeps another one out.
     """
     courses = catalog["courses"]
     add, unsure, missing = {}, 0, []
-
-    def needs():
-        return _Needs(courses, expressions, grades, {*have, *add})
 
     def take(codes, goal):
         for code in codes:
@@ -425,44 +590,78 @@ def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted
                 match.add(code)
 
     def clash(codes):
+        """The classes in `codes` that earn no credit next to the rest, or repeat one."""
         everything = {*have, *add, *codes}
-        return any(_clash(c, everything, pairs) or _same(courses, c) in {_same(courses, o) for o in everything - {c}}
-                   for c in codes)
+        after = _after(courses, expressions, everything)
+        after = {c: later - have for c, later in after.items()}  # Only a class planned here is sure to come later.
+        hurt = {c for c in everything - set(codes) - grades.keys() if no_credit(c, set(codes) - after[c])}
+        return {c for c in codes if _clash(c, everything, pairs, after[c]) or any(no_credit(h, {c}) for h in hurt)
+                or _same(courses, c) in {_same(courses, o) for o in everything - {c}}}
+
+    def before(expr, code=None):
+        """What to add first for a class or a prep rule, with nothing in it that clashes. None when there's no way."""
+        avoid = set(never)
+        for _ in range(4):
+            found = _Needs(courses, expressions, grades, {*have, *add}, avoid).before(expr, (code,) if code else ())
+            if found is None:
+                named = set(re.findall(r"[A-Z]{3} \d{3}[A-Z]*", json.dumps(expr or "")))
+                blockers.update(a for a in add for c in named if a != c and no_credit(c, {a}))
+                return None
+            chain = (*found[0], code) if code else found[0]
+            bad = clash(chain)
+            if not bad:
+                return found
+            blockers.update(a for a in add for c in bad if a != c and (
+                less_credit(c, {a}) or less_credit(a, {c}) or _overlaps(c, {a}) or _same(courses, a) == _same(courses, c)))
+            if code in bad:
+                return None
+            avoid |= bad
+        return None
 
     for prep in preps:
         now = {*have, *add}
-        if any(now.issuperset(option) for option in prep["any"]) or now.intersection(prep.get("ask", ())):
+        if any({_plain(c) for c in now}.issuperset(map(_plain, option)) for option in prep["any"]) or now.intersection(prep.get("ask", ())):
             continue
         options = []
         for option in prep["any"]:
-            found = needs().before({"all": [{"course": c} for c in option]})
-            if found and not clash(found[0]):
+            found = all(c in courses for c in option) and before({"all": [{"course": c} for c in option]})
+            if found:
                 options.append((found[1], sum(courses[c]["units"] for c in found[0]), len(options), found[0]))
         if options:
             take(min(options)[3], prep["label"] + " prep")
         else:
             missing.append(prep["label"] + " prep")
     while match.open():
-        finder, options = needs(), []
+        finder, options = _Needs(courses, expressions, grades, {*have, *add}, never), []
         for number in match.open():
+            slot, short = match.entry["slots"][slots[number][0]], match.short(slots[number][0])
             for place, code in enumerate(slots[number][1]):
-                if code in have or code in add or code in taken:
+                if code in have or code in add or code in taken or code in never:
                     continue
-                if courses[code].get("variableUnits") or courses[code].get("undergraduate") is False:
-                    continue
-                trial = _Match(courses, slots)
-                trial.held = dict(match.held)
-                if not trial.add(code):
+                if (courses[code].get("variableUnits") or courses[code].get("undergraduate") is False
+                        or not _offered(courses, code)):
                     continue
                 found = finder.before(finder.expression(code))
-                if found is None or clash((*found[0], code)):
+                if found is None:
+                    if len(slots[number][1]) <= 3:
+                        before(finder.expression(code), code)  # Finds what keeps it out.
                     continue
-                cost = sum(courses[c]["units"] for c in (*found[0], code))
-                options.append((found[1], cost, code not in posted, place, code, found[0]))
-        if not options:
+                size = courses[code]["units"]
+                cost = sum(courses[c]["units"] for c in found[0])
+                if short is None:
+                    cost += size
+                else:
+                    cost += 4 + max(0, size - short) - min(size, 4) / 10  # Few classes, and little past the total.
+                small = short is None and size < slot.get("each", 0)  # Then the units would fall short.
+                choice = len(slots[number][1]) > 3  # Classes there's little choice about come first.
+                options.append((choice, small, found[1], cost, _honors(code), code not in posted, place, code))
+        for _, _, doubt, *_, code in sorted(options):
+            if match.copy().add(code) and (found := before(finder.expression(code), code)):
+                first = found[0]
+                break
+        else:
             break
-        doubt, _, _, _, code, before = min(options)
         unsure += doubt
-        take(before, code)
+        take(first, code)
         take((code,), code)
     return dict(add=add, unsure=unsure, missing=missing)

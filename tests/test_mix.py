@@ -5,7 +5,9 @@ from unittest import mock
 from backend import minors, routes, search
 from planner_app import engine, progress, state
 
-MAJORS = [(major, minor) for major in routes.covered() for minor in engine.minor_ids(major)]
+# A small sample. scripts/check_minors.py checks every minor.
+MINORS = ("business", "computer-science", "economics", "mathematics", "statistics")
+MAJORS = [(major, minor) for major in routes.covered() for minor in MINORS if minor in engine.minor_ids(major)]
 
 
 def unmixed(terms, rows, *_, **__):
@@ -56,7 +58,7 @@ class MixTest(unittest.TestCase):
         return sum(int(found[way][key]) for found in store.values())
 
     def test_every_pair_is_complete_and_never_later(self):
-        self.assertEqual(len(MAJORS), 23)
+        self.assertEqual(len(MAJORS), 30)
         for pair, found in self.new.items():
             for way, result in found.items():
                 self.assertEqual((result["left"], result["broken"]), ([], []), (pair, way))
@@ -72,7 +74,7 @@ class MixTest(unittest.TestCase):
                 self.assertLessEqual(max(found[way]["most"] for found in self.new.values()), search.CROWDED)
                 self.assertGreater(self.total(self.new, way, "mixed"), 0.8 * self.total(self.new, way, "minor"))
                 self.assertLess(self.total(self.old, way, "mixed"), 0.3 * self.total(self.old, way, "minor"))
-                self.assertLessEqual(self.total(self.new, way, "bare"), 5)
+                self.assertLessEqual(self.total(self.new, way, "bare"), len(MAJORS) // 4)
                 self.assertGreater(self.total(self.old, way, "bare"), 15)
 
 
