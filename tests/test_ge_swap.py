@@ -11,13 +11,12 @@ from unittest import mock
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from backend import ge_likes
+from backend import ge_likes, minors, routes
 from planner_app import engine, ge_change, likes, progress, state, words
 from planner_app.engine import CATALOG
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
-MAJORS = ["computer-science-bs", "computer-science-engineering-bs", "computer-engineering-bs", "electrical-engineering-bs", "statistics-ab",
-          "statistics-bs", "data-science-bs"]
+MAJORS = list(routes.PROGRAMS)  # Every major the app has full rules for.
 FOUR = {"AAS 010": "AMS 059", "ASA 001": "ART 024", "HIS 017A": "DRA 055", "NAS 010": "AHI 001A"}  # Music, film, drama and art.
 NEEDED = "Needs to also cover Writing Experience and American History & Institutions."
 
@@ -63,6 +62,8 @@ class TwentySwaps(Rules):
 
     def twenty(self, minor):
         for major in MAJORS:
+            if minor and minors.blocked(CATALOG, minor, major):
+                continue
             with self.subTest(major=major, minor=minor):
                 state.reset()
                 self.plan_for(major, minor)
