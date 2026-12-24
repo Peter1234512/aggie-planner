@@ -615,6 +615,9 @@
 }
 
 /* Everyone's ratings: a class, its average, then each rating as its own chip. */
+.stApp :is(.st-key-card_all, .st-key-card_all_new) [data-testid="stHeading"] h2 {
+  padding-bottom: 8px;
+}
 .stApp .rated,
 .stApp .rated-each {
   margin: 0;

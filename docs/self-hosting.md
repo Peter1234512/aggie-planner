@@ -96,7 +96,7 @@ With it, a student can turn on **Share my ratings**. Everyone then sees each rat
    With Docker, put `RATINGS_DATABASE_URL=postgresql://...` in `.env` instead. With plain Python, set it in your shell.
 5. Open **Course ratings**. A card called **Share with other students** is there now. The app makes its table by itself.
 
-**What is stored:** the class code, the rating, the quarter it was taken a code made from a random ID that the student's browser keeps, and whether the student agreed to have each rating listed. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
+**What is stored:** the class code, the rating, the quarter it was taken, a code made from a random ID that the student's browser keeps, and whether the student agreed to have each rating listed. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
 
 **What to know:**
 
