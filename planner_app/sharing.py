@@ -16,7 +16,7 @@ import time
 
 import streamlit as st
 
-from backend import shared_ratings as shared
+from backend import accounts, shared_ratings as shared
 
 from . import state
 from .engine import CATALOG
@@ -56,24 +56,33 @@ BOX = _Box()
 
 # ---- The database
 
-def url():
-    """The database's address, or "" when the owner hasn't set one."""
-    value = os.environ.get(NAME, "")
+def setting(name):
+    """Something the owner set as an environment variable or a Streamlit secret, or ""."""
+    value = os.environ.get(name, "")
     if not value:
         try:
-            value = str(st.secrets.get(NAME, "") or "")
+            value = str(st.secrets.get(name, "") or "")
         except Exception:  # No secrets file at all is normal.
             value = ""
-    return shared.address(value)
+    return value.strip()
+
+
+def url():
+    """The database's address, or "" when the owner hasn't set one."""
+    return shared.address(setting(NAME))
 
 
 def ready():
     return bool(url())
 
 
-def _run(where, work):
-    """work(connection)'s answer, or None when the database can't be reached. Never raises."""
-    if time.monotonic() < BOX.down_until:
+def run(where, work, again=False):
+    """work(connection)'s answer, or None when the database can't be reached. Never raises.
+
+    Right after a failure it answers None without trying, so a database that's down doesn't slow every page.
+    `again` tries anyway, for when someone pressed a button.
+    """
+    if time.monotonic() < BOX.down_until and not again:
         return None
     try:
         con = shared.connect(where)
@@ -81,19 +90,22 @@ def _run(where, work):
             with BOX.making:  # Two visitors can't make the table at the same moment.
                 if not BOX.table:
                     shared.set_up(con)
+                    accounts.set_up(con)
                     BOX.table = True
-            return work(con)
+            answer = work(con)
+            BOX.down_until = 0.0
+            return answer
         finally:
             con.close()
     except Exception as error:  # Whatever is wrong with the database, the rest of the app keeps working.
         BOX.down_until = time.monotonic() + RETRY
-        log.warning("Shared ratings: %s: %s", type(error).__name__, str(error).split("\n")[0])
+        log.warning("Database: %s: %s", type(error).__name__, str(error).split("\n")[0])
         return None
 
 
 def _read(where, version, done):
     try:
-        found = _run(where, shared.everyone)
+        found = run(where, shared.everyone)
         if found is not None:
             BOX.keep(found, version)
     finally:
@@ -174,6 +186,17 @@ def show_mine():
     st.session_state.share = dict(mine(), open=True)
 
 
+def take_back(ident):
+    """Delete what another browser of the same student shared, once both are signed in to one account."""
+    def work(con):
+        shared.save(con, ident, {})
+        return shared.everyone(con)
+
+    rows = run(url(), work)
+    if rows is not None:
+        BOX.keep(rows)
+
+
 def _wanted():
     """What the shared list should hold for this browser, or None to leave it as it is.
 
@@ -219,7 +242,7 @@ def sync():
         shared.save(con, share["id"], want, share["open"])
         return shared.everyone(con)  # The database is awake anyway, so everyone sees the change right away.
 
-    rows = _run(where, work)
+    rows = run(where, work)
     if rows is not None:
         BOX.keep(rows)
         share.update(sent=want, listed=share["open"] and bool(want))
@@ -245,8 +268,8 @@ def card():
             many = len(share["sent"])
             st.caption((f"You're sharing {many} rating{'' if many == 1 else 's'}, without your name. " if many else
                         "Rate a class and it's shared, without your name. ") +
-                       "Turn this off to delete what you shared. Do that before you clear this browser's data, because after that we can't tell "
-                       "which ratings are yours.")
+                       "Turn this off to delete what you shared." + ("" if st.session_state.get("account") else
+                       " Do that before you clear this browser's data, because after that we can't tell which ratings are yours."))
             if not share["open"]:
                 st.info("**There's a new page with everyone's ratings.** Yours aren't on it, because you started sharing when other students "
                         "could see only averages. Want each one listed there too, with its class and quarter, but no name?",
@@ -255,7 +278,7 @@ def card():
         else:
             st.caption("It's off until you turn it on. Then everyone can see each rating on **Everyone's ratings**, with the class and "
                        "the quarter you took it, but not your name. We'd store those and a random ID from this browser. "
-                       "We never store your name, email, grades, major or plan.")
+                       "The shared list never has your name, email, grades, major or plan.")
         if note := st.session_state.get("share_note"):
             st.warning(note, icon=":material/cloud_off:" if note == DOWN else ":material/hourglass_top:")
         st.page_link("app_pages/everyone.py", label="See everyone's ratings", icon=":material/groups:")
