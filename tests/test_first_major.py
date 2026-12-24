@@ -1,5 +1,6 @@
 """Deciding on a major before the first plan: setup, the steps on Home, Switch major and Graduation plan."""
 import os
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -144,7 +145,10 @@ class FirstMajorTest(unittest.TestCase):
         order = [source.index(f'title="{t}"') for t in ("Home", "My grades", "Switch major", "Graduation plan", "Pick GEs", "Course ratings",
                                                         "Weekly schedule", "Advisor", "Look up")]
         self.assertEqual(order, sorted(order))
-        self.assertEqual(source.count("st.Page("), 10)  # The top row of a laptop fits ten (theme.css). Check there before adding one.
+        # The top row of a laptop fits eight and "More" (theme.css). Check there before adding one.
+        row, more = source.split("more = [")
+        self.assertEqual((row.count("st.Page("), re.findall(r'title="(.+?)"', more)), (8, ["Advisor", "Look up"]))
+        self.assertIn('st.navigation({"": pages, "More": more}, position="top")', source)
 
 
 class SavedTest(unittest.TestCase):

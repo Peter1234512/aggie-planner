@@ -34,34 +34,48 @@
   box-shadow: inset 0 -3px 0 #21589b;
 }
 
-/* All ten pages fit in the top row of a laptop, next to the bell and Streamlit's own buttons on the right: first
-   without icons, then with smaller text and less space. Pages that still don't fit go behind Streamlit's "more". */
-@media (max-width: 1859px) {
+/* "More" opens Advisor and Look up (streamlit_app.py). It looks like the page links next to it. */
+.stApp [data-testid="stTopNavSection"] {
+  border-radius: 0;
+  background: transparent;
+}
+.stApp [data-testid="stTopNavSection"] * {
+  color: #586a81;
+  font-weight: 600;
+}
+.stApp [data-testid="stTopNavSection"]:is(:hover, [aria-expanded="true"]) * {
+  color: #164e93;
+}
+/* None of the links in the row is the page you're on, so it's one in here. */
+.stApp [data-testid="stTopNav"]:not(:has([aria-current="page"])) [data-testid="stTopNavSection"] {
+  box-shadow: inset 0 -3px 0 #21589b;
+}
+.stApp [data-testid="stTopNav"]:not(:has([aria-current="page"])) [data-testid="stTopNavSection"] * {
+  color: #164e93;
+}
+
+/* Every page but those two shows in the row on a laptop, at the normal text size, next to the bell and Streamlit's
+   own buttons. Icons show when there's room. A smaller window puts the last pages behind Streamlit's "more" too. */
+@media (max-width: 1779px) {
   .stApp [data-testid="stTopNavLink"] > span:has([data-testid="stIconMaterial"]) {
     display: none;
   }
 }
-@media (max-width: 1619px) {
+@media (max-width: 1599px) {
   .stApp [data-testid="stTopNav"] {
     padding-inline: 8px;
   }
-  .stApp [data-testid="stTopNavLink"] {
+  .stApp :is([data-testid="stTopNavLink"], [data-testid="stTopNavSection"]) {
     padding-inline: 5px;
   }
-  .stApp [data-testid="stTopNavLink"] :is(span, div, p) {
-    font-size: 13.5px;
-  }
 }
-@media (min-width: 768px) and (max-width: 1519px) {
+@media (min-width: 769px) and (max-width: 1439px) {
   .stApp [data-testid="stHeaderLogo"] {
     width: 170px;
     height: auto;
   }
-  .stApp [data-testid="stTopNavLink"] {
-    padding-inline: 3px;
-  }
-  .stApp [data-testid="stTopNavLink"] :is(span, div, p) {
-    font-size: 13px;
+  .stApp :is([data-testid="stTopNavLink"], [data-testid="stTopNavSection"]) {
+    padding-inline: 4px;
   }
 }
 

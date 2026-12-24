@@ -49,17 +49,20 @@ pages = [
                help="How hard other students found their classes")] if sharing.ready() else []),
     st.Page("app_pages/schedule.py", title="Weekly schedule", icon=":material/calendar_month:",
             help="Class times for every quarter of the school year"),
+]
+# One item in the top row that opens these. A laptop's row has no room for all ten.
+more = [
     st.Page("app_pages/advisor.py", title="Advisor", icon=":material/support_agent:",
             help="One sheet of questions to bring to an advising meeting"),
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",
             help="Any UC Davis class or professor"),
 ]
 if not gate.unlocked():
-    st.navigation(pages, position="hidden")  # Keeps the link they opened, without showing pages.
+    st.navigation(pages + more, position="hidden")  # Keeps the link they opened, without showing pages.
     st.stop()
 
 state.init()
-page = st.navigation(pages, position="top")
+page = st.navigation({"": pages, "More": more}, position="top")
 
 # Save, open, sample and start over live in the "Your plan" menu in each page's header
 # (ui.page_head), which also keeps the plan in this browser (device.remember).
