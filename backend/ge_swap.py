@@ -6,7 +6,8 @@ before one it needs. The class stays in its quarter, so the finish quarter never
 """
 from __future__ import annotations
 
-from . import breadth, routes
+from . import breadth, ge_likes, routes
+from .sections import REAL_OFFERINGS
 
 
 def facts(evaluation):
@@ -29,6 +30,16 @@ def put(plan, term, old, new):
     return dict(plan, quarters={t: [new if t == term and c == old else c for c in q] for t, q in plan["quarters"].items()})
 
 
+def _quick(catalog, plan, major):
+    """The GE, history, writing and unit rows alone: ten times faster than the full audit, and enough to say no."""
+    rows = breadth.evaluate(catalog, plan, major)["rows"]
+    return {r["id"] for r in rows if r["status"] == "remaining"}
+
+
+def _units(catalog, codes):
+    return sum(catalog["courses"].get(c, {}).get("units") or 0 for c in codes)
+
+
 def trade(catalog, plan, major, spots, choices, tries=150):
     """(plan, {old class: new class}) after trading each (quarter, class) spot for the first choice that works.
 
@@ -47,3 +58,50 @@ def trade(catalog, plan, major, spots, choices, tries=150):
                 plan, now, traded[code] = trial, after, other
                 break
     return plan, traded
+
+
+def like(catalog, plan, major, spots, likes, limit, fits=None):
+    """Trade app-picked GEs for classes the student likes. (plan, {old: new}, {class that stays: why}).
+
+    A trade keeps the class's quarter, and is only made when the full audit gets no worse and the quarter stays
+    within `limit` units (or doesn't grow). In a quarter with posted classes, only posted ones are used.
+    fits(quarter, classes, class): whether posted times fit the week. A class that fits is only traded for one that does.
+    """
+    liked = {c for t in [*likes.get("topics", ()), *likes.get("words", ())] for c in ge_likes.matches(catalog, t)}
+    if likes.get("intro"):
+        liked = {c for c in liked if ge_likes._lower(c)}
+    courses, stays, todo = catalog["courses"], {}, []
+    for term, code in spots:
+        if code in liked:
+            stays[code] = "liked"
+        else:
+            todo.append((term, code))
+    now, bad, traded = facts(routes.evaluate_selected(catalog, plan, major)), _quick(catalog, plan, major), {}
+    order = list(ge_likes.chosen(catalog, likes, ge_likes.pool(catalog, plan, likes)))
+    for term, code in todo:
+        room = max(limit, _units(catalog, plan["quarters"][term])) - _units(catalog, plan["quarters"][term]) + courses[code]["units"]
+        posted = set(catalog.get("available", {}).get(term, ())) if term in REAL_OFFERINGS else None
+        taken = {ge_likes.base(c, courses) for q in plan["quarters"].values() for c in q}
+        in_time = bool(fits and posted is not None and fits(term, plan["quarters"][term], code))
+        for other in order:
+            if (ge_likes.base(other, courses) in taken or courses[other]["units"] > room
+                    or (posted is not None and other not in posted) or not breadth.designations(other, term)):
+                continue
+            trial = put(plan, term, code, other)
+            if _quick(catalog, trial, major) - bad or (in_time and not fits(term, trial["quarters"][term], other)):
+                continue
+            audit = routes.evaluate_selected(catalog, trial, major)
+            after = facts(audit)
+            # "review" can mean a prerequisite the student hasn't planned, so only a class that's clearly okay is used.
+            clear = all(c["status"] in ("met", "conditional") for c in audit["checks"] if c["course"] == other)
+            if clear and not worse(now, after):
+                plan, now, traded[code] = trial, after, other
+                bad = _quick(catalog, plan, major)
+                order.remove(other)
+                break
+    # What only this class covers: the rules that open up in the final plan when it's taken out.
+    for term, code in todo:
+        if code not in traded:
+            without = dict(plan, quarters={t: [c for c in q if c != code] for t, q in plan["quarters"].items()})
+            stays[code] = sorted(_quick(catalog, without, major) - bad)
+    return plan, traded, stays
