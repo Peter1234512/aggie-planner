@@ -119,6 +119,18 @@ class GradesTest(PhoneTest):
         self.assertIn("Grade", history[:3])
         self.assertIn("My guess", guesses[:2])
 
+    def test_the_search_is_empty_again_after_adding_a_class(self):
+        at = new_student("grades")
+        at.text_input(key="w_add_history_query").input("mat 21a").run()
+        button(at, "Add class").click().run()
+        self.assertEqual([h["course"] for h in at.session_state.plan["history"]], ["MAT 021A"])
+        self.assertEqual(at.text_input(key="w_add_history_query").value, "")
+
+    def test_no_empty_ap_heading(self):
+        at = new_student("grades")
+        self.assertNotIn("AP exam credit", messages(at.header))
+        self.assertTrue(button(at, "Add AP exam credit"))
+
 
 class PageTest(PhoneTest):
     def test_every_page_loads_the_phone_styles(self):

@@ -30,6 +30,8 @@ start = engine.start_term(plan, profile["summers"])
 
 
 def add_form():
+    if st.session_state.pop("added_class", False):  # Ready for the next one, without clearing the old search first.
+        st.session_state.w_add_history_query = ""
     code = ui.course_picker("Which class?", "w_add_history")
     terms = words.history_terms()
     left, right = st.columns(2)
@@ -41,6 +43,7 @@ def add_form():
     if st.button("Add class", type="primary", icon=":material/add:", disabled=code is None):
         error = state.add_history(code, term, None if grade == words.TAKING_NOW else grade)
         ui.show_message(error, f"Added {code}.")
+        st.session_state.added_class = not error
         st.rerun()
 
 
@@ -130,9 +133,9 @@ else:
 
 # ---- AP exam credit
 exam_rows = [e for e in engine.evaluate(plan, profile)["ledger"]["entries"] if e["category"] == "exam"]
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    st.header("AP exam credit", anchor=False, width="stretch")
-    if exam_rows or history:
+if exam_rows or history:  # Else the button is already under the first class.
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        st.header("AP exam credit", anchor=False, width="stretch")
         ap.button("ap_grades")
 if exam_rows:
     ap.show(exam_rows, f"w_ap_table_{st.session_state.revision}")
