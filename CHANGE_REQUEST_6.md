@@ -65,6 +65,13 @@ The results below were measured on December 24, 2026, after change request 5 was
 
 ## 2. The unit counter stays on screen
 
+**Status: built.** What turned out differently:
+
+- The bar is 64 pixels tall on a laptop and 86 on a phone, or 98 on a phone while it says "With this plan".
+- The whole bar is the button. The details open in a pop-up below it, so the plan doesn't move. **Pick a minor** and the link to Pick GEs are in there.
+- On a laptop the bar also says when requirements are still open, like "2 still open". On a phone that's in the details.
+- If no plan can be made with the student's goals, the bar counts the plan they have.
+
 **What:** on **Graduation plan**, the counter for Major, Minor, GE and All together is always visible: before the plan is made, while choosing one, and after.
 
 **Today:**

@@ -62,6 +62,7 @@ Your plan stays in your browser on that device and in the file from **Save my pl
 5. **Words, not just colors.** Every class says its role in words (Major, GE, Writing, Retake, Free choice), problems have a red outline and a sentence, and the calendar labels each class with its code. Every page passes axe-core with no violations.
 6. **One look, the original one.** The Streamlit app looks like the first `web/` app: DM Sans for text and Source Serif 4 for page titles (SIL Open Font License, served from `static/fonts`), navy and blue ink on a pale blue-gray page with white cards, and an edge-to-edge banner behind each page title with the UC Davis drawing (`static/art`). There's one light theme and no dark mode, like the original, so it stays white on a device in dark mode. The styles are in `.streamlit/config.toml` and `planner_app/theme.css`. Calendar blocks use the original soft class colors, each with its text at 5.7:1 or more. Role colors on the plan board are the first three slots of a palette checked for color-blind separation.
 7. **Never a dead end.** Every empty state has one link or button that fixes it.
+8. **The numbers match what's on screen.** On the Graduation plan, the unit bar stays in view and counts the plan the student is looking at, saved or not. Details open on a press.
 
 ## 4. Architecture
 
