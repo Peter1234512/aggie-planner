@@ -132,7 +132,7 @@ class TableTest(Table):
 class RulesTest(unittest.TestCase):
     def test_words(self):
         self.assertEqual([shared.label(n) for n in (1, 1.5, 2.49, 3.4, 4.5, 5)],
-                         ["1.0 Very easy", "1.5 Easy", "2.5 Easy", "3.4 Medium", "4.5 Very hard", "5.0 Very hard"])
+                         ["1.0 Very easy", "1.5 Easy", "2.5 Medium", "3.4 Medium", "4.5 Very hard", "5.0 Very hard"])
 
     def test_the_address_the_owner_pastes(self):
         neon = "postgresql://owner:abc@ep-x-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"

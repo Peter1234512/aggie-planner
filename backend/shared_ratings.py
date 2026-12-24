@@ -109,5 +109,6 @@ def easy(rated):
 # ---- Words
 
 def label(average):
-    """3.4 -> "3.4 Medium"."""
-    return f"{average:.1f} {SCALE[int(average + 0.5)]}"
+    """3.4 -> "3.4 Medium". The word goes with the number shown, so every 3.5 says Hard."""
+    shown = f"{average:.1f}"
+    return f"{shown} {SCALE[int(float(shown) + 0.5)]}"
