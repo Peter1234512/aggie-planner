@@ -34,12 +34,42 @@ class Links(unittest.TestCase):
         self.assertEqual(link["label"], "Search RateMyProfessors")
 
     def test_a_surname_alone_is_never_confirmed(self):
-        for name in ("Morris", "B. Morris", "Morris, B", "B Morris", "Morris, B."):
+        for name in ("Morris", "B. Morris", "Morris, B", "B Morris", "Morris, B.", "Morris B"):
             with self.subTest(name=name):
                 link = ratings.link(name, "MAT")
                 self.assertEqual(link["status"], "search")
-                self.assertEqual(link["url"], SEARCH + ratings.quote(name))
+                self.assertEqual(link["url"], SEARCH + "Morris")
                 self.assertIn("last name", link["note"])
+
+    def test_an_initial_with_two_last_names_is_still_only_an_initial(self):
+        for name in ("J. Roe Diaz", "Roe Diaz, J", "Roe Diaz, J."):
+            with self.subTest(name=name):
+                self.assertTrue(ratings.surname_only(name))
+                self.assertEqual(ratings.last_name(name), "Roe Diaz")
+                self.assertEqual(ratings.link(name, "STA")["url"], SEARCH + "Roe%20Diaz")
+        for name in ("Jane Q. Roe", "Roe, Jane", "J. Q. Roe"):
+            self.assertEqual((name, ratings.last_name(name)), (name, "Roe"))
+        self.assertFalse(ratings.surname_only("Jane Q. Roe"))
+        self.assertTrue(ratings.surname_only("J. Q. Roe"))
+
+    def test_a_likely_page_says_to_check_it(self):
+        for name in ("A. Farris", "Farris, A"):  # The app's way and Schedule Builder's.
+            link = ratings.link(name, "STA")
+            self.assertEqual((link["status"], link["label"]), ("likely", "Andrew Farris on RateMyProfessors"))
+            self.assertIn("Needs review", link["note"])
+            self.assertIn("Check it's the same person", link["note"])
+        self.assertIn("listed under Mathematics", ratings.link("L. Cui", "STA")["note"])
+        # The page was found for Statistics. The same initial elsewhere is anyone's guess.
+        self.assertEqual(ratings.link("A. Farris", "HIS")["status"], "search")
+        for names in INDEX["likely"].values():
+            for name, page in names.items():
+                self.assertEqual(set(page), {"name", "id", "listed"})
+                self.assertEqual(page["name"][0], name[0])
+                self.assertIn(page["name"].split()[-1], name)
+
+    def test_more_than_one_page_gets_a_search(self):
+        for name in ("A. Kim", "M. Pouokam", "X. Tai", "Z. Quan"):
+            self.assertEqual(ratings.link(name, "STA")["status"], "search")
 
     def test_uncertain_and_other_department_names_search(self):
         name = INDEX["uncertain"][0]

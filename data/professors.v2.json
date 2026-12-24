@@ -160,5 +160,80 @@
         "sampleSize": 1
       }
     ]
-  }
+  },
+  "likely": {
+    "STA": {
+      "A. Aue": {
+        "name": "Alexander Aue",
+        "id": 1286077,
+        "listed": "Statistics"
+      },
+      "A. Farris": {
+        "name": "Andrew Farris",
+        "id": 1808811,
+        "listed": "Statistics"
+      },
+      "B. Rajaratnam": {
+        "name": "Bala Rajaratnam",
+        "id": 2520779,
+        "listed": "Statistics"
+      },
+      "J. Fuquene Patino": {
+        "name": "Jairo Patino",
+        "id": 2666833,
+        "listed": "Statistics"
+      },
+      "J. Whitener": {
+        "name": "JoAnna Whitener",
+        "id": 2173631,
+        "listed": "Statistics"
+      },
+      "L. Cui": {
+        "name": "Lingfei Cui",
+        "id": 2929772,
+        "listed": "Mathematics"
+      },
+      "M. Bissell": {
+        "name": "Michael Bissell",
+        "id": 2355153,
+        "listed": "Statistics"
+      },
+      "O. Rivera": {
+        "name": "Oscar Rivera",
+        "id": 3119807,
+        "listed": "Statistics"
+      },
+      "Q. Jiang": {
+        "name": "Qijia Jiang",
+        "id": 3102539,
+        "listed": "Mathematics"
+      },
+      "R. Masini": {
+        "name": "Ricardo Masini",
+        "id": 3017659,
+        "listed": "Statistics"
+      },
+      "S. Chen": {
+        "name": "Shizhe Chen",
+        "id": 2457226,
+        "listed": "Statistics"
+      },
+      "S. Gupta": {
+        "name": "Shuva Gupta",
+        "id": 2167576,
+        "listed": "Statistics"
+      },
+      "W. Polonik": {
+        "name": "Wolfgang Polonik",
+        "id": 155233,
+        "listed": "Mathematics"
+      },
+      "X. Li": {
+        "name": "Xiaodong Li",
+        "id": 2151901,
+        "listed": "Statistics"
+      }
+    }
+  },
+  "likelyChecked": "2026-12-24"
 }

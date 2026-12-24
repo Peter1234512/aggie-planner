@@ -5,7 +5,7 @@ import datetime as dt
 
 import streamlit as st
 
-from backend import professors
+from backend import professors, ratings
 from backend.sections import REAL_OFFERINGS
 from backend.year import merged, year_of
 
@@ -20,7 +20,7 @@ def _times(bundle):
 
 def _last(name):
     """A short name for buttons: "Zhang" for "Melissa Zhang" or a typed-in "Zhang, Melissa"."""
-    return name.split(",")[0].split()[-1] if name.split(",")[0].strip() else name
+    return ratings.last_name(name)
 
 
 def difficulty(name, where):
@@ -54,8 +54,8 @@ def _rating_button(name, code, where):
     link = engine.rmp_link(name, code)
     st.link_button(f"See {_last(name)} on RateMyProfessors", link["url"], icon=":material/open_in_new:",
                    key=f"rmp_{where}_{name}")
-    st.caption("Opens their ratings and difficulty. " + link["note"] if link["status"] == "profile" else
-               "**A search, not a checked profile.** " + link["note"])
+    st.caption({"profile": "Opens their ratings and difficulty. ", "likely": "**A likely match, not a checked profile.** "}
+               .get(link["status"], "**A search, not a checked profile.** ") + link["note"])
 
 
 def _mine(row, term):

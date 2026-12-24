@@ -367,7 +367,7 @@ export type Evidence = {
 /** One RateMyProfessors link (backend/ratings.py). The app never copies ratings. */
 export type RmpLink = {
   name: string;
-  status: "profile" | "search" | "none";
+  status: "profile" | "likely" | "search" | "none";
   url: string | null;
   label: string | null;
   note: string;
