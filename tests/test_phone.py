@@ -215,6 +215,12 @@ class PhoneStylesTest(unittest.TestCase):
         rule = re.search(r"body :is\(input:not[^{]+\{([^}]+)\}", CSS)
         self.assertGreaterEqual(int(re.search(r"font-size: (\d+)px", rule[1])[1]), 16)
 
+    def test_things_to_press_are_44_pixels(self):
+        rule = re.search(r"/\* Big enough to press\. \*/([^{]+)\{([^}]+)\}", CSS)
+        self.assertIn("min-height: 44px", rule[2])
+        for name in ("stBaseButton-", "stPopoverButton", "stButtonGroup", "stPageLink-NavLink", "stSidebarNavLink", "stExpander"):
+            self.assertIn(name, rule[1])
+
 
 if __name__ == "__main__":
     unittest.main()

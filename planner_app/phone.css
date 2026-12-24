@@ -12,6 +12,29 @@ body .st-key-messages {
   body :is([data-testid="stTimeInput"], [data-testid="stDateInput"]) [role="spinbutton"] {
     font-size: 16px;
   }
+  /* Big enough to press. */
+  body :is([data-testid^="stBaseButton-"]:not([kind="headerNoPadding"], [kind="elementToolbar"]), [data-testid="stPopoverButton"], [data-testid="stButtonGroup"] button,
+      [data-testid="stPageLink-NavLink"], [data-testid="stSidebarNavLink"], [data-testid="stExpander"] summary) {
+    min-height: 44px;
+  }
+  body [data-testid="stSidebarNavLink"] {
+    font-size: 16px;
+  }
+  /* These keep their size and place, and take presses from a little further out. */
+  body :is([data-testid="stCheckbox"] label, [data-testid="stTooltipIcon"] button, [data-testid="stToast"] button) {
+    position: relative;
+  }
+  body :is([data-testid="stCheckbox"] label, [data-testid="stTooltipIcon"] button, [data-testid="stToast"] button)::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+  }
+  body [data-testid="stCheckbox"] label::after {
+    inset: -8px 0;
+  }
+  body [data-testid="stTooltipIcon"] button::after {
+    bottom: -6px; /* The box it explains starts right below. */
+  }
   /* A table's own buttons always show on a touch screen, above its right end. Give them room, so they don't
      cover the button or heading there. */
   body [data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] > [data-testid="stDataFrame"]) {
