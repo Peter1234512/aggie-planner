@@ -273,6 +273,12 @@ class RouteTests(TestCase):
         self.assertEqual(check("MAT 150A", [done("MAT 022A"), done("MAT 108V")]), "met")
         self.assertEqual(check("MAT 185A", [done("MAT 067")]), "missing")
         self.assertEqual(check("MAT 185A", [done("MAT 067"), done("MAT 127B")]), "met")
+        self.assertEqual(check("MAT 022B", [done("BIS 027A", "C-")]), "met")
+        # The catalog names MAT 108 for these, not MAT 108V.
+        for course, others in (("MAT 185A", ["MAT 127B"]), ("MAT 180", ["MAT 127A"]), ("MAT 133", ["MAT 135A"]), ("MAT 146", ["MAT 145"])):
+            for proofs, status in (("MAT 108", "met"), ("MAT 108V", "review")):
+                evidence = [done(c) for c in ("MAT 022A", proofs, *others)]
+                self.assertEqual(check(course, evidence, "Spring 2027"), status, (course, proofs))
 
     def test_timed_coverage_keeps_placement_consent_and_unclear_versions_under_review(self):
         timed = {code for courses in REAL_OFFERINGS.values() for code, bundles in courses.items()
