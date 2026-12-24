@@ -85,11 +85,11 @@ The app never guesses a stand-in. STA 035A and 035B, for example, aren't on the 
 
 The app has no seat data. [Seat alerts: what the research found](seat-alerts.md) lists the sources we looked at, what each one allows and what's still unchecked.
 
-The watch list ([`backend/watch.py`](../backend/watch.py)) adds no seat data. Its sections and CRNs come from the posted schedules above, or the student types them. Two rules come from the 2026–27 UC Davis catalog, read directly on 2026-12-23:
+The watch list ([`backend/watch.py`](../backend/watch.py)) adds no seat data. Its sections and CRNs come from the posted schedules above, or the student types them. These rules come from the 2026–27 UC Davis catalog, read directly on 2026-12-23 unless a line says otherwise:
 
 - The last day to add a class in Schedule Builder is the 10th day of instruction ([Adding & Dropping Courses](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/adding-dropping-courses/), Davis Division Regulation 547). The app counts weekdays that aren't campus holidays from [`data/calendar.v1.json`](../data/calendar.v1.json), so the date it shows **needs review**, like the dates it's counted from.
-- The most units an undergraduate can sign up for, waitlisted units included: 17 in Pass One, 19 in Pass Two and 28.5 in Schedule Adjustment (same page, read December 24, 2026). The buttons under **Not on time** say this next to a quarter over 17 units. The app's own limit for a moved class is lower: 21 units (`MOST` in `backend/ontime.py`).
 - On weekends, sign-up is open from 10am to 6pm ([Registration Pass Times](https://catalog.ucdavis.edu/academic-information-policies-regulations/registration-course-load/registration-pass-times/)). Reminders outside those hours are for weekdays only.
+- The most units an undergraduate can sign up for, waitlisted units included: 17 in Pass One, 19 in Pass Two and 28.5 in Schedule Adjustment (same Registration Pass Times page, read December 24, 2026). The buttons under **Not on time** say this next to a quarter over 17 units. The app's own limit for a moved class is lower: 21 units (`MOST` in `backend/ontime.py`).
 
 That the first student on a waitlist is signed up automatically still **needs review**: the registrar's page blocks this app. The reminder times to pick from and the 10-minute length are this app's own choices.
 
