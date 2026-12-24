@@ -360,26 +360,42 @@ def _dependents(key):
     return switch.dependents(CATALOG, plan, current, target, goals, codes, skip)
 
 
-def switch_choice(plan, profile, target, track, locks, skip, prefer="switch"):
+def switch_choice(plan, profile, target, track, locks, skip, prefer="switch", keep=()):
     """The new plan when the student skips only the classes they checked, and keeps the rest.
 
     also: {class: the skipped classes it needs first}, which come out with them. skipped: everything that comes out by choice.
+    keep: more classes that stay, like skipped ones the student is putting back.
     """
-    found = switch_plan(plan, profile, target, track, locks, prefer=prefer)
+    found = switch_plan(plan, profile, target, track, locks, keep, prefer)
     boxes = [r["course"] for r in found["unneeded"] + found["only_ge"] if r["box"]]
     skip = sorted(set(skip) & set(boxes))
     also = _dependents(_key(plan, profile["major"], target, settings(plan, profile), sorted(boxes), skip)) if skip else {}
     out = sorted({*skip, *also})
     chosen = switch_plan(plan, dict(profile, skipped=sorted({*(profile.get("skipped") or ()), *out})), target, track,
-                         locks, [c for c in boxes if c not in out], prefer)
-    return dict(chosen, also=also, skipped=out, kept=[c for c in boxes if c not in out])
+                         locks, stay := list(dict.fromkeys([c for c in [*boxes, *keep] if c not in out])), prefer)
+    return dict(chosen, also=also, skipped=out, kept=stay)
 
 
-def put_back(plan, profile, code, keep=()):
-    """(classes, new plan) with a skipped class in the plan again, plus any other skipped class it needs first.
+def restore(plan, profile, codes):
+    """(plan, profile, classes) with skipped classes in the plan again, for a check before anything is saved."""
+    back = list(dict.fromkeys(c for code in codes for c in _with_first(plan, profile, code)))
+    start = start_term(plan, profile["summers"])
+    return (dict(plan, quarters={**plan["quarters"], start: plan["quarters"].get(start, []) + back}),
+            dict(profile, skipped=[c for c in profile.get("skipped") or () if c not in back]), back)
 
-    `keep` classes stay in their quarters. The new plan is None when the app can't plan this major.
+
+def minor_statistics(minor, codes):
+    """What to say when these statistics classes aren't on the list of a minor's class that needs statistics, or None.
+
+    (classes that need statistics, what they take)
     """
+    needs = minors.statistics(CATALOG, minor, routes.structured_prereqs())
+    left = {c: takes for c, takes in needs.items() if not set(takes) & set(codes)}
+    return (list(left), [c for c in minors.STATS if any(c in t for t in left.values())]) if left else None
+
+
+def _with_first(plan, profile, code):
+    """This skipped class and any other skipped class it needs first."""
     skipped, back = list(profile.get("skipped") or ()), [code]
     expressions = routes.structured_prereqs()
     for one in back:  # Grows while it runs: a class put back can need another one.
@@ -387,9 +403,15 @@ def put_back(plan, profile, code, keep=()):
         if any(c["course"] == one and c["status"] == "missing" for c in evaluate(last, profile)["checks"]):
             refs = routes._refs(expressions.get(one) or CATALOG["courses"][one].get("prereq"))
             back += [c for c in dict.fromkeys(refs) if c in skipped and c not in back]
-    start = start_term(plan, profile["summers"])
-    trial = dict(plan, quarters={**plan["quarters"], start: plan["quarters"].get(start, []) + back})
-    rest = dict(profile, skipped=[c for c in skipped if c not in back])
+    return back
+
+
+def put_back(plan, profile, code, keep=()):
+    """(classes, new plan) with a skipped class in the plan again, plus any other skipped class it needs first.
+
+    `keep` classes stay in their quarters. The new plan is None when the app can't plan this major.
+    """
+    trial, rest, back = restore(plan, profile, [code])
     return back, switch_plan(trial, rest, profile["major"], profile_tracks(profile).get(profile["major"]), keep, back)
 
 

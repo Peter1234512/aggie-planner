@@ -101,6 +101,11 @@ def join_and(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
 
 
+def join_or(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" or {items[-1]}"
+
+
 def plural(count, word, many=None):
     return f"{count} {word if count == 1 else (many or word + 's')}"
 

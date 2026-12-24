@@ -3,11 +3,40 @@ from __future__ import annotations
 
 import streamlit as st
 
+from backend import minors
+
 from . import engine, state, words
 
 
 def _units(codes):
     return f"{sum(words.units(c) for c in codes):g} units"
+
+
+def _minor_facts(code):
+    """What the student's minor has to do with a class they could skip, when its list has the class."""
+    minor = state.profile().get("minor")
+    if not minor or not minors.listed(minor, code):
+        return []
+    line = f"It's on the {minors.name(minor)}'s list too, but your other classes already cover that."
+    rule = minors.share_rule(engine.CATALOG, minor, state.profile()["major"])
+    if rule["status"] == minors.REVIEW:
+        line += (" We couldn't check how many classes can count for both your major and minor. :orange-badge[needs review] "
+                 f"[Source ↗]({rule['source']})")
+    return [line]
+
+
+def statistics_note(codes, minor=None):
+    """The classes in a minor (the student's own by default) that need statistics these classes don't cover, or None."""
+    minor, mine = minor or state.profile().get("minor"), [c for c in codes if c in minors.STATS]
+    found = minor and mine and engine.minor_statistics(minor, mine)
+    if not found:
+        return None
+    needs, takes = found
+    shown = needs if len(needs) <= 6 else needs[:5]
+    more = f" and {len(needs) - len(shown)} more" if len(needs) > len(shown) else ""
+    return (f"Some classes on the {minors.name(minor)}'s list need statistics first: {words.codes(shown)}{more}. They take "
+            f"{words.join_or(takes)}. {words.join_and(mine)} {'isn' if len(mine) == 1 else 'aren'}'t on the catalog's list for "
+            f"{'it' if len(needs) == 1 else 'them'}, so don't count on {'it' if len(mine) == 1 else 'them'} unless the department says so.")
 
 
 def _facts(row, also=None):
@@ -19,6 +48,7 @@ def _facts(row, also=None):
         lines.append(f"It could also fill {row['option']}, but your other classes already do.")
     if row["retake"]:
         lines.append(f":orange[:material/warning:] It's a retake. If you skip it, the {row['retake']} stays in your GPA.")
+    lines += _minor_facts(row["course"])
     if also:
         lines.append(f":blue[:material/link:] Comes out too. In your plan it needs {words.join_and(also)} first.")
     return "  \n".join(lines)
@@ -142,16 +172,16 @@ def _box(target, label, rows, chosen, key):
     return len(out)
 
 
-def _one(target, row, chosen):
+def _one(target, row, chosen, late=None):
     code = row["course"]
     with st.container(gap=None, key=f"skipbox_{code}"):
         _box(target, f"Skip {_name(code)}", [row], chosen, f"w_skip_{code}")
-        st.caption(_facts(row, chosen["also"].get(code)))
+        st.caption("  \n".join([_facts(row, chosen["also"].get(code)), *([late] if late else [])]))
 
 
-def _group(target, name, rows, chosen):
+def _group(target, name, rows, chosen, late=None):
     if len(rows) == 1:
-        _one(target, rows[0], chosen)
+        _one(target, rows[0], chosen, late)
         return
     with st.container(gap=None, key=f"skipbox_{name}"):
         out = _box(target, f"Skip the **{name} series** ({len(rows)} classes)", rows, chosen, f"w_skip_{name}")
@@ -159,10 +189,63 @@ def _group(target, name, rows, chosen):
                  (f". {out} of {len(rows)} skipped." if 0 < out < len(rows) else ".")]
         lines += [f":orange[:material/warning:] {r['course']} is a retake. If you skip it, the {r['retake']} stays in your GPA."
                   for r in rows if r["retake"]]
+        lines += [late] if late else []
         st.caption("  \n".join(lines))
     with st.expander(f"Choose {name} class by class"):
         for row in rows:
             _one(target, row, chosen)
+
+
+def _gap(first, last):
+    """How many quarters later the second one is, or 0."""
+    return max(0, engine.quarters_between(first, last)) if first and last else 0
+
+
+def _later(target, track, groups, chosen, picked, best, base, back):
+    """{group: how much later keeping it makes the switch}, for the groups with an empty box."""
+    if not chosen["route"] or not _gap(best["apply"], chosen["apply"]):
+        return {}
+    found = {}
+    for name, rows in groups:
+        codes = {r["course"] for r in rows}
+        if codes & set(chosen["skipped"]):
+            continue
+        other = engine.switch_choice(*base, target, track, state.locks(), sorted(picked | codes), _prefer(), sorted(back))
+        if not other["route"] or other["missing"]:
+            continue
+        late = _gap(other["apply"], chosen["apply"])
+        if late:
+            found[name] = (f":orange[:material/schedule:] Keeping {'it' if len(rows) == 1 else 'them'} makes the switch "
+                           f"{words.plural(late, 'quarter')} later.")
+    return found
+
+
+BACK = "w_unskipping"  # Skipped classes whose box the student cleared. Nothing changes until they update the plan.
+
+
+def _bring_back(codes, key):
+    back = set(st.session_state.get(BACK) or ())
+    st.session_state[BACK] = sorted(back | set(codes) if not st.session_state[key] else back - set(codes))
+
+
+def _skipped_before(codes, back):
+    """The classes the student already skipped, still with a box, so they can change their mind."""
+    st.markdown("**You skipped these.** Clear a box to put the class back.")
+    groups = _groups([dict(course=c) for c in sorted(codes)])
+    half = (len(groups) + 1) // 2
+    for column, part in zip(st.columns(2, gap="large"), (groups[:half], groups[half:])):
+        with column:
+            for name, rows in part:
+                mine = [r["course"] for r in rows]
+                for label, some in [(f"Skip the **{name} series** ({len(mine)} classes)", mine)] * (len(mine) > 1) + [
+                        (f"Skip {_name(c)}", [c]) for c in mine]:
+                    key = "w_still_skip_" + (some[0] if len(some) == 1 else name)
+                    state.bind(key, not set(some) & back)
+                    st.checkbox(label, key=key, on_change=_bring_back, args=(some, key))
+    wanted = set(st.session_state.get(BACK) or ())
+    if back - wanted:
+        st.caption(f"{words.codes(sorted(back - wanted))} {'comes' if len(back - wanted) == 1 else 'come'} back too, because a class "
+                   "you're putting back needs it first.")
 
 
 PREFER = "w_switch_prefer"
@@ -202,15 +285,17 @@ def _summary(found, chosen, info, soonest):
         if chosen["apply"]:
             late = engine.quarters_between(soonest, chosen["apply"]) if soonest else 0
             lines.append(f"- **You could apply:** {chosen['apply']}" + (
-                f", {words.plural(late, 'quarter')} later than the soonest we found" if late > 0 else ""))
+                f", {words.plural(late, 'quarter')} later than the soonest we found" if late > 0 else ", the same as if you skipped them all"
+                if chosen.get("kept") and found["apply"] == chosen["apply"] else ""))
         lines.append(f"- **Graduation:** {finish_words(chosen, goal)}")
     st.markdown("\n".join(lines))
     if not route:
         st.warning("We can't fit every class you're keeping into your quarters. Skip some more, or allow more units a "
                    "quarter.", icon=":material/warning:")
     elif found["finish"] and engine.TERMS.index(found["finish"]) < engine.TERMS.index(chosen["finish"]):
-        st.caption(f":material/lightbulb: The classes you're keeping make your plan longer. Skip more and you could finish "
-                   f"in **{found['finish']}**.")
+        st.caption(f":material/lightbulb: The classes you're keeping make your graduation "
+                   f"{words.plural(_gap(found['finish'], chosen['finish']), 'quarter')} later. Skip more and you could finish in "
+                   f"**{found['finish']}**.")
 
 
 def _stays(found, info):
@@ -234,9 +319,12 @@ def _stays(found, info):
         st.markdown("\n".join(lines))
 
 
-def _choose(found, info, current, target, track, soonest):
-    """The list with a box for each class. Returns the plan that fits the student's choices."""
-    rows, name = found["unneeded"] + found["only_ge"], info["name"]
+def _choose(found, info, current, target, track, soonest, base, back):
+    """The list with a box for each class. Returns the plan that fits the student's choices.
+
+    base: the plan and profile to check, with the classes in `back` in them again.
+    """
+    rows, name = [r for r in found["unneeded"] + found["only_ge"] if r["course"] not in back], info["name"]
     needs = f"{name}, a GE or your minor" if state.profile().get("minor") else f"{name} or a GE"
     if not any(state.plan()["quarters"].values()):
         st.markdown(f"You don't have planned classes yet. We can make a plan for {name}.")
@@ -263,13 +351,14 @@ def _choose(found, info, current, target, track, soonest):
         st.button("Clear the boxes", icon=":material/remove_done:", key="skip_none", on_click=_pick, args=(target, ()),
                   disabled=not picked)
     with st.spinner("Checking your choices..."):
-        chosen = engine.switch_choice(state.plan(), state.profile(), target, track, state.locks(), sorted(picked), _prefer())
-    groups = _groups(sorted(boxes, key=lambda r: engine.TERMS.index(r["term"])))
+        chosen = engine.switch_choice(*base, target, track, state.locks(), sorted(picked), _prefer(), sorted(back))
+        groups = _groups(sorted(boxes, key=lambda r: engine.TERMS.index(r["term"])))
+        late = _later(target, track, groups, chosen, picked, found, base, back)
     half = (len(groups) + 1) // 2
     for column, part in zip(st.columns(2, gap="large"), (groups[:half], groups[half:])):
         with column:
             for label, members in part:
-                _group(target, label, members, chosen)
+                _group(target, label, members, chosen, late.get(label))
     _stays(found, info)
     if not found["known"]:
         st.caption(f"We don't have every rule for {current}, so this list can include classes you picked just for units.")
@@ -283,11 +372,25 @@ def card(info, target, track):
     profile = state.profile()
     now, again = engine.major_now(profile), profile["major"] == target
     current = words.major_name(now if again else profile["major"])
-    found = engine.switch_plan(state.plan(), profile, target, track, state.locks(), prefer=_prefer())
+    base, back = (state.plan(), profile), []
+    skipped = list(profile.get("skipped") or ()) if again else []
+    if again and (wanted := [c for c in st.session_state.get(BACK) or () if c in skipped]):
+        *base, back = engine.restore(*base, wanted)
+    found = engine.switch_plan(*base, target, track, state.locks(), back, prefer=_prefer())
     soonest = ((info["milestones"] or {}).get("apply") or {}).get("term")
     with st.container(border=True, key="card_unneeded"):
         st.subheader("You won't need these if you switch", anchor=False)
-        chosen = _choose(found, info, current, target, track, soonest)
+        chosen = _choose(found, info, current, target, track, soonest, base, set(back))
+        if skipped:
+            _skipped_before(skipped, set(back))
+            chosen = dict(chosen, kept=[*dict.fromkeys([*chosen.get("kept", ()), *back])], moved=[c for c in chosen["moved"] if c not in back],
+                          added=[*back, *chosen["added"]])
+            if back:
+                st.markdown(f"**Put back:** {words.codes(back)}. " + (
+                    f"You'd graduate in {finish_words(chosen, profile['graduation'])}." if chosen["route"] else ""))
+        note = statistics_note([*(r["course"] for r in found["unneeded"] + found["only_ge"]), *skipped])
+        if note:
+            st.caption(f":material/info: {note}")
         if st.button("Update my plan with these choices" if again else "Switch my plan to this major", type="primary", icon=":material/swap_horiz:",
                      help="Shows what would change first."):
             _preview(chosen, info, target, track)

@@ -436,6 +436,29 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
     return rows, info
 
 
+# ---- Statistics
+
+STATS = ("STA 013", "STA 013V", "STA 013Y", "STA 032", "STA 035A", "STA 035B", "STA 100")  # First statistics classes.
+
+
+def listed(minor, code):
+    """True when this class is on one of the minor's lists, prep included."""
+    entry = MINORS[minor]
+    return any(_listed(code, slot) or any(code in s for s in slot.get("series", ())) for slot in [*entry["slots"], *entry.get("areas", ())]) \
+        or any(code in option for prep in entry["prep"] for option in prep["any"])
+
+
+def statistics(catalog, minor, expressions):
+    """{class on the minor's lists: the first statistics classes its catalog prerequisite takes}."""
+    found = {}
+    for code in dict.fromkeys(c for slots in _slots(catalog, minor) for _, pool in slots for c in pool):
+        named = json.dumps(expressions.get(code) or catalog["courses"][code].get("prereq") or "")
+        takes = [c for c in STATS if f'"{c}"' in named]
+        if takes:
+            found[code] = takes
+    return found
+
+
 # ---- Choosing classes to add
 
 class _Needs:

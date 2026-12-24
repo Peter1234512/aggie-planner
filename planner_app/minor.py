@@ -174,6 +174,10 @@ def page():
                        "See the rules below.")
         for code in info["ask"]:
             st.caption(f"{code} isn't counted. {info['askText']}")
+        have = [h["course"] for h in plan["history"]] + [c for q in plan["quarters"].values() for c in q]
+        note = switching.statistics_note(list(dict.fromkeys(have)), pick)
+        if note:
+            st.caption(f":material/info: {note}")
         for item in info["conflicts"]:
             st.caption(f":material/warning: {item['why']} [Source ↗]({item['source']})")
         ask = [r for r in rows if r["status"] == "review" and r["kind"] in ("pick", "manual", "units")]

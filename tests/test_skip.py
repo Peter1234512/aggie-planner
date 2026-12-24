@@ -224,7 +224,7 @@ class PageTest(unittest.TestCase):
         at.selectbox(key="w_switch_target").select(CS).run()
         self.assertFalse([c.label for c in at.checkbox if c.value])  # Every box starts empty.
         self.assertIn("**Taken out:** nothing yet", self.text(at))
-        self.assertIn("make your plan longer", self.text(at))
+        self.assertRegex(self.text(at), r"make your graduation \d quarters? later")
 
         self.box(at, "Skip the **STA 35 series**").check().run()
         self.assertFalse(at.exception)
@@ -249,6 +249,138 @@ class PageTest(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertIn("STA 035A", codes(at.session_state.plan["quarters"]))
         self.assertTrue(any("STA 035A is back in" in s.value for s in at.success))
+
+
+    def test_boxes_stay_after_the_switch(self):
+        """Until the student is in the new major, they can still change their mind about a skipped class."""
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        self.press(at, "Try a sample student")
+        at.switch_page("app_pages/switch.py").run()
+        at.selectbox(key="w_switch_target").select(CS).run()
+        self.box(at, "Skip the **STA 35 series**").check().run()
+        self.press(at, "Switch my plan to this major")
+        self.press(at, "Switch my plan")
+        at.switch_page("app_pages/switch.py").run()
+        self.assertFalse(at.exception)
+        self.assertIn("**You skipped these.**", self.text(at))
+        self.assertTrue(at.checkbox(key="w_still_skip_STA 035C").value)
+
+        before = at.session_state.plan["quarters"]
+        at.checkbox(key="w_still_skip_STA 035B").uncheck().run()
+        self.assertFalse(at.exception)
+        self.assertIn("**Put back:** STA\u00a0035B, STA\u00a0035A", self.text(at))
+        self.assertFalse(at.checkbox(key="w_still_skip_STA 035A").value)  # STA 035B needs it first.
+        self.assertTrue(at.checkbox(key="w_still_skip_STA 035C").value)
+        self.assertEqual(at.session_state.plan["quarters"], before)  # Nothing is saved yet.
+        self.press(at, "Update my plan with these choices")
+        self.press(at, "Update my plan")
+        when = {c: list(at.session_state.plan["quarters"]).index(t) for t, q in at.session_state.plan["quarters"].items() for c in q}
+        self.assertLess(when["STA 035A"], when["STA 035B"])
+        self.assertNotIn("STA 035C", when)
+        self.assertFalse({"STA 035A", "STA 035B"} & set(at.session_state.profile["skipped"]))
+        self.assertIn("STA 035C", at.session_state.profile["skipped"])
+
+        # Once they're in the new major, it isn't a switch anymore.
+        at.session_state.profile = {**at.session_state.profile, "now": None}
+        at.session_state.pop("w_switch_target") if "w_switch_target" in at.session_state else None
+        at.switch_page("app_pages/plan.py").run()
+        at.switch_page("app_pages/switch.py").run()
+        self.assertFalse(at.exception)
+        self.assertNotIn("**You skipped these.**", self.text(at))
+
+    def test_notes_about_the_minor(self):
+        def script():
+            import streamlit as st
+
+            from planner_app import state, switching
+
+            state.init()
+            ss = st.session_state
+            ss.notes = {}
+            for minor in ("business", "statistics", None):
+                state.load_sample(minor=None)
+                ss.profile = {**ss.profile, "minor": minor, "major": "computer-science-bs"}
+                ss.notes[minor] = switching.statistics_note(["STA 035A", "STA 035B"]), switching._facts(
+                    dict(course="STA 104", term="Fall 2028", was=[], retake=None))
+
+        notes = run(script).notes
+        said = notes["business"][0].replace("\u00a0", " ")
+        for text in ("MGT 140", "MGT 116", "MGT 180", "STA 032", "STA 035A and STA 035B aren't on the catalog's list"):
+            self.assertIn(text, said)
+        self.assertNotIn("MGT 120", said)
+        self.assertIsNone(notes[None][0])
+        # The Statistics minor's sharing rule isn't checked, so its classes say so.
+        self.assertIn("Statistics minor's list", notes["statistics"][1])
+        self.assertIn("needs review", notes["statistics"][1])
+        self.assertNotIn("needs review", notes["business"][1])
+
+    def test_how_much_later_keeping_a_class_makes_the_switch(self):
+        from planner_app import switching
+
+        groups = [("STA 35", [dict(course="STA 035B")]), ("STS 101", [dict(course="STS 101")])]
+        kept = dict(route={}, apply="Winter 2029", skipped=[])
+        kept["route"] = {"quarters": {}}
+        other = {"STA 035B": "Spring 2028", "STS 101": "Winter 2029"}
+        with mock.patch.object(switching.engine, "switch_choice", lambda *a, **k: dict(kept, missing=[], apply=other[a[5][0]])), \
+                mock.patch.object(switching.state, "locks", lambda: []):
+            late = switching._later(CS, None, groups, kept, set(), dict(apply="Spring 2028"), ({}, {}), set())
+            same = switching._later(CS, None, groups, dict(kept, apply="Spring 2028"), set(), dict(apply="Spring 2028"), ({}, {}), set())
+        self.assertEqual(list(late), ["STA 35"])
+        self.assertIn("makes the switch 2 quarters later", late["STA 35"])
+        self.assertEqual(same, {})
+
+
+class WholeStudentTest(unittest.TestCase):
+    """Data Science to Computer Science with a Business minor, having finished MAT 21A, ECS 32A and STA 35A."""
+
+    def test_switch_minor_and_skips_together(self):
+        def script():
+            import streamlit as st
+
+            from backend import credits
+            from planner_app import engine, progress, state
+
+            state.init()
+            ss = st.session_state
+            history = [dict(course=c, grade="B+", term="Fall 2026", status="completed") for c in ("MAT 021A", "ECS 032A", "STA 035A")]
+            ss.profile = {**ss.profile, "ready": True, "major": "data-science-bs", "minor": "business", "load": 16}
+            ss.plan = dict(history=history, quarters={t: [] for t in engine.TERMS})
+            first = engine.make_routes(state.plan(), state.profile())["routes"][0]
+            state.apply_route(first, engine.start_term(state.plan(), False))
+            found = engine.switch_plan(state.plan(), state.profile(), "computer-science-bs")
+            ss.boxes = [r["course"] for r in found["unneeded"] + found["only_ge"] if r["box"]]
+            chosen = engine.switch_choice(state.plan(), state.profile(), "computer-science-bs", None, state.locks(), ss.boxes)
+            ss.error = state.switch_major("computer-science-bs", None, chosen["route"], chosen["start"], chosen["skipped"], chosen["kept"])
+            ss.apply = chosen["apply"]
+            again = engine.make_routes(state.plan(), state.profile(), ss.kept + state.locks())["routes"][0]
+            ss.plans = [state.plan()["quarters"], again["quarters"]]
+            ss.checks = [engine.evaluate(dict(state.plan(), quarters=q), state.profile()) for q in ss.plans]
+            ss.kinds = [progress.roles(e) for e in ss.checks]
+            ss.earned = [engine.evaluate(dict(state.plan(), quarters=q), state.profile())["units"] for q in ss.plans]
+            ss.units = {c: engine.CATALOG["courses"][c]["units"] for q in ss.plans for t in q.values() for c in t}
+            ss.finished = [h["course"] for h in state.plan()["history"]]
+
+        ss = run(script)
+        self.assertIsNone(ss.error)
+        self.assertNotIn("STA 035A", ss.boxes)  # It's finished, so there's nothing to skip.
+        self.assertLessEqual({"STA 035B", "STA 035C"}, set(ss.boxes))
+        self.assertIn("STA 035A", ss.finished)
+        terms = list(ss.plans[0])
+        self.assertLessEqual(terms.index(ss.apply), terms.index("Spring 2028"))
+        for quarters, check, kinds in zip(ss.plans, ss.checks, ss.kinds):
+            when = {c: terms.index(t) for t, q in quarters.items() for c in q}
+            self.assertIn("ECS 032B", quarters["Winter 2027"])
+            self.assertFalse({"STA 035B", "STA 035C"} & when.keys())
+            self.assertEqual(check["minor"]["units"]["planned"], 24)
+            self.assertEqual([c for c in check["checks"] if c["status"] == "missing"], [])
+            self.assertEqual([r["label"] for r in check["requirements"] if r["status"] == "remaining" and r["area"] in ("major", "minor")], [])
+            self.assertLess(when["MGT 150"], when["MGT 151"])
+            self.assertLessEqual(max(sum(ss.units[c] for c in q) for q in quarters.values()), 16)
+            total = next(r for r in check["requirements"] if r["id"] == "units")
+            self.assertGreaterEqual(total["completed"] + total["planned"], 180)
+            self.assertLessEqual(max(when.values()), terms.index("Spring 2030"))
+            minor_only = [sum(kinds.get(c) == ["Minor"] for c in q) for q in quarters.values() if q]
+            self.assertLessEqual(max(minor_only), 2)
 
 
 if __name__ == "__main__":
