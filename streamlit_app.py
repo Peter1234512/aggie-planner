@@ -40,6 +40,8 @@ pages = [
             help="A quarter-by-quarter plan that finishes on time"),
     st.Page("app_pages/ge.py", title="Pick GEs", icon=":material/interests:",
             help="Choose general education classes you like"),
+    st.Page("app_pages/ratings.py", title="Course ratings", icon=":material/speed:",
+            help="Rate how hard your classes were"),
     st.Page("app_pages/schedule.py", title="Weekly schedule", icon=":material/calendar_month:",
             help="Class times for every quarter of the school year"),
     st.Page("app_pages/due.py", title="Due dates", icon=":material/event_upcoming:",

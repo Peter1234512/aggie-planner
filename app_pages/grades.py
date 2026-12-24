@@ -2,6 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from backend import course_ratings
 from backend import gpa as gpa_tools
 from backend.degree import term_rank
 from planner_app import ap, engine, state, ui, words
@@ -84,11 +85,13 @@ if not history:
     if not plan.get("exams"):
         ap.button("ap_empty")
 else:
+    ratings = state.course_ratings()
     table = pd.DataFrame([{
         "Quarter": h.get("term") or "",
         "Class": h["course"],
         "Name": words.course_title(h["course"]),
         "Grade": words.TAKING_NOW if h.get("status") == "in_progress" else (h.get("grade") or ""),
+        "How hard": course_ratings.label(ratings[h["course"]]["score"]) if h["course"] in ratings else "",
     } for _, h in history])
     editor_key = f"w_history_{st.session_state.revision}"
 
@@ -111,8 +114,9 @@ else:
 
     st.data_editor(
         table, key=editor_key, on_change=save_edits, hide_index=True, num_rows="delete",
-        disabled=["Class", "Name"],
+        disabled=["Class", "Name", "How hard"],
         column_config={
+            "How hard": st.column_config.TextColumn("How hard", help="Your own rating, 1 to 5. Change it on Course ratings."),
             "Quarter": st.column_config.SelectboxColumn("Quarter", options=words.history_terms(), required=True),
             "Grade": st.column_config.SelectboxColumn("Grade", options=words.GRADE_OPTIONS, required=True,
                                                       format_func=words.grade_label),
@@ -120,6 +124,7 @@ else:
         },
         alt="Your classes, with the quarter and grade for each. Change a grade or quarter right in the table.")
     st.caption("Change a quarter or grade right in the table. To remove a class, select its row and press Delete.")
+    st.page_link("app_pages/ratings.py", label="Rate how hard they were", icon=":material/speed:")
 
 # ---- AP exam credit
 exam_rows = [e for e in engine.evaluate(plan, profile)["ledger"]["entries"] if e["category"] == "exam"]

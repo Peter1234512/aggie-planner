@@ -1,6 +1,6 @@
 import streamlit as st
 
-from backend import breadth
+from backend import breadth, course_ratings
 from planner_app import engine, professors, state, ui, words
 
 ui.flash()
@@ -32,6 +32,11 @@ if kind == "Classes":
     units = course.get("unitsText") or course.get("units") or "—"
     st.markdown(f"**{units} units** · GE: {', '.join(areas) if areas else 'none'} · "
                 + (f"in your plan for **{where}**" if where else "not in your plan yet"))
+    rated = state.course_ratings().get(code)
+    if rated:
+        st.markdown(f":material/speed: You rated it **{course_ratings.label(rated['score'])}** on {words.day_year(rated['on'])}.")
+    elif any(r["course"] == code and r["state"] == "done" for r in course_ratings.classes(plan["history"])):
+        st.page_link("app_pages/ratings.py", label="You finished this class. Rate how hard it was", icon=":material/speed:")
     st.markdown("**Before you take it:** " + (course.get("prerequisiteText") or "Nothing"))
     if course.get("creditLimit"):
         st.caption(course["creditLimit"])
