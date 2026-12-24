@@ -667,6 +667,11 @@ def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted
         finder, options = _Needs(courses, expressions, grades, {*have, *add}, never), []
         for number in match.open():
             slot, short = match.entry["slots"][slots[number][0]], match.short(slots[number][0])
+            if slot.get("rest"):  # A named class that can't be planned still has to be taken, so don't fill its units with others.
+                short -= sum(_open_units(courses, match, slots, n) for n in match.open()
+                             if not match.entry["slots"][slots[n][0]].get("rest"))
+                if short <= 0:
+                    continue
             for place, code in enumerate(slots[number][1]):
                 if code in have or code in add or code in taken or code in never:
                     continue

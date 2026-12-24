@@ -77,6 +77,8 @@ def _line(row, new=None):
             text += "  \n:gray[We would add it]" if ours else ""
         elif new and not ours and row["id"] in new["left"]:
             pass
+        elif new and not ours:
+            text += "  \n:gray[The classes we would add for the other parts cover this too]"
         elif ours or some:
             text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
         if new and row["id"] in new["left"]:

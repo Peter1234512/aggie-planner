@@ -166,6 +166,11 @@ class PlanningTest(unittest.TestCase):
         if "geographic-studies" in minors.ids():
             self.assertLess(int(check_minors.check((CS, "geographic-studies"))["units"].split("/")[0]), 24)
 
+    def test_a_class_that_cannot_be_planned_is_not_padded(self):
+        """ANS 115 and 141 can't be planned after STA 35A. Other animal classes don't make up for them."""
+        if "animal-science--equine" in minors.ids():
+            self.assertLess(int(check_minors.check((DS, "animal-science--equine"))["units"].split("/")[0]), 20)
+
     def test_adding_a_minor_keeps_what_you_picked(self):
         def script():
             import streamlit as st
