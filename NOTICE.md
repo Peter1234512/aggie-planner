@@ -10,6 +10,8 @@
 | DM Sans (`static/fonts/`) | [SIL Open Font License](static/fonts/DM-SANS-OFL.txt) |
 | Source Serif 4 (`static/fonts/`) | [SIL Open Font License](static/fonts/SOURCE-SERIF-4-OFL.txt) |
 | FullCalendar (`planner_app/vendor/`) | [MIT, © Adam Shaw](planner_app/vendor/FULLCALENDAR-LICENSE.md) |
+| Sound effects in the promo video (`docs/promo/`) | [Pixabay](https://pixabay.com/sound-effects/), under the [Pixabay Content License](https://pixabay.com/service/license-summary/). Don't pull them out and share them by themselves. |
+| Instrument sounds in the promo video's music | MuseScore General soundfont, MIT, © S. Christian Collins and others. The tune was written for this project. |
 
 Packages that install from `requirements*.txt` and `web/package.json` keep their own licenses.
 
