@@ -81,7 +81,7 @@ def _line(row, new=None):
             text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
         if new and row["id"] in new["left"]:
             text += ("  \n:orange[:material/warning:] :gray[We couldn't plan all of this. A class here has a prerequisite that "
-                     "doesn't fit with your other classes, so ask the department.]")
+                     "has ended or doesn't fit with your other classes, so ask the department.]")
     return text
 
 

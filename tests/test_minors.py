@@ -162,6 +162,10 @@ class PlanningTest(unittest.TestCase):
                 self.assertTrue(found["route"], found.get("why"))
                 self.assertEqual((found["unsaid"], found["problems"]), ([], []))
 
+    def test_the_rest_of_the_units_plans_no_extra_class(self):
+        if "geographic-studies" in minors.ids():
+            self.assertLess(int(check_minors.check((CS, "geographic-studies"))["units"].split("/")[0]), 24)
+
     def test_adding_a_minor_keeps_what_you_picked(self):
         def script():
             import streamlit as st
