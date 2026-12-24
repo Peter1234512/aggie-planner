@@ -60,7 +60,7 @@
           "BIS 027A"
         ],
         [
-          "Laboratory science · selected options",
+          "Laboratory science",
           3,
           "PHY 009A",
           "PHY 009B",
@@ -83,16 +83,14 @@
           "STA 131A"
         ],
         [
-          "Computer science electives · selected ECS options",
-          6,
+          "Computer science electives",
+          4,
           "ECS 152A",
           "ECS 153A",
           "ECS 160",
           "ECS 165A",
           "ECS 170",
-          "ECS 175",
-          "ECS 154B",
-          "ECS 188"
+          "ECS 175"
         ],
         [
           "Mathematics elective",
@@ -100,10 +98,24 @@
           "MAT 145",
           "MAT 108",
           "MAT 167"
+        ],
+        [
+          "More computer science electives",
+          2,
+          "ECS 170",
+          "ECS 175",
+          "ECS 154B",
+          "ECS 188"
         ]
       ],
-      "review": "The suggested seven electives include six ECS and one mathematics course. Confirm substitutions, the laboratory combination, composition, and the 103-unit major minimum. Required courses cannot also count as electives.",
-      "minimum": 103
+      "review": "The seven electives need at least four from ECS and one from MAT or STA. One approved ECS 192, 197T or 199 can count: ask the department. Confirm composition and the 103-unit major minimum. Required classes cannot also count as electives.",
+      "minimum": 103,
+      "accept": {
+        "Laboratory science": {"classes": ["CHE 002B", "CHE 002C", "CHE 004C", "BIO 001", "BIO 002", "BIO 003", "BIS 002A", "BIS 002B", "BIS 002C"], "needs": {"BIO 001": "BIO 001L", "BIO 002": "BIO 002L"}, "more": "The catalog also takes the rest of CHE 2 or CHE 4, BIS 2A, 2B and 2C, and BIO 1, 2 and 3 with their labs."},
+        "Computer science electives": {"range": ["ECS 120-189", "ECS 193-193"], "except": ["ECS 122A", "ECS 140A", "ECS 150", "ECS 154A"], "needs": {"ECS 193A": "ECS 193B"}, "more": "Any other ECS class from 120 to 189 counts, and ECS 193A and 193B together count as one."},
+        "Mathematics elective": {"range": ["MAT 100-189"], "classes": ["STA 131A", "STA 131B", "STA 141B", "STA 141C", "STA 142A", "STA 142B"], "except": ["MAT 111"], "more": "Any other MAT class from 100 to 189 except MAT 111 counts, and STA 131A, 131B, 141B, 141C, 142A and 142B."},
+        "More computer science electives": {"range": ["ECS 120-189", "ECS 193-193", "MAT 100-189"], "classes": ["STA 131A", "STA 131B", "STA 141B", "STA 141C", "STA 142A", "STA 142B", "ECN 122", "EEC 100", "EEC 171", "EEC 172", "LIN 127", "LIN 177", "STS 115", "PSC 120"], "needs": {"ECS 193A": "ECS 193B"}, "except": ["ECS 122A", "ECS 140A", "ECS 150", "ECS 154A", "MAT 111"], "more": "Any class from the two lists above counts, and ECN 122, EEC 100, 171 and 172, LIN 127 and 177, PSC 120 and STS 115."}
+      }
     },
     "computer-science-engineering-bs": {
       "label": "Computer Science & Engineering B.S.",
@@ -136,10 +148,6 @@
           "ECS 050"
         ],
         [
-          "Communication",
-          "CMN 001"
-        ],
-        [
           "Systems and software",
           "ECS 132",
           "ECS 140A",
@@ -162,6 +170,12 @@
         ]
       ],
       "choices": [
+        [
+          "Communication",
+          1,
+          "CMN 001",
+          "CMN 001V"
+        ],
         [
           "Linear algebra",
           1,
@@ -213,7 +227,10 @@
         ]
       ],
       "review": "Confirm 144 major units against the 143–154 catalog table, composition, elective exclusions and standing for both capstone quarters.",
-      "minimum": 144
+      "minimum": 144,
+      "accept": {
+        "Engineering electives · 15 units minimum": {"range": ["ECS 120-189"], "classes": ["EEC 171", "EEC 180", "ECN 122", "LIN 127", "LIN 177", "MAT 135A", "MAT 135B", "PSC 120", "STA 131A", "STA 131B", "STA 142A", "STA 142B", "STS 115"], "one": [["ECN 122", "LIN 127", "LIN 177", "MAT 135A", "MAT 135B", "PSC 120", "STA 131A", "STA 131B", "STA 142A", "STA 142B", "STS 115"]], "except": ["ECS 132", "ECS 140A", "ECS 150", "ECS 152A", "ECS 153A", "ECS 154A", "ECS 154B", "ECS 160", "ECS 188"], "more": "Any other ECS class from 120 to 189 counts, and one class from ECN 122, LIN 127, LIN 177, MAT 135A, MAT 135B, PSC 120, STA 131A, STA 131B, STA 142A, STA 142B, STS 115."}
+      }
     },
     "computer-engineering-bs": {
       "label": "Computer Engineering B.S.",
@@ -277,7 +294,7 @@
       ],
       "choices": [
         [
-          "Communication or design · selected options",
+          "Communication or design",
           1,
           "CMN 001",
           "ENG 003"
@@ -297,7 +314,6 @@
         [
           "Upper-division EEC or ECS electives",
           4,
-          "ECS 154B",
           "ECS 165A",
           "ECS 170",
           "ECS 175",
@@ -314,7 +330,15 @@
         ]
       ],
       "review": "Confirm the EEC 001 catalog unit discrepancy, composition, restrictions and the design pair. For transfers and students switching in, use two additional upper-division elective units instead of EEC 001. Omitting EEC 010 needs another four elective units.",
-      "minimum": 152
+      "minimum": 152,
+      "accept": {
+        "Communication or design": {"classes": ["CMN 001V", "ENG 003Y"], "more": "CMN 1V and ENG 3Y count too."},
+        "Upper-division EEC or ECS electives": {"range": ["ECS 100-189", "EEC 100-189"], "except": ["ECS 111", "ECS 113", "ECS 115", "ECS 116", "ECS 117", "ECS 122A", "ECS 132", "ECS 150", "ECS 152A", "ECS 154A", "ECS 154B", "ECS 171", "ECS 188", "EEC 100", "EEC 111", "EEC 119A", "EEC 119B", "EEC 134A", "EEC 134B", "EEC 136A", "EEC 136B", "EEC 161", "EEC 170", "EEC 172", "EEC 173A", "EEC 174AY", "EEC 174BY", "EEC 175A", "EEC 175B", "EEC 180", "EEC 181A", "EEC 181B", "EEC 193A", "EEC 193B", "EEC 195A", "EEC 195B"], "more": "Any other letter-graded upper-division EEC or ECS class counts, except ECS 111, 113, 115, 116, 117, 132, 154A, 154B, 171 and 188."},
+        "Technical electives · 8 units": {"units": 4, "range": ["CHE 100-189", "CHE 191-194", "BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189", "MAT 100-189", "PHY 100-189", "STA 100-189"], "classes": ["CHE 002A", "CHE 002B", "CHE 002C", "ENG 045", "ENG 045Y", "BIS 101", "BIS 101V", "BIS 102", "BIS 102V", "BIS 103", "BIS 104", "ECN 100A", "ECN 100AV", "ECN 100B", "ECN 101", "ECN 102", "ECN 103", "ECN 122", "ECN 140", "MGT 011A", "MGT 011AV", "MGT 011AY", "MGT 011B", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 170", "MGT 180"], "except": ["ECS 111", "ECS 113", "ECS 115", "ECS 116", "ECS 117", "ECS 122A", "ECS 132", "ECS 150", "ECS 152A", "ECS 154A", "ECS 154B", "ECS 171", "ECS 188", "EEC 100", "EEC 111", "EEC 119A", "EEC 119B", "EEC 134A", "EEC 134B", "EEC 136A", "EEC 136B", "EEC 161", "EEC 170", "EEC 172", "EEC 173A", "EEC 174AY", "EEC 174BY", "EEC 175A", "EEC 175B", "EEC 180", "EEC 181A", "EEC 181B", "EEC 193A", "EEC 193B", "EEC 195A", "EEC 195B", "ENG 100", "MAT 135A", "PHY 116A", "PHY 116B", "PHY 116C", "STA 100", "STA 101", "STA 103", "STA 104", "STA 106", "STA 108", "STA 130A"], "more": "CHE 2A, 2B and 2C, ENG 45 and most upper-division chemistry, engineering, math, physics and statistics classes count too, with some from BIS, ECN and MGT. This app counts the ones with 4 or more units."}
+      },
+      "instead": {
+        "Internet of Things senior design sequence": [["EEC 119A", "EEC 119B"], ["EEC 134A", "EEC 134B"], ["EEC 136A", "EEC 136B"], ["EEC 174AY", "EEC 174BY"], ["EEC 175A", "EEC 175B"], ["EEC 181A", "EEC 181B"], ["EEC 193A", "EEC 193B"], ["EEC 195A", "EEC 195B"]]
+      }
     },
     "electrical-engineering-bs": {
       "label": "Electrical Engineering B.S.",
@@ -368,22 +392,11 @@
           "Internet of Things senior design sequence",
           "EEC 175A",
           "EEC 175B"
-        ],
-        [
-          "Additional upper-division electives",
-          "EEC 140B",
-          "EEC 151",
-          "EEC 160"
-        ],
-        [
-          "Technical electives · 9 units",
-          "CHE 002B",
-          "ENG 035"
         ]
       ],
       "choices": [
         [
-          "Communication or design · selected options",
+          "Communication or design",
           1,
           "CMN 001",
           "ENG 003"
@@ -413,10 +426,38 @@
           "EEC 112",
           "EEC 113",
           "EEC 116"
+        ],
+        [
+          "Additional upper-division electives",
+          3,
+          "EEC 140B",
+          "EEC 151",
+          "EEC 160"
+        ],
+        [
+          "Technical elective · 5 units",
+          1,
+          "CHE 002B"
+        ],
+        [
+          "Technical elective · 4 units",
+          1,
+          "ENG 035"
         ]
       ],
       "review": "Confirm the EEC 001 catalog unit discrepancy, composition, restrictions and the design pair. For transfers and students switching in, use two additional upper-division elective units instead of EEC 001. Omitting EEC 010 needs another four elective units. Confirm eight distinct upper-division courses totaling 32 units, two core, two design labs and one senior project.",
-      "minimum": 147
+      "minimum": 147,
+      "accept": {
+        "Communication or design": {"classes": ["CMN 001V", "ENG 003Y"], "more": "CMN 1V and ENG 3Y count too."},
+        "Core electives": {"classes": ["EEC 140B", "EEC 151", "EEC 157A", "EEC 157AV", "EEC 160"], "one": [["EEC 151", "EEC 157A", "EEC 157AV"]], "more": "EEC 140B, 160 and one of EEC 151 or 157A count too."},
+        "Design laboratory electives": {"classes": ["EEC 110B", "EEC 118", "EEC 132A", "EEC 132B", "EEC 132C", "EEC 133", "EEC 146A", "EEC 146B", "EEC 157B", "EEC 157BY", "EEC 165", "EEC 172", "EEC 180"], "more": "EEC 110B, 118, 132A, 132B, 132C, 133, 146A, 146B, 157B, 165, 172 and 180 count too."},
+        "Additional upper-division electives": {"range": ["EEC 100-189"], "classes": ["ECS 150", "ECS 152B", "ECS 163", "ECS 171", "ECS 175", "ECS 177", "ECS 178"], "except": ["EEC 100", "EEC 110A", "EEC 119A", "EEC 119B", "EEC 130A", "EEC 134A", "EEC 134B", "EEC 136A", "EEC 136B", "EEC 140A", "EEC 140AV", "EEC 150", "EEC 161", "EEC 174AY", "EEC 174BY", "EEC 175A", "EEC 175B", "EEC 181A", "EEC 181B", "EEC 193A", "EEC 193B", "EEC 195A", "EEC 195B", "EEC 196"], "more": "Any other letter-graded upper-division EEC class counts, and ECS 150, 152B, 163, 171, 175, 177 and 178."},
+        "Technical elective · 5 units": {"units": 5, "range": ["CHE 100-189", "CHE 191-194", "BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189", "MAT 100-189", "PHY 100-189", "STA 100-189"], "classes": ["CHE 002C", "BIS 101", "BIS 101V", "BIS 102", "BIS 102V", "BIS 103", "BIS 104", "ECN 100A", "ECN 100AV", "ECN 100B", "ECN 101", "ECN 102", "ECN 103", "ECN 122", "ECN 140", "MGT 011A", "MGT 011AV", "MGT 011AY", "MGT 011B", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 170", "MGT 180"], "except": ["ECS 111", "ECS 113", "ECS 115", "ECS 116", "ECS 117", "ECS 132", "ECS 154A", "ECS 154B", "ECS 171", "ECS 188", "EEC 100", "EEC 110A", "EEC 119A", "EEC 119B", "EEC 130A", "EEC 134A", "EEC 134B", "EEC 136A", "EEC 136B", "EEC 140A", "EEC 140AV", "EEC 150", "EEC 161", "EEC 174AY", "EEC 174BY", "EEC 175A", "EEC 175B", "EEC 181A", "EEC 181B", "EEC 193A", "EEC 193B", "EEC 195A", "EEC 195B", "EEC 196", "ENG 100", "MAT 135A", "PHY 116A", "PHY 116B", "PHY 116C", "STA 100", "STA 101", "STA 103", "STA 104", "STA 106", "STA 108", "STA 130A"], "more": "CHE 2B and 2C, ENG 35 and 45 and most upper-division chemistry, engineering, math, physics and statistics classes count too, with some from BIS, ECN and MGT. The catalog asks for 9 units in all."},
+        "Technical elective · 4 units": {"units": 4, "range": ["CHE 100-189", "CHE 191-194", "BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189", "MAT 100-189", "PHY 100-189", "STA 100-189"], "classes": ["CHE 002B", "CHE 002C", "ENG 045", "BIS 101", "BIS 101V", "BIS 102", "BIS 102V", "BIS 103", "BIS 104", "ECN 100A", "ECN 100AV", "ECN 100B", "ECN 101", "ECN 102", "ECN 103", "ECN 122", "ECN 140", "MGT 011A", "MGT 011AV", "MGT 011AY", "MGT 011B", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 170", "MGT 180"], "except": ["ECS 111", "ECS 113", "ECS 115", "ECS 116", "ECS 117", "ECS 132", "ECS 154A", "ECS 154B", "ECS 171", "ECS 188", "EEC 100", "EEC 110A", "EEC 119A", "EEC 119B", "EEC 130A", "EEC 134A", "EEC 134B", "EEC 136A", "EEC 136B", "EEC 140A", "EEC 140AV", "EEC 150", "EEC 161", "EEC 174AY", "EEC 174BY", "EEC 175A", "EEC 175B", "EEC 181A", "EEC 181B", "EEC 193A", "EEC 193B", "EEC 195A", "EEC 195B", "EEC 196", "ENG 100", "MAT 135A", "PHY 116A", "PHY 116B", "PHY 116C", "STA 100", "STA 101", "STA 103", "STA 104", "STA 106", "STA 108", "STA 130A"], "more": "CHE 2B and 2C, ENG 35 and 45 and most upper-division chemistry, engineering, math, physics and statistics classes count too, with some from BIS, ECN and MGT. The catalog asks for 9 units in all."}
+      },
+      "instead": {
+        "Internet of Things senior design sequence": [["EEC 134A", "EEC 134B"], ["EEC 136A", "EEC 136B"], ["EEC 174AY", "EEC 174BY"], ["EEC 175A", "EEC 175B"], ["EEC 181A", "EEC 181B"], ["EEC 193A", "EEC 193B"], ["EEC 195A", "EEC 195B"]]
+      }
     },
     "statistics-ab": {
       "label": "Statistics A.B.",
@@ -496,7 +537,11 @@
         ]
       ],
       "review": "Confirm the economics domain, elective exclusions and 2.0 GPAs in all major and upper-division major work. Advisor-approved alternatives require individual review.",
-      "minimum": 69
+      "minimum": 69,
+      "accept": {
+        "Advanced statistics electives": {"classes": ["STA 137", "STA 141A", "STA 141C", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 137, 141A and 141C and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
+        "Quantitative economics domain": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+      }
     },
     "statistics-bs": {
       "label": "Statistics B.S. · Applied Statistics",
@@ -580,7 +625,11 @@
         ]
       ],
       "review": "Confirm the economics domain, elective exclusions and 2.0 GPAs in all major and upper-division major work. Advisor-approved alternatives require individual review.",
-      "minimum": 79
+      "minimum": 79,
+      "accept": {
+        "Advanced statistics electives": {"classes": ["STA 137", "STA 141C", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 137 and 141C and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
+        "Quantitative economics domain": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+      }
     },
     "data-science-bs": {
       "label": "Data Science B.S. · Foundations",
@@ -685,7 +734,10 @@
         ]
       ],
       "review": "Foundations track. Confirm the statistics domain, credit substitutions, enrollment restrictions and 2.0 GPAs in all major and upper-division major work.",
-      "minimum": 92
+      "minimum": 92,
+      "accept": {
+        "Statistics domain electives": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+      }
     }
   },
   "statisticsTracks": {
@@ -761,7 +813,11 @@
           "MAT 150A"
         ]
       ],
-      "review": "Confirm the General Statistics track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
+      "review": "Confirm the General Statistics track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+      "accept": {
+        "Advanced statistics electives": {"classes": ["STA 141B", "STA 141C", "STA 142A", "STA 142B", "STA 160", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 141B, 141C, 142A, 142B and 160 and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
+        "Related elective": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+      }
     },
     "machine_learning": {
       "label": "Statistics B.S. · Machine Learning",
@@ -826,7 +882,10 @@
           "STA 141B"
         ]
       ],
-      "review": "Confirm the Machine Learning track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
+      "review": "Confirm the Machine Learning track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+      "accept": {
+        "Advanced statistics electives": {"classes": ["STA 141C", "STA 144", "STA 145", "MAT 127A", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A", "ECS 170", "ECS 174"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 141C, 144 and 145, MAT 127A, 128A and 170, and ECS 116, 117, 119, 122A, 158, 163, 165A, 170 and 174 count too. One STA 194H or 199 can count with an advisor's approval."}
+      }
     },
     "statistical_data_science": {
       "label": "Statistics B.S. · Statistical Data Science",
@@ -904,7 +963,10 @@
           "STA 145"
         ]
       ],
-      "review": "Confirm the Statistical Data Science track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work."
+      "review": "Confirm the Statistical Data Science track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+      "accept": {
+        "Advanced statistics electives": {"classes": ["STA 142A", "STA 142B", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 142A and 142B, MAT 128A and 170, and ECS 116, 117, 119, 122A, 158, 163 and 165A count too. One STA 194H or 199 can count with an advisor's approval."}
+      }
     }
   },
   "prerequisites": {
@@ -933,11 +995,11 @@
     "MAT 165": {"all": [{"any": [{"course": "MAT 127A"}, {"course": "MAT 108"}, {"course": "MAT 108V"}, {"course": "MAT 114"}, {"course": "MAT 115A"}, {"course": "MAT 145"}]}, {"any": [{"course": "MAT 022A"}, {"course": "MAT 027A"}, {"course": "MAT 067"}, {"course": "BIS 027A"}]}]},
     "MAT 180": {"all": [{"any": [{"course": "MAT 067"}, {"all": [{"any": [{"course": "MAT 022A"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}]}, {"course": "MAT 108"}]}]}, {"course": "MAT 127A"}]},
     "MAT 185A": {"all": [{"any": [{"course": "MAT 067"}, {"all": [{"any": [{"course": "MAT 022A"}, {"course": "MAT 027A"}, {"course": "BIS 027A"}]}, {"course": "MAT 108"}]}]}, {"course": "MAT 127B"}]},
-    "MAT 022AL": {"course": "MAT 021C"},
+    "MAT 022AL": {"any": [{"course": "MAT 021C"}, {"course": "MAT 021CH"}, {"course": "MAT 017C"}]},
     "MAT 022B": {"any": [{"course": "MAT 022A", "min_grade": "C-"}, {"course": "MAT 027A", "min_grade": "C-"}, {"course": "MAT 067", "min_grade": "C-"}]},
     "PHY 009D": {"all": [{"course": "PHY 009B", "min_grade": "C-"}, {"course": "PHY 009C", "min_grade": "C-"}, {"any": [{"course": "MAT 022A", "min_grade": "C-"}, {"course": "MAT 027A", "min_grade": "C-"}, {"course": "MAT 067", "min_grade": "C-"}]}, {"any": [{"course": "MAT 022B", "concurrent": true}, {"course": "MAT 027B", "concurrent": true}]}]},
     "CHE 002A": {"any": [{"course": "CHE 001", "min_grade": "C-"}, {"review": "Confirm a chemistry placement score of 24 or higher or CHE 001V with C- or better."}]},
-    "ENG 006": {"all": [{"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 021B", "min_grade": "C-", "concurrent": true}]},
+    "ENG 006": {"all": [{"any": [{"course": "MAT 021A", "min_grade": "C-"}, {"course": "MAT 017A", "min_grade": "C-"}, {"course": "MAT 019A", "min_grade": "C-"}]}, {"any": [{"course": "MAT 021B", "min_grade": "C-", "concurrent": true}, {"course": "MAT 017B", "min_grade": "C-", "concurrent": true}, {"course": "MAT 019B", "min_grade": "C-", "concurrent": true}]}]},
     "ENG 017": {"course": "MAT 021C", "min_grade": "C-"},
     "ENG 017V": {"course": "MAT 021C", "min_grade": "C-"},
     "ECS 032B": {"any": [{"course": "ECS 032A", "min_grade": "C-"}, {"course": "ECS 032AV", "min_grade": "C-"}, {"course": "ECS 036A", "min_grade": "C-"}]},
