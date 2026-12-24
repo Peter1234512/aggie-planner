@@ -107,8 +107,10 @@ def dialog():
         show(worth(exams, state.profile().get("major")), "w_ap_preview")
     if missing:
         st.caption("Tap a score for " + words.join_and([f"AP {n}" for n in missing]) + ".")
-    label = ("Save " + words.plural(len(exams), "exam")) if exams or not saved else "Remove all AP exams"
-    if st.button(label, type="primary", icon=":material/check:", disabled=bool(missing)):
+    nothing = not names and not saved
+    label = ("Pick an exam first" if nothing else "Save " + words.plural(len(exams), "exam") if exams or not saved
+             else "Remove all AP exams")
+    if st.button(label, type="primary", icon=":material/check:", disabled=bool(missing) or nothing):
         error, removed = save(exams + others)
         if error:
             st.error(error, icon=":material/error:")
