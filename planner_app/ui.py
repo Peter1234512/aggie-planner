@@ -219,7 +219,7 @@ def undo_bar():
         what, undo = "major", "Undo the switch"
     elif minor and minor != old:
         said, what, undo = f"**You added a minor to this plan:** {minors.name(minor)}", "minor", "Undo the minor"
-    elif old:
+    elif old and not minor:
         said, what, undo = f"**You dropped a minor from this plan:** {minors.name(old)}", "minor", "Undo it"
     elif len(state.profile().get("skipped") or ()) >= len(before.get("skipped") or ()):
         said, what, undo = "**You updated this plan.**", "plan", "Undo it"
@@ -228,8 +228,8 @@ def undo_bar():
     with st.container(border=True, key="card_undo", horizontal=True, vertical_alignment="center", gap="small"):
         st.markdown(f":material/swap_horiz: {said}")
         if st.button(undo, icon=":material/undo:",
-                     help=f"Puts back your old {what} and plan, without changes you made since. Grades and due "
-                          "dates you added stay."):
+                     help=f"Puts back your old {'plan' if what == 'plan' else what + ' and plan'}, without changes you made "
+                          "since. Grades and due dates you added stay."):
             error = state.undo_switch()
             show_message(error, "Your old plan is back.")
             if not error:
@@ -247,6 +247,14 @@ def need_setup():
     st.info("First, tell us your major and when you want to graduate.", icon=":material/flag:")
     st.page_link("app_pages/home.py", label="Go to Home to get started", icon=":material/arrow_forward:")
     return True
+
+
+def unit_change(term, before, after):
+    """Say the quarter's new unit total before a class goes in, and warn when it's over the student's limit."""
+    now, then, limit = (sum(words.units(c) for c in before), sum(words.units(c) for c in after), state.profile()["load"])
+    st.caption(f"{term} goes from {now:g} to {then:g} units.")
+    if then > limit:
+        st.warning(f"That's over your limit of {limit} units a quarter.", icon=":material/warning:")
 
 
 def course_label(code):

@@ -91,8 +91,11 @@ def _grid(rows):
             _counter(row)
 
 
-def card(counts, left, planned_late):
-    """All the counters. left: about how many GE classes to go. planned_late: some count only by a guess."""
+def card(counts, left, planned_late, button):
+    """All the counters. left: about how many GE classes to go. planned_late: some count only by a guess.
+
+    button: draws what goes under the heading.
+    """
     with st.container(border=True, key="card_ge", gap="small"):
         st.header("Every type of GE", anchor=False)
         if counts["cert"]:
@@ -100,6 +103,7 @@ def card(counts, left, planned_late):
                      "American history rules are checked separately on your Graduation plan.")
             st.caption(f"See the [GE rules ↗]({counts['source']}), and confirm with an advisor.")
             return
+        button()
         st.caption("Press a type to see classes for it." + (
             " One class can fill a big area and a skill at once, and major classes fill some too. So you need fewer "
             "classes than these add up to." if left else ""))

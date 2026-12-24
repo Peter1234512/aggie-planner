@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from backend import breadth, ge_picker
-from planner_app import engine, ge_counts, progress, state, ui, words
+from planner_app import engine, ge_add, ge_counts, progress, state, ui, words
 
 ui.flash()
 profile = state.profile()
@@ -30,7 +30,11 @@ if ui.need_setup():
     st.stop()
 
 start = engine.start_term(plan, profile["summers"])
-ge_counts.card(counts, to_go, ge_counts.late(plan))
+ui.undo_bar()
+if st.session_state.get(ge_add.OPEN) and engine.modeled(profile["major"]):
+    ge_add.view(plan, profile)
+    st.stop()
+ge_counts.card(counts, to_go, ge_counts.late(plan), button=lambda: ge_add.button(plan, profile, to_go))
 
 chosen_area = st.session_state.get(ge_counts.AREA)
 with st.container(gap=None):
@@ -106,6 +110,8 @@ if area:
         st.caption(f"Showing {len(rows)} of {words.plural(result['total'], 'class', 'classes')}. "
                    "Select the box at the start of a row "
                    "to pick it. Check Schedule Builder to see if a class is offered that quarter.")
+        if chosen:
+            ui.unit_change(term, plan["quarters"][term], plan["quarters"][term] + chosen)
         label = f"Add {words.plural(len(chosen), 'class', 'classes')} to {term}" if chosen else "Pick a class first"
         if st.button(label, type="primary", icon=":material/add:", disabled=not chosen):
             errors = [e for e in (state.add_class(code, term) for code in chosen) if e]

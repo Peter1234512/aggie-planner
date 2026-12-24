@@ -291,6 +291,11 @@ def locks():
     return st.session_state.get("locks", [])
 
 
+def own_picks():
+    """Classes that stay where they are in a new plan: the ones the student added, moved, swapped or locked."""
+    return list(dict.fromkeys(st.session_state.kept + locks()))
+
+
 def set_lock(code, on):
     """A locked class stays in its quarter: it can't be dragged, and a remade plan keeps it."""
     if on and not planned_term(code):
@@ -315,7 +320,8 @@ def with_route(route, start):
         new["quarters"][t] = list(route["quarters"].get(t, []))
     # A route calls a class it was told to keep "Kept by your lock". An elective is still an elective.
     old = st.session_state.meta.get("reasons") or {}
-    reasons = {c: old[c] if why.startswith("Kept by your lock") and old.get(c, "").startswith("Elective") else why
+    # A GE pick is still a GE pick.
+    reasons = {c: old[c] if why.startswith("Kept by your lock") and old.get(c, "").startswith(("Elective", "Covers ")) else why
                for c, why in route.get("reasons", {}).items()}
     return new, reasons
 
@@ -325,6 +331,8 @@ def apply_route(route, start):
     new, reasons = with_route(route, start)
     planned = {c for codes in new["quarters"].values() for c in codes}
     back = [c for c in profile().get("skipped") or [] if c in planned]
+    # A GE spot the route was told to keep still holds a place, until the student picks a class for it.
+    held = {c: a for c, a in (st.session_state.meta.get("slots") or {}).items() if c in route.get("kept", ())}
     error = set_plan(new)
     if not error:
         if back:
@@ -332,7 +340,7 @@ def apply_route(route, start):
                   f"{'it' if len(back) == 1 else 'them'} before, but your major or minor needs "
                   f"{'it' if len(back) == 1 else 'them'}. Confirm with an advisor.")
         st.session_state.meta = dict(route=route["label"], reasons=reasons,
-                                     swaps=route.get("swaps", {}), slots=route.get("slots", {}),
+                                     swaps=route.get("swaps", {}), slots={**held, **route.get("slots", {})},
                                      questions=questions())
     return error
 
@@ -406,6 +414,11 @@ def switch_major(target, track=None, route=None, start=None, skipped=(), keep=()
     """
     return _replan(route, start, keep, major=target, now=engine.major_now(profile()), skipped=[*(profile().get("skipped") or []), *skipped],
                    tracks={**(profile().get("tracks") or {}), **({target: track} if track else {})})
+
+
+def use_plan(route, start):
+    """Use a new plan for the same goals. undo_switch puts the old plan back."""
+    return _replan(route, start)
 
 
 def in_new_major():
