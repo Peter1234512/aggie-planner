@@ -250,6 +250,8 @@ def planned_term(code):
 
 
 def add_history(course, term, grade):
+    if any(h["course"] == course and h.get("term") == term for h in plan()["history"]):
+        return f"You already added {course} for {term}. Change its grade in the table, or pick the other quarter you took it."
     new = copy.deepcopy(plan())
     status = "in_progress" if grade is None else "completed"
     new["history"].append(dict(course=course, status=status, grade=grade, term=term))

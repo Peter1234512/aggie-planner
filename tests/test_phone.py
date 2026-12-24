@@ -145,6 +145,14 @@ class GradesTest(PhoneTest):
         self.assertEqual([h["course"] for h in at.session_state.plan["history"]], ["MAT 021A"])
         self.assertEqual(at.text_input(key="w_add_history_query").value, "")
 
+    def test_adding_the_same_class_twice_says_what_to_do(self):
+        at = sample("grades")
+        at.text_input(key="w_add_history_query").input("mat 21a").run()
+        button(at, "Add class").click().run()
+        self.assertEqual(messages(at.error), ["You already added MAT 021A for Fall 2026. Change its grade in the table, "
+                                              "or pick the other quarter you took it."])
+        self.assertEqual(len(at.session_state.plan["history"]), 4)
+
     def test_no_empty_ap_heading(self):
         at = new_student("grades")
         self.assertNotIn("AP exam credit", messages(at.header))
