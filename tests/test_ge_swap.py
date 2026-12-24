@@ -219,6 +219,8 @@ class TagTest(Rules):
 class UndoTest(Rules):
     def test_every_kind_of_change_can_be_undone(self):
         state.load_sample()
+        term = state.planned_term("EDU 185")
+        self.assertTrue(term)
         for args, change in ((("CHI 010", "MUS 010"), ["swap", "CHI 010", "MUS 010"]), ((None, None, ("MUS 010", "Spring 2030")), ["add", "MUS 010"])):
             before = json.dumps(state.plan(), sort_keys=True)
             self.assertIsNone(ge_change.save(*args))
@@ -228,18 +230,20 @@ class UndoTest(Rules):
         ge_change.save(extra=("MUS 010", "Spring 2030"))
         self.assertIsNone(ge_change.save("EDU 185"))  # There are units to spare now.
         self.assertIsNone(state.undo_switch())
-        self.assertEqual(state.planned_term("EDU 185"), "Winter 2030")
+        self.assertEqual(state.planned_term("EDU 185"), term)
 
     def test_a_major_switch_can_still_be_undone_after_a_swap(self):
         state.load_sample()
         self.assertIsNone(state.switch_major("statistics-bs"))
+        term = state.planned_term("ASA 001")
+        self.assertTrue(term)
         for old, new in list(FOUR.items())[:2]:
             self.assertIsNone(state.with_undo(["swap", old, new], state.replace_ge, old, new))
         text = state.export_text()
         self.assertIsNone(state.import_text(text))  # It's saved with the plan too.
         self.assertEqual(st.session_state.before["change"], ["swap", "ASA 001", "ART 024"])
         self.assertIsNone(state.undo_switch())
-        self.assertEqual((state.planned_term("ASA 001"), state.profile()["major"]), ("Fall 2027", "statistics-bs"))
+        self.assertEqual((state.planned_term("ASA 001"), state.profile()["major"]), (term, "statistics-bs"))
         self.assertIsNone(state.undo_switch())
         self.assertEqual((state.profile()["major"], st.session_state.before), ("data-science-bs", None))
 
@@ -284,6 +288,9 @@ class PageCase(unittest.TestCase):
     def planned(self):
         return [c for q in self.at.session_state["plan"]["quarters"].values() for c in q]
 
+    def term(self, code):
+        return next(t for t, q in self.at.session_state["plan"]["quarters"].items() if code in q)
+
     def pick(self, code, new, search=True):
         """In the swap dialog: search for a class and choose it."""
         if search:
@@ -317,7 +324,7 @@ class PageTest(PageCase):
         self.assertEqual([h.value for h in self.at.header], ["Where you stand", "Your GE classes", "What do you like?", "Find a class"])
         checks = next(h.proto.body for h in self.at.get("html") if "ge-checks" in h.proto.body)
         self.assertEqual(checks.count("✓"), 12)
-        self.assertEqual(self.row("ASA 001"), "ASA 001 Historical Experience of Asian Americans Fall 2027 · 4 units Swap for anything "
+        self.assertEqual(self.row("ASA 001"), f"ASA 001 Historical Experience of Asian Americans {self.term('ASA 001')} · 4 units Swap for anything "
                                               "Any class with at least 3 units works. It fills Arts & Humanities now.")
         self.assertEqual([e.label for e in self.at.expander][:3], ["Units and classes for each type", "Free choice: 5 classes you can swap too",
                                                                    "Can't be swapped: 7 classes"])
@@ -355,9 +362,10 @@ class PageTest(PageCase):
         self.assertNotIn("AAS 010", self.planned())
 
     def test_when_nothing_fixes_it_classes_that_work_are_one_press_away(self):
+        term = self.term("NAS 010")
         self.press(key="ge_swap_NAS 010")
         self.pick("NAS 010", "STA 141C")  # It needs STA 141B, which comes later.
-        self.assertIn("**STA 141C** in Winter 2028: needs STA 141B or", self.said())
+        self.assertIn(f"**STA 141C** in {term}: needs STA 141B or", self.said())
         self.assertNotIn("short of 180", self.said())
         self.assertIn("**These work instead:**", self.said())
         self.assertTrue(next(b for b in self.at.button if b.key == "rep_use_NAS 010").disabled)
