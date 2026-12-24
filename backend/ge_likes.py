@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from . import breadth, find, ge_picker
+from . import breadth, ge_picker
 
 # id: (label, words to look for in class names, subject codes)
 TOPICS = {

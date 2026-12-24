@@ -9,10 +9,10 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
-from backend import breadth, ge_likes, ge_swap
+from backend import breadth, ge_likes
 from backend.sections import REAL_OFFERINGS
 from planner_app import engine, likes, progress, state
-from planner_app.engine import CATALOG, TERMS
+from planner_app.engine import CATALOG
 from tests.test_ge_add import SAMPLE, everything, planned, uncovered, units
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
