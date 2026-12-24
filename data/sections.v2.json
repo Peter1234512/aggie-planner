@@ -8048,37 +8048,6 @@
           ]
         },
         {
-          "id": "B04",
-          "crn": "27924",
-          "instructor": "Alexander Wein",
-          "source": "https://www.math.ucdavis.edu/undergrad/courses/current-course-offerings?term=202701",
-          "status": "published",
-          "meetings": [
-            {
-              "kind": "Lecture",
-              "section": "B04",
-              "days": [
-                0,
-                2,
-                4
-              ],
-              "start": 730,
-              "end": 780,
-              "location": "KHAIRA 123"
-            },
-            {
-              "kind": "Lab",
-              "section": "B04",
-              "days": [
-                1
-              ],
-              "start": 1030,
-              "end": 1140,
-              "location": "OLSON 250"
-            }
-          ]
-        },
-        {
           "id": "B05",
           "crn": "27925",
           "instructor": "Alexander Wein",

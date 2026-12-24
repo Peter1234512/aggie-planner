@@ -32,7 +32,7 @@ class SectionImportTests(unittest.TestCase):
                         self.assertRegex(row["source"], r"^https://[\w.]+\.ucdavis\.edu/")
                         if row["instructor"] != "TBA":
                             self.assertIn(row["instructor"], PROFESSORS)
-        self.assertEqual((count, usable), (418, 405))
+        self.assertEqual((count, usable), (417, 404))
 
     def test_noon_evening_and_spelling_variations(self):
         self.assertEqual(math_time("MWF 1210-0100 PM"), ("MWF", 730, 780))

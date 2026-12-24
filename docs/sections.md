@@ -1,14 +1,14 @@
 # Sections and instructor evidence
 
-This local snapshot was checked on December 20, 2026 for the 2026–27 catalog year. A published CRN establishes a departmental listing for that term. It cannot establish an open seat, registration priority, personal eligibility, or future availability. Check [Class Search](https://registrar.ucdavis.edu/registration/schedule/class-search) and [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder) before enrolling.
+This local snapshot was checked on December 20, 2026 for the 2026–27 catalog year. The Math sections were checked again on December 24, 2026, and one that the department took off its page (MAT 019B, CRN 27924) was removed. A published CRN establishes a departmental listing for that term. It cannot establish an open seat, registration priority, personal eligibility, or future availability. Check [Class Search](https://registrar.ucdavis.edu/registration/schedule/class-search) and [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder) before enrolling.
 
 | Quarter | Courses listed | Courses with usable times | Public CRNs | Usable bundles | Incomplete |
 |---|---:|---:|---:|---:|---:|
 | Fall 2026 | 32 | 31 | 198 | 196 | 2 |
-| Winter 2027 | 47 | 43 | 204 | 199 | 5 |
+| Winter 2027 | 47 | 43 | 203 | 198 | 5 |
 | Spring 2027 | 10 | 6 | 16 | 10 | 6 |
 
-The snapshot has 418 CRNs across 59 distinct courses. Of those, 405 bundles covering 51 distinct courses have complete meeting times. Of those, 128 bundles for ECI 189C, MAT 012, MAT 017A, MAT 019A, MAT 021A and MAT 127A can be browsed but require manual prerequisite or placement review. The remaining 277 timed bundles still depend on the student’s own prerequisites and time constraints. Subjects are MAT, EDU, ENG, ECI, EEC and ECS. **No complete ECS or EEC schedules are included.** The public registrar search was inaccessible to this importer. The department's [CS course schedule](https://cs.ucdavis.edu/course-schedule) is tentative. Introductory CS, statistics, physics and other missing subjects need a permitted term-specific source with section and component details. Later terms have no included sections. The fictional version 1 data stays in the opt-in demo.
+The snapshot has 417 CRNs across 59 distinct courses. Of those, 404 bundles covering 51 distinct courses have complete meeting times. Of those, 128 bundles for ECI 189C, MAT 012, MAT 017A, MAT 019A, MAT 021A and MAT 127A can be browsed but require manual prerequisite or placement review. The remaining 276 timed bundles still depend on the student’s own prerequisites and time constraints. Subjects are MAT, EDU, ENG, ECI, EEC and ECS. **No complete ECS or EEC schedules are included.** The public registrar search was inaccessible to this importer. The department's [CS course schedule](https://cs.ucdavis.edu/course-schedule) is tentative. Introductory CS, statistics, physics and other missing subjects need a permitted term-specific source with section and component details. Later terms have no included sections. The fictional version 1 data stays in the opt-in demo.
 
 ## Rebuild or audit
 
