@@ -164,7 +164,7 @@ class AppliedMathematicsTest(unittest.TestCase):
                          {"Numerical analysis": 2, "Capstone": 1, "Enrichment courses": 2, "Class outside Mathematics": 1})  # MAT 180 is the capstone.
         pool = next(r for r in routes.major_rules(CATALOG, empty_draft()["plan"], APPLIED) if r["label"] == "Class outside Mathematics")
         listed = next(g["courses"] for g in CATALOG["majors"][APPLIED]["groups"] if "PHY 104A" in g["courses"])
-        self.assertEqual(len(pool["courses"]), 46)  # The catalog's 45, and EPS 150A, the same class as ESP 150A.
+        self.assertEqual(len(pool["courses"]), 45)  # The catalog's 44, and EPS 150A, the same class as ESP 150A.
         self.assertLessEqual(set(pool["courses"]) - {"EPS 150A"}, set(listed))
 
     def test_the_older_worksheet_needs_review(self):

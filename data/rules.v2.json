@@ -935,7 +935,7 @@
       "accept": {
         "Class outside Mathematics": {
           "classes": ["ATM 120", "ATM 121A", "ATM 121B", "ATM 128", "CHE 110A", "CHE 110B", "CHE 110C", "EEC 130A", "EEC 130B", "ECH 140", "ECI 114", "ECI 153", "ECS 127", "EME 115", "ESP 150A", "EPS 150A", "EVE 102", "GEL 150A", "LIN 177", "PHY 104A", "PHY 104B", "PHY 104C", "PHY 105A", "PHY 105B", "PHY 108", "PHY 110A", "PHY 110B", "PHY 110C", "PHY 112", "PHY 115A", "PHY 115B", "PHY 116A", "PHY 116B", "PSC 103A", "PSC 103B", "STA 131B", "STA 131C", "STA 141B", "STA 141C"],
-          "more": "The catalog lists 45 classes and says to talk to a math advisor before you pick one."
+          "more": "The catalog lists 44 classes and says to talk to a math advisor before you pick one."
         },
         "Capstone": {
           "classes": ["MAT 150B", "MAT 150C", "MAT 180", "MAT 189", "MAT 194"],
