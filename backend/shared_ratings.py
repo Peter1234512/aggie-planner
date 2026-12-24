@@ -1,0 +1,97 @@
+"""Course ratings students choose to share: how hard each class was, kept in one small Postgres table.
+
+A row is a class, a rating, the quarter it was taken and a code for the browser it came from. No name, email,
+grade, major, plan, address or time is ever stored. The browser keeps a random ID, and the table keeps only a
+one-way code made from it, so nobody who sees the table can change a student's ratings.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+
+from .course_ratings import SCALE, classes
+
+ENOUGH = 5  # students who must rate a class before anyone sees its average
+MOST = 100  # classes one browser can share
+TIMEOUT = 10  # seconds. A sleeping Neon database can take a few seconds to wake up.
+TABLE = """CREATE TABLE IF NOT EXISTS shared_course_ratings (
+    browser TEXT NOT NULL,
+    course TEXT NOT NULL,
+    score SMALLINT NOT NULL CHECK (score BETWEEN 1 AND 5),
+    term TEXT NOT NULL,
+    PRIMARY KEY (browser, course)
+)"""
+_TERM = re.compile(r"(Fall|Winter|Spring|Summer) 20\d\d")
+_ID = re.compile(r"[A-Za-z0-9_-]{16,64}")
+
+
+# ---- The database
+
+def address(text):
+    """The connection string in what the owner pasted, or "". Neon also shows it inside a psql command."""
+    found = re.search(r"postgres(?:ql)?://[^\s'\"]+", text or "")
+    return found.group() if found else ""
+
+
+def connect(url):
+    """A new connection each time. A sleeping database drops the ones left open."""
+    import psycopg
+    from psycopg.conninfo import conninfo_to_dict
+    parts = conninfo_to_dict(url)
+    if parts.get("host") not in ("localhost", "127.0.0.1", "::1"):
+        parts.setdefault("sslmode", "require")
+    return psycopg.connect(**{"connect_timeout": TIMEOUT, "tcp_user_timeout": TIMEOUT * 1000, **parts}, prepare_threshold=None)
+
+
+def set_up(con):
+    con.execute(TABLE)
+    con.commit()
+
+
+def save(con, browser, ratings):
+    """Make a browser's shared ratings exactly these: {class: [rating, quarter]}. None left deletes every row."""
+    who = _code(browser)
+    con.execute("DELETE FROM shared_course_ratings WHERE browser = %s", (who,))
+    for course, (score, term) in ratings.items():
+        con.execute("INSERT INTO shared_course_ratings (browser, course, score, term) VALUES (%s, %s, %s, %s) "
+                    "ON CONFLICT (browser, course) DO UPDATE SET score = excluded.score, term = excluded.term", (who, course, score, term))
+    con.commit()
+
+
+def averages(con):
+    """{class: (average, how many ratings)}, only for classes enough students rated."""
+    rows = con.execute("SELECT course, AVG(score), COUNT(*) FROM shared_course_ratings GROUP BY course HAVING COUNT(*) >= %s",
+                       (ENOUGH,)).fetchall()
+    return {course: (float(average), int(count)) for course, average, count in rows}
+
+
+def _code(browser):
+    return hashlib.sha256(f"aggie-course-planner:{browser}".encode()).hexdigest()
+
+
+# ---- What a student shares
+
+def to_share(history, ratings, known):
+    """{class: [rating, quarter]} for finished, rated classes in the catalog, newest first."""
+    rows = [r for r in classes(history) if r["state"] == "done" and r["course"] in ratings and r["course"] in known
+            and _TERM.fullmatch(r["term"] or "")]
+    return {r["course"]: [ratings[r["course"]]["score"], r["term"]] for r in rows[:MOST]}
+
+
+def read(raw):
+    """What the browser kept about sharing, checked: dict(id, on, sent), or None when it's missing or damaged."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or not _ID.fullmatch(raw["id"]) or type(raw.get("on")) is not bool:
+        return None
+    sent = raw.get("sent")
+    if not isinstance(sent, dict) or len(sent) > MOST or any(
+            not isinstance(item, list) or len(item) != 2 or type(item[0]) is not int or item[0] not in SCALE or not isinstance(item[1], str)
+            for item in sent.values()):
+        return None
+    return dict(id=raw["id"], on=raw["on"], sent=sent)
+
+
+# ---- Words
+
+def label(average):
+    """3.4 -> "3.4 Medium"."""
+    return f"{average:.1f} {SCALE[int(average + 0.5)]}"
