@@ -280,9 +280,9 @@ def _records(plan, ledger):
         if h["status"] == "completed" and h.get("grade") not in NO_CREDIT and h.get("earnedUnits"):
             finished.append(code)
             units[code] = h["earnedUnits"]
-        elif h["status"] == "in_progress" and h.get("inProgressUnits"):
+        elif h["status"] == "in_progress" and (h.get("inProgressUnits") or h.get("earnedUnits")):
             now.append(code)
-            units[code] = h["inProgressUnits"]
+            units[code] = h.get("inProgressUnits") or h["earnedUnits"]  # A D gave the units already.
     future = [e["course"] for e in ledger["entries"] if e["category"] == "planned" and e["units"] > 0]
     units.update({e["course"]: e["units"] for e in ledger["entries"]
                   if e["category"] == "planned" and e["units"] > 0 and e["course"] not in units})
@@ -351,6 +351,10 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
     entry, courses = MINORS[minor], catalog["courses"]
     rule = share_rule(catalog, minor, major)
     units, finished, now, planned = _records(plan, ledger)
+    # A D gives units, but a retake for this minor's lowest grade isn't done until it's over.
+    low = too_low(catalog, minor, {h["course"]: h.get("grade") for h in plan["history"] if h["status"] == "completed"}) & _ahead(plan)
+    planned += [c for c in finished if c in low and c not in now]
+    finished = [c for c in finished if c not in low]
     counts = _graded(entry, plan, finished + now + planned)
     have = finished + now + planned
     ways = []

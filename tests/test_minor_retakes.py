@@ -36,6 +36,25 @@ class MinorRetakesTest(unittest.TestCase):
                 rows = engine.evaluate(dict(history=history, quarters=route["quarters"]), PROFILE)["requirements"]
                 self.assertEqual([r["label"] for r in rows if r["area"] == "minor" and r["status"] == "remaining"], [])
 
+    def test_a_retake_counts_when_the_minor_sets_a_lowest_grade_for_every_class(self):
+        """Materials Science needs a C- in each class. EMS 160 needs ENG 045, PHY 009B and MAT 022B first."""
+        for grade in ("F", "D"):
+            with self.subTest(grade):
+                history = [*READY, took("CHE 002A"), took("PHY 009A"), took("PHY 009B"), took("MAT 022A"), took("MAT 022B"), took("ENG 045", "B"), took("EMS 160", grade, "Fall 2026")]
+                found = engine.evaluate(dict(history=history, quarters={"Winter 2028": ["EMS 160"]}), dict(PROFILE, minor="materials-science"))
+                row = next(r for r in found["requirements"] if r["id"] == "minor-0")
+                self.assertEqual((row["status"], row["counted"]), ("planned", ["EMS 160"]), [c["message"] for c in found["checks"]])
+
+    def test_a_retake_isnt_done_until_its_over(self):
+        d, now = took("ARE 100A", "D", "Fall 2026"), dict(course="ARE 100A", status="in_progress", grade=None, term="Winter 2027")
+        for name, history, quarters, said in (("no retake", [d], {}, "remaining"), ("planned", [d], {"Spring 2027": ["ARE 100A"]}, "planned"),
+                                              ("taking it now", [d, now], {}, "planned"), ("passed", [d, took("ARE 100A", "B", "Winter 2027")], {}, "completed")):
+            with self.subTest(name):
+                rows = {r["id"]: r for r in engine.evaluate(dict(history=[*READY, *history], quarters=quarters), PROFILE)["requirements"]}
+                self.assertEqual(rows["minor-0"]["status"], said)
+                self.assertEqual((rows["minor-units"]["completed"], rows["minor-units"]["planned"]),
+                                 {"remaining": (0, 0), "planned": (0, 4), "completed": (4, 0)}[said])
+
     def test_a_grade_the_minor_takes_is_not_planned_again(self):
         history = [*READY, took("ARE 100A", "C-", "Fall 2026")]
         route = engine.make_routes(dict(history=history, quarters={}), PROFILE)["routes"][0]
