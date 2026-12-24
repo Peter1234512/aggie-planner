@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 from backend import ics, planb, sections
 from backend.solver import solve
+from scripts import import_activities
 from scripts import import_class_search as search
 from scripts.import_sections import CLASS_SEARCH, keep_class_search
 
@@ -103,7 +104,7 @@ class Types(unittest.TestCase):
         def block(code, text):
             return (f'<div class="courseblock"><span class="text detail-code x"><b>{code}</b></span><ul><li><span class="label">'
                     f"<em>Learning Activities:</em></span> {text}</li></ul></div>")
-        found = search.activities(block("STA 013", "Lecture 3 hour(s), Discussion/Laboratory 1 hour(s).")
+        found = import_activities.activities(block("STA 013", "Lecture 3 hour(s), Discussion/Laboratory 1 hour(s).")
                                   + block("STA 014", "Lecture 3 hour(s) or Seminar 3 hour(s).")
                                   + block("STA 015", "Lecture 3 hour(s), Laboratory 1.5 hour(s)."))
         self.assertEqual(found, {"STA 013": [("Lecture", 3.0), ("Discussion/lab", 1.0)],
