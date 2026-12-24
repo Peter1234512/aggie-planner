@@ -146,6 +146,13 @@ The app shows no warning before any of these are saved. One swap at a time can g
 
 ## 4. A Course ratings page
 
+**Status: Part A built. Part B isn't built: the owner decides first.** What turned out differently:
+
+- A class that was withdrawn from (W) or is incomplete (I) can't be rated, because it wasn't finished.
+- For a class taken twice, there's still one rating. It can be rated once either try is over.
+- Taking a class off **My grades** also clears its rating.
+- With the new page in the menu, **Due dates** moved behind "4 more" on a 1280-pixel screen. **Course ratings** shows.
+
 **What:** a new page called **Course ratings**, with that as its header, where students rate how hard their classes were.
 
 **Today:** there's no way to rate a class. The app only lets a student type in the difficulty they saw for a *professor* on RateMyProfessors. That stays separate.
