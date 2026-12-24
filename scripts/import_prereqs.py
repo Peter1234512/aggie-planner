@@ -36,6 +36,8 @@ def current(rule, courses, choice=False):
     if rule is None or "review" in rule:
         return rule
     if "course" in rule:
+        if rule["course"] == "BIS 002":  # Short for part of BIS 002A, 002B and 002C, but the catalog doesn't say which.
+            return {"review": "Ask about BIS 002, which could mean any class in that series."}
         # A cross-listed class (MAT 027A and BIS 027A) is the same class, so either one meets the rule.
         names = [rule["course"], *(courses.get(rule["course"], {}).get("aliases") or ())]
         found = [{**rule, "course": c} for c in names if c in courses and (
@@ -67,7 +69,10 @@ def in_our_words(rule):
         return {"review": next((ours for pattern, ours in KINDS if re.search(pattern, text, re.I)),
                                "Check the rest of this rule in the catalog.")}
     kind, parts = next(iter(rule.items()))
-    return prereqs._join(kind, [in_our_words(p) for p in parts])
+    parts = [in_our_words(p) for p in parts]
+    if kind == "all":  # Here it's needed too, not another way in.
+        parts = [{"review": KINDS[0][1]} if p.get("review") == "Or get the instructor's consent." else p for p in parts]
+    return prereqs._join(kind, parts)
 
 
 def named(rule):

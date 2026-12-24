@@ -114,6 +114,7 @@ def _tidy(text):
     text = re.sub(r"\s+", " ", text or "").strip().rstrip(".: ")
     text = re.sub(r"\b([A-Z]{3} \d{3}[A-Z]?)([vy])\b", lambda m: m[1] + m[2].upper(), text)
     text = re.sub(r"\b([A-Z]{3}) (\d{3}[A-Z]{0,2}) or (?=\d{3}[A-Z]{0,2}\b)", r"\1 \2 or \1 ", text)
+    text = re.sub(r"(consent of (?:the )?instructor)\. (?=[A-Z])", r"\1; ", text, flags=re.I)  # A new sentence is a new part.
     text = re.sub(r"[({] ?(can be concurrent) ?[)}]", r"(\1)", text)
     return text.replace("or better or better", "or better").replace(" or or ", " or ")
 
@@ -137,10 +138,10 @@ def parse(text):
     """(rule or None, units needed first) for one prerequisite sentence from the catalog."""
     rule, units = None, 0
     for clause in _split(_tidy(text)):
-        clause = re.sub(r"^and\b\s*", "", clause.strip(" .:"))
+        clause = re.sub(r"^and\b\s*", "", clause.strip(" .:"), flags=re.I)
         if not clause:
             continue
-        either = re.match(r"or\b\s*", clause)
+        either = re.match(r"or\b\s*", clause, re.I)
         body = clause[either.end():] if either else clause
         if ADVICE.search(body) and (not re.search(r"\brequired\b", body) or "not required" in body):
             continue
@@ -165,6 +166,8 @@ def parse(text):
                 raise _Unread(body)
         except _Unread:
             part = {"review": body[0].upper() + body[1:] + "."}
+        if either and rule is None and units and part == {"review": "Or get the instructor's consent."}:
+            continue  # "Upper division standing; or consent of instructor": the standing is enough.
         rule = part if rule is None else _join("any" if either else "all", [rule, part])
     return rule, units
 
