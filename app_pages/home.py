@@ -80,9 +80,6 @@ steps.append((ge_left == 0 and done["complete"], "Pick GE classes you like",
               f"{words.plural(ge_left, 'GE area')} still need classes.", "app_pages/ge.py", "Pick GEs"))
 steps.append((False, f"See your weekly schedule for {start}", "Find class times that fit your week.",
               "app_pages/schedule.py", "See my week"))
-due = state.due()
-steps.append((bool(due["items"]), "Add your due dates", "Put in each due date from your syllabi once. "
-              "We'll tell you when to start.", "app_pages/due.py", "Add due dates"))
 
 left, right = st.columns([3, 2], gap="large")
 with left:

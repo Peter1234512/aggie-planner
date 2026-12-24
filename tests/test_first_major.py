@@ -144,6 +144,14 @@ class FirstMajorTest(unittest.TestCase):
         order = [source.index(f'title="{t}"') for t in ("Home", "My grades", "Switch major", "Graduation plan", "Pick GEs", "Course ratings",
                                                         "Weekly schedule", "Due dates", "Advisor", "Look up")]
         self.assertEqual(order, sorted(order))
+        # The top row of a laptop fits ten (theme.css). Check there before adding one.
+        self.assertEqual(source.count("st.Page(") - source.count('visibility="hidden"'), 10)
+
+    def test_due_dates_opens_from_the_bell_and_not_from_home(self):
+        self.assertIn('title="Due dates", icon=":material/event_upcoming:", visibility="hidden"', Path(APP).read_text())
+        self.assertIn('st.page_link("app_pages/due.py"', (Path(APP).parent / "planner_app/account.py").read_text())
+        self.press("Try a sample student")
+        self.assertNotIn("Add your due dates", " ".join(p.proto.label for p in self.at.get("page_link")))
 
 
 class SavedTest(unittest.TestCase):
