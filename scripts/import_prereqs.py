@@ -20,6 +20,8 @@ import import_catalog as catalog  # noqa: E402
 from backend import prereqs  # noqa: E402
 
 
+FIRST = re.compile(r"Pass One (?:is )?(?:restricted|open|limited)\b(?! to (?:all|upper division students|lower division students))", re.I)
+
 OURS = {"Ask the department about an equivalent class.", "Or place into it with a placement exam.",
         "Or get the instructor's consent."}
 KINDS = [("consent|approval|permission", "Needs consent. Ask the instructor or the department."),
@@ -74,6 +76,16 @@ def named(rule):
     return set().union(*(named(p) for p in rule.get("any", rule.get("all", []))), set())
 
 
+def limited_first(html):
+    """Classes on a subject page whose Pass One is only for some students, by the entry for the latest quarter."""
+    found = {}
+    for block in re.split(r'<div class="courseblock\b', html)[1:]:
+        code = re.search(r"([A-Z]{3})(?:\s|&#160;|\xa0)+(\d{3}[A-Z]*)", re.sub(r"<[^>]+>", " ", block[:1500]))
+        if code:
+            found[" ".join(code.groups())] = bool(FIRST.search(re.sub(r"<[^>]+>", " ", block)))
+    return {code for code, limited in found.items() if limited}
+
+
 def build(records, listed):
     """listed: the classes in the app's catalog. A class added since then waits for the next full import."""
     out, stats = {}, dict(classes=0, withRule=0, needReview=0, withLimit=0)
@@ -113,12 +125,15 @@ def main():
     parser.add_argument("--out", type=Path, default=prereqs.PATH)
     args = parser.parse_args()
     source = catalog.Source(args.cache, False)
-    records = {}
+    records, first = {}, set()
     for path in catalog.indices(source)[0]:
-        records.update(catalog.parse_subject(source.read(path), path))
+        page = source.read(path)
+        records.update(catalog.parse_subject(page, path))
+        first |= limited_first(page)
     from backend.seed import CATALOG
     courses, stats = build(records, CATALOG["courses"])
     raw = json.dumps(dict(version="1.0.0", year=catalog.YEAR, source=catalog.BASE + catalog.SUBJECTS, stats=stats,
+                          first=sorted(first & CATALOG["courses"].keys()),
                           courses=courses), ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
     args.out.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     print(json.dumps(stats, indent=2))

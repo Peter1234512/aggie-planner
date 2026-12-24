@@ -187,8 +187,18 @@ def credit_limits(text, own=""):
 
 
 @lru_cache(maxsize=1)
+def _file():
+    return json.loads(gzip.decompress(PATH.read_bytes()))
+
+
 def data():
-    return json.loads(gzip.decompress(PATH.read_bytes()))["courses"]
+    return _file()["courses"]
+
+
+@lru_cache(maxsize=1)
+def first():
+    """Classes some students can sign up for before everyone else (Pass One is limited)."""
+    return frozenset(_file().get("first", ()))
 
 
 def versions(code):
