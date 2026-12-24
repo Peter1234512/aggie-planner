@@ -79,3 +79,13 @@ A course displays the latest printed revision within the catalog year and retain
 **Requirement references.** The importer scanned 336 tables in major requirement tabs. All 14,042 links in course-code cells resolved to catalog codes. The parser reads the full anchor target to preserve paired labs with abbreviated display text. It skips 369 links embedded in comments because those may describe exclusions, prerequisites or exceptions. Thirteen tables had no linked course cells. The five individual majors and two integrated programs have no linked requirement groups. Group labels derive from table and section headings. A group can include courses from different tracks or alternatives. Prose, ranges, selection counts, exceptions, prior approvals and unlinked legacy codes need separate interpretation.
 
 The raw import marks every major and group for review. It verifies no petition or graduation route by itself. Only separately curated rules can establish modeled progress. The catalog import makes no claims about sections, instructors, seats or term availability. Confirm plans through the [Registrar's degree planning resources](https://registrar.ucdavis.edu/registration/plan) and [Schedule Builder](https://registrar.ucdavis.edu/registration/register-for-classes/schedule-builder).
+
+## Prerequisites and credit limits
+
+[`scripts/import_prereqs.py`](../scripts/import_prereqs.py) reads the same cached pages and writes [`data/prereqs.v1.json.gz`](../data/prereqs.v1.json.gz): 3,716 undergraduate classes with a prerequisite and 364 with a credit limit, one rule per dated version. The catalog writes most rules one way: `;` means and, `or` means or, a comma inside parentheses means and, and "C- or better" is a minimum grade. [`backend/prereqs.py`](../backend/prereqs.py) reads those. Any other wording becomes a "check this in the catalog" rule that names the classes it mentions, never the catalog's sentence. Advice ("recommended") isn't a rule. Upper-division standing becomes 90 units and senior standing 135.
+
+```bash
+.venv/bin/python scripts/import_prereqs.py --cache "$cache"
+```
+
+The importer never saw the 170 rules already written by hand in this project. Compared with them on December 24, 2026, it agrees on every one it could read, apart from discontinued classes and a few alternatives the hand-written rules left out. Classes that aren't in the catalog anymore are dropped from a list of alternatives. Writing classes (UWP 001, 007, 101, 102, 104 and ENL 003) keep their own placement and exam rules.

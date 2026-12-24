@@ -4,6 +4,7 @@ Catalog version rows are ordered by their effective quarter. We only reuse a
 structured expression across versions when the prerequisite is unchanged.
 """
 from .degree import _check, term_rank
+from . import prereqs
 
 VERSION = "ucd-2026-27.3"
 STANDING = "https://registrar.ucdavis.edu/faculty-staff/faculty/registration"
@@ -43,6 +44,8 @@ def expression(code, course, term):
     row = active(course, term)
     if row is None or (row.get("effectiveFrom") and term_rank(row["effectiveFrom"]) > term_rank(term)):
         return {"review": f"Verify whether {code} existed and which prerequisites applied in {term}."}
+    if rule and rule == prereqs.latest(code) and code not in ("ECS 036B", "ECS 036C"):  # Read from the catalog, one rule for each dated version.
+        return (prereqs.at(code, term) or (rule, 0))[0]
     if row.get("prerequisiteText") != course.get("prerequisiteText"):
         if code in ("ECS 036B", "ECS 036C") and term == "Fall 2026":
             first, alternative = ("036A", "030") if code.endswith("B") else ("036B", "040")
@@ -51,6 +54,9 @@ def expression(code, course, term):
             if code.endswith("C"):
                 return {"all": [sequence, {"course": "ECS 020", "min_grade": "C-"}]}
             return sequence
+        dated = prereqs.at(code, term)
+        if dated:
+            return dated[0]
         text = row.get("prerequisiteText")
         return {"review": f"Verify the {term} version. {text or 'Earlier text unavailable.'}"}
     return rule
@@ -123,8 +129,8 @@ def decision(code, course, term, plan, grades, prior, concurrent, uncertain, pre
             state, reason = "conditional", "Requires concurrent enrollment in ENL 003A."
         elif "UWP 007" in prior:
             state, reason = _check({"course": "UWP 007", "min_grade": "C"}, grades, prior, concurrent, uncertain)
-    if code in STANDING_MINIMUM and "_earnedUnits" in plan:
-        threshold = STANDING_MINIMUM[code]
+    threshold = STANDING_MINIMUM.get(code) or prereqs.standing(code, term)
+    if threshold and "_earnedUnits" in plan:
         projected = plan.get("projectedCredit", {})
         earned = plan["_earnedUnits"] - sum(h.get("earnedUnits", 0) for h in plan["history"]
                    if term_rank(h.get("gradePostedTerm") or h.get("term")) >= term_rank(term))

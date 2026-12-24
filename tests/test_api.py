@@ -300,7 +300,7 @@ class SnapshotCoverageTest(unittest.TestCase):
                  if any(row["status"] == "published" for row in rows)}
         self.assertEqual(len(timed), 51)
         review = {code for code in timed if "review" in (catalog["courses"][code]["prereq"] or {})}
-        self.assertEqual(review, {"MAT 012", "MAT 017A", "MAT 019A", "MAT 021A", "MAT 127A", "ECI 189C"})
+        self.assertEqual(review, {"MAT 017A", "MAT 019A", "MAT 021A", "ECI 189C"})
         for code in timed:
             row = catalog["courses"][code]
             if row["prerequisiteText"]:

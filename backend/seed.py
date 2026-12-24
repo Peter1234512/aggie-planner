@@ -3,6 +3,8 @@ import gzip
 import json
 from pathlib import Path
 
+from . import prereqs
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -56,9 +58,13 @@ def load_catalog():
     courses = imported["courses"]
     for code, entry in courses.items():
         text = entry.get("prerequisiteText")
-        entry["prereq"] = {"review": "Check the catalog prerequisite. " + text} if text else None
+        entry["prereq"] = prereqs.latest(code) or ({"review": "Check the catalog prerequisite. " + text} if text else None)
     for code, known in base["courses"].items():
+        whole = prereqs.latest(code)
+        whole = whole if whole and '"review"' not in json.dumps(whole) else None
         courses[code].update({key: known[key] for key in ("prereq", "status", "note") if key in known})
+        if whole:  # Every alternative the catalog lists, where the hand-written rule only asks to check them.
+            courses[code]["prereq"] = whole
     from .eligibility import RULES
     for code, rule in RULES.items():
         courses[code]["prereq"] = rule

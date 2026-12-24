@@ -10,10 +10,13 @@ from math import isfinite
 from pathlib import Path
 import re
 
+from . import prereqs
 from .degree import GRADES, NO_CREDIT, credit_units, term_rank
 from .eligibility import retake_allowed
 
 RULES = json.loads((Path(__file__).resolve().parents[1] / "data/credits.v3.json").read_text())
+# The hand-checked limits, then the ones read from each class's catalog entry.
+RULES["after"] = {**{c: row["credit"] for c, row in prereqs.data().items() if "credit" in row}, **RULES["after"]}
 SOURCES = RULES["sources"]
 LIMITS = RULES["limits"]
 EXAM_YEARS = tuple(map(int, RULES["charts"]))
@@ -535,6 +538,11 @@ class _Ledger:
                           examCourses=sorted(self.awards), examPrereqs=waived,
                           examDuplicateAllowed=sorted(self.duplicates), projectedCredit=self.projected)
         return normalized, ledger
+
+
+def no_credit(code, have):
+    """A class in `have` that leaves this one with no credit when it's taken first, or None."""
+    return next((c for c in RULES["after"].get(code, {}).get("0", ()) if c in have), None)
 
 
 def normalize(catalog, plan, major_id=None):
