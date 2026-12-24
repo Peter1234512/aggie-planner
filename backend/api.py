@@ -3,6 +3,7 @@ import json
 import os
 import re
 from contextlib import closing
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
@@ -16,7 +17,7 @@ from .degree import GRADES, term_rank
 from .eligibility import retake_allowed, metadata
 from .seed import CATALOG, CS, DEMO, OFFERINGS, TERMS, availability, empty_draft
 from .sections import PROFESSORS, REAL_OFFERINGS, SECTION_STATS
-from .solver import MAX_BLOCKS, MAX_COURSES, solve, validate_request
+from .solver import MAX_BLOCKS, MAX_BUNDLES, MAX_COURSES, solve, validate_request
 
 DB = Path(os.getenv("AGGIE_DB", Path(__file__).resolve().parents[1] / "planner.sqlite3"))
 app = FastAPI(title="Aggie Course Planner", version="3.0")
@@ -221,7 +222,7 @@ class Selected(Model):
 
 
 class CustomMeeting(Model):
-    kind: Literal["Lecture", "Discussion", "Lab", "Seminar", "Other"] = "Lecture"
+    kind: str = Field(default="Lecture", max_length=40, pattern=r"^[A-Z][A-Za-z /-]*$")
     days: list[int] = Field(min_length=1, max_length=5)
     start: int = Field(ge=0, le=1439)
     end: int = Field(ge=1, le=1440)
@@ -237,9 +238,21 @@ class CustomMeeting(Model):
 
 
 class CustomSection(Model):
+    """Typed in, or pasted from Class Search: then it has a CRN and the day it was copied."""
     id: str = Field(min_length=1, max_length=24)
+    crn: str | None = Field(default=None, pattern=r"^\d{5}$")
+    copied: str | None = Field(default=None, max_length=10)  # Like "2026-12-24".
+    gap: bool = False  # It also has a meeting with no weekday time.
     instructor: str | None = Field(default=None, max_length=80)
     meetings: list[CustomMeeting] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def valid(self) -> Self:
+        if self.copied and not self.crn:
+            raise ValueError("A section from Class Search needs its CRN.")
+        if self.copied and date.fromisoformat(self.copied).isoformat() != self.copied:
+            raise ValueError("The day a section was copied should look like 2026-12-24.")
+        return self
 
 
 Custom = dict[str, dict[str, list[CustomSection]]]
@@ -250,8 +263,8 @@ def check_custom(custom):
         if term not in TERMS:
             raise ValueError("Choose a quarter in the planning horizon.")
         known(list(courses))
-        if len(courses) > 16 or any(len(v) > 12 for v in courses.values()):
-            raise ValueError("Enter at most 12 sections for at most 16 classes per quarter.")
+        if len(courses) > 16 or any(len(v) > MAX_BUNDLES for v in courses.values()):
+            raise ValueError(f"Enter at most {MAX_BUNDLES} sections for at most 16 classes per quarter.")
         for sections in courses.values():
             ids = [x.id for x in sections]
             if len(set(ids)) != len(ids):

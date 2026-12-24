@@ -2,12 +2,12 @@
 
 Each quarter is solved on its own with the existing bundle solver. Courses
 without known meeting times are listed instead of blocking the quarter.
-Students can type in section times from Schedule Builder; those replace the
-bundled sections for that course and quarter.
+Students can type in section times from Schedule Builder or paste them from
+Class Search; those replace the bundled sections for that course and quarter.
 """
 from __future__ import annotations
 
-from .sections import PROFESSORS
+from .sections import CLASS_SEARCH, NO_ROOM, PROFESSORS
 from .solver import MAX_COURSES, solve
 
 SEASONS = ("Fall", "Winter", "Spring", "Summer")
@@ -36,10 +36,13 @@ def custom_bundles(sections):
     bundles = []
     for index, section in enumerate(sections):
         key = section.get("id") or f"Custom {index + 1}"
+        copied = section.get("copied")  # The day it was pasted from Class Search.
         meetings = [dict(kind=m.get("kind") or "Lecture", section=key, days=list(m["days"]),
-                         start=m["start"], end=m["end"], location=m.get("location") or "TBA")
+                         start=m["start"], end=m["end"], location=m.get("location") or (NO_ROOM if copied else "TBA"))
                     for m in section.get("meetings", [])]
-        bundle = dict(id=key, meetings=meetings, status="custom", source="You entered this")
+        bundle = dict(id=key, meetings=meetings, status="custom", source=CLASS_SEARCH if copied else "You entered this")
+        if copied:
+            bundle.update(crn=section["crn"], copied=copied, gap=bool(section.get("gap")))
         if section.get("instructor"):
             bundle["instructor"] = section["instructor"]
         bundles.append(bundle)

@@ -301,11 +301,11 @@ def undo_bar():
 
 def class_search_note(sections):
     """Say where Class Search times came from and when. `sections` is {quarter: [section]}."""
-    days = sorted({SAVED[term][subject] for term, rows in sections.items() for b in rows
-                   if b.get("source") == CLASS_SEARCH and b.get("crn")
-                   for subject in [b["course"].split()[0]] if subject in SAVED.get(term, {})})
-    if days:
-        st.caption(f"Some of these times are from UC Davis [Class Search]({CLASS_SEARCH}), saved {words.day_year(days[0])}. "
+    used = [(term, b) for term, rows in sections.items() for b in rows if b.get("source") == CLASS_SEARCH]
+    if used:
+        first = min(b.get("copied") or SAVED[term][b["course"].split()[0]] for term, b in used)
+        how = "copied" if any(b.get("copied") for _, b in used) else "saved"
+        st.caption(f"Some of these times are from UC Davis [Class Search]({CLASS_SEARCH}), {how} {words.day_year(first)}. "
                    "Its list leaves out rooms, and times and teachers can change: check there before you register.")
 
 

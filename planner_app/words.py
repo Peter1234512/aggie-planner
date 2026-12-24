@@ -94,6 +94,12 @@ def history_terms():
     return sorted(terms, key=term_rank, reverse=True)
 
 
+def quarter_name(term):
+    """How Class Search names a quarter: "Winter Quarter 2027"."""
+    season, year = term.split()
+    return f"{season} Quarter {year}"
+
+
 def future_terms(start, summers=True):
     """Planning quarters from `start` on, optionally without summers."""
     index = TERMS.index(start) if start in TERMS else 0

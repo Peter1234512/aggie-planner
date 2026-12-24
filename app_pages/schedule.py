@@ -7,7 +7,7 @@ import streamlit as st
 from backend import ics, review
 from backend.sections import NO_ROOM, REAL_OFFERINGS
 from backend.year import merged, year_of
-from planner_app import calendar, engine, planb, professors, state, ui, watching, words
+from planner_app import calendar, engine, paste, planb, professors, state, ui, watching, words
 from planner_app.engine import TERMS
 
 LIKES = {"later": "Later mornings", "gaps": "Fewer gaps between classes", "days": "Fewer days on campus"}
@@ -250,6 +250,9 @@ def pin_picker(code):
     st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin)
 
 
+if row["untimed"]:
+    paste.card(term, row["untimed"], week, save_week)
+
 # ---- Pick a schedule and see it, with the classes pinned beside the week
 if row["options"]:
     picks = week["picks"]
@@ -323,11 +326,13 @@ if row["options"]:
             lines = [f"**{code}** {words.course_title(code)}", f":gray[Section {bundle['id']} · {times}]"]
             if who != "TBA":
                 lines.append(f"{who} · {rmp_text(who, code)}")
+            if bundle.get("gap"):
+                lines.append(":orange[It also has a meeting with no posted weekday time, so that one isn't on your calendar.]")
             st.markdown("  \n".join(lines))
             pin_picker(code)
         if row["untimed"]:
             st.markdown(":orange[:material/schedule:] **No times yet:** " + ", ".join(row["untimed"]))
-            st.caption("We don't have their times. Add them under **Add class times yourself** below.")
+            st.caption("We don't have their times yet. Get them in three steps under **Get class times** above.")
         ui.class_search_note({term: option["bundles"]})
         st.caption("RateMyProfessors links open their site. A profile link means we checked it's the same person. "
                    "A link with a full name is a likely match for a class list that only gives an initial: check "
@@ -340,7 +345,7 @@ elif row["status"] == "infeasible":
         pin_picker(code)
 elif not row["timed"]:
     head(f"We don't have class times for **{term}** yet.")
-    st.info("Copy them from Schedule Builder below and we'll fit them together.", icon=":material/schedule:")
+    st.info("Get them in three steps above and we'll fit them together.", icon=":material/schedule:")
 else:
     head(f"**{term}**: {label}.")
 
@@ -357,8 +362,8 @@ watching.card(term, row["courses"], chosen, sections, week["blocked"], backups)
 untimed = [c for c in row["untimed"]]
 with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
     if untimed:
-        st.write("We don't have times for " + ", ".join(f"**{c}**" for c in untimed) + ". Look them up in "
-                 "Schedule Builder, then type them here.")
+        st.write("We don't have times for " + ", ".join(f"**{c}**" for c in untimed) + ". The quickest way is **Get class "
+                 "times** near the top. Or look them up in Schedule Builder and type them here.")
     else:
         st.caption("Know a section that isn't listed? Type it here and we'll use it.")
 
@@ -403,19 +408,34 @@ with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
                 save_week(new, f"Added times for {code}.")
                 st.rerun()
 
+    def without(code, index=None):
+        """The week without one typed-in section, or without everything pasted for a class."""
+        new = copy.deepcopy(week)
+        kept = [e for i, e in enumerate(new["custom"][term][code]) if (i != index if index is not None else not e.get("copied"))]
+        new["custom"][term][code] = kept
+        if not kept:
+            del new["custom"][term][code]
+        if not new["custom"][term]:
+            del new["custom"][term]
+        return new
+
     for code, entries in week["custom"].get(term, {}).items():
+        pasted = [e for e in entries if e.get("copied")]
+        if pasted:  # One line, not one for each of dozens of sections.
+            with st.container(horizontal=True, vertical_alignment="center"):
+                st.markdown(f"**{code}** · {words.plural(len(pasted), 'section')}  \n:gray[Copied from Class Search {words.day_year(pasted[0]['copied'])}. "
+                            "Remove it to paste newer times.]", width="stretch")
+                if st.button("Remove", key=f"pasted_remove_{term}_{code}", type="tertiary", icon=":material/delete:"):
+                    save_week(without(code), "Removed.")
+                    st.rerun()
         for index, entry in enumerate(entries):
+            if entry.get("copied"):
+                continue
             with st.container(horizontal=True, vertical_alignment="center"):
                 times = "; ".join(f"{m['kind']} {words.days_text(m['days'])} {words.minutes_text(m['start'])}–"
                                   f"{words.minutes_text(m['end'])}" for m in entry["meetings"])
                 st.markdown(f"**{code}** section {entry['id']}" + (f" · {entry['instructor']}" if entry.get("instructor") else "")
                             + f"  \n:gray[{times}]", width="stretch")
                 if st.button("Remove", key=f"custom_remove_{term}_{code}_{index}", type="tertiary", icon=":material/delete:"):
-                    new = copy.deepcopy(week)
-                    new["custom"][term][code].pop(index)
-                    if not new["custom"][term][code]:
-                        del new["custom"][term][code]
-                    if not new["custom"][term]:
-                        del new["custom"][term]
-                    save_week(new, "Removed.")
+                    save_week(without(code, index), "Removed.")
                     st.rerun()

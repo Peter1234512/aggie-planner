@@ -127,8 +127,8 @@ def card(term, courses, chosen, sections, blocked, start):
         unknown = [c for c in courses if c not in posted and c not in {b["course"] for b in unlisted}]
         if unknown:
             st.markdown(f":material/help: **We don't know who teaches {words.join_and(unknown)}.** We don't have "
-                        f"{'its' if len(unknown) == 1 else 'their'} sections. Find the professor in Schedule Builder, then add "
-                        "the name and times under **Add class times yourself** on Weekly schedule.")
+                        f"{'its' if len(unknown) == 1 else 'their'} sections. Get the times and "
+                        "names under **Get class times** on Weekly schedule.")
         st.caption("Class-page notes come from the professor's own or department pages and can be out of date. We don't copy "
                    "RateMyProfessors' ratings. Numbers you type are saved only in your plan.")
 

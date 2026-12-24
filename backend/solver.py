@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 MAX_COURSES = 8
 MAX_BLOCKS = 16
-MAX_BUNDLES = 48
+MAX_BUNDLES = 150  # A big first-year class can have dozens of labs.
 MAX_MEETINGS = 8
 MAX_RESULTS = 20
 DEFAULT_NODES = 50_000
@@ -141,7 +141,7 @@ def _prepare(course, bundles, blackouts, instructor=None):
             name, day = hit
             reason = f"{key} overlaps “{name}” on {WEEK[day]}. Try changing the block."
             continue
-        fields = ("instructor", "source", "crn", "status", "grading")
+        fields = ("instructor", "source", "crn", "status", "grading", "copied", "gap")
         metadata = {k: bundle[k] for k in fields if k in bundle}
         choices.append(Candidate(course, key, meetings, slots, metadata))
     return sorted(choices, key=lambda c: c.bundle_id), uncertain, reason
