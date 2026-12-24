@@ -60,14 +60,15 @@ def trade(catalog, plan, major, spots, choices, tries=150):
     return plan, traded
 
 
-def like(catalog, plan, major, spots, likes, limit, fits=None):
+def like(catalog, plan, major, spots, likes, limit, fits=None, rated=None):
     """Trade app-picked GEs for classes the student likes. (plan, {old: new}, {class that stays: why}).
 
     A trade keeps the class's quarter, and is only made when the full audit gets no worse and the quarter stays
     within `limit` units (or doesn't grow). In a quarter with posted classes, only posted ones are used.
     fits(quarter, classes, class): whether posted times fit the week. A class that fits is only traded for one that does.
+    rated: {class: average rating}, for Easiest first.
     """
-    liked = {c for t in [*likes.get("topics", ()), *likes.get("words", ())] for c in ge_likes.matches(catalog, t)}
+    liked = set(ge_likes.liked(catalog, likes, rated))
     if likes.get("intro"):
         liked = {c for c in liked if ge_likes._lower(c)}
     courses, stays, todo = catalog["courses"], {}, []
@@ -77,7 +78,7 @@ def like(catalog, plan, major, spots, likes, limit, fits=None):
         else:
             todo.append((term, code))
     now, bad, traded = facts(routes.evaluate_selected(catalog, plan, major)), _quick(catalog, plan, major), {}
-    order = list(ge_likes.chosen(catalog, likes, ge_likes.pool(catalog, plan, likes)))
+    order = list(ge_likes.chosen(catalog, likes, ge_likes.pool(catalog, plan, likes), rated))
     for term, code in todo:
         room = max(limit, _units(catalog, plan["quarters"][term])) - _units(catalog, plan["quarters"][term]) + courses[code]["units"]
         posted = set(catalog.get("available", {}).get(term, ())) if term in REAL_OFFERINGS else None

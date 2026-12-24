@@ -355,17 +355,18 @@ def retitle(route, quarters, traded):
 
 @st.cache_data(max_entries=128, show_spinner=False)
 def _ge(key):
-    plan, major, tracks, area, term, query = json.loads(key)
+    plan, major, tracks, area, term, query, rated = json.loads(key)
     rec = {"currentMajor": major, **plan, "tracks": tracks}
     evaluation = _evaluate(_key(plan, major, tracks))
-    found = ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60)
+    found = ge_picker.options(CATALOG, rec, evaluation, area, term, query, limit=60, rated=rated)
     if not query:  # Don't suggest a class the student skipped. Searching for it still finds it.
         found = dict(found, options=[o for o in found["options"] if o["course"] not in rec.get("skipped", ())])
     return found
 
 
-def ge_options(plan, profile, area, term, query=""):
-    return _ge(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile), area, term, query))
+def ge_options(plan, profile, area, term, query="", rated=None):
+    """rated: {class: average rating}, to list the easiest first."""
+    return _ge(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile), area, term, query, rated))
 
 
 @st.cache_data(max_entries=128, show_spinner=False)

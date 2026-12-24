@@ -90,6 +90,22 @@ def read(raw):
     return dict(id=raw["id"], on=raw["on"], sent=sent)
 
 
+# ---- Easiest first
+
+MIDDLE = 3  # Medium
+
+
+def ease(rated, code):
+    """Sorts classes easiest first, from {class: average}: rated easier than Medium, then unrated, then the rest."""
+    average = rated.get(code)
+    return (1, 0) if average is None else (0 if average < MIDDLE else 2, average)
+
+
+def easy(rated):
+    """Classes rated easier than Medium, easiest first."""
+    return sorted((c for c, average in rated.items() if average < MIDDLE), key=lambda c: (rated[c], c))
+
+
 # ---- Words
 
 def label(average):

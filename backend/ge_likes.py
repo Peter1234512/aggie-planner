@@ -1,4 +1,4 @@
-"""What a student likes, for picking GE classes: topics, their own words, and two filters.
+"""What a student likes, for picking GE classes: topics, their own words, easy classes, and two filters.
 
 Topics are searches, not lists of classes. Each one asks backend/find.py, the search every class picker uses,
 for its words in class names and for its subject codes, so nobody types in which classes are "music".
@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from . import breadth, ge_picker
+from . import breadth, ge_picker, shared_ratings
 
 # id: (label, words to look for in class names, subject codes)
 TOPICS = {
@@ -29,7 +29,9 @@ TOPICS = {
     "sports": ("Sports", ("sport",), ()),
 }
 # easy: only classes with no prerequisites. intro: only classes numbered under 100.
-DEFAULT = dict(topics=[], words=[], intro=False, easy=True)
+# easiest: the classes students rate easiest come first (backend/shared_ratings.py). On its own, it's a like too.
+DEFAULT = dict(topics=[], words=[], intro=False, easy=True, easiest=False)
+EASIEST = "easiest"  # What a class matches when it's only there because students rate it easy.
 WORDS, LENGTH = 10, 40
 
 
@@ -40,7 +42,7 @@ def check(likes):
     topics, words = likes.get("topics", []), likes.get("words", [])
     if (not isinstance(topics, list) or any(not isinstance(t, str) or t not in TOPICS for t in topics)
             or not isinstance(words, list) or any(not isinstance(w, str) for w in words)
-            or any(not isinstance(likes.get(k, False), bool) for k in ("intro", "easy"))):
+            or any(not isinstance(likes.get(k, False), bool) for k in ("intro", "easy", "easiest"))):
         return "That saved plan has GE likes this app doesn't understand."
     if len(words) > WORDS or any(not w.strip() or len(w) > LENGTH for w in words):
         return f"Use up to {WORDS} words or short phrases, {LENGTH} letters each."
@@ -52,8 +54,13 @@ def split(text):
     return list(dict.fromkeys(w for part in (text or "").split(",") if (w := " ".join(part.split()))))
 
 
-def active(likes):
-    return bool(likes and (likes.get("topics") or likes.get("words")))
+def _named(likes):
+    return [*likes.get("topics", ()), *likes.get("words", ())]
+
+
+def active(likes, rated=None):
+    """True when there's something to look for. Easiest first alone needs a class students rated easy."""
+    return bool(likes and (_named(likes) or likes.get("easiest") and shared_ratings.easy(rated or {})))
 
 
 def label(topic):
@@ -111,15 +118,33 @@ def matches(catalog, topic):
         c for s in subjects for c in _found(catalog, s, True)))
 
 
-def chosen(catalog, likes, open_to):
-    """{class: the topic it matches} for every like, taking turns so no topic crowds out the others."""
+def liked(catalog, likes, rated=None):
+    """{class: the like it matches}, whatever else is in the plan. rated: {class: average rating}."""
+    found = {}
+    for topic in _named(likes):
+        for code in matches(catalog, topic):
+            found.setdefault(code, topic)
+    if not _named(likes) and likes.get("easiest"):
+        found = dict.fromkeys(shared_ratings.easy(rated or {}), EASIEST)
+    return found
+
+
+def chosen(catalog, likes, open_to, rated=None):
+    """{class: the topic it matches} for every like, taking turns so no topic crowds out the others.
+
+    With Easiest first, classes students rate easy come before the rest.
+    """
     allowed = set(open_to)
-    lists = [[(c, t) for c in matches(catalog, t) if c in allowed] for t in [*likes.get("topics", ()), *likes.get("words", ())]]
+    if not _named(likes):
+        return {c: t for c, t in liked(catalog, likes, rated).items() if c in allowed}
+    lists = [[(c, t) for c in matches(catalog, t) if c in allowed] for t in _named(likes)]
     found = {}
     for i in range(max(map(len, lists), default=0)):
         for row in lists:
             if i < len(row):
                 found.setdefault(*row[i])
+    if likes.get("easiest"):
+        found = {c: found[c] for c in sorted(found, key=lambda c: shared_ratings.ease(rated or {}, c))}
     return found
 
 

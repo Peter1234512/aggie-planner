@@ -12,8 +12,10 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
-from backend import course_ratings, shared_ratings as shared
-from planner_app import sharing, state
+from backend import breadth, course_ratings, ge_likes, ge_picker, shared_ratings as shared
+from planner_app import engine, likes, progress, sharing, state
+from planner_app.engine import CATALOG
+from tests.test_ge_add import SAMPLE, planned
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 URL = "postgresql://someone:secret@db.example.com/ratings"
@@ -361,6 +363,122 @@ class ShownTest(AppCase):
         self.assertIn("How hard students say it is: **3.4 Medium (5 ratings)**", self.said())
         next(t for t in self.at.text_input if t.key == "w_lookup_class_query").set_value("ECS 32A").run()
         self.assertIn("**Not enough ratings yet**", self.said())
+
+
+class EasiestTest(unittest.TestCase):
+    """Easiest first, with made-up averages. No database needed."""
+
+    @classmethod
+    def setUpClass(cls):
+        empty = {**state.empty_plan(), "history": list(state.SAMPLE_HISTORY)}
+        cls.route = engine.make_routes(empty, SAMPLE)["routes"][0]
+        cls.plan = planned(empty, cls.route)
+        cls.spots = [(t, c) for t, q in cls.plan["quarters"].items() for c in q if c in cls.route["slots"]]
+
+    def say(self, **averages):
+        """MUS_010=1.4 -> what the app knows when 5 students rated it."""
+        known = {c.replace("_", " "): (a, 5) for c, a in averages.items()}
+        patch = mock.patch.object(sharing, "averages", lambda: known)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return {c: a for c, (a, _) in known.items()}
+
+    def test_the_order(self):
+        rated = self.say(A=4.5, B=1.2, C=3.0, D=2.9)
+        self.assertEqual(sorted("ABCDE", key=lambda c: shared.ease(rated, c)), ["B", "D", "E", "C", "A"])
+        self.assertEqual(shared.easy(rated), ["B", "D"])
+
+    def test_likes_with_easiest(self):
+        alone = {**ge_likes.DEFAULT, "easiest": True}
+        self.assertIsNone(ge_likes.check(alone))
+        self.assertIsInstance(ge_likes.check({"easiest": "yes"}), str)
+        self.assertFalse(ge_likes.active(alone))  # Nothing is rated yet, so there's nothing to look for.
+        pool = ge_likes.pool(CATALOG, state.empty_plan(), alone)
+        good, best, hard = pool[0], pool[9], pool[5]
+        rated = {good: 2.0, best: 1.4, hard: 4.0, "MAT 021A": 1.0}  # MAT 021A has prerequisites, so it isn't in the list.
+        self.assertTrue(ge_likes.active(alone, rated))
+        self.assertEqual(list(ge_likes.chosen(CATALOG, alone, pool, rated)), [best, good])
+        music = {**alone, "topics": ["music"]}
+        plain = list(ge_likes.chosen(CATALOG, {**music, "easiest": False}, pool, rated))
+        last = plain[-1]
+        found = list(ge_likes.chosen(CATALOG, music, pool, {last: 1.5, plain[0]: 4.5}))
+        self.assertEqual((found[0], found[-1], set(found)), (last, plain[0], set(plain)))
+
+    def test_pick_ges_lists_the_easiest_first(self):
+        evaluation = engine.evaluate(self.plan, SAMPLE)
+        rated = {"RST 001": 1.3, "ART 010": 2.2}
+        find = lambda **more: [o["course"] for o in ge_picker.options(CATALOG, self.plan, evaluation, "AH", "Fall 2027", limit=None, **more)[  # noqa: E731
+            "options"]]
+        plain, easiest = find(), find(rated=rated)
+        there = [c for c in ("RST 001", "ART 010") if c in plain]
+        self.assertTrue(there)
+        self.assertEqual(easiest[:len(there)], there)
+        self.assertEqual([c for c in plain if c not in there], easiest[len(there):])
+
+    def test_trading_for_easy_classes_loses_nothing(self):
+        rated = self.say(**{c.replace(" ", "_"): 1.5 for c in ge_likes.matches(CATALOG, "food")[:30] if c in breadth.COURSES})
+        self.assertTrue(rated)
+        liked = {**ge_likes.DEFAULT, "easiest": True}
+        quarters, traded, _ = likes.trades(self.plan, SAMPLE, self.spots, liked)
+        self.assertTrue(traded)
+        self.assertLessEqual(set(traded.values()), set(rated))
+        new = {**self.plan, "quarters": quarters}
+        done = progress.finish(new, SAMPLE, engine.evaluate(new, SAMPLE))
+        self.assertEqual((done["complete"], done["last"], done["on_time"]), (True, "Spring 2030", True))
+        off = likes.trades(self.plan, SAMPLE, self.spots, ge_likes.DEFAULT)
+        self.assertEqual(off, (self.plan["quarters"], {}, {}))
+
+    def test_replace_puts_easy_classes_first_only_when_asked(self):
+        old = self.spots[0][1]
+        plain = [r["course"] for r in likes.options(self.plan, SAMPLE, old, "", ge_likes.DEFAULT)[0]]
+        easy = plain[-1]
+        self.say(**{easy.replace(" ", "_"): 1.1, plain[0].replace(" ", "_"): 4.8})
+        self.assertEqual([r["course"] for r in likes.options(self.plan, SAMPLE, old, "", ge_likes.DEFAULT)[0]], plain)
+        found = [r["course"] for r in likes.options(self.plan, SAMPLE, old, "", {**ge_likes.DEFAULT, "easiest": True})[0]]
+        self.assertEqual(found[0], easy)
+        self.assertNotEqual(found[1], plain[0])
+
+
+class GePagesTest(AppCase):
+    def sample(self, page="ge"):
+        self.at = AppTest.from_file(APP, default_timeout=120).run()
+        self.press("Try a sample student")
+        self.go(page)
+
+    def like_toggle(self):
+        return next((t for t in self.at.toggle if t.key == "w_like_easiest"), None)
+
+    def test_with_no_database_nothing_shows(self):
+        with mock.patch.dict(os.environ, {sharing.NAME: ""}):
+            self.sample()
+            self.assertIsNone(self.like_toggle())
+            self.assertNotIn("Difficulty", self.at.dataframe[0].value)
+
+    def test_before_enough_ratings(self):
+        self.add("MUS 010", 1, 1, 1, 1)
+        self.sample()
+        self.assertTrue(self.like_toggle().disabled)
+        self.assertNotIn("Difficulty", self.at.dataframe[0].value)
+        self.assertNotIn("w_ge_easiest", [t.key for t in self.at.toggle])
+
+    def test_the_column_the_order_and_the_like(self):
+        self.sample()
+        row = self.at.dataframe[0].value.iloc[20]["Class"]
+        sharing.BOX.clear()
+        self.add(row, 1, 1, 2, 1, 1)
+        self.go("ge")
+        table = self.at.dataframe[0].value
+        self.assertEqual(table.set_index("Class").loc[row, "Difficulty"], "1.2 Very easy (5 ratings)")
+        self.assertEqual(table.iloc[0]["Difficulty"], "Not enough ratings yet")
+        self.assertIn("not from UC Davis", self.said())
+        next(t for t in self.at.toggle if t.key == "w_ge_easiest").set_value(True).run()
+        self.assertEqual(self.at.dataframe[0].value.iloc[0]["Class"], row)
+        self.assertFalse(self.like_toggle().disabled)
+        self.like_toggle().set_value(True).run()
+        self.assertFalse(self.at.exception)
+        self.assertTrue(self.at.session_state["ge_likes"]["easiest"])
+        self.press("Use what I like")
+        self.assertFalse(self.at.exception)
 
 
 if __name__ == "__main__":

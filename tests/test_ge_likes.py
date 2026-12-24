@@ -317,7 +317,8 @@ class PageTest(unittest.TestCase):
 
         saved = {"app": state.APP, "version": 1, "profile": dict(self.at.session_state["profile"]), "plan": {"history": [], "quarters": {}}}
         for likes_saved, error, expected in (
-                (dict(self.at.session_state["ge_likes"]), None, dict(topics=["food"], words=["dance", "insects"], intro=True, easy=True)),
+                (dict(self.at.session_state["ge_likes"]), None, dict(topics=["food"], words=["dance", "insects"], intro=True, easy=True, easiest=False)),
+                ({"topics": ["food"], "easy": False}, None, {**ge_likes.DEFAULT, "topics": ["food"], "easy": False}),  # Before Easiest first.
                 (None, None, ge_likes.DEFAULT),
                 ({"topics": ["nope"]}, "That saved plan has GE likes this app doesn't understand.", ge_likes.DEFAULT)):
             with self.subTest(likes_saved):

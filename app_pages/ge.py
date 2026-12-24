@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from backend import breadth, ge_picker
-from planner_app import engine, ge_add, ge_counts, ge_replace, likes, state, ui, words
+from planner_app import engine, ge_add, ge_counts, ge_replace, likes, sharing, state, ui, words
 
 ui.flash()
 profile = state.profile()
@@ -80,9 +80,12 @@ with st.container(horizontal=True):
                      help="Classes you can take without finishing another class first.")
     lower = st.toggle("Intro classes only", value=False, key="w_ge_lower",
                       help="Lower-division classes, numbered under 100.")
+    said = sharing.averages()
+    easiest = bool(said) and st.toggle("Easiest first", value=state.ge_likes()["easiest"], key="w_ge_easiest",
+                                       help=f"Classes students rate easy come first, then ones without enough ratings. {sharing.FROM}")
 
 if area:
-    result = engine.ge_options(plan, profile, area, term, query)
+    result = engine.ge_options(plan, profile, area, term, query, {c: average for c, (average, _) in said.items()} if easiest else None)
     rows = [o for o in result["options"] if (o["open"] or not easy) and (o["level"] == "lower" or not lower)]
     if not rows and result.get("elsewhere"):
         other = result["elsewhere"][0]
@@ -99,15 +102,18 @@ if area:
             "Class": o["course"],
             "Name": o["title"],
             "Units": o["units"],
+            "Difficulty": sharing.words_for(o["course"], said),
             "Counts for": ", ".join(g["name"] for g in o["ge"]),
             "Before you take it": o["prereq"] or "Nothing",
             "Note": o["status"] or o["note"] or "",
         } for o in rows])
         if not table["Note"].any():
             table = table.drop(columns="Note")
+        if not any(o["course"] in said for o in rows):
+            table = table.drop(columns="Difficulty")
         picked = st.dataframe(
             table, hide_index=True, on_select="rerun", selection_mode="multi-row",
-            key=f"w_ge_table_{area}_{term}_{query}_{easy}_{lower}_{st.session_state.revision}",
+            key=f"w_ge_table_{area}_{term}_{query}_{easy}_{lower}_{easiest}_{st.session_state.revision}",
             column_config={"Name": st.column_config.TextColumn(width="large"),
                            "Before you take it": st.column_config.TextColumn(width="large")},
             alt=f"{area_label(area)} classes you could take in {term}. Select rows to add them.")
@@ -118,6 +124,8 @@ if area:
         st.caption(f"Showing {len(rows)} of {words.plural(result['total'], 'class', 'classes')}. "
                    "Select the box at the start of a row "
                    "to pick it. Check Schedule Builder to see if a class is offered that quarter.")
+        if "Difficulty" in table:
+            st.caption(f"**Difficulty** goes from 1 (very easy) to 5 (very hard). {sharing.FROM}")
         if chosen:
             ui.unit_change(term, plan["quarters"][term], plan["quarters"][term] + chosen)
         label = f"Add {words.plural(len(chosen), 'class', 'classes')} to {term}" if chosen else "Pick a class first"

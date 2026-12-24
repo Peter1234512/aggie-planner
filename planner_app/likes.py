@@ -9,10 +9,10 @@ import json
 
 import streamlit as st
 
-from backend import breadth, ge_likes, ge_picker, ge_swap, routes
+from backend import breadth, ge_likes, ge_picker, ge_swap, routes, shared_ratings
 from backend.sections import REAL_OFFERINGS
 
-from . import engine, progress, words
+from . import engine, progress, sharing, words
 from .engine import CATALOG, TERMS
 
 NAMES = {"ge-" + code.lower(): name for code, (name, _) in ge_picker.AREAS.items()} | {
@@ -132,13 +132,19 @@ def covers(plan, profile, code):
 
 # ---- Which classes to show, and fixes
 
-def _liked(likes):
+def rated(likes):
+    """{class: average} when the student wants the easiest first, else {}."""
+    return {c: average for c, (average, _) in sharing.averages().items()} if likes and likes.get("easiest") else {}
+
+
+def active(likes):
+    """True when there's something the student likes to look for."""
+    return ge_likes.active(likes, rated(likes))
+
+
+def source(likes):
     """{class: the like it matches} for every like, whatever else is in the plan."""
-    found = {}
-    for topic in [*likes.get("topics", ()), *likes.get("words", ())]:
-        for code in ge_likes.matches(CATALOG, topic):
-            found.setdefault(code, topic)
-    return found
+    return ge_likes.liked(CATALOG, likes, rated(likes))
 
 
 def _why_not(opens, before, after):
@@ -151,8 +157,8 @@ def _why_not(opens, before, after):
 
 @st.cache_data(max_entries=128, show_spinner=False)
 def _options(key):
-    plan, profile, old, query, likes, only = json.loads(key)
-    record, major, liked = _record(plan, profile), profile["major"], _liked(likes)
+    plan, profile, old, query, likes, only, scores = json.loads(key)
+    record, major, liked = _record(plan, profile), profile["major"], ge_likes.liked(CATALOG, likes, scores)
     term = next(t for t, q in plan["quarters"].items() if old in q)
     before, quick = ge_swap.facts(engine.evaluate(plan, profile)), ge_swap._quick(CATALOG, record, major)
     taken, posted = ge_picker._used(plan), REAL_OFFERINGS.get(term)
@@ -161,13 +167,13 @@ def _options(key):
     else:
         pool = ge_likes.pool(CATALOG, record, {}, term)
         same = words.units(old)
-        # Liked first, then ones with posted times, the ones the planner prefers, and the same units.
-        found = sorted(pool, key=lambda c: (c not in liked, posted is not None and c not in posted, c not in ge_picker.PREFERRED,
-                                            words.units(c) != same))
+        # Liked first, then ones with posted times, the easiest if asked, the ones the planner prefers, and the same units.
+        first = lambda c: (c not in liked, posted is not None and c not in posted, shared_ratings.ease(scores, c))  # noqa: E731
+        found = sorted(pool, key=lambda c: (*first(c), c not in ge_picker.PREFERRED, words.units(c) != same))
         # Take turns between subjects, so the list isn't twelve classes from one department.
         turn = {}
         turns = {c: turn.setdefault(c.split()[0], []).append(c) or len(turn[c.split()[0]]) for c in found}
-        found.sort(key=lambda c: (c not in liked, posted is not None and c not in posted, turns[c]))
+        found.sort(key=lambda c: (*first(c), turns[c]))
     good, rest = [], []
     for code in found:
         if code in taken or code == old or len(good) >= SHOWN:
@@ -192,13 +198,13 @@ def options(plan, profile, old, query="", likes=None, only=False):
 
     With no search: GE classes with no prerequisites, the student's likes first. A search looks at every class.
     """
-    return _options(engine._key(plan, _slim(profile), old, " ".join(query.split()), likes or {}, only))
+    return _options(engine._key(plan, _slim(profile), old, " ".join(query.split()), likes or {}, only, rated(likes)))
 
 
 @st.cache_data(max_entries=128, show_spinner=False)
 def _extra(key):
-    plan, profile, old, new, likes = json.loads(key)
-    major, liked = profile["major"], _liked(likes)
+    plan, profile, old, new, likes, scores = json.loads(key)
+    major, liked = profile["major"], ge_likes.liked(CATALOG, likes, scores)
     before = engine.evaluate(plan, profile)
     trial = _record(swapped(plan, old, new), profile)
     after = engine.evaluate(swapped(plan, old, new), profile)
@@ -236,32 +242,32 @@ def _extra(key):
 
 def extra_class(plan, profile, old, new, likes=None):
     """(class, quarter) that fixes everything a swap breaks when it's added too, or None. Tried with the full check."""
-    return _extra(engine._key(plan, _slim(profile), old, new, likes or {}))
+    return _extra(engine._key(plan, _slim(profile), old, new, likes or {}, rated(likes)))
 
 
 # ---- Use what I like
 
 @st.cache_data(max_entries=64, show_spinner=False)
 def _trades(key):
-    plan, profile, spots, likes, week = json.loads(key)
+    plan, profile, spots, likes, week, scores = json.loads(key)
     fits = lambda term, codes, code: engine.times_fit(term, codes, code, week)  # noqa: E731
     new, traded, stays = ge_swap.like(CATALOG, _record(plan, profile), profile["major"], [tuple(s) for s in spots], likes,
-                                      profile["load"], fits)
+                                      profile["load"], fits, scores)
     return new["quarters"], traded, stays
 
 
 def trades(plan, profile, spots, likes, week=None):
     """(new quarters, {old class: new class}, {class that stays: why}). Nothing the plan covers is lost."""
-    if not ge_likes.active(likes) or not spots:
+    if not active(likes) or not spots:
         return plan["quarters"], {}, {}
     return _trades(engine._key(plan, _slim(profile), spots, likes, {k: (week or {}).get(k) for k in (
-        "custom", "blocked", "likes", "pins")}))
+        "custom", "blocked", "likes", "pins")}, rated(likes)))
 
 
 def why_stays(ids):
     """Why a GE pick stayed, for one row of the preview."""
     if ids == "liked":
-        return "you already like this one"
+        return "it already fits what you like"
     names = list(dict.fromkeys(NAMES.get(i, "a degree rule") for i in ids))
     # A big area that opens up takes the 52-unit total with it. Say it once.
     names = [n for n in names if n != NAMES["ge-topical"]] or names
@@ -270,7 +276,7 @@ def why_stays(ids):
 
 def on_route(route, plan, profile, likes, mine, week=None):
     """A plan the planner just made, with its GE picks traded for classes the student likes."""
-    if not route or not ge_likes.active(likes):
+    if not route or not active(likes):
         return route
     new = dict(plan, quarters={**plan["quarters"], **{t: list(q) for t, q in route["quarters"].items()}})
     quarters, traded, _ = trades(new, profile, app_picks(new, profile, route["reasons"], set(mine)), likes, week)

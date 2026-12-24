@@ -284,3 +284,8 @@
 .stApp [class*="st-key-skipbox_"] [data-testid="stCaptionContainer"] {
   padding-left: 1.5rem;
 }
+
+/* On a touch screen the table's own buttons always show, just above it. Leave room, so they don't cover the switches there. */
+@media (hover: none) {
+  [class*="st-key-w_ge_table"] { margin-top: 2rem; }
+}

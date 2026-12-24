@@ -6,11 +6,11 @@ import streamlit as st
 from backend import breadth, ge_likes
 from backend.sections import REAL_OFFERINGS
 
-from . import engine, likes, progress, state, ui, words
+from . import engine, likes, progress, sharing, state, ui, words
 from .engine import CATALOG, TERMS
 
 OPEN = "ge_liking"
-TOPICS, WORDS, INTRO, EASY = "w_like_topics", "w_like_words", "w_like_intro", "w_like_easy"
+TOPICS, WORDS, INTRO, EASY, EASIEST = "w_like_topics", "w_like_words", "w_like_intro", "w_like_easy", "w_like_easiest"
 GUESS = "GE labels after Summer 2027 are a guess from this year's catalog. Check each new catalog."
 
 
@@ -26,7 +26,9 @@ def _details(row, term):
     """The gray line under a class: units, what it counts for, and what's worth knowing."""
     code = row["course"]
     parts = [words.unit_count(words.units(code)), words.join_and(_fills(code, term)) or "no GE"]
-    if row.get("like"):
+    if code in (said := sharing.averages()):
+        parts.append(f"students say {sharing.words_for(code, said)}")
+    if row.get("like") and row["like"] != ge_likes.EASIEST:
         parts.append(f":orange[you like {ge_likes.label(row['like']).lower() if row['like'] in ge_likes.TOPICS else row['like']}]")
     if not row["open"]:
         parts.append("has prerequisites")
@@ -161,7 +163,7 @@ def _save():
     """Widgets to saved likes. Words are typed as a list with commas."""
     ss = st.session_state
     error = state.set_ge_likes(topics=list(ss.get(TOPICS) or []), words=ge_likes.split(ss.get(WORDS, "")),
-                               intro=bool(ss.get(INTRO)), easy=bool(ss.get(EASY, True)))
+                               intro=bool(ss.get(INTRO)), easy=bool(ss.get(EASY, True)), easiest=bool(ss.get(EASIEST)))
     ss["like_error"] = error
 
 
@@ -174,7 +176,8 @@ def card(plan, profile, picks):
     liked = state.ge_likes()
     record = engine.with_minor(plan, profile)
     counts, own = ge_likes.counts(CATALOG, record, liked)
-    for key, value in ((TOPICS, liked["topics"]), (WORDS, ", ".join(liked["words"])), (INTRO, liked["intro"]), (EASY, liked["easy"])):
+    for key, value in ((TOPICS, liked["topics"]), (WORDS, ", ".join(liked["words"])), (INTRO, liked["intro"]), (EASY, liked["easy"]),
+                       (EASIEST, liked["easiest"])):
         state.bind(key, value)
     with st.container(border=True, key="card_like", gap="small"):
         st.header("What do you like?", anchor=False)
@@ -188,9 +191,14 @@ def card(plan, profile, picks):
         with st.container(horizontal=True):
             st.toggle("Intro classes only", key=INTRO, on_change=_save, help="Lower-division classes, numbered under 100.")
             st.toggle("No prerequisites", key=EASY, on_change=_save, help="Classes you can take without finishing another class first.")
+            if sharing.ready() or liked["easiest"]:
+                none = not sharing.averages()
+                st.toggle("Easiest first", key=EASIEST, on_change=_save, disabled=none and not liked["easiest"],
+                          help="This works once 5 students rate a class." if none else
+                          f"Classes students rate easy come first. {sharing.FROM}")
         if error := st.session_state.pop("like_error", None):
             st.error(error, icon=":material/error:")
-        ready = ge_likes.active(liked)
+        ready = likes.active(liked)
         if picks:
             if st.button("Use what I like" if ready else "Pick something you like first", type="primary", disabled=not ready,
                          icon=":material/favorite:"):
@@ -239,7 +247,7 @@ def view(plan, profile, picks, mine):
             _close()
             st.rerun()
     if traded:
-        source, fills = likes._liked(liked), progress.counts_for(evaluation)
+        source, fills, said = likes.source(liked), progress.counts_for(evaluation), sharing.averages()
         where = {c: t for t in TERMS for c in quarters.get(t, [])}
         with st.container(border=True, key="card_ge_trades", gap="small"):
             st.subheader("What changes", anchor=False)
@@ -247,7 +255,8 @@ def view(plan, profile, picks, mine):
             for old, code in sorted(traded.items(), key=lambda row: TERMS.index(where[row[1]])):
                 term = where[code]
                 topic = source.get(code)
-                parts = [term, f"{words.units(code):g} units", ge_likes.label(topic), words.join_and(fills.get(code) or ["Units toward 180"]),
+                parts = [term, f"{words.units(code):g} units", "" if topic == ge_likes.EASIEST else ge_likes.label(topic),
+                         f"Students say {sharing.words_for(code, said)}" if code in said else "", words.join_and(fills.get(code) or ["Units toward 180"]),
                          ui.times_words(term, quarters[term], code, week)]
                 lines.append(f"- **{code}** {words.course_title(code)}  \n  :gray[{' · '.join(filter(None, parts))}]  \n"
                              f"  :gray[Instead of {old} {words.course_title(old)}]")

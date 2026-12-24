@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from . import breadth, find
+from . import breadth, find, shared_ratings
 
 AREAS = {
     "AH": ("Arts & Humanities", "Art, music, literature, history, philosophy, languages."),
@@ -145,13 +145,14 @@ def _offered_from(course, term):
     return not gone or breadth._rank(term) < breadth._rank(gone)
 
 
-def options(catalog, plan, evaluation, area, term, query="", limit=40):
+def options(catalog, plan, evaluation, area, term, query="", limit=40, rated=None):
     """Ranked GE choices in one quarter, for one area or for every area (ANY).
 
     Browsing hides classes already taken or planned. A search shows them too,
     marked, so a student who types their class always finds it. Special-study
     numbers and classes under 2 units still count, so they are listed last with
-    a note instead of being left out.
+    a note instead of being left out. rated: {class: average}, to list the ones
+    students rate easiest first.
     """
     if area != ANY and area not in AREAS:
         raise ValueError("Unknown GE area.")
@@ -197,7 +198,7 @@ def options(catalog, plan, evaluation, area, term, query="", limit=40):
             source=course.get("source"), special=special or units < 2, note=note,
             status=status, addable=not status,
             _rank=((tiers[code],) if tiers is not None else (),
-                   special or units < 2, not helps, not is_open, number >= 100,
+                   special or units < 2, shared_ratings.ease(rated or {}, code), not helps, not is_open, number >= 100,
                    code not in offered, code not in PREFERRED, units != 4, -len(helps), code)))
     found.sort(key=lambda row: row["_rank"])
     for row in found:
