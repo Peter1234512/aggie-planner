@@ -3,7 +3,9 @@ import streamlit as st
 from backend import breadth, course_ratings
 from planner_app import engine, professors, sharing, state, ui, words
 
-ui.flash()
+FEW = 6  # A quarter with more sections than this starts closed.
+
+ui.begin()
 ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and RateMyProfessors links.")
 
 kind = st.segmented_control("What are you looking for?", ["Classes", "Professors"], default="Classes",
@@ -41,6 +43,12 @@ if kind == "Classes":
         said = sharing.words_for(code)
         st.markdown(f":material/groups: How hard students say it is: **{said}**", help=sharing.FROM)
     st.markdown("**Before you take it:** " + (course.get("prerequisiteText") or "Nothing"))
+    if not where:  # Before the sections: a big class lists dozens of them.
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            term = st.selectbox("Add it to", words.future_terms(start, profile["summers"]), key="w_lookup_term")
+            if st.button("Add to my plan", icon=":material/add:", type="primary"):
+                ui.show_message(state.add_class(code, term), f"Added {code} to {term}.")
+                st.rerun()
     if course.get("creditLimit"):
         st.caption(course["creditLimit"])
     if course.get("source"):
@@ -49,7 +57,6 @@ if kind == "Classes":
     offered = engine.sections(code)
     if offered:
         for term, bundles in offered.items():
-            st.markdown(f"**{term} sections**")
             lines = []
             for b in bundles:
                 who = b.get("instructor") or "TBA"
@@ -60,18 +67,13 @@ if kind == "Classes":
                 link = engine.rmp_link(who, code)
                 rmp = f" · [{link['label']} ↗]({link['url']})" if link["url"] else ""
                 lines.append(f"- **{b['id']}** · {meets} · {who}{rmp}")
-            st.markdown("\n".join(lines))
+            # A long list starts closed, so the next quarter isn't screens away.
+            with st.expander(f"{term}: {words.plural(len(lines), 'section')}", expanded=len(lines) <= FEW, icon=":material/groups:"):
+                st.markdown("\n".join(lines))
         st.caption("A profile link means we checked it's the same person. Other links search RateMyProfessors "
                    "for the name at UC Davis. We don't copy ratings into this app.")
     else:
         st.caption("We don't have section times for this class yet. Check Schedule Builder.")
-
-    if not where:
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            term = st.selectbox("Add it to", words.future_terms(start, profile["summers"]), key="w_lookup_term")
-            if st.button("Add to my plan", icon=":material/add:", type="primary"):
-                ui.show_message(state.add_class(code, term), f"Added {code} to {term}.")
-                st.rerun()
 else:
     teaching = engine.instructors()
     known = engine.professors()

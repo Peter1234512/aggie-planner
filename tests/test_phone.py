@@ -11,7 +11,7 @@ from planner_app import calendar
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
-PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor"]
+PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor", "lookup"]
 
 
 def start():
@@ -144,6 +144,29 @@ class GradesTest(PhoneTest):
         at = sample("grades")
         button(at, "Add AP exam credit").click().run()
         self.assertEqual(at.multiselect(key="w_ap_names").proto.select_all, 0)
+
+
+class LookUpTest(PhoneTest):
+    def look_up(self, text):
+        at = sample("lookup")
+        at.text_input(key="w_lookup_class_query").input(text).run()
+        self.assertFalse(at.exception)
+        return at
+
+    def test_add_to_my_plan_comes_before_the_sections(self):
+        at = self.look_up("mat 17a")
+        labels = [getattr(e, "label", None) for e in at.main]
+        first = next(e.label for e in at.expander)
+        self.assertRegex(first, r"^Fall 2026: \d+ sections$")
+        self.assertLess(labels.index("Add to my plan"), labels.index(first))
+        button(at, "Add to my plan").click().run()
+        self.assertIn("MAT 017A", at.session_state.plan["quarters"]["Winter 2027"])
+
+    def test_a_long_list_of_sections_starts_closed(self):
+        many = {e.label: e.proto.expanded for e in self.look_up("mat 21b").expander}
+        few = {e.label: e.proto.expanded for e in self.look_up("mat 108").expander}
+        self.assertTrue(many and not any(many.values()), many)
+        self.assertEqual(few, {"Fall 2026: 4 sections": True, "Winter 2027: 6 sections": True})
 
 
 class PageTest(PhoneTest):
