@@ -76,7 +76,7 @@ for row in rows:
         with asked:
             # Pills wrap on a phone, so "5 Very hard" is never hidden off to the side.
             st.pills(f"How hard was {code}?", list(course_ratings.SCALE), format_func=course_ratings.label, key=key, on_change=save,
-                     args=(code, key))
+                     args=(code, key), wrap=True)
             if rated:
                 with st.container(horizontal=True, vertical_alignment="center", gap="small"):
                     st.caption(f"Rated on {words.day_year(rated['on'])}.", width="content")

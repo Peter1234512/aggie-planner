@@ -161,6 +161,12 @@ class PageTest(PhoneTest):
         self.assertEqual([i["title"] for i in at.session_state.due["items"]], ["Midterm 1"])
         self.assertEqual((messages(at.toast), messages(at.success)), (["Added Midterm 1."], []))
 
+    def test_every_rating_shows_without_swiping(self):
+        at = sample("ratings")
+        rows = [g for g in at.button_group if g.key and g.key.startswith("w_rate_")]
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(g.proto.wrap for g in rows))
+
 
 if __name__ == "__main__":
     unittest.main()
