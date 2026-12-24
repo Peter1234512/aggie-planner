@@ -75,6 +75,12 @@ The results below were measured on December 24, 2026 with the made-up sample stu
 
 ## 2. Put the GEs in my plan, and still graduate on time
 
+**Status: built.** What turned out differently:
+
+- It first keeps every class in the plan where it is, like **Fill the gaps for me**. If that would finish late, it also tries moving classes the app picked, and uses that when it's sooner. The preview says which classes move or come out. Only 1 of the 28 major and minor pairs needed it (Computer Engineering with Economics).
+- Taking out GE spots can leave the plan under 180 units, so the button adds a few classes for units too. The preview marks them.
+- GE spots the student hasn't picked yet stay marked **Pick one** after filling gaps. Before, they lost the mark.
+
 **What:** an **Add my GEs to my plan** button on **Pick GEs**. It puts every GE the student still needs into quarters with room, next to their major and minor classes.
 
 **Today:** the planner can already do this, but only from the Graduation plan page. With all six GE spots taken out of the sample plan, **Fill the gaps for me** covers every GE again and still finishes in Spring 2030. On **Pick GEs**, a student can only add classes to one quarter at a time, and nothing checks the units. Adding those six classes there makes a 40-unit Winter quarter with no warning.
