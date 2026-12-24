@@ -72,7 +72,9 @@ _CSS = """
 /* On phones the blocks are narrow: keep the class name, drop the extra lines. */
 @container (max-width: 560px) {
   .frame { font-size: 0.7rem; }
-  .block-line { display: none; }
+  .block-line, .block-word { display: none; }
+  .block-title { white-space: nowrap; font-size: clamp(0.45rem, 2.8cqi, 0.65rem); }
+  .fc .fc-timegrid-event, .fc .review { border-left-width: 3px; }
   .fc .fc-event-main { padding: 1px 2px; }
 }
 """
@@ -86,7 +88,13 @@ function blockContent(arg) {
   const nodes = []
   const title = document.createElement("div")
   title.className = "block-title"
-  title.textContent = arg.event.title
+  title.textContent = props.review ? arg.event.title.replace(/ review$/, "") : arg.event.title
+  if (props.review) {
+    const word = document.createElement("span")
+    word.className = "block-word"
+    word.textContent = " review"
+    title.append(word)
+  }
   nodes.push(title)
   for (const text of [props.line1, props.line2]) {
     if (!text) continue
@@ -118,7 +126,7 @@ export default function (component) {
       slotMaxTime: data.max,
       slotDuration: "00:30:00",
       slotLabelInterval: "01:00",
-      dayHeaderFormat: { weekday: parentElement.clientWidth < 640 ? "short" : "long" },
+      dayHeaderFormat: { weekday: host.clientWidth < 640 ? "short" : "long" },
       eventContent: blockContent,
       eventDidMount: (info) => {
         const p = info.event.extendedProps || {}
