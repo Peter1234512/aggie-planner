@@ -883,6 +883,112 @@
       "ask": null,
       "notes": []
     },
+    "art-history": {
+      "label": "Art History",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/art-history-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "one class from four of the six areas",
+          "count": 4,
+          "classes": [
+            "AHI 152", "AHI 172A", "CLA 172A", "AHI 172B", "CLA 172B", "AHI 173", "CLA 173", "AHI 175", "CLA 175",
+            "AHI 154", "RST 154", "AHI 157", "RST 171", "AHI 163A", "AHI 163B", "AHI 163C", "AHI 164", "AHI 155",
+            "AHI 156", "AHI 178B", "AHI 178C", "AHI 179B", "AHI 130", "AHI 168", "AHI 182", "AHI 183A", "AHI 183B",
+            "AHI 188C", "AHI 122", "AHI 163D", "AHI 183C", "AHI 185", "AHI 186", "AHI 189", "AHI 110", "AHI 120A",
+            "HMR 120A", "AHI 121", "AHI 123", "AHI 181", "AHI 188A"
+          ],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["AHI 152", "AHI 172A", "CLA 172A", "AHI 172B", "CLA 172B", "AHI 173", "CLA 173", "AHI 175", "CLA 175"]
+            },
+            {
+              "max": 1,
+              "classes": ["AHI 154", "RST 154", "AHI 157", "RST 171", "AHI 163A", "AHI 163B", "AHI 163C", "AHI 164"]
+            },
+            {
+              "max": 1,
+              "classes": ["AHI 155", "AHI 156", "AHI 178B", "AHI 178C", "AHI 179B"]
+            },
+            {
+              "max": 1,
+              "classes": ["AHI 130", "AHI 168", "AHI 182", "AHI 183A", "AHI 183B", "AHI 188C"]
+            },
+            {
+              "max": 1,
+              "classes": ["AHI 122", "AHI 163D", "AHI 183C", "AHI 185", "AHI 186", "AHI 189"]
+            },
+            {
+              "max": 1,
+              "classes": ["AHI 110", "AHI 120A", "HMR 120A", "AHI 121", "AHI 123", "AHI 181", "AHI 188A"]
+            }
+          ]
+        },
+        {
+          "label": "one more upper-division AHI class",
+          "count": 1,
+          "each": 4,
+          "range": ["AHI 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "art-studio": {
+      "label": "Art Studio",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/art-studio-minor/",
+      "units": 20,
+      "areas": [
+        {
+          "classes": [
+            "ART 101A", "ART 101B", "ART 101C", "ART 101D", "ART 101E", "ART 102A", "ART 102C", "ART 103AN",
+            "ART 103BN", "ART 103C", "ART 105A", "ART 125A", "ART 125B", "ART 125C", "ART 125D", "ART 125E",
+            "ART 129", "ART 171", "CHI 171"
+          ],
+          "gone": ["ART 105B"]
+        },
+        {
+          "classes": [
+            "ART 142A", "ART 142B", "ART 142C", "ART 142D", "ART 143", "ART 151", "ART 152A", "ART 152B",
+            "ART 152C", "ART 152D", "ART 152E", "ART 152F", "ART 152G"
+          ]
+        },
+        {
+          "classes": [
+            "ART 110A", "ART 110B", "ART 110C", "ART 111A", "ART 111B", "ART 112", "ART 114A", "ART 114B",
+            "ART 114C", "ART 117", "ART 150"
+          ]
+        },
+        {
+          "classes": ["ART 113", "ART 138", "ART 148", "ART 149", "ART 190"]
+        }
+      ],
+      "slots": [
+        {
+          "label": "a class in one area",
+          "count": 1,
+          "area": 0
+        },
+        {
+          "label": "a class in a second area",
+          "count": 1,
+          "area": 1
+        },
+        {
+          "label": "more classes in the same two areas, to reach 20 units",
+          "rest": true,
+          "area": "both"
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "Stick to two of the four areas: painting, drawing and printmaking; sculpture and ceramics; photography and video; interdisciplinary."
+      ]
+    },
     "asian-american-studies": {
       "label": "Asian American Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/asian-american-studies-minor/",
@@ -2197,6 +2303,152 @@
       "ask": null,
       "notes": []
     },
+    "film-studies": {
+      "label": "Film Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/cinema-digital-media/film-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "CDM 1",
+          "count": 1,
+          "classes": ["CDM 001"]
+        },
+        {
+          "label": "five classes, no more than two from a category",
+          "count": 5,
+          "each": 4,
+          "classes": [
+            "ANT 136", "CDM 166", "CDM 167", "CLA 102", "DRA 115", "ENL 160", "ENL 162", "GSW 162", "WMS 162",
+            "GER 119", "GER 142", "FMS 142", "FMS 176A", "GER 176A", "FMS 176B", "FRE 122", "ITA 150", "JPN 106",
+            "RUS 129", "FMS 129", "SPA 148", "AAS 170", "AAS 171", "FMS 120", "GSW 160", "WMS 160", "GSW 164",
+            "WMS 164", "JST 120", "ART 117", "ART 150", "AMS 130", "AMS 139", "GSW 139", "CMN 140", "POL 165",
+            "POL 165V"
+          ],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GSW 162", "WMS 162"]
+            },
+            {
+              "max": 1,
+              "classes": ["GSW 160", "WMS 160"]
+            },
+            {
+              "max": 1,
+              "classes": ["GSW 164", "WMS 164"]
+            },
+            {
+              "max": 2,
+              "classes": ["ANT 136", "CDM 166", "CDM 167", "CLA 102", "DRA 115", "ENL 160", "ENL 162", "GSW 162", "WMS 162"]
+            },
+            {
+              "max": 2,
+              "classes": [
+                "GER 119", "GER 142", "FMS 142", "FMS 176A", "GER 176A", "FMS 176B", "FRE 122", "ITA 150", "JPN 106",
+                "RUS 129", "FMS 129", "SPA 148"
+              ]
+            },
+            {
+              "max": 2,
+              "classes": ["AAS 170", "AAS 171", "FMS 120", "GSW 160", "WMS 160", "GSW 164", "WMS 164", "JST 120"]
+            },
+            {
+              "max": 2,
+              "classes": ["ART 117", "ART 150"]
+            },
+            {
+              "max": 2,
+              "classes": ["AMS 130", "AMS 139", "GSW 139", "ART 150", "CMN 140", "POL 165", "POL 165V"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [
+        {
+          "max": 2,
+          "range": ["AAS 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["AMS 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["ANT 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["ART 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["CDM 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["CLA 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["CMN 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["DRA 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["ENL 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["FMS 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["FRE 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["GER 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["GSW 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["ITA 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["JPN 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["JST 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["POL 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["RUS 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["SPA 001-199"]
+        },
+        {
+          "max": 2,
+          "range": ["WMS 001-199"]
+        }
+      ],
+      "notes": ["At most two classes from one department."]
+    },
     "forensic-entomology": {
       "label": "Forensic Entomology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/forensic-entomology-minor/",
@@ -2744,6 +2996,25 @@
         "Meet with the Global Disease Biology office before your last year. The catalog says you may not be able to declare it otherwise."
       ]
     },
+    "global-studies": {
+      "label": "Global Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/global-learning-hub/global-studies-minor/",
+      "units": 20,
+      "slots": [{"label": "EAP 1", "count": 1, "classes": ["EAP 001"]}],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "a cluster of at least 12 units on a global theme or a part of the world",
+          "text": "Up to 8 units can be experience abroad or an internship. The advisor approves the classes."
+        },
+        {
+          "label": "a 4-unit capstone",
+          "text": "It's an experience or internship, or a seminar about global issues."
+        }
+      ],
+      "notes": ["At most two classes from one department, and every class except EAP 1 has to be upper division."]
+    },
     "greek": {
       "label": "Greek",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/classics/greek-minor/",
@@ -2770,6 +3041,21 @@
       "prep": [],
       "ask": null,
       "notes": ["Upper-division Greek and Latin come after the lower-division language series."]
+    },
+    "history": {
+      "label": "History",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/history/history-minor/",
+      "units": 20,
+      "slots": [{"label": "five upper-division HIS classes", "count": 5, "each": 4, "range": ["HIS 100-199"]}],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "three classes in one field, and at least one in another",
+          "text": "The fields are Africa, Asia, Europe, Latin America, the Middle East, the United States and the world. The app doesn't sort History classes by field."
+        }
+      ],
+      "notes": []
     },
     "history-philosophy-of-science": {
       "label": "History & Philosophy of Science",
@@ -3777,6 +4063,34 @@
         "The Math department expects you to finish every prerequisite too: at least MAT 21A, 21B, 21C and 22A (or 27A)."
       ]
     },
+    "medical-humanities": {
+      "label": "Medical Humanities",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/religion-culture-society/medical-humanities-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "two core classes",
+          "count": 2,
+          "classes": [
+            "ANT 129", "STS 129", "CHI 114", "CHI 114V", "HIS 107", "RST 152", "RST 153", "SOC 162", "SOC 164",
+            "STS 122"
+          ]
+        },
+        {
+          "label": "three electives",
+          "count": 3,
+          "classes": [
+            "ANT 121", "STS 121", "ANT 132", "HIS 109", "HIS 112A", "HIS 136", "HIS 172", "NAS 123", "NAS 123V",
+            "PHI 108", "PHI 115", "PHI 121", "RST 120", "STS 120", "RST 150", "RST 160", "RST 162", "SOC 162",
+            "STS 100", "STS 101", "STS 101V", "STS 122", "STS 130B", "STS 150"
+          ],
+          "most": [{"max": 1, "classes": ["ANT 121", "STS 121"]}, {"max": 1, "classes": ["RST 120", "STS 120"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "medical-veterinary-entomology": {
       "label": "Medical-Veterinary Entomology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/medical-veterinary-entomology-minor/",
@@ -3822,6 +4136,21 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "medieval-early-modern-studies": {
+      "label": "Medieval & Early Modern Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/medieval-early-modern-studies/medieval-early-modern-studies-minor/",
+      "units": 24,
+      "slots": [],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "24 units you plan with the undergraduate advisor",
+          "text": "Take upper-division classes, with at least two from the medieval period and two from the early modern period."
+        }
+      ],
+      "notes": ["The catalog recommends knowing Latin or a modern European language."]
     },
     "middle-east-south-asia-studies": {
       "label": "Middle East/South Asia Studies",
@@ -3882,6 +4211,35 @@
             "DES 187", "DRA 124A", "DRA 124C", "UWP 102J", "UWP 112A"
           ],
           "gone": ["ANT 186A"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "music": {
+      "label": "Music",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/music/music-minor/",
+      "units": 22,
+      "slots": [
+        {
+          "label": "16 units of upper-division MUS classes",
+          "units": 16,
+          "classes": [
+            "MUS 105", "MUS 106", "MUS 107A", "MUS 107B", "MUS 110A", "MUS 110B", "MUS 110C", "MUS 110D",
+            "MUS 110E", "MUS 110F", "MUS 115", "MUS 116", "MUS 117", "MUS 126", "MUS 127", "SPA 171", "MUS 129A",
+            "MUS 129B", "MUS 129C", "MUS 129D"
+          ],
+          "gone": ["MUS 127S", "SPA 171S"],
+          "most": [{"max": 1, "classes": ["MUS 127", "SPA 171"]}]
+        },
+        {
+          "label": "6 units of ensembles",
+          "units": 6,
+          "classes": [
+            "MUS 140", "MUS 141", "MUS 142", "MUS 143", "MUS 144", "MUS 145", "MUS 146", "MUS 147", "MUS 148",
+            "MUS 149", "MUS 150", "MUS 151", "MUS 152", "MUS 153", "MUS 155"
+          ]
         }
       ],
       "prep": [],
@@ -4107,6 +4465,81 @@
         "text": "The catalog says Marine & Coastal Science majors can't have a minor in Oceanography."
       },
       "notes": ["Some of these classes are taught at Bodega Marine Laboratory."]
+    },
+    "philosophy--general": {
+      "label": "Philosophy (General)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/philosophy/philosophy-minor/",
+      "units": 20,
+      "minor": "philosophy",
+      "track": "General",
+      "slots": [
+        {
+          "label": "20 units of upper-division PHI classes",
+          "rest": true,
+          "classes": ["PHI 012"],
+          "range": ["PHI 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["PHI 12 can replace 4 of the upper-division units."]
+    },
+    "philosophy--logic": {
+      "label": "Philosophy (Logic)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/philosophy/philosophy-minor/",
+      "units": 20,
+      "minor": "philosophy",
+      "track": "Logic",
+      "slots": [
+        {
+          "label": "PHI 12 or MAT 108",
+          "count": 1,
+          "classes": ["PHI 012", "MAT 108", "MAT 108V"]
+        },
+        {
+          "label": "PHI 112",
+          "count": 1,
+          "classes": ["PHI 112"]
+        },
+        {
+          "label": "three logic classes",
+          "count": 3,
+          "classes": ["PHI 113", "PHI 131", "PHI 134", "PHI 135", "PHI 189K"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "physics": {
+      "label": "Physics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/physics/physics-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "six upper-division PHY classes",
+          "count": 6,
+          "each": 4,
+          "range": ["PHY 100-199"],
+          "except": ["PHY 197T", "PHY 199"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "calculus and linear algebra",
+          "any": [["MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"]]
+        },
+        {
+          "label": "physics",
+          "any": [["PHY 009A", "PHY 009B", "PHY 009C", "PHY 009D"]]
+        }
+      ],
+      "ask": null,
+      "notes": [
+        
+        "The page says \"equivalent to\" these prep classes, so ask a Physics advisor if you took another series.",
+        "Talk to a Physics major advisor before you start."
+      ]
     },
     "plant-biology": {
       "label": "Plant Biology",
@@ -4442,6 +4875,27 @@
         "text": "At most one class can count for both your major and this minor."
       },
       "notes": ["Experience can cover the programming part. Ask the minor advisor."]
+    },
+    "religious-studies": {
+      "label": "Religious Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/religion-culture-society/religious-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "one lower-division RST class",
+          "count": 1,
+          "each": 4,
+          "range": ["RST 001-099"]
+        },
+        {
+          "label": "16 units of upper-division RST classes",
+          "units": 16,
+          "range": ["RST 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["An advisor can approve some classes from other departments."]
     },
     "russian": {
       "label": "Russian",
@@ -4838,6 +5292,43 @@
         "Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better.",
         "You also need at least a 2.0 overall UC GPA."
       ]
+    },
+    "theatre-dance": {
+      "label": "Theatre & Dance",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/theatre-dance/theatre-dance-minor/",
+      "units": 22,
+      "slots": [
+        {
+          "label": "two theatre history and theory classes",
+          "count": 2,
+          "classes": [
+            "DRA 114", "DRA 116", "CTS 116", "DRA 142", "DRA 150", "DRA 151", "DRA 153", "DRA 154", "DRA 155",
+            "DRA 155A", "AAS 155A", "DRA 156A", "DRA 156B", "DRA 156C", "DRA 156D", "DRA 158", "DRA 159"
+          ]
+        },
+        {
+          "label": "8 units of electives",
+          "units": 8,
+          "classes": [
+            "DRA 114", "DRA 115", "DRA 116", "CTS 116", "DRA 120", "DRA 121A", "DRA 121B", "DRA 121C", "DRA 122A",
+            "DRA 122B", "DRA 122C", "DRA 124A", "DRA 124B", "DRA 124C", "DRA 124D", "DRA 124E", "CTS 124E",
+            "DRA 125", "DRA 126", "DRA 126A", "DRA 127A", "DRA 127B", "DRA 128", "DRA 130", "DRA 135", "DRA 140A",
+            "DRA 140B", "DRA 140C", "DRA 141", "DRA 142", "DRA 143", "DRA 144A", "DRA 144B", "DRA 144C", "DRA 146A",
+            "DRA 146B", "DRA 146C", "DRA 150", "DRA 151", "DRA 153", "DRA 154", "DRA 155", "DRA 155A", "AAS 155A",
+            "DRA 156A", "DRA 156B", "DRA 156C", "DRA 156D", "DRA 158", "DRA 159", "DRA 160A", "DRA 160B", "DRA 170",
+            "DRA 174", "CDM 107", "DRA 175", "TCS 175", "DRA 185A", "DRA 185B"
+          ]
+        },
+        {
+          "label": "4 units of production",
+          "units": 4,
+          "classes": ["DRA 145", "DRA 180A", "DRA 180B", "DRA 180C", "DRA 180E", "DRA 180F", "DRA 180G"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "manual": [{"label": "2 units of production crew, DRA 180D", "text": "Its units change, so the app can't plan it."}],
+      "notes": []
     },
     "viticulture-enology": {
       "label": "Viticulture & Enology",

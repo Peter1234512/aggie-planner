@@ -62,6 +62,15 @@ Three traps:
 
 ### Then: the other 115
 
+**Status: built.** All 120 can be picked, as 135 entries because a minor with tracks lists each one. What turned out differently:
+
+- **The app now has prerequisite rules for 3,718 classes.** About 270 were compared with the catalog by hand, 30 per batch. That found three small reading mistakes, all fixed.
+- **Some catalog pages are out of date.** They ask for classes that ended, like ECI 125 (Energy Efficiency), GEL 130 (Environmental Geology), PLP 150 (Fungal Biology & Ecology) and SAS 1 (Science & Society). The app shows those and says to ask the department.
+- **General Geology never fits completely,** because EPS 102 still names GEL 50, which ended.
+- **A few minors don't fit with some majors.** For Data Science and Statistics, ESP 168A (Environmental Policy) and ENT 110 (Agricultural Pest Management) need STA 13 or 100, which clash with the major's own statistics. For Data Science, ANS 115 and 141 (Equine) and ANG 107 and 111 (Animal Genetics) lead back to the same problem. For Statistics, ARE 100A (Managerial Economics) repeats ECN 100A. The page names the class and says to ask the department.
+- **Medieval & Early Modern Studies and most of Global Studies can't be planned,** because the department approves the classes one by one. Their rules and links show.
+- **Classes for heritage speakers are never picked for a student,** because the app doesn't know which languages they grew up with.
+
 Work in batches of about 10 to 15, grouped by department. Each batch is one step: ship it and check it live. Start with minors that list exact classes and leave the ones written in sentences for last.
 
 - **Read each minor's own page.** Keep every rule it gives: classes, "choose" counts, prep, units, GPA, sharing, P/NP limits and who can't take it. A rule on the page is verified. The shared rules in `data/minors.v1.json` are only for what the page doesn't say.
@@ -172,6 +181,6 @@ Use the default and keep going. List these in your final message.
 
 ## The 120 minors
 
-From the 2026–27 catalog sitemap, December 23, 2026. **Bold** ones are already in the app.
+From the 2026–27 catalog sitemap, December 23, 2026. **Bold** ones were in the app before this change; now all are.
 
 Accounting; African American & African Studies; Aging & Adult Development; Agricultural Pest Management; Agricultural Systems & Environment; American Studies; Animal Science; Anthropology; Arab Studies; Arabic; Art History; Art Studio; Asian American Studies; Atmospheric Science; Avian Sciences; Biological Sciences; Biomedical Engineering; Business; Chemistry; Chicana/Chicano Studies; Chinese; Classical Civilization; Climate Science & Policy; Communication; Community Development; Community Nutrition; Comparative Literature; Computational Biology; **Computer Science**; Construction Engineering & Management; Contemporary Leadership; Data in Society; East Asian Studies; **Economics**; Education; Electrical Engineering; Energy Efficiency; Energy Policy; Energy Science & Technology; English; Environmental Geology; Environmental Horticulture; Environmental Policy Analysis & Planning; Environmental Toxicology; Evolution, Ecology & Biodiversity; Exercise Biology; Film Studies; Forensic Entomology; French; Fungal Biology & Ecology; Gender, Sexuality, & Women's Studies; Geographic Information Systems; Geographic Studies; Geology; Geophysics; German; Global Disease Biology; Global Studies; Greek; History; History & Philosophy of Science; Human Development; Human Physiology; Human Rights; Hydrology; India & South Asia Studies; Insect Biology; Insect Ecology & Evolution; International Agricultural Development; International Science Studies; Iran & Persian Studies; Italian; Japanese; Jewish Studies; Landscape Restoration; Latin; Latin American & Hemispheric Studies; Linguistics; Linguistics for Language Teachers; Luso-Brazilian Studies; Managerial Economics; Materials Science; **Mathematics**; Medical Humanities; Medical-Veterinary Entomology; Medieval & Early Modern Studies; Middle East/South Asia Studies; Museum Studies; Music; Native American Studies; Nematology; Neuroscience; Nutrition & Food; Nutrition Science; Oceanography; Philosophy; Physics; Plant Biology; Political Science; Precision Agriculture; Professional Writing; Psychology; Public Health Sciences; Quantitative Biology & Bioinformatics; Religious Studies; Russian; Science & Society; Sexuality Studies; Social Science Data Analysis & Visualization; Social, Ethnic & Gender Relations; Sociology; Soil Science; Spanish; **Statistics**; Sustainability in the Built Environment; Theatre & Dance; Viticulture & Enology; War-Peace Studies; Watershed Science; Wildlife, Fish & Conservation Biology.
