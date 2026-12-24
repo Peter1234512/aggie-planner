@@ -83,15 +83,6 @@ def _need_words(ident, name, was, short, row):
     return f"**{name}** wouldn't be covered."
 
 
-OKAY = {"met": 0, "conditional": 0, "review": 1, "missing": 2}
-
-
-def _out_of_order(before, after):
-    """Checks a change makes worse: a planned class loses one it needs first, or a new class doesn't have one."""
-    was = {(c["course"], c["term"]): OKAY[c["status"]] for c in before["checks"]}
-    return [c for c in after["checks"] if OKAY[c["status"]] > was.get((c["course"], c["term"]), 1)]
-
-
 def _overlap(evaluation, code):
     """Why a class doesn't get all its units, like when it repeats part of one the student has."""
     row = next((e for e in evaluation["ledger"]["entries"] if e.get("course") == code and e["units"] < words.units(code)), None)
@@ -107,7 +98,7 @@ def _check(key):
     opened = _opened(before, after)
     problems = [_need_words(*item, rows[item[0]]) for item in opened]
     short, was = (max(0, e["ledger"].get("remaining", 0)) for e in (after, before))
-    late = _out_of_order(before, after)
+    late = ge_swap.out_of_order(before, after)
     if short > was and new not in [c["course"] for c in late]:  # A class that can't be taken yet earns nothing. Say only why.
         problems.append(f"Your plan would be {words.unit_count(short)} short of 180." + _overlap(after, new))
     problems += [f"**{c['course']}** in {c['term']}: {words.first_lower(words.needs_first(c))}." for c in late]
@@ -143,7 +134,7 @@ def _apart(key):
     before, after = engine.evaluate(plan, profile), engine.evaluate(swapped(plan, code, None), profile)
     short, was = (max(0, e["ledger"].get("remaining", 0)) for e in (after, before))
     return dict(covers=[(i, name) for i, name, *_ in _opened(before, after)], short=short - was,
-                first=[c["course"] for c in _out_of_order(before, after)])
+                first=[c["course"] for c in ge_swap.out_of_order(before, after)])
 
 
 def apart(plan, profile, code):
@@ -182,7 +173,7 @@ def _why_not(opens, before, after):
     names = list(dict.fromkeys(NAMES.get(i, "") for i in sorted(opens | (after["open"] - before["open"])) if i != "units"))
     names = [n for n in names if n and n != NAMES["ge-topical"]] or [n for n in names if n]
     return [f"opens up {words.join_and(names)}"] * bool(names) + ["under 180 units"] * (
-        after["short"] > before["short"]) + ["prerequisite not met"] * bool(after["order"] - before["order"])
+        after["short"] > before["short"]) + ["prerequisite not met"] * bool(ge_swap.out_of_order(before, after))
 
 
 @st.cache_data(max_entries=128, show_spinner=False)
@@ -240,7 +231,7 @@ def _extra(key):
     after = engine.evaluate(swapped(plan, old, new), profile)
     now, bad = ge_swap.facts(before), ge_swap._quick(CATALOG, _record(plan, profile), major)
     opened = {i for i, *_ in _opened(before, after)}
-    if ge_swap.facts(after)["order"] - now["order"]:
+    if ge_swap.out_of_order(now, after):
         return None  # Another class can't fix a missing prerequisite.
     areas = {i[3:].upper() for i in opened if i.startswith("ge-") and i != "ge-topical"}
     short = max(0, after["ledger"].get("remaining", 0)) - now["short"]

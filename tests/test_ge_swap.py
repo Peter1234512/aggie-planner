@@ -72,7 +72,7 @@ class TwentySwaps(Rules):
                     ge, free, _ = ge_change.classes(state.plan(), state.profile())
                     # A few new classes for each look at the plan, so the test stays quick.
                     for new in self.random.sample(EVERY, 20):
-                        rows = [r for r in ge + free if state.planned_term(r["course"])]
+                        rows = [r for r in ge + free if state.planned_term(r["course"]) == r["term"]]
                         places = [] if new in self.planned() else ge_change.places(state.plan(), state.profile(), new,
                                                                                     self.random.sample(rows, min(4, len(rows))))
                         if places and swaps < 20:
@@ -186,6 +186,10 @@ class TagTest(Rules):
         self.assertIsNone(state.set_plan(plan))
         row = next((r for r in ge_change.classes(plan, state.profile())[2] if r["course"] == "MUS 003A"), None)
         self.assertEqual(row and row["why"], "MUS\u00a0003B needs it first.")
+        # On Graduation plan the list and the warning use the same rule.
+        self.assertTrue(likes.check(plan, state.profile(), "MUS 003A", "MUS 010")["problems"])
+        self.assertNotIn("MUS 010", [o["course"] for o in likes.options(plan, state.profile(), "MUS 003A", "MUS 10", state.ge_likes(),
+                                                                        only=True)[0]])
 
     def test_a_class_that_repeats_credit_says_so(self):
         state.load_sample()

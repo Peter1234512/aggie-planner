@@ -10,15 +10,24 @@ from . import breadth, ge_likes, routes
 from .sections import REAL_OFFERINGS
 
 
+OKAY = {"met": 0, "conditional": 0, "review": 1, "missing": 2}
+
+
+def out_of_order(before, after):
+    """Checks a change makes worse: a planned class loses one it needs first, or a new class doesn't have one."""
+    was = {(c["course"], c["term"]): OKAY[c["status"]] for c in before["checks"]}
+    return [c for c in after["checks"] if OKAY[c["status"]] > was.get((c["course"], c["term"]), 1)]
+
+
 def facts(evaluation):
     """What a trade must not make worse: open requirements, classes out of order, and units short of 180."""
     return dict(open={r["id"] for r in evaluation["requirements"] if r["status"] == "remaining"},
-                order={(c["course"], c["term"]) for c in evaluation["checks"] if c["status"] == "missing"},
+                checks=[dict(course=c["course"], term=c["term"], status=c["status"]) for c in evaluation["checks"]],
                 short=max(0, evaluation["ledger"].get("remaining", 0)))
 
 
 def worse(before, after):
-    return bool(after["open"] - before["open"] or after["order"] - before["order"] or after["short"] > before["short"])
+    return bool(after["open"] - before["open"] or out_of_order(before, after) or after["short"] > before["short"])
 
 
 def open_classes(catalog, plan):
