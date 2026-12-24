@@ -66,7 +66,7 @@ def trouble(plan):
                       if state == "in_progress" else
                       f"You retook it in {latest.get('term') or 'a later quarter'}"
                       + (f" and got {latest['grade']}." if latest.get("grade") else "."))
-        elif code in planned:
+        elif code in planned and term_rank(planned[code]) > when:
             state, detail = "planned", f"Retake planned for {planned[code]}."
         elif grade == "I":
             state, detail = "action", "Finish the work with your instructor so a grade can post."

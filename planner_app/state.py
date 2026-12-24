@@ -16,7 +16,7 @@ from backend import advising, course_ratings as rating, deadlines, ge_likes as l
 from backend.sections import REAL_OFFERINGS
 
 from . import engine
-from .engine import CATALOG, DS, TERMS
+from .engine import CATALOG, DS, TERMS, term_rank
 
 APP = "aggie-course-planner"
 VERSION = 1
@@ -255,11 +255,21 @@ def add_history(course, term, grade):
     new = copy.deepcopy(plan())
     status = "in_progress" if grade is None else "completed"
     new["history"].append(dict(course=course, status=status, grade=grade, term=term))
-    # Taking it now or done: it no longer belongs in a future quarter.
-    if grade is None or grade not in NOT_PASSED:
+    # Taking it now, done or an Incomplete to finish: it no longer belongs in a future quarter.
+    if grade in (None, "I") or grade not in NOT_PASSED:
         for t, codes in new["quarters"].items():
             new["quarters"][t] = [c for c in codes if c != course]
+    new["quarters"] = _still_ahead(new)
     return set_plan(new)
+
+
+def _still_ahead(saved):
+    """The quarters without classes the student already tried then, or later. Only a later quarter can be the retake."""
+    tried = {}
+    for h in saved["history"]:
+        if h["status"] == "completed" and h.get("term"):
+            tried[h["course"]] = max(tried.get(h["course"], -1), term_rank(h["term"]))
+    return {t: [c for c in codes if term_rank(t) > tried.get(c, -1)] for t, codes in saved["quarters"].items()}
 
 
 def set_history(rows):
