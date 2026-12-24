@@ -25,6 +25,11 @@ def audit(major, finished, quarters=None, track=None):
     return {r["label"]: r for r in routes.evaluate_selected(CATALOG, plan, major)["requirements"]}
 
 
+def named_with(codes):
+    """The classes and their other names. ECN 107 is also PSC 133 and CGS 107."""
+    return {name for c in codes for name in (c, *(CATALOG["courses"].get(c) or {}).get("aliases", ()))}
+
+
 def petition(major, history, current=DS):
     return switch.summary(CATALOG, {**empty_draft()["plan"], "history": history}, current, major, SETTINGS)
 
@@ -58,7 +63,7 @@ class PlanTest(unittest.TestCase):
         any_upper = {ECN: "More upper-division economics", MAT: "Enrichment courses", APPLIED: "Enrichment courses", PSC: "Major electives"}
         for major, track in TRACKS:
             program = routes._program(major, {"tracks": {major: track}})
-            listed = {c for g in CATALOG["majors"][major]["groups"] for c in g["courses"]} | extra
+            listed = named_with({c for g in CATALOG["majors"][major]["groups"] for c in g["courses"]}) | extra
             named = {c for g in program["groups"] for c in g[1:]}
             named |= {c for options in program["instead"].values() for o in options for c in o} if "instead" in program else set()
             for label, _, *ids in program["choices"]:
@@ -115,6 +120,68 @@ class EconomicsTest(unittest.TestCase):
         self.assertEqual(routes._by_consent({"any": [blocked, consent]}, gone), consent)
         for expr in (None, consent, blocked, {"any": [blocked, open_, consent]}, {"any": [{"any": [blocked, open_]}, consent]}):
             self.assertEqual(routes._by_consent(expr, gone), expr)
+
+
+class SpecializationTest(unittest.TestCase):
+    """The seven specializations of Economics A.B., picked like a track."""
+
+    ASK = {"ECN 190", "ECN 194HA", "ECN 194HB"}  # These need the department's approval, so the row says to ask.
+    WORTH = {"Industry or game theory": 1, "Behavior and strategy classes": 2, "Data and analysis classes": 2, "Macro and finance classes": 3,
+             "Policy classes": 3, "Poverty and inequality classes": 3, "Three economic history classes": 3}
+
+    def rows(self, track, *finished):
+        return audit(ECN, finished, track=track)
+
+    def test_every_list_is_the_catalogs(self):
+        """The classes in a specialization's own lists are the ones its part of the catalog page names. No more, no less."""
+        groups = {g["label"].removeprefix("Specialization: "): set(g["courses"]) for g in CATALOG["majors"][ECN]["groups"]}
+        self.assertEqual(len(routes.tracks()[ECN]), 7)
+        for track, name in routes.tracks()[ECN].items():
+            program = routes._program(ECN, {"tracks": {ECN: track}})
+            self.assertTrue(program["label"].endswith("· " + name))
+            self.assertTrue(program["review"].startswith(name + " specialization"))
+            own = {c for label, *ids in program["groups"] if label == "Econometrics" for c in ids}
+            for label, _, *ids in program["choices"][5:]:
+                if label != "More upper-division economics":
+                    own.update(choices.full(CATALOG["courses"], program, label, ids))
+            self.assertEqual(sorted(own - named_with(groups[name])), [], name)
+            self.assertEqual(sorted(groups[name] - own - self.ASK), [], name)
+
+    def test_each_adds_up_to_24_units(self):
+        for track in routes.tracks()[ECN]:
+            program = routes._program(ECN, {"tracks": {ECN: track}})
+            counts = {label: target for label, target, *_ in program["choices"][5:]}
+            self.assertEqual(sum(counts.values()) + (len(program["groups"]) - 2), 6, track)
+            self.assertEqual({k: v for k, v in counts.items() if k in self.WORTH}, {k: v for k, v in self.WORTH.items() if k in counts}, track)
+
+    def test_the_limit_of_two_a_quarter_holds(self):
+        for track in ("data", "history"):
+            for term, codes in route(ECN, [], tracks={ECN: track})["quarters"].items():
+                self.assertLessEqual(sum(c.startswith("ECN") for c in codes), 2, (track, term))
+
+    def test_a_required_class_doesnt_count_twice(self):
+        rows = self.rows("data", "ECN 140", "ECN 122")
+        self.assertEqual((rows["Econometrics"]["completed"], rows["Data and analysis classes"]["completed"]), (1, 1))
+
+    def test_a_class_is_the_history_class_or_the_specialization(self):
+        rows = self.rows("history", "ECN 110A", "ECN 110B", "ECN 117", "ECN 111B")
+        self.assertEqual((rows["Economic history"]["completed"], rows["Three economic history classes"]["completed"]), (1, 3))
+        rows = self.rows("poverty", "ECN 117")
+        self.assertEqual(rows["Economic history"]["completed"] + rows["Poverty and inequality classes"]["completed"], 1)
+
+    def test_only_one_history_department_class_counts(self):
+        rows = self.rows("history", "HIS 107", "HIS 108", "HIS 120")
+        self.assertEqual((rows["Economic history"]["completed"], rows["Three economic history classes"]["completed"]), (0, 1))
+        spec = routes._program(ECN, {"tracks": {ECN: "history"}})["accept"]["Three economic history classes"]
+        self.assertEqual([c for c in spec["classes"] if not c.startswith("ECN")], spec["one"][-1])
+
+    def test_ecn_145_isnt_a_poverty_elective(self):
+        self.assertEqual(self.rows("poverty", "ECN 145")["Economics electives"]["completed"], 0)
+        self.assertEqual(self.rows("finance", "ECN 145")["Economics electives"]["completed"], 1)
+
+    def test_one_version_of_a_class_counts(self):
+        self.assertEqual(self.rows("finance", "ECN 135", "ECN 135Y")["Macro and finance classes"]["completed"], 1)
+        self.assertEqual(self.rows("poverty", "ECN 115B", "ARE 115BY")["Poverty and inequality classes"]["completed"], 1)
 
 
 class MathematicsTest(unittest.TestCase):

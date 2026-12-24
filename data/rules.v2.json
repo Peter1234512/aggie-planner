@@ -995,15 +995,15 @@
         ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
         ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
         ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
-        ["General specialization", 3, "ECN 121A", "ECN 130", "ECN 151A", "ECN 151B", "ECN 131"],
+        ["Economics electives", 3, "ECN 121A", "ECN 130", "ECN 151A", "ECN 151B", "ECN 131"],
         ["More upper-division economics", 3, "ECN 160A", "ECN 160B", "ECN 115A", "ECN 136"]
       ],
       "accept": {
         "Economic history": {
           "classes": ["ECN 110BY", "ECN 111A", "ECN 111AV", "ECN 111AY", "ECN 111B"]
         },
-        "General specialization": {
-          "classes": ["ECN 103", "ECN 106", "ECN 106Y", "ECN 116", "ECN 121B", "ECN 122", "ECN 125", "ECN 130Y", "ECN 131V", "ECN 131Y", "ECN 132", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 136", "ECN 137", "ECN 138", "ECN 140", "ECN 141", "ECN 142", "ECN 142Y", "ECN 145", "ECN 152", "ECN 160A", "ECN 160AY", "ECN 160B", "ECN 164", "ECN 167", "ECN 167Y", "ARE 139", "ARE 156", "ARE 166", "ARE 175", "ESP 175", "ARE 176"],
+        "Economics electives": {
+          "classes": ["ECN 103", "ECN 106", "ECN 106Y", "ECN 116", "ECN 121A", "ECN 121B", "ECN 122", "ECN 125", "ECN 130", "ECN 130Y", "ECN 131", "ECN 131V", "ECN 131Y", "ECN 132", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 136", "ECN 137", "ECN 138", "ECN 140", "ECN 141", "ECN 142", "ECN 142Y", "ECN 145", "ECN 151A", "ECN 151B", "ECN 152", "ECN 160A", "ECN 160AY", "ECN 160B", "ECN 164", "ECN 167", "ECN 167Y", "ARE 139", "ARE 156", "ARE 166", "ARE 175", "ESP 175", "ARE 176"],
           "one": [
             ["ECN 106", "ECN 106Y"],
             ["ECN 130", "ECN 130Y"],
@@ -1039,7 +1039,7 @@
         "subject": "ECN",
         "max": 2
       },
-      "review": "General specialization, one of the catalog's seven. Pick another with an advisor. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work.",
+      "review": "General specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work.",
       "minimum": 64,
       "change": {
         "status": "needs review",
@@ -1053,6 +1053,175 @@
         ],
         "gpa": null,
         "note": "The Economics department's page on changing majors blocks automated reading. These are the classes the catalog asks for before ECN 100A, the first upper-division class in the major. The department may ask for fewer classes, or for a minimum GPA."
+      },
+      "tracks": {
+        "general": {"name": "General"},
+        "behavior": {
+          "name": "Behavior & Strategy",
+          "label": "Economics A.B. · Behavior & Strategy",
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Industry or game theory", 1, "ECN 121A", "ECN 122"],
+            ["Behavior and strategy classes", 2, "ECN 122", "ECN 121B", "ECN 103", "ECN 121A"],
+            ["Economics electives", 1, "ECN 130", "ECN 160A", "ECN 151A", "ECN 151B", "ECN 131"],
+            ["More upper-division economics", 2, "ECN 160B", "ECN 115A", "ECN 136"]
+          ],
+          "accept": {
+            "Behavior and strategy classes": {
+              "classes": ["ECN 106", "ECN 106Y", "ECN 107", "PSC 133", "CGS 107", "ARE 133"],
+              "one": [
+                ["ECN 106", "ECN 106Y"]
+              ]
+            }
+          },
+          "review": "Behavior & Strategy specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        },
+        "data": {
+          "name": "Data Analytics & Economics Analysis",
+          "label": "Economics A.B. · Data Analytics & Economics Analysis",
+          "groups": [
+            ["Calculus series", "MAT 021A", "MAT 021B"],
+            ["Economics core", "ECN 100B", "ECN 101", "ECN 102"],
+            ["Econometrics", "ECN 140"]
+          ],
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Data and analysis classes", 2, "ECN 122", "ECN 145", "ECN 132", "ECN 103"],
+            ["More upper-division economics", 3, "ECN 160A", "ECN 130", "ECN 160B", "ECN 115A", "ECN 136"]
+          ],
+          "accept": {
+            "Data and analysis classes": {
+              "classes": ["ECN 106", "ECN 106Y", "ECN 142", "ECN 142Y"],
+              "one": [
+                ["ECN 106", "ECN 106Y"],
+                ["ECN 142", "ECN 142Y"]
+              ],
+              "more": "ECN 190 counts too, for selected topics only: ask the department."
+            }
+          },
+          "review": "Data Analytics & Economics Analysis specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        },
+        "finance": {
+          "name": "International Macro-Finance",
+          "label": "Economics A.B. · International Macro-Finance",
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Macro and finance classes", 3, "ECN 160B", "ECN 136", "ECN 164", "ECN 115A", "ECN 141", "ECN 171"],
+            ["Economics electives", 3, "ECN 121A", "ECN 130", "ECN 151A", "ECN 160A", "ECN 151B"]
+          ],
+          "accept": {
+            "Macro and finance classes": {
+              "classes": ["ECN 110B", "ECN 110BY", "ARE 115A", "ECN 115B", "ARE 115B", "ECN 115BY", "ARE 115BY", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 137"],
+              "one": [
+                ["ECN 110B", "ECN 110BY"],
+                ["ECN 115B", "ECN 115BY", "ARE 115B", "ARE 115BY"],
+                ["ECN 134", "ECN 134Y"],
+                ["ECN 135", "ECN 135Y"]
+              ]
+            }
+          },
+          "review": "International Macro-Finance specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        },
+        "policy": {
+          "name": "Policy",
+          "label": "Economics A.B. · Policy",
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Policy classes", 3, "ECN 130", "ECN 131", "ECN 160A", "ECN 151A", "ECN 138", "ECN 145"],
+            ["More upper-division economics", 3, "ECN 121A", "ECN 160B", "ECN 115A", "ECN 151B", "ECN 136"]
+          ],
+          "accept": {
+            "Policy classes": {
+              "classes": ["ECN 125", "ECN 130Y", "ECN 131V", "ECN 131Y", "ECN 151B", "ECN 152", "ECN 160AY"],
+              "one": [
+                ["ECN 130", "ECN 130Y"],
+                ["ECN 131", "ECN 131V", "ECN 131Y"],
+                ["ECN 160A", "ECN 160AY"]
+              ],
+              "more": "ECN 190 counts too, for selected topics only: ask the department."
+            }
+          },
+          "review": "Policy specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        },
+        "poverty": {
+          "name": "Poverty & Inequality",
+          "label": "Economics A.B. · Poverty & Inequality",
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Poverty and inequality classes", 3, "ECN 115A", "ECN 130", "ECN 167", "ECN 115B", "ECN 151B", "ECN 138", "ECN 117"],
+            ["Economics electives", 3, "ECN 121A", "ECN 160A", "ECN 151A", "ECN 131", "ECN 136"]
+          ],
+          "accept": {
+            "Poverty and inequality classes": {
+              "classes": ["ARE 115A", "ARE 115B", "ECN 115BY", "ARE 115BY", "ECN 130Y", "ECN 167Y"],
+              "one": [
+                ["ECN 115B", "ECN 115BY", "ARE 115B", "ARE 115BY"],
+                ["ECN 130", "ECN 130Y"],
+                ["ECN 167", "ECN 167Y"]
+              ]
+            },
+            "Economics electives": {
+              "classes": ["ECN 103", "ECN 106", "ECN 106Y", "ECN 116", "ECN 121A", "ECN 121B", "ECN 122", "ECN 125", "ECN 130", "ECN 130Y", "ECN 131", "ECN 131V", "ECN 131Y", "ECN 132", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 136", "ECN 137", "ECN 138", "ECN 140", "ECN 141", "ECN 142", "ECN 142Y", "ECN 151A", "ECN 151B", "ECN 152", "ECN 160A", "ECN 160AY", "ECN 160B", "ECN 164", "ECN 167", "ECN 167Y", "ARE 139", "ARE 156", "ARE 166", "ARE 175", "ESP 175", "ARE 176"],
+              "one": [
+                ["ECN 106", "ECN 106Y"],
+                ["ECN 130", "ECN 130Y"],
+                ["ECN 131", "ECN 131V", "ECN 131Y"],
+                ["ECN 134", "ECN 134Y"],
+                ["ECN 135", "ECN 135Y"],
+                ["ECN 142", "ECN 142Y"],
+                ["ECN 160A", "ECN 160AY"],
+                ["ECN 167", "ECN 167Y"]
+              ],
+              "more": "The other classes in the catalog's General list count too, except ECN 145, which it leaves out for this specialization. ECN 190 (selected topics only) and ECN 194HA and 194HB need the department's approval."
+            }
+          },
+          "review": "Poverty & Inequality specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        },
+        "history": {
+          "name": "Economic History",
+          "label": "Economics A.B. · Economic History",
+          "choices": [
+            ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+            ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+            ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+            ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+            ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+            ["Three economic history classes", 3, "ECN 110B", "ECN 110A", "ECN 117", "ECN 111B", "ECN 111A"],
+            ["Economics electives", 3, "ECN 121A", "ECN 130", "ECN 151A", "ECN 151B", "ECN 131"]
+          ],
+          "accept": {
+            "Three economic history classes": {
+              "classes": ["ECN 110BY", "ECN 111AV", "ECN 111AY", "HIS 107", "HIS 108", "HIS 109", "SAS 109", "HIS 110", "HIS 110A", "HIS 111A", "HIS 111B", "HIS 111C", "HIS 112A", "HIS 112B", "HIS 112C", "HIS 113", "HIS 115A", "HIS 115B", "HIS 115C", "HIS 115D", "HIS 115E", "HIS 115F", "HIS 116", "HIS 119", "HIS 120", "HIS 121A", "HIS 121B", "HIS 121C", "HIS 122", "HIS 125", "HIS 126Y", "HMR 162Y", "HIS 130A", "HIS 130B", "HIS 130C", "HIS 131A", "HIS 131B", "HIS 131C", "HIS 132", "HIS 133", "HIS 134A", "HIS 135A", "HIS 135B", "HIS 136", "STS 136", "HIS 138A", "HIS 138B", "HIS 138C", "HIS 139A", "HIS 140", "HIS 141", "HIS 142A", "HIS 142B", "HIS 143", "HIS 144A", "HIS 144B", "HIS 145", "HIS 146A", "HIS 146B", "HIS 147A", "HIS 147B", "HIS 147C", "HIS 148A", "HIS 148B", "HIS 148C", "HIS 149", "HIS 151A", "HIS 151B", "HIS 151C", "HIS 151D", "HIS 156", "HIS 165V", "HIS 157", "HIS 158", "HIS 159", "HIS 160", "HIS 161", "HMR 161", "HIS 162", "HIS 163A", "HIS 163B", "HIS 164", "HIS 165", "HIS 165V", "HIS 166A", "HIS 166B", "HIS 167", "HIS 168", "HIS 169A", "HIS 169B", "HIS 170A", "HIS 170B", "HIS 170C", "HIS 171A", "HIS 171B", "HIS 171C", "HIS 171D", "HIS 172", "HIS 173", "HIS 174A", "HIS 174B", "HIS 174C", "HIS 174D", "HIS 175", "HIS 176A", "HIS 176B", "HIS 177A", "HIS 177B", "HIS 178", "HIS 179", "HIS 180AN", "HIS 180BN", "HIS 180C", "HIS 181", "HIS 182", "HIS 183A", "HIS 183B", "HIS 184", "HIS 185A", "HIS 185B", "HIS 187", "HIS 188", "HIS 189", "HIS 190A", "HIS 190B", "HIS 190C", "HIS 190D", "HIS 191A", "HIS 191B", "HIS 191C", "HIS 191D", "HIS 191E", "HIS 191F", "HIS 191G", "HIS 191H", "HIS 191J", "HIS 193A", "HIS 193B", "HIS 193BV", "HIS 193C", "HIS 193D", "HIS 194A", "HIS 194B", "HIS 194C", "HIS 194D", "HIS 194E", "HIS 195B", "HIS 195C", "HIS 196A", "HIS 196B"],
+              "one": [
+                ["ECN 110B", "ECN 110BY"],
+                ["ECN 111A", "ECN 111AV", "ECN 111AY"],
+                ["HIS 107", "HIS 108", "HIS 109", "SAS 109", "HIS 110", "HIS 110A", "HIS 111A", "HIS 111B", "HIS 111C", "HIS 112A", "HIS 112B", "HIS 112C", "HIS 113", "HIS 115A", "HIS 115B", "HIS 115C", "HIS 115D", "HIS 115E", "HIS 115F", "HIS 116", "HIS 119", "HIS 120", "HIS 121A", "HIS 121B", "HIS 121C", "HIS 122", "HIS 125", "HIS 126Y", "HMR 162Y", "HIS 130A", "HIS 130B", "HIS 130C", "HIS 131A", "HIS 131B", "HIS 131C", "HIS 132", "HIS 133", "HIS 134A", "HIS 135A", "HIS 135B", "HIS 136", "STS 136", "HIS 138A", "HIS 138B", "HIS 138C", "HIS 139A", "HIS 140", "HIS 141", "HIS 142A", "HIS 142B", "HIS 143", "HIS 144A", "HIS 144B", "HIS 145", "HIS 146A", "HIS 146B", "HIS 147A", "HIS 147B", "HIS 147C", "HIS 148A", "HIS 148B", "HIS 148C", "HIS 149", "HIS 151A", "HIS 151B", "HIS 151C", "HIS 151D", "HIS 156", "HIS 165V", "HIS 157", "HIS 158", "HIS 159", "HIS 160", "HIS 161", "HMR 161", "HIS 162", "HIS 163A", "HIS 163B", "HIS 164", "HIS 165", "HIS 165V", "HIS 166A", "HIS 166B", "HIS 167", "HIS 168", "HIS 169A", "HIS 169B", "HIS 170A", "HIS 170B", "HIS 170C", "HIS 171A", "HIS 171B", "HIS 171C", "HIS 171D", "HIS 172", "HIS 173", "HIS 174A", "HIS 174B", "HIS 174C", "HIS 174D", "HIS 175", "HIS 176A", "HIS 176B", "HIS 177A", "HIS 177B", "HIS 178", "HIS 179", "HIS 180AN", "HIS 180BN", "HIS 180C", "HIS 181", "HIS 182", "HIS 183A", "HIS 183B", "HIS 184", "HIS 185A", "HIS 185B", "HIS 187", "HIS 188", "HIS 189", "HIS 190A", "HIS 190B", "HIS 190C", "HIS 190D", "HIS 191A", "HIS 191B", "HIS 191C", "HIS 191D", "HIS 191E", "HIS 191F", "HIS 191G", "HIS 191H", "HIS 191J", "HIS 193A", "HIS 193B", "HIS 193BV", "HIS 193C", "HIS 193D", "HIS 194A", "HIS 194B", "HIS 194C", "HIS 194D", "HIS 194E", "HIS 195B", "HIS 195C", "HIS 196A", "HIS 196B"]
+              ],
+              "more": "One of the three can be a history class instead. The catalog lists which ones."
+            }
+          },
+          "review": "Economic History specialization, one of the catalog's seven. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work."
+        }
       }
     },
     "mathematics-bs": {

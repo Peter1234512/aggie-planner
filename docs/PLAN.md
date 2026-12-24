@@ -11,7 +11,7 @@ The backend engine is solid. All 142 tests passed before any changes.
 
 | Piece | What it already did |
 | --- | --- |
-| Degree rules | Eleven majors with real rules: Data Science B.S. (Foundations), Statistics A.B. and B.S., CS, CSE, CE, EE, Economics A.B., Mathematics B.S., Applied Mathematics B.S. and Psychology A.B. The other 114 majors have their preparatory course lists from the catalog. |
+| Degree rules | Eleven majors with real rules: Data Science B.S. (Foundations), Statistics A.B. and B.S., CS, CSE, CE, EE, Economics A.B. (seven specializations), Mathematics B.S. (two plans), Applied Mathematics B.S. and Psychology A.B. The other 114 majors have their preparatory course lists from the catalog. |
 | Credit ledger | UC Davis units, AP/IB/transfer credit, repeats (the 16-unit grade-replacement rule), P/NP and withdrawals. |
 | GE check | Every GE area, writing, American History, residence and college rules, using dated GE designations for 5,602 courses. |
 | Route search | Builds a quarter-by-quarter plan to graduation around locks, breaks, unit caps and prerequisites. It schedules a retake after an F. |
