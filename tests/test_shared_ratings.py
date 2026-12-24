@@ -31,10 +31,15 @@ class Lite:
         self.con = sqlite3.connect(path, timeout=10, check_same_thread=False)
 
     def execute(self, sql, values=()):
+        if sql == shared.LISTED:
+            sql = sql.replace("IF NOT EXISTS ", "")  # SQLite can't say that. It also fails here if the app adds the column twice.
         return self.con.execute(sql.replace("%s", "?"), values)
 
     def commit(self):
         self.con.commit()
+
+    def rollback(self):
+        self.con.rollback()
 
     def close(self):
         self.con.close()
@@ -78,14 +83,14 @@ class Table(unittest.TestCase):
     def rows(self):
         return [tuple(r[1:]) for r in self.table()]
 
-    def add(self, course, *scores):
+    def add(self, course, *scores, term="Fall 2025", listed=True):
         """Ratings from other students."""
         con = self.open("test")
         shared.set_up(con)
         for n, score in enumerate(scores):
             who = f"other-student-number-{n}"
-            old = {c: [s, t] for b, c, s, t in con.execute("SELECT * FROM shared_course_ratings").fetchall() if b == shared._code(who)}
-            shared.save(con, who, {**old, course: [score, "Fall 2025"]})
+            old = {c: [s, t] for b, c, s, t, _ in con.execute("SELECT * FROM shared_course_ratings").fetchall() if b == shared._code(who)}
+            shared.save(con, who, {**old, course: [score, term]}, listed)
         con.close()
 
 
@@ -103,12 +108,12 @@ class TableTest(Table):
         self.assertEqual(self.rows(), [("MAT 021A", 5, "Fall 2025")])
         con.close()
 
-    def test_only_four_things_are_stored_and_not_the_id_itself(self):
+    def test_only_these_things_are_stored_and_not_the_id_itself(self):
         con = self.open("test")
         shared.set_up(con)
         shared.save(con, "a-random-browser-id", {"MAT 021A": [4, "Fall 2026"]})
         found = con.execute("SELECT * FROM shared_course_ratings")
-        self.assertEqual([d[0] for d in found.description], ["browser", "course", "score", "term"])
+        self.assertEqual([d[0] for d in found.description], ["browser", "course", "score", "term", "listed"])
         self.assertNotIn("a-random-browser-id", str(found.fetchall()))
         con.close()
 
@@ -123,13 +128,44 @@ class TableTest(Table):
     def test_an_average_needs_five_students(self):
         self.add("MAT 021A", 5, 4, 4, 3)
         con = self.open("test")
-        self.assertEqual(shared.averages(con), {})
+        self.assertEqual(shared.averages(shared.everyone(con)), {})
         self.add("MAT 021A", 5, 4, 4, 3, 1)
-        self.assertEqual(shared.averages(con), {"MAT 021A": (3.4, 5)})
+        self.assertEqual(shared.averages(shared.everyone(con)), {"MAT 021A": (3.4, 5)})
         con.close()
+
+    def test_a_table_from_before_keeps_its_ratings_unlisted(self):
+        """Those students were told that others see only averages, so their ratings count there and nowhere else."""
+        con = self.open("test")
+        con.execute(shared.TABLE.replace("    listed BOOLEAN NOT NULL DEFAULT FALSE,\n", ""))
+        for n in range(5):
+            con.execute("INSERT INTO shared_course_ratings (browser, course, score, term) VALUES (%s, %s, %s, %s)", (f"b{n}", "MAT 021A", 4, "Fall 2025"))
+        con.commit()
+        shared.set_up(con)
+        shared.set_up(con)
+        rows = shared.everyone(con)
+        self.assertEqual(rows, [("MAT 021A", "Fall 2025", 4, False, 5)])
+        self.assertEqual((shared.averages(rows), shared.by_class(rows)), ({"MAT 021A": (4, 5)}, []))
+        con.close()
+
+    def test_everyone_never_says_which_ratings_go_together(self):
+        self.add("MAT 021A", 5, 5)
+        self.add("ECS 032A", 2)
+        con = self.open("test")
+        rows = shared.everyone(con)
+        con.close()
+        self.assertEqual(rows, [("ECS 032A", "Fall 2025", 2, True, 1), ("MAT 021A", "Fall 2025", 5, True, 2)])
+        self.assertNotIn(shared._code("other-student-number-0"), str(rows))
 
 
 class RulesTest(unittest.TestCase):
+    def test_ratings_by_class(self):
+        rows = [("ECS 032A", "Fall 2025", 2, True, 1), ("MAT 021A", "Fall 2025", 5, True, 2), ("MAT 021A", "Fall 2025", 1, False, 9),
+                ("MAT 021A", "Spring 2026", 2, True, 1)]
+        self.assertEqual(shared.by_class(rows), [
+            dict(course="MAT 021A", count=3, average=4, ratings=[("Spring 2026", 2, 1), ("Fall 2025", 5, 2)]),
+            dict(course="ECS 032A", count=1, average=2, ratings=[("Fall 2025", 2, 1)])])
+        self.assertEqual(shared.by_class([]), [])
+
     def test_words(self):
         self.assertEqual([shared.label(n) for n in (1, 1.5, 2.49, 3.4, 4.5, 5)],
                          ["1.0 Very easy", "1.5 Easy", "2.5 Medium", "3.4 Medium", "4.5 Very hard", "5.0 Very hard"])
@@ -165,8 +201,11 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(shared.to_share(history, ratings, known), {"MAT 021A": [4, "Fall 2026"]})
 
     def test_what_the_browser_kept_is_checked(self):
-        good = dict(id="a-random-browser-id", on=True, sent={"MAT 021A": [4, "Fall 2026"]})
+        good = dict(id="a-random-browser-id", on=True, sent={"MAT 021A": [4, "Fall 2026"]}, open=True, listed=True)
         self.assertEqual(shared.read(good), good)
+        before = {k: good[k] for k in ("id", "on", "sent")}  # Kept by a browser before ratings were listed.
+        self.assertEqual(shared.read(before), {**good, "open": False, "listed": False})
+        self.assertFalse(shared.read({**good, "open": "yes"})["open"])
         for bad in (None, [], "x", {}, {**good, "id": "short"}, {**good, "id": "has spaces in it, which is wrong"}, {**good, "id": 5},
                     {**good, "on": 1}, {**good, "sent": []}, {**good, "sent": {"MAT 021A": 4}}, {**good, "sent": {"MAT 021A": [9, "Fall 2026"]}},
                     {**good, "sent": {"MAT 021A": [4, None]}}, {**good, "sent": {f"T {n}": [4, "Fall 2026"] for n in range(shared.MOST + 1)}}):
@@ -232,7 +271,7 @@ class SharingTest(AppCase):
         self.assertEqual(self.rows(), [("MAT 021A", 5, "Spring 2026")])
         self.share(False)
         self.assertEqual(self.rows(), [])
-        self.assertEqual(self.at.session_state["share"], dict(id=None, on=False, sent={}))
+        self.assertEqual(self.at.session_state["share"], dict(id=None, **sharing.NOTHING))
         self.assertEqual(self.at.session_state["week"]["course_ratings"]["MAT 021A"]["score"], 5)  # The student's own stays.
 
     def test_the_saved_file_never_has_the_id(self):
@@ -311,6 +350,190 @@ class SharingTest(AppCase):
             self.assertIn(sharing.SLOW, self.said())
             self.share(False)
             self.assertEqual(self.rows(), [])
+
+
+class EveryoneTest(AppCase):
+    """The page with everyone's ratings."""
+
+    def everyone(self):
+        """The page as a visitor with nothing set up sees it."""
+        self.at = AppTest.from_file(APP, default_timeout=120).run()
+        self.go("everyone")
+
+    def lists(self):
+        """[each list on the page: [the words of each class]]."""
+        found = [h.proto.body for h in self.at.get("html") if 'class="rated"' in h.proto.body]
+        return [[re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in body.split('<p class="rated-name">')[1:]] for body in found]
+
+    def heads(self):
+        return [h.value for h in self.at.header]
+
+    def test_every_rating_shows_from_the_first_one(self):
+        self.add("MAT 021A", 4)
+        self.add("ECS 032A", 2, 2, 5)
+        self.everyone()
+        self.assertIn("**4 ratings** of 2 classes, from students who use this app.", self.said())
+        self.assertEqual(self.lists(), [["ECS 032A Introduction to Programming Average 3.0 Medium · 3 ratings 5 Very hard Fall 2025 2 Easy Fall 2025 × 2",
+                                         "MAT 021A Calculus 1 rating 4 Hard Fall 2025"]])
+        self.assertIn("so there are no names", self.said())
+
+    def test_a_new_rating_shows_right_away_to_everyone(self):
+        self.everyone()
+        self.assertIn("No ratings here yet.", self.at.info[0].value)
+        visitor, drawn = self.at, sharing.stamp()
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.assertNotEqual(sharing.stamp(), drawn)  # What makes an open page draw itself again.
+        opened = len(self.opened)
+        self.at = visitor.run()
+        self.assertFalse(self.at.exception)
+        self.assertEqual(self.heads(), ["Just in", "Every class"])
+        self.assertEqual(self.lists()[0], ["MAT 021A Calculus 4 Hard Spring 2026"])
+        self.assertEqual([t.value for t in self.at.toast], ["New: **MAT 021A** is 4 Hard."])
+        self.at.run()
+        self.assertFalse(self.at.toast)  # Said once.
+        self.assertEqual(len(self.opened), opened)  # Looking doesn't wake the database.
+
+    def test_a_changed_or_deleted_rating_goes_away(self):
+        self.goes_away()
+
+    def test_it_goes_away_when_someone_else_said_the_same(self):
+        self.add("MAT 021A", 2, term="Spring 2026")
+        same = ["MAT 021A Calculus 1 rating 2 Easy Spring 2026"]
+        self.goes_away(["MAT 021A Calculus Average 2.0 Easy · 2 ratings 2 Easy Spring 2026 × 2"], [same], ["Every class"])
+
+    def goes_away(self, listed=("MAT 021A Calculus 1 rating 2 Easy Spring 2026",), after=(), heads=()):
+        self.everyone()
+        visitor = self.at
+        student = self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        visitor.run()
+        self.rate("MAT 021A", 2)
+        self.at = visitor.run()
+        self.assertEqual(self.lists(), [["MAT 021A Calculus 2 Easy Spring 2026"], list(listed)])
+        self.at = student
+        self.share(False)
+        self.at = visitor.run()
+        self.assertEqual((self.lists(), self.heads()), (list(after), list(heads)))
+
+    def test_order_and_search(self):
+        self.add("MAT 021A", 5, 4)
+        self.add("ECS 032A", 1)
+        self.add("STA 035A", 3)
+        self.everyone()
+        self.assertNotIn("w_all_query", [t.key for t in self.at.text_input])  # Three classes need no search.
+        for course in ("ART 010", "MUS 010", "PHI 001"):
+            self.add(course, 3)
+        sharing.BOX.clear()
+        self.at.run()
+        codes = lambda: [c for c in (" ".join(c.split()[:2]) for c in self.lists()[-1]) if c[:3] in ("MAT", "ECS", "STA")]  # noqa: E731
+        self.assertEqual(codes(), ["MAT 021A", "ECS 032A", "STA 035A"])
+        order = lambda name: self.at.selectbox(key="w_all_order").set_value(name).run()  # noqa: E731
+        order("Easiest")
+        self.assertEqual(codes(), ["ECS 032A", "STA 035A", "MAT 021A"])
+        order("Hardest")
+        self.assertEqual(codes(), ["MAT 021A", "STA 035A", "ECS 032A"])
+        self.at.text_input(key="w_all_query").set_value("sta 35a").run()
+        self.assertEqual(codes(), ["STA 035A"])
+        self.at.text_input(key="w_all_query").set_value("calculus").run()
+        self.assertEqual(codes(), ["MAT 021A"])
+        self.at.text_input(key="w_all_query").set_value("wine").run()
+        self.assertIn("Nobody has rated a class like that yet.", self.said())
+
+    def test_long_lists_fold(self):
+        some = [c for c in CATALOG["courses"]][:23]
+        for n, course in enumerate(some):
+            self.add(course, 3)
+        for year in range(2010, 2024):
+            con = self.open("test")
+            shared.save(con, f"student-from-{year}-x", {some[0]: [3, f"Fall {year}"]}, True)
+            con.close()
+        self.everyone()
+        self.assertEqual(len(self.lists()[0]), 20)
+        self.assertIn("Show 3 more", self.lists()[0][0])  # 15 ratings under one class.
+        self.press("Show 3 more")
+        self.assertEqual(len(self.lists()[0]), 23)
+
+    def test_ratings_from_before_wait_for_the_student(self):
+        self.start()
+        self.share()
+        self.at.session_state["share"] = {k: v for k, v in self.at.session_state["share"].items() if k in ("id", "on", "sent")}  # An old tab.
+        self.rate("MAT 021A", 4)
+        self.assertIn("Other students see only the average", self.said())
+        student = self.at
+        self.everyone()
+        self.assertEqual(self.lists(), [])
+        self.assertIn("1 older rating isn't listed", self.said())
+        self.at = student
+        self.press("List my ratings too")
+        self.assertIn("Other students see each rating you share, but not your name.", self.said())
+        self.assertNotIn("share_open", [b.key for b in self.at.button])
+        self.everyone()
+        self.assertEqual(self.lists(), [["MAT 021A Calculus 1 rating 4 Hard Spring 2026"]])
+        self.assertNotIn("older rating", self.said())
+
+    def test_listing_that_fails_is_tried_again_and_can_still_be_taken_back(self):
+        self.start()
+        self.share()
+        self.at.session_state["share"] = {**self.at.session_state["share"], "open": False}
+        self.rate("MAT 021A", 4)
+        self.down = True
+        self.press("List my ratings too")
+        self.assertIn(sharing.DOWN, self.said())
+        self.down, sharing.BOX.down_until = False, 0
+        self.go("ratings")
+        self.assertTrue(self.table()[0][-1])
+        self.share(False)
+        self.assertEqual(self.rows(), [])
+
+    def test_the_switch_says_it_first(self):
+        self.start()
+        self.assertIn("everyone can see each rating on **Everyone's ratings**", self.said())
+        self.assertIn("See everyone's ratings", [p.proto.label for p in self.at.get("page_link")])
+
+    def test_while_the_database_is_down(self):
+        self.down = True
+        self.everyone()
+        self.at.run()
+        self.assertIn("This page tries again by itself.", self.at.warning[0].value)
+        self.down = False
+        sharing.BOX.down_until = 0
+        self.add("MAT 021A", 4)
+        self.at.run()
+        self.assertEqual(len(self.lists()[0]), 1)
+        self.assertEqual(self.heads(), ["Every class"])  # Not "Just in": they were there before.
+
+    def test_look_up_links_to_a_class(self):
+        self.add("ECS 032A", 1, 1)
+        self.start()
+        self.go("lookup")
+        next(t for t in self.at.text_input if t.key == "w_lookup_class_query").set_value("ECS 32A").run()
+        self.assertIn("See all 2 ratings so far", [p.proto.label for p in self.at.get("page_link")])
+        self.add("MAT 021A", 3)
+        sharing.BOX.clear()
+        self.at.query_params["class"] = "ECS 032A"
+        self.go("everyone")
+        self.assertEqual([c[:8] for c in self.lists()[0]], ["ECS 032A"])
+
+    def test_without_a_database_there_is_no_page(self):
+        with mock.patch.dict(os.environ, {sharing.NAME: ""}):
+            self.start()
+            self.assertNotIn("See everyone's ratings", [p.proto.label for p in self.at.get("page_link")])
+        self.assertEqual(self.opened, [])
+
+
+class StampTest(Table):
+    def test_a_slow_read_never_replaces_something_newer(self):
+        old, new = [("MAT 021A", "Fall 2025", 4, True, 1)], [("MAT 021A", "Fall 2025", 5, True, 1)]
+        started = sharing.BOX.version
+        sharing.BOX.keep(new)
+        sharing.BOX.keep(old, started)
+        self.assertEqual(sharing.BOX.rows, new)
+        version = sharing.BOX.version
+        sharing.BOX.keep(list(new), version)
+        self.assertEqual(sharing.BOX.version, version)  # Nothing new, so open pages stay as they are.
 
 
 class DownTest(AppCase):

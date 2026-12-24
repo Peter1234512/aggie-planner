@@ -42,6 +42,10 @@ if kind == "Classes":
     if sharing.ready():
         said = sharing.words_for(code)
         st.markdown(f":material/groups: How hard students say it is: **{said}**", help=sharing.FROM)
+        many = sum(row[4] for row in sharing.everyone() if row[0] == code and row[3])
+        if many:
+            st.page_link("app_pages/everyone.py", label=f"See {'the 1 rating' if many == 1 else f'all {many} ratings'} so far",
+                         icon=":material/groups:", query_params={"class": code})
     st.markdown("**Before you take it:** " + (course.get("prerequisiteText") or "Nothing"))
     if not where:  # Before the sections: a big class lists dozens of them.
         with st.container(horizontal=True, vertical_alignment="bottom"):

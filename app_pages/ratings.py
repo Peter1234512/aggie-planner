@@ -50,9 +50,11 @@ if shares:
     sharing.card()
 students = sharing.averages()
 st.header("Your classes", anchor=False)
+share = sharing.mine()
 st.caption("1 is very easy and 5 is very hard. " + (
-    "Other students see only the average, once 5 students rate a class." if shares and sharing.mine()["on"] else
-    "Your ratings are saved only with your plan. Nobody else sees them."))
+    "Your ratings are saved only with your plan. Nobody else sees them." if not shares or not share["on"] else
+    "Other students see each rating you share, but not your name." if share["open"] else
+    "Other students see only the average, once 5 students rate a class."))
 if any(r["course"] in students for r in rows):
     st.caption(f"**What students say:** {sharing.FROM}")
 

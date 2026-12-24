@@ -1,5 +1,8 @@
 """Sharing course ratings with other students. Off until the student turns it on.
 
+Every rating goes on Everyone's ratings (app_pages/everyone.py) as soon as it's sent. Averages show in other places,
+once enough students rated a class.
+
 The owner turns the feature on by adding RATINGS_DATABASE_URL (docs/self-hosting.md). Without it, or while the
 database can't be reached, everything else works the same: ratings stay with the student's plan.
 """
@@ -19,7 +22,7 @@ from . import state
 from .engine import CATALOG
 
 NAME = "RATINGS_DATABASE_URL"
-FRESH = 3600  # Seconds between reads of the averages. The free database sleeps in between.
+FRESH = 3600  # Seconds between reads. A rating sent from this app shows right away. The free database sleeps in between.
 RETRY = 60  # Seconds to leave the database alone after it couldn't be reached.
 PATIENCE = 2  # Seconds a page waits for the averages the first time. Then it goes on without them.
 LIMIT, WINDOW = 60, 600  # The most times one browser can send changes, and in how many seconds.
@@ -29,14 +32,23 @@ log = logging.getLogger(__name__)
 
 
 class _Box:
-    """What everyone using the app has in common: the averages, and when to leave the database alone."""
+    """What everyone using the app has in common: all the ratings, and when to leave the database alone."""
 
     def __init__(self):
         self.lock, self.making = threading.Lock(), threading.Lock()
         self.clear()
 
     def clear(self):
-        self.averages, self.read_at, self.down_until, self.table, self.sends, self.reading = {}, None, 0.0, False, {}, None
+        self.rows, self.averages, self.version = [], {}, 0
+        self.read_at, self.down_until, self.table, self.sends, self.reading = None, 0.0, False, {}, None
+
+    def keep(self, rows, version=None):
+        """The ratings as they are now. version: what this was read after. A slow read never replaces something newer."""
+        with self.lock:
+            if version in (None, self.version):
+                if rows != self.rows or self.read_at is None:
+                    self.rows, self.averages, self.version = rows, shared.averages(rows), self.version + 1
+                self.read_at = time.monotonic()
 
 
 BOX = _Box()
@@ -79,42 +91,68 @@ def _run(where, work):
         return None
 
 
-def _read(where, done):
+def _read(where, version, done):
     try:
-        found = _run(where, shared.averages)
+        found = _run(where, shared.everyone)
         if found is not None:
-            BOX.averages, BOX.read_at = found, time.monotonic()
+            BOX.keep(found, version)
     finally:
         with BOX.lock:
             BOX.reading = None
         done.set()
 
 
-def averages():
-    """{class: (average, how many)} for classes at least 5 students rated. Read again about once an hour.
-
-    The reading happens on the side, so a slow database never holds up a page for long.
-    """
+def _freshen(patience=PATIENCE):
+    """Read the ratings again when they're an hour old. It happens on the side, so a slow database never holds up a page for long."""
     where = url()
     if not where:
-        return {}
+        return
     with BOX.lock:
         now = time.monotonic()
         old = BOX.read_at is None or now - BOX.read_at > FRESH
         if old and BOX.reading is None and now >= BOX.down_until:
             BOX.reading = threading.Event()
-            threading.Thread(target=_read, args=(where, BOX.reading), daemon=True).start()
+            threading.Thread(target=_read, args=(where, BOX.version, BOX.reading), daemon=True).start()
         waiting = BOX.reading
     if waiting and BOX.read_at is None:
-        waiting.wait(PATIENCE)
-    return BOX.averages
+        waiting.wait(patience)
+
+
+def averages():
+    """{class: (average, how many)} for classes at least 5 students rated."""
+    _freshen()
+    return BOX.averages if ready() else {}
+
+
+def latest(patience=PATIENCE):
+    """(stamp, ratings), read together. The stamp is (version, whether the database can't be reached). It changes when
+    there's something new to show. The ratings are as shared.everyone gives them, or None until they've been read."""
+    _freshen(patience)
+    with BOX.lock:
+        unread = BOX.read_at is None
+        return (BOX.version, unread and time.monotonic() < BOX.down_until), None if unread else BOX.rows
+
+
+def stamp():
+    """Quick enough to ask every few seconds: it never waits for the database."""
+    return latest(patience=0)[0]
+
+
+def everyone():
+    return latest()[1] or []
 
 
 # ---- This student's ratings
 
+NOTHING = dict(on=False, sent={}, open=False, listed=False)
+
+
 def mine():
-    """dict(id, on, sent): kept by this browser, never in the saved plan file."""
-    return st.session_state.setdefault("share", dict(id=None, on=False, sent={}))
+    """dict(id, on, sent, open, listed): kept by this browser, never in the saved plan file. See shared.read."""
+    share = st.session_state.setdefault("share", dict(id=None))
+    for key, value in NOTHING.items():  # A tab that was open during an update can miss a newer one.
+        share.setdefault(key, value)
+    return share
 
 
 def can():
@@ -123,9 +161,17 @@ def can():
 
 
 def turn(on):
-    """Start or stop sharing. Stopping deletes this student's ratings from the shared list."""
+    """Start or stop sharing. Stopping deletes this student's ratings from the shared list.
+
+    The switch says that everyone sees each rating, so turning it on agrees to that.
+    """
     share = mine()
-    st.session_state.share = dict(share, on=bool(on), id=share["id"] or (secrets.token_urlsafe(16) if on else None))
+    st.session_state.share = dict(share, on=bool(on), open=bool(on), id=share["id"] or (secrets.token_urlsafe(16) if on else None))
+
+
+def show_mine():
+    """For a student who started sharing when others saw only averages: list their ratings too."""
+    st.session_state.share = dict(mine(), open=True)
 
 
 def _wanted():
@@ -159,9 +205,9 @@ def sync():
     if not where or not ss.restored or not can():
         return
     want = _wanted()
-    if want is None or want == share["sent"]:
+    if want is None or (want == share["sent"] and (not want or share["listed"] == share["open"])):
         if not share["on"] and not share["sent"]:
-            share["id"] = None  # Nothing is shared, so there's nothing to remember.
+            share.update(id=None, open=False, listed=False)  # Nothing is shared, so there's nothing to remember.
         return
     # Taking ratings back is never held up.
     adds = any(share["sent"].get(c) != item for c, item in want.items())
@@ -170,11 +216,13 @@ def sync():
         return
 
     def work(con):
-        shared.save(con, share["id"], want)
-        return True
+        shared.save(con, share["id"], want, share["open"])
+        return shared.everyone(con)  # The database is awake anyway, so everyone sees the change right away.
 
-    if _run(where, work):
-        share["sent"] = want
+    rows = _run(where, work)
+    if rows is not None:
+        BOX.keep(rows)
+        share.update(sent=want, listed=share["open"] and bool(want))
         if not share["on"]:
             share["id"] = None
     else:
@@ -199,11 +247,18 @@ def card():
                         "Rate a class and it's shared, without your name. ") +
                        "Turn this off to delete what you shared. Do that before you clear this browser's data, because after that we can't tell "
                        "which ratings are yours.")
+            if not share["open"]:
+                st.info("**There's a new page with everyone's ratings.** Yours aren't on it, because you started sharing when other students "
+                        "could see only averages. Want each one listed there too, with its class and quarter, but no name?",
+                        icon=":material/groups:")
+                st.button("List my ratings too", icon=":material/check:", on_click=show_mine, key="share_open")
         else:
-            st.caption("It's off until you turn it on. Then we'd store the class, your rating, the quarter you took it and a random ID "
-                       "from this browser. We never store your name, email, grades, major or plan.")
+            st.caption("It's off until you turn it on. Then everyone can see each rating on **Everyone's ratings**, with the class and "
+                       "the quarter you took it, but not your name. We'd store those and a random ID from this browser. "
+                       "We never store your name, email, grades, major or plan.")
         if note := st.session_state.get("share_note"):
             st.warning(note, icon=":material/cloud_off:" if note == DOWN else ":material/hourglass_top:")
+        st.page_link("app_pages/everyone.py", label="See everyone's ratings", icon=":material/groups:")
 
 
 # ---- Showing what students said

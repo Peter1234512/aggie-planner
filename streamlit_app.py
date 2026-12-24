@@ -44,6 +44,9 @@ pages = [
             help="Choose general education classes you like"),
     st.Page("app_pages/ratings.py", title="Course ratings", icon=":material/speed:",
             help="Rate how hard your classes were"),
+    # Only when the owner set up shared ratings. Without them it would always be empty.
+    *([st.Page("app_pages/everyone.py", title="Everyone's ratings", icon=":material/groups:", url_path="everyones-ratings",
+               help="How hard other students found their classes")] if sharing.ready() else []),
     st.Page("app_pages/schedule.py", title="Weekly schedule", icon=":material/calendar_month:",
             help="Class times for every quarter of the school year"),
     st.Page("app_pages/due.py", title="Due dates", icon=":material/event_upcoming:",
