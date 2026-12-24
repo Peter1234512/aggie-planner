@@ -115,6 +115,14 @@ class ClassTimesTest(PhoneTest):
 
 
 class ScheduleTest(PhoneTest):
+    def test_with_no_plan_it_opens_on_the_next_quarter(self):
+        at = new_student("grades")
+        at.text_input(key="w_add_history_query").input("mat 21a").run()
+        button(at, "Add class").click().run()
+        at.switch_page("app_pages/schedule.py").run()
+        self.assertFalse(at.exception)
+        self.assertTrue(any("Nothing is planned for **Winter 2027**" in m.value for m in at.markdown))
+
     def test_day_names_follow_the_calendars_own_width(self):
         # parentElement is a shadow root with no width, so every phone got "WednesdayThursday".
         self.assertIn("host.clientWidth < 640", calendar._JS)

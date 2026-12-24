@@ -124,7 +124,7 @@ def status_of(term):
 
 terms = list(rows)
 default = next((t for t in terms if rows[t]["courses"] and TERMS.index(t) >= TERMS.index(start)),
-               next((t for t in terms if rows[t]["courses"]), terms[0]))
+               next((t for t in terms if rows[t]["courses"]), start if start in terms else terms[0]))
 term = st.segmented_control(
     "Quarter", terms, default=default, required=True, key=f"w_week_term_{fall}",
     format_func=lambda t: f"{STATUS[status_of(t)][2]} {t}",
