@@ -32,7 +32,7 @@ def _name(row):
 def _open(evaluation):
     """{requirement id: (its name, units still short)} for what the plan doesn't cover."""
     return {r["id"]: (_name(r), max(0, r.get("target", 0) - r.get("completed", 0) - r.get("planned", 0)))
-            for r in evaluation["requirements"] if r["status"] == "remaining" and r["id"] != "units"}  # 180 units has its own line.
+            for r in evaluation["requirements"] if ge_swap.uncovered(r) and r["id"] != "units"}  # 180 units has its own line.
 
 
 def swapped(plan, old, new, extra=None):
@@ -60,7 +60,8 @@ def app_picks(plan, profile, reasons, mine):
     """[(quarter, class)] for the GEs the app picked: nothing the student added, moved, swapped or locked."""
     roles, retakes = progress.roles(engine.evaluate(plan, profile)), progress.retakes(plan)
     return [(t, c) for t, c in ge_classes(plan, profile, reasons, mine)
-            if c not in mine and progress.kind(c, roles, reasons, retakes)[0] == "ge"]
+            if c not in mine and progress.kind(c, roles, reasons, retakes)[0] == "ge"
+            and not reasons.get(c, "").startswith("Preparation for ")]  # Another class needs it first.
 
 
 # ---- One swap: what it would break
@@ -183,6 +184,8 @@ def _options(key):
     term = next(t for t, q in plan["quarters"].items() if old in q)
     before, quick = ge_swap.facts(engine.evaluate(plan, profile)), ge_swap._quick(CATALOG, record, major)
     taken, posted = ge_picker._used(plan), REAL_OFFERINGS.get(term)
+    base = lambda c: ge_likes.base(c, CATALOG["courses"])  # noqa: E731  The online version of a class is the same class.
+    same_class = {base(c): status for c, status in taken.items() if c != old}
     if query:
         found = [c for c in engine.search_courses(query, limit=60) if engine.course(c).get("units")]
     else:
@@ -197,9 +200,9 @@ def _options(key):
         found.sort(key=lambda c: (*first(c), turns[c]))
     good, rest = [], []
     for code in found:
-        if code in taken or code == old or len(good) >= SHOWN:
-            if code in taken and query:
-                rest.append(dict(course=code, status=taken[code]))
+        if base(code) in same_class or code == old or len(good) >= SHOWN:
+            if query and (status := taken.get(code) or same_class.get(base(code))):
+                rest.append(dict(course=code, status=status))
             continue
         trial = ge_swap.put(record, term, old, code)
         opens = ge_swap._quick(CATALOG, trial, major) - quick

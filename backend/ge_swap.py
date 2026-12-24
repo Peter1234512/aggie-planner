@@ -19,9 +19,15 @@ def out_of_order(before, after):
     return [c for c in after["checks"] if OKAY[c["status"]] > was.get((c["course"], c["term"]), 1)]
 
 
+def uncovered(row):
+    """True for an open requirement, and for a GE one that's short of units while something else about it needs review."""
+    return row["status"] == "remaining" or (row["status"] == "review" and row["id"].startswith("ge-")
+                                            and row.get("target", 0) > row.get("completed", 0) + row.get("planned", 0))
+
+
 def facts(evaluation):
     """What a trade must not make worse: open requirements, classes out of order, and units short of 180."""
-    return dict(open={r["id"] for r in evaluation["requirements"] if r["status"] == "remaining"},
+    return dict(open={r["id"] for r in evaluation["requirements"] if uncovered(r)},
                 checks=[dict(course=c["course"], term=c["term"], status=c["status"]) for c in evaluation["checks"]],
                 short=max(0, evaluation["ledger"].get("remaining", 0)))
 
@@ -42,7 +48,7 @@ def put(plan, term, old, new):
 def _quick(catalog, plan, major):
     """The GE, history, writing and unit rows alone: ten times faster than the full audit, and enough to say no."""
     rows = breadth.evaluate(catalog, plan, major)["rows"]
-    return {r["id"] for r in rows if r["status"] == "remaining"}
+    return {r["id"] for r in rows if uncovered(r)}
 
 
 def _units(catalog, codes):
