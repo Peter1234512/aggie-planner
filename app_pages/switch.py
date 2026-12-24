@@ -91,11 +91,9 @@ if info["modeled"]:
     kept = st.session_state.kept + state.locks()
     mine = engine.switch_dates(plan, profile) if planned_switch and any(plan["quarters"].values()) else None
     dates, chain = (mine["dates"], mine["chain"]) if mine else (info["milestones"], info["chain"])
-    with st.spinner("Looking for a faster way..."):
-        apply = (dates.get("apply") or {}).get("term")
-        sooner = engine.sooner(plan, profile, target, track, apply, kept)
-        ask36 = engine.ask_36(plan, profile, target, track, apply)
-    switchdate.card(target, dates, chain, sooner, ask36)
+    can_apply = (dates.get("apply") or {}).get("term")
+    # Trying summer classes and more units takes longest, so that line is filled in at the end of the page.
+    faster_spot = switchdate.card(target, dates, chain)
 elif planned_switch:
     switchdate.in_new_major(target, "switch")
 if info["modeled"] and first_plan:  # Nothing to compare yet, so the way forward comes right after the date.
@@ -231,3 +229,9 @@ if compare.open:
             st.caption("Fastest first: soonest you can apply, then soonest graduation.")
             st.dataframe(pd.DataFrame([row for _, row in rows]), hide_index=True,
                          alt="Comparison of the majors you picked")
+
+if info["modeled"]:
+    with faster_spot, st.spinner("Looking for a faster way..."):
+        sooner = engine.sooner(plan, profile, target, track, can_apply, kept)
+        ask36 = engine.ask_36(plan, profile, target, track, can_apply)
+    switchdate.fill_faster(faster_spot, target, dates, sooner, ask36)

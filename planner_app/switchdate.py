@@ -87,16 +87,30 @@ def ask_first(major, apply, soonest):
             f"your plan uses ECS 32B, 32C and 34. {REVIEW} [Ask the department ↗]({routes.SOURCES['department']})")
 
 
-def card(major, dates, chain, sooner, ask36=None):
-    """The first thing on Switch major: the date, how you get there and how sure it is."""
+def card(major, dates, chain):
+    """The first thing on Switch major: the date, how you get there and how sure it is.
+
+    Returns the spot for what would make it faster (fill_faster), which takes longer to work out.
+    """
     with st.container(border=True, key="card_switch_date"):
         st.header(headline(major, dates).replace("**", ""), anchor=False)
         lines = [steps(major, dates)]
         if lines[0]:
-            lines += [holding(chain), faster(sooner), ask_first(major, dates["apply"]["term"], ask36)]
+            lines.append(holding(chain))
         st.markdown("\n\n".join(x for x in lines if x))
+        spot = st.empty()
         st.caption(caveat(major))
         in_new_major(major, "switch")
+    return spot
+
+
+def fill_faster(spot, major, dates, sooner, ask36=None):
+    """The last lines of the card, once they're known."""
+    if steps(major, dates):
+        lines = [faster(sooner), ask_first(major, dates["apply"]["term"], ask36)]
+        spot.markdown("\n\n".join(x for x in lines if x))
+    else:
+        spot.empty()
 
 
 def in_new_major(major, where):
