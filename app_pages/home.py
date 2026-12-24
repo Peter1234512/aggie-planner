@@ -69,6 +69,9 @@ steps = [(bool(plan["history"]), "Add the classes you've already taken",
 if gpa["problems"]:
     steps.append((not fix, f"Plan {words.plural(len(fix), 'retake')}" if fix else "Plan retakes for failed classes",
                   "A retake can replace a low grade in your GPA.", "app_pages/grades.py", "Plan retakes"))
+steps.append((state.decided(), "Decide on your major",
+              "Stay or switch? Your plan is built from your major, so decide first. You can compare minors there too.",
+              "app_pages/switch.py", "Decide on my major"))
 steps.append((done["complete"], "Make your graduation plan" if not done["quarters"] else "Finish your graduation plan",
               "We put every class you still need into quarters, in the right order.", "app_pages/plan.py",
               "Open my plan"))
@@ -80,8 +83,6 @@ steps.append((False, f"See your weekly schedule for {start}", "Find class times 
 due = state.due()
 steps.append((bool(due["items"]), "Add your due dates", "Put in each due date from your syllabi once. "
               "We'll tell you when to start.", "app_pages/due.py", "Add due dates"))
-steps.append((False, "Thinking about another major or a minor?", "See which classes and grades you'd need.",
-              "app_pages/switch.py", "Compare majors"))
 
 left, right = st.columns([3, 2], gap="large")
 with left:

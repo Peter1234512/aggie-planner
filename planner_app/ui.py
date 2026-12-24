@@ -47,15 +47,25 @@ def graduation_options():
             or t.startswith("Summer")]
 
 
+SWITCHING = {True: "No, I'm staying", False: "Yes or maybe"}  # state.profile()["decided"]
+
+
+def _picked_major():
+    """During setup: whether the student picked a major. The saved one starts as Data Science, which they didn't choose."""
+    return st.session_state.get("major_picked", False) or state.profile()["major"] != state.DEFAULT_PROFILE["major"]
+
+
 def goals_form(where, submit=None):
     """Major, track, minor, graduation quarter, units per quarter and summers.
 
     Each answer saves as soon as it changes, so the track list always matches
-    the major. `submit` adds a button that marks setup as finished.
+    the major. `submit` adds a button that marks setup as finished. Setup also starts
+    with no major picked, and asks whether the student is thinking of switching.
     """
     p = state.profile()
+    picked = not submit or _picked_major()
     keys = {name: f"w_goal_{name}_{where}" for name in ("major", "minor", "graduation", "load", "summers")}
-    state.bind(keys["major"], p["major"])
+    state.bind(keys["major"], p["major"] if picked else None)
     state.bind(keys["graduation"], p["graduation"])
     state.bind(keys["load"], min(max(p["load"], state.LOADS[0]), state.LOADS[-1]))
     state.bind(keys["summers"], p["summers"])
@@ -70,13 +80,17 @@ def goals_form(where, submit=None):
         choices = engine.tracks_for(major)
         if choices and tracks.get(major) not in choices:
             tracks[major] = next(iter(choices))
+        st.session_state.major_picked = True
         save(major=major, tracks=tracks)
 
     now = p.get("now")
     major = st.selectbox("Which major is your plan for?" if now else "What's your major?", words.major_ids(), key=keys["major"], on_change=save_major,
-                         format_func=words.major_name,
+                         format_func=words.major_name, index=0 if picked else None, placeholder="Type or pick your major",
                          help=f"You're in {words.major_name(now)} until you say you're in the new major." if now else
                          "Pick the major you're in now. You can explore other majors on the Switch major page.")
+    if not picked:
+        st.button("Pick your major first", type="primary", icon=":material/check:", disabled=True, key=f"goals_wait_{where}")
+        return
     choices = engine.tracks_for(major)
     if len(choices) > 1:
         track_key = f"w_goal_track_{where}_{major}"
@@ -90,9 +104,15 @@ def goals_form(where, submit=None):
 
         st.segmented_control("Which track?", list(choices), format_func=choices.get, required=True,
                              key=track_key, on_change=save_track)
+    if submit:
+        key = f"w_goal_decided_{where}"
+        state.bind(key, p.get("decided"))
+        st.segmented_control("Are you thinking of switching majors?", list(SWITCHING), format_func=SWITCHING.get, key=key,
+                             on_change=lambda: save(decided=st.session_state[key]),
+                             help="Your plan is built from your major, so it's easier to decide first. You can change your mind later.")
     allowed = [None, *engine.minor_ids(major)]
     state.bind(keys["minor"], p.get("minor") if p.get("minor") in allowed else None)
-    st.selectbox("Do you want a minor?", allowed, key=keys["minor"], format_func=lambda m: minors.name(m) if m else "No minor",
+    st.selectbox("Do you want a minor?", allowed, key=keys["minor"], format_func=lambda m: minors.name(m) if m else "No minor", placeholder="No minor",
                  on_change=lambda: save(minor=st.session_state[keys["minor"]]),
                  help="A minor is a smaller set of classes in another subject. Type to search. You can compare them on the Switch "
                       "major page.")
@@ -108,8 +128,14 @@ def goals_form(where, submit=None):
                      help="Full time is 12 or more. 15 units every quarter finishes 180 units in 4 years.")
     st.toggle("I'm okay taking summer classes", key=keys["summers"],
               on_change=lambda: save(summers=bool(st.session_state[keys["summers"]])))
-    if submit and st.button(submit, type="primary", icon=":material/check:", key=f"goals_done_{where}"):
+    if not submit:
+        return
+    waiting = p.get("decided") is None
+    if st.button("Say if you might switch first" if waiting else submit, type="primary", icon=":material/check:", disabled=waiting,
+                 key=f"goals_done_{where}"):
         show_message(state.set_profile(ready=True))
+        if not state.decided():
+            st.switch_page("app_pages/switch.py")
         st.rerun()
 
 

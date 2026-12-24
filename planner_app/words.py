@@ -44,6 +44,11 @@ def major_ids():
     return sorted(CATALOG["majors"], key=major_name)
 
 
+def end(name):
+    """A name at the end of a sentence. B.S. already brings its own period."""
+    return name if name.endswith(".") else name + "."
+
+
 def course_title(code):
     return (CATALOG["courses"].get(code) or {}).get("title", "")
 
