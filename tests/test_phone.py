@@ -1,0 +1,128 @@
+"""What a student meets on a phone: errors where they're looking, clock times, tables, and the most-used button in reach."""
+import datetime as dt
+import os
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from streamlit.testing.v1 import AppTest
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = str(ROOT / "streamlit_app.py")
+PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor"]
+
+
+def start():
+    return AppTest.from_file(APP, default_timeout=120).run()
+
+
+def button(at, label):
+    return next(b for b in at.button if b.label == label)
+
+
+def sample(page):
+    """The made-up sample student, on one page."""
+    at = start()
+    button(at, "Try a sample student").click().run()
+    return at.switch_page(f"app_pages/{page}.py").run()
+
+
+def new_student(page):
+    """Setup is done and nothing else is filled in."""
+    at = start()
+    at.selectbox(key="w_goal_major_start").select("data-science-bs").run()
+    at.segmented_control(key="w_goal_decided_start").set_value(True).run()
+    button(at, "Let's go").click().run()
+    return at.switch_page(f"app_pages/{page}.py").run()
+
+
+def messages(kind):
+    return [m.value for m in kind]
+
+
+class PhoneTest(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+
+class ClassTimesTest(PhoneTest):
+    """"Add class times yourself" is at the very bottom of Weekly schedule."""
+
+    def setUp(self):
+        super().setUp()
+        self.at = sample("schedule")
+        self.term = "Winter 2027"
+
+    def add(self, begins, ends, days=(0,)):
+        at = self.at
+        at.button_group(key=f"w_custom_days_{self.term}_Lecture").set_value(list(days))
+        at.time_input(key=f"w_custom_start_{self.term}_Lecture").set_value(begins)
+        at.time_input(key=f"w_custom_end_{self.term}_Lecture").set_value(ends)
+        button(at, "Add these times").click().run()
+        self.assertFalse(at.exception)
+
+    def saved(self):
+        return self.at.session_state.week["custom"].get(self.term, {})
+
+    def form_errors(self):
+        """Errors shown inside the form's own section, not at the top of the page."""
+        section = next(e for e in self.at.expander if e.label == "Add class times yourself")
+        return messages(section.error)
+
+    def test_a_missing_day_is_said_in_the_form(self):
+        self.add(dt.time(10, 0), dt.time(10, 50), days=())
+        self.assertEqual(self.form_errors(), ["Pick at least one day for the lecture."])
+        self.assertEqual(self.saved(), {})
+
+    def test_a_class_that_ends_before_it_starts_is_said_in_the_form(self):
+        self.add(dt.time(11, 0), dt.time(10, 0))
+        self.assertEqual(self.form_errors(), ["A class must end after it starts."])
+        self.assertEqual(self.saved(), {})
+
+    def test_a_busy_time_with_no_name_is_said_in_its_menu(self):
+        button(self.at, "Add busy time").click().run()
+        self.assertEqual(self.at.session_state.week["blocked"], [])
+        self.assertEqual(messages(self.at.error), ["Give it a name, pick days, and make sure it ends after it starts."])
+        kinds = [e.type for e in self.at.main]
+        self.assertLess(kinds.index("title"), kinds.index("error"))  # Not above the page, which closed the menu.
+        labels = [getattr(e, "label", None) for e in self.at.main]
+        self.assertLess(kinds.index("error"), labels.index("Add busy time"))  # Below it is off a phone's screen.
+
+    def test_the_busy_time_form_is_empty_after_adding_one(self):
+        name = lambda: next(t for t in self.at.text_input if t.label == "What is it?")
+        name().input("Work")
+        next(g for g in self.at.button_group if g.label == "Which days?").set_value([0])
+        button(self.at, "Add busy time").click().run()
+        self.assertEqual([b["label"] for b in self.at.session_state.week["blocked"]], ["Work"])
+        self.assertEqual(name().value, "")
+
+
+class PageTest(PhoneTest):
+    def test_every_page_loads_the_phone_styles(self):
+        for page in PAGES:
+            source = (ROOT / "app_pages" / f"{page}.py").read_text(encoding="utf-8")
+            self.assertIn("ui.begin()", source, page)
+            self.assertNotIn("ui.flash()", source, page)
+
+    def test_a_message_also_pops_up(self):
+        # The top of the page can be thousands of pixels away.
+        at = sample("grades")
+        at.session_state.flash = "That didn't work."
+        at.session_state.flash_ok = "This did."
+        at.run()
+        self.assertEqual((messages(at.error), messages(at.success)), (["That didn't work."], ["This did."]))
+        self.assertEqual(messages(at.toast), ["That didn't work.", "This did."])
+
+    def test_adding_a_due_date_keeps_the_students_place(self):
+        at = new_student("due")
+        self.assertFalse(any("on the left" in c.value for c in at.caption))
+        next(t for t in at.text_input if t.label == "What's due?").input("Midterm 1")
+        button(at, "Add").click().run()
+        self.assertEqual([i["title"] for i in at.session_state.due["items"]], ["Midterm 1"])
+        self.assertEqual((messages(at.toast), messages(at.success)), (["Added Midterm 1."], []))
+
+
+if __name__ == "__main__":
+    unittest.main()

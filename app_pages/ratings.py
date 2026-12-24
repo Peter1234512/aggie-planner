@@ -3,7 +3,7 @@ import streamlit as st
 from backend import course_ratings
 from planner_app import sharing, state, ui, words
 
-ui.flash()
+ui.begin()
 ratings = state.course_ratings()
 rows = course_ratings.classes(state.plan()["history"])
 told = course_ratings.summary(rows, ratings)

@@ -7,7 +7,7 @@ from backend import gpa as gpa_tools
 from backend.degree import term_rank
 from planner_app import ap, engine, state, ui, words
 
-ui.flash()
+ui.begin()
 profile = state.profile()
 plan = state.plan()
 gpa = engine.gpa(plan, profile) if profile.get("ready") else None

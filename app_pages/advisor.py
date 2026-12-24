@@ -10,7 +10,7 @@ import streamlit as st
 from backend import advising
 from planner_app import engine, progress, state, ui, words
 
-ui.flash()
+ui.begin()
 TITLE = "Get ready for your advisor"
 if not state.profile().get("ready"):
     ui.page_head(TITLE, "One sheet with your questions and your plan, to bring to an advising meeting.")

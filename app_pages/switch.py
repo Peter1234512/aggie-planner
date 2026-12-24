@@ -11,7 +11,7 @@ ICONS = {
     "needed": ":orange[:material/radio_button_unchecked:]",
 }
 
-ui.flash()
+ui.begin()
 profile = state.profile()
 now = engine.major_now(profile)  # Not the plan's major while a switch waits for approval.
 name = words.major_name(now)

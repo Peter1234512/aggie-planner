@@ -1,0 +1,6 @@
+/* Phones and touch screens. Only pages that call ui.begin() load this file, on top of theme.css. */
+
+/* On any screen: the banner is pulled up to the top bar, so a message above it needs that much room. */
+body .st-key-messages {
+  margin-bottom: 1.5rem;
+}

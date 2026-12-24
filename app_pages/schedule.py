@@ -22,7 +22,7 @@ STATUS = {
     "done": ("Already done", "gray", ":material/history:"),
 }
 
-ui.flash()
+ui.begin()
 top = st.container()
 if not state.profile().get("ready"):
     with top:
@@ -63,21 +63,26 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
                         key="w_week_year", format_func=words.short_year, width=160)
     with st.popover("Busy times", icon=":material/work:", help="Work, practice or anything else you can't miss"):
         st.caption("We'll keep classes out of these times.")
-        with st.form("busy_form", border=False):
+        with st.form(f"busy_form_{st.session_state.revision}", border=False):  # Empty again once one is saved.
             label = st.text_input("What is it?", placeholder="Like work or soccer practice", max_chars=48)
             days = st.pills("Which days?", range(5), selection_mode="multi", format_func=lambda d: words.DAYS[d])
             a, b = st.columns(2)
             begin = a.time_input("From", value=dt.time(12, 0), step=900)
             end = b.time_input("To", value=dt.time(13, 0), step=900)
+            wrong = st.container()  # Above the button: below it is off the bottom of a phone's screen.
             if st.form_submit_button("Add busy time", icon=":material/add:"):
                 new = copy.deepcopy(week)
                 start_min, end_min = begin.hour * 60 + begin.minute, end.hour * 60 + end.minute
-                if not label.strip() or not days or end_min <= start_min:
-                    ui.show_message("Give it a name, pick days, and make sure it ends after it starts.")
-                else:
+                problem = "Give it a name, pick days, and make sure it ends after it starts." \
+                    if not label.strip() or not days or end_min <= start_min else None
+                if not problem:
                     new["blocked"].append(dict(label=label.strip(), days=sorted(days), start=start_min, end=end_min))
+                    problem = engine.check_week(new)
+                if problem:
+                    wrong.error(problem, icon=":material/error:")
+                else:
                     save_week(new, "Added a busy time.")
-                st.rerun()
+                    st.rerun()
         for index, block in enumerate(week["blocked"]):
             with st.container(horizontal=True, vertical_alignment="center"):
                 st.markdown(f"**{block['label']}**  \n{words.days_text(block['days'])} · "
@@ -372,18 +377,21 @@ with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
             if days:
                 meeting_rows.append(dict(kind=kind, days=sorted(days), start=begin.hour * 60 + begin.minute,
                                          end=end.hour * 60 + end.minute))
+        wrong = st.container()
         if st.form_submit_button("Add these times", type="primary", icon=":material/add:"):
-            if not meeting_rows:
-                ui.show_message("Pick at least one day for the lecture.")
-            else:
-                new = copy.deepcopy(week)
+            new = copy.deepcopy(week)
+            if meeting_rows:
                 entries = new["custom"].setdefault(term, {}).setdefault(code, [])
                 entry = dict(id=section.strip() or f"Mine {len(entries) + 1}", meetings=meeting_rows)
                 if who.strip():
                     entry["instructor"] = who.strip()
                 entries.append(entry)
+            problem = engine.check_week(new) if meeting_rows else "Pick at least one day for the lecture."
+            if problem:
+                wrong.error(problem, icon=":material/error:")
+            else:
                 save_week(new, f"Added times for {code}.")
-            st.rerun()
+                st.rerun()
 
     for code, entries in week["custom"].get(term, {}).items():
         for index, entry in enumerate(entries):

@@ -1,6 +1,8 @@
 """Small building blocks shared by every page."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
 
 from backend import minors
@@ -35,6 +37,22 @@ def flash():
     done = st.session_state.pop("flash_ok", None)
     if done:
         st.success(done, icon=":material/check_circle:")
+
+
+def begin():
+    """The top of a page: the phone styles (phone.css), then any message left from the last run.
+
+    Messages get their own box, so one showing up doesn't move the rest of the page. When it did, open
+    menus and forms closed. They also pop up for a moment, because the student may be far down the page.
+    """
+    st.html(Path(__file__).parent / "phone.css")
+    waiting = [(st.session_state.get(kind), icon) for kind, icon in
+               (("flash", ":material/error:"), ("flash_info", ":material/info:"), ("flash_ok", ":material/check:"))]
+    with st.container(key="messages"):
+        flash()
+    for message, icon in waiting:
+        if message:
+            st.toast(message, icon=icon, duration="long")
 
 
 def badge(kind):

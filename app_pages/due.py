@@ -10,7 +10,7 @@ import streamlit as st
 from backend import deadlines, ics
 from planner_app import engine, state, ui, weekly, words
 
-ui.flash()
+ui.begin()
 due = state.due()
 items = due["items"]
 per_day = due["per_day"]
@@ -110,16 +110,17 @@ with left:
                                 placeholder="Leave empty for a typical amount",
                                 help="After you finish two of the same kind, we correct new guesses "
                                      "with how long yours really took.")
+        wrong = st.container()  # Above the button: below it can be off the bottom of a phone's screen.
         if st.form_submit_button("Add", type="primary", icon=":material/add:"):
             if not (title or "").strip():
-                st.error("Give it a name, like Midterm 1.", icon=":material/edit:")
+                wrong.error("Give it a name, like Midterm 1.", icon=":material/edit:")
             else:
                 code = (engine.COURSE_INDEX.lookup(course) or course) if course else ""
                 error = state.add_due(code, title, kind or "other", due_on, hours)
                 if error:
-                    st.error(error, icon=":material/error:")
+                    wrong.error(error, icon=":material/error:")
                 else:
-                    st.session_state.flash_ok = f"Added {title.strip()}."
+                    ui.show_message(None, f"Added {title.strip()}.")
                     st.rerun()
 
     def save_per_day():
@@ -146,7 +147,7 @@ def finish_box(item):
             if error:
                 st.error(error)
             else:
-                st.session_state.flash_ok = f"Nice work on {item['title']}."
+                ui.show_message(None, f"Nice work on {item['title']}.")
                 st.rerun()
 
 

@@ -3,7 +3,7 @@ import streamlit as st
 from backend import minors
 from planner_app import ap, engine, pictures, progress, state, ui, weekly, words
 
-ui.flash()
+ui.begin()
 profile = state.profile()
 
 if not profile.get("ready"):
