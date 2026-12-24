@@ -1,7 +1,7 @@
 import streamlit as st
 
 from backend import minors
-from planner_app import account, ap, engine, pictures, progress, state, ui, weekly, words
+from planner_app import account, ap, engine, pictures, progress, state, ui, words
 
 ui.begin()
 profile = state.profile()
@@ -95,8 +95,12 @@ with left:
             continue
         icon = ":material/check_circle:" if finished else ":material/radio_button_unchecked:"
         st.page_link(target, label=label + (" (done)" if finished else ""), icon=icon, help=detail)
-    st.space("small")
-    weekly.card()
+    for row in progress.grades_to_enter(plan):
+        with st.container(border=True, key=f"card_grades_{row['term'].replace(' ', '_')}"):
+            st.markdown(f":material/school: **{row['term']} is over.** Add your grades for {words.join_and(row['courses'])}, "
+                        "so your GPA and plan stay right.")
+            if st.button(f"Add {row['term']} grades", key=f"w_add_grades_{row['term']}", icon=":material/grade:"):
+                st.switch_page("app_pages/grades.py")
 
 with right:
     upcoming = plan["quarters"].get(start, [])

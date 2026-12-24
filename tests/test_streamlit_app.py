@@ -1,4 +1,5 @@
 """The Streamlit front end, run headless with Streamlit's own test runner."""
+import datetime as dt
 import json
 import os
 import unittest
@@ -7,8 +8,10 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
+from backend import ics
+
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
-PAGES = ["home", "grades", "plan", "ge", "schedule", "due", "switch", "advisor", "lookup"]
+PAGES = ["home", "grades", "plan", "ge", "schedule", "switch", "advisor", "lookup"]
 
 
 def start():
@@ -356,6 +359,109 @@ class StreamlitAppTest(unittest.TestCase):
         self.assertIn("**Graduation:** ", answer)
         self.assertIn("Counts toward Statistics B.S.", answer)
         self.assertIn("Won't count toward this major", answer)
+
+
+class GradesToEnterTest(unittest.TestCase):
+    """Home asks for grades once a quarter is over."""
+    PLAN = {"history": [{"course": "MAT 021B", "status": "in_progress", "grade": None, "term": "Fall 2026"},
+                        {"course": "SOC 001", "status": "completed", "grade": "A", "term": "Fall 2026"}],
+            "quarters": {"Winter 2027": ["STA 035A"], "Fall 2026": ["ECS 032B"], "Spring 2027": []}}
+
+    def test_quarters_that_are_over(self):
+        from planner_app import progress
+        fall, winter = (ics.dates(term)["ends"] for term in ("Fall 2026", "Winter 2027"))
+        self.assertEqual(progress.grades_to_enter(self.PLAN, fall), [])  # Classes still meet on the last day.
+        after = [dict(term="Fall 2026", courses=["MAT 021B", "ECS 032B"])]
+        self.assertEqual(progress.grades_to_enter(self.PLAN, fall + dt.timedelta(days=1)), after)
+        self.assertEqual(progress.grades_to_enter(self.PLAN, winter + dt.timedelta(days=1)),
+                         after + [dict(term="Winter 2027", courses=["STA 035A"])])
+
+    def test_a_quarter_without_registrar_dates_is_over_when_the_next_one_starts(self):
+        from planner_app import engine
+        self.assertFalse(engine.quarter_over("Fall 2027", engine.quarter_start("Winter 2028") - dt.timedelta(days=1)))
+        self.assertTrue(engine.quarter_over("Fall 2027", engine.quarter_start("Winter 2028")))
+
+    def test_home_asks_and_opens_my_grades(self):
+        from planner_app.engine import TERMS
+        with mock.patch.dict(os.environ, {"APP_PASSWORD": ""}), mock.patch("planner_app.engine.quarter_over", lambda term, today=None: term == "Fall 2026"):
+            at = start()  # A made-up student still "taking" a class after its quarter ended.
+            at.session_state["profile"] = {**at.session_state["profile"], "ready": True}
+            at.session_state["plan"] = {"history": [dict(course="MAT 021A", status="in_progress", grade=None, term="Fall 2026")],
+                                        "quarters": {t: [] for t in TERMS}}
+            at.run()
+            self.assertFalse(at.exception)
+            self.assertIn("**Fall 2026 is over.** Add your grades for MAT 021A", " ".join(m.value for m in at.markdown))
+            button(at, "Add Fall 2026 grades").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.title[0].value, "My grades")
+
+    def test_nothing_to_ask(self):
+        with mock.patch.dict(os.environ, {"APP_PASSWORD": ""}):
+            at = start()
+            button(at, "Try a sample student").click().run()
+            self.assertFalse(any("is over" in m.value for m in at.markdown))
+
+
+class OldDueDatesTest(unittest.TestCase):
+    """The app had a Due dates page. Plans saved then still open, and keep what the student typed."""
+
+    def test_old_plans_keep_them_and_show_nothing(self):
+        def script(due):
+            import json
+
+            import streamlit as st
+
+            from planner_app import state
+            state.init()
+            state.add_class("SOC 001", "Spring 2027")
+            clean = json.loads(state.export_text())
+            st.session_state.clean = "due" in clean
+            st.session_state.error = state.import_text(json.dumps({**clean, "due": due}))
+            st.session_state.old_due = json.loads(state.export_text()).get("due")
+            state.reset()
+            st.session_state.after = json.loads(state.export_text()).get("due")
+
+        typed = {"items": [{"id": "essay1", "title": "Essay", "due": "2027-02-01"}], "per_day": 2.0, "reset": None}
+        for due, kept in ((typed, typed), ({"items": [], "per_day": 2.0, "reset": None}, None), (5, None), (None, None)):
+            with self.subTest(due=due):
+                at = AppTest.from_function(script, args=(due,), default_timeout=60).run()
+                self.assertFalse(at.exception)
+                ss = at.session_state
+                self.assertEqual((ss["clean"], ss["error"], ss["old_due"], ss["after"]), (False, None, kept, None))
+
+
+class NewDeployTest(unittest.TestCase):
+    """Streamlit Cloud pulls new code into a running app: the old loaded copy must not stay."""
+
+    def setUp(self):
+        import sys
+        ours = lambda: {n: m for n, m in sys.modules.items() if n.split(".")[0] in ("planner_app", "backend")}
+        saved = ours()
+
+        def restore():  # Put the copies other tests imported back.
+            for name in ours():
+                del sys.modules[name]
+            sys.modules.update(saved)
+        self.addCleanup(restore)
+        patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_code_newer_than_the_loaded_copy_is_loaded_again(self):
+        import sys
+
+        import planner_app
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        state_before = sys.modules["planner_app.state"]
+        at.run()
+        self.assertIs(sys.modules["planner_app.state"], state_before)  # Nothing changed: keep it.
+        # Later tests get this copy back, so it needs its stamp back too, or every page would load the code again.
+        self.addCleanup(setattr, planner_app, "LOADED", planner_app.LOADED)
+        del sys.modules["planner_app"].LOADED  # As if loaded by code from before a deploy.
+        at.run()
+        self.assertFalse(at.exception)
+        self.assertIsNot(sys.modules["planner_app.state"], state_before)
+        self.assertEqual(sys.modules["planner_app"].LOADED, planner_app.code_stamp())
 
 
 if __name__ == "__main__":

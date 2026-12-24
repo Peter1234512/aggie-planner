@@ -105,13 +105,8 @@ class OpeningPlansTest(unittest.TestCase):
                 self.assertEqual(at.session_state["plan"]["quarters"]["Spring 2027"], ["AAS 010"])
 
     def test_a_file_with_the_wrong_kind_of_value_gets_a_message(self):
-        cases = {part: saved(**{part: 5}) for part in ("profile", "plan", "week", "meta", "due", "kept", "locks")}
+        cases = {part: saved(**{part: 5}) for part in ("profile", "plan", "week", "meta", "kept", "locks")}
         cases["major"] = saved(profile={"major": ["data-science-bs"]})
-        cases["due kind"] = saved(due={"items": [{"id": "essay1", "title": "Essay", "course": "", "kind": ["essay"], "due": "2027-02-01",
-                                                  "hours": 5, "done": False}]})
-        for year in ("0001", "9999"):
-            cases["due in year " + year] = saved(due={"items": [{"id": "essay1", "title": "Essay", "course": "", "kind": "other", "due": year + "-02-01",
-                                                                 "hours": 5, "done": False}]})
         texts = {name: json.dumps(data) for name, data in cases.items()} | {"brackets": "[" * 200_000}
         for name, text in texts.items():
             with self.subTest(name):
@@ -161,7 +156,7 @@ class OpeningPlansTest(unittest.TestCase):
             st.session_state.was = state.export_text()
             st.session_state.error = state.import_text(text)
             st.session_state.same = state.export_text() == st.session_state.was
-        for text in (json.dumps(saved(meta=5)), json.dumps(saved(due={"items": "x"})), "[]"):
+        for text in (json.dumps(saved(meta=5)), json.dumps(saved(week={"likes": "x"})), "[]"):
             at = AppTest.from_function(script, args=(text,), default_timeout=60).run()
             self.assertTrue(at.session_state["error"])
             self.assertTrue(at.session_state["same"])

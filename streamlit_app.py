@@ -49,8 +49,6 @@ pages = [
                help="How hard other students found their classes")] if sharing.ready() else []),
     st.Page("app_pages/schedule.py", title="Weekly schedule", icon=":material/calendar_month:",
             help="Class times for every quarter of the school year"),
-    # Not in the menu: the bell (planner_app/account.py) and the reminder emails open it.
-    st.Page("app_pages/due.py", title="Due dates", icon=":material/event_upcoming:", visibility="hidden"),
     st.Page("app_pages/advisor.py", title="Advisor", icon=":material/support_agent:",
             help="One sheet of questions to bring to an advising meeting"),
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",

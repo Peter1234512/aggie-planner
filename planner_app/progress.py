@@ -101,6 +101,17 @@ def to_fix(gpa):
     return [row for row in gpa["problems"] if row["state"] == "action"]
 
 
+def grades_to_enter(plan, today=None):
+    """Quarters that are over but still have classes marked "taking now" or planned: [{term, courses}], oldest first."""
+    rows = [(h["term"], h["course"]) for h in plan["history"] if h.get("status") == "in_progress" and h.get("term")]
+    rows += [(term, code) for term, codes in plan["quarters"].items() for code in codes]
+    over = {}
+    for term, code in rows:
+        if engine.quarter_over(term, today):
+            over.setdefault(term, []).append(code)
+    return [dict(term=t, courses=over[t]) for t in sorted(over, key=term_rank)]
+
+
 def school_terms(first, last):
     """Every quarter label from `first` to `last`, in order."""
     out = []

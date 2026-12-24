@@ -185,6 +185,18 @@ class ChoosingTest(AccountCase):
         self.click(at, "choose_here")
         self.assertEqual((self.taken(at), self.saved(ANA)), (["ECN 001A"], ["ECN 001A"]))
 
+    def test_the_same_plan_from_before_due_dates_was_removed_asks_nothing(self):
+        self.sign_in(self.visitor("MAT 021A"), ANA)
+        con = self.con()
+        row = accounts.get(con, ANA)
+        old = {**json.loads(row["plan"]), "due": {"items": [], "per_day": 2.0, "reset": None}}
+        accounts.save(con, ANA, row["version"], json.dumps(old), row["share"])
+        con.close()
+        at = self.visitor("MAT 021A")
+        self.sign_in(at, ANA)
+        self.assertFalse(at.session_state["choose"] if "choose" in at.session_state else None)
+        self.assertEqual(at.session_state["account"]["email"], ANA)
+
     def test_pick_neither(self):
         _, at = self.two_plans()
         self.click(at, "choose_neither")

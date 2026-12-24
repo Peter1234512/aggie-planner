@@ -21,9 +21,8 @@ from backend import accounts, mail, minors, reminders, shared_ratings, watch
 from . import sharing, state, words
 
 APP_URL = "https://aggie-course-planner.streamlit.app"
-WAIT = 20  # Seconds without a change before Resend hears about it, so typing in ten due dates is one update.
+WAIT = 20  # Seconds without a change before Resend hears about it, so moving ten classes is one update.
 TRIES, WINDOW = 10, 600  # The most times one tab can sign in, and in how many seconds.
-SHOWN = 5  # reminders listed under the bell
 WIDE = 380  # pixels. On a phone it's as wide as the screen allows.
 DOWN = "We couldn't reach your account just now. Your changes are safe in this browser, and we'll keep trying."
 FULL = "Today's email limit is used up, so some reminders aren't set yet. Open the app tomorrow and we'll finish."
@@ -67,6 +66,8 @@ def _same(text):
     try:
         saved = json.loads(text)
         saved.pop("saved", None)
+        if not (saved.get("due") or {}).get("items"):
+            saved.pop("due", None)  # Plans saved before Due dates was removed hold an empty list.
     except (ValueError, AttributeError):
         return False
     return json.dumps(saved, ensure_ascii=False, sort_keys=True) == _content()
@@ -78,7 +79,7 @@ def _blank(text):
         saved = json.loads(text or "{}")
         plan = saved.get("plan") or {}
         return not (plan.get("history") or plan.get("exams") or any((plan.get("quarters") or {}).values())
-                    or (saved.get("due") or {}).get("items") or (saved.get("profile") or {}).get("ready"))
+                    or (saved.get("profile") or {}).get("ready"))
     except (ValueError, AttributeError):
         return False
 
@@ -368,7 +369,7 @@ def _form():
                               key="account_go")
     if error := st.session_state.get("sign_in_error"):
         st.error(error, icon=":material/error:")
-    st.caption(("We'll save your plan to this email and send you reminders for your due dates." if sender() else
+    st.caption(("We'll save your plan to this email and remind you before the last day to add a class." if sender() else
                 "We'll save your plan to this email, so you can open it on any device.")
                + " There's no password, so anyone who types your email can open your plan.")
 
@@ -377,16 +378,14 @@ def _panel(a, rows):
     today = watch.now().date()
     st.header("Coming up", anchor=False)
     if rows:
-        st.markdown("\n".join(f"- **{words.date_text(r['date'], today)}:** {_plain(r['what'])}" for r in rows[:SHOWN]))
-        if len(rows) > SHOWN:
-            st.caption(f"And {len(rows) - SHOWN} more in the next four weeks.")
+        st.markdown("\n".join(f"- **{words.date_text(r['date'], today)}:** {_plain(r['what'] + '. ' + r['more'])}" for r in rows))
+        st.page_link(reminders.CALENDAR, label="See the registrar's calendar", icon=":material/open_in_new:")
     else:
-        st.write("Nothing yet. Add your due dates, and we'll tell you when to start.")
-    st.page_link("app_pages/due.py", label="Go to Due dates", icon=":material/event_upcoming:")
+        st.write("Nothing in the next four weeks. We'll remind you the day before the last day to add a class.")
     if sender():
         state.bind("w_reminders", a["reminders"])
         st.toggle("Email me these", key="w_reminders", on_change=_turn_reminders)
-        st.caption(f"One email in the morning, only on days with something to do. We send it to {_plain(a['email'])}." if a["reminders"] else
+        st.caption(f"One email, the morning before the last day to add a class. We send it to {_plain(a['email'])}." if a["reminders"] else
                    "Reminder emails are off.")
         if a["reminders"] and (trouble := BOX.trouble.get(a["email"])):
             st.warning(trouble, icon=":material/schedule_send:")
@@ -457,8 +456,7 @@ def _about(text):
         profile, plan = {**state.DEFAULT_PROFILE, **(saved.get("profile") or {})}, saved.get("plan") or {}
         planned = sum(len(codes) for codes in (plan.get("quarters") or {}).values())
         lines = [f"**{words.plan_major(profile)}**" + (f" + {minors.name(profile['minor'])}" if profile.get("minor") else ""),
-                 f"{words.plural(len(plan.get('history') or []), 'class', 'classes')} taken, {planned} planned",
-                 words.plural(len((saved.get("due") or {}).get("items") or []), "due date")]
+                 f"{words.plural(len(plan.get('history') or []), 'class', 'classes')} taken, {planned} planned"]
         return lines + ([f"Last saved {words.day_year(saved['saved'])}"] if saved.get("saved") else [])
     except (ValueError, TypeError, KeyError, AttributeError):
         return ["We can't read what's in this one."]

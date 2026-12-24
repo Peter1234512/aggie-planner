@@ -14,7 +14,7 @@ from tests import department_times
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
 CSS = (ROOT / "planner_app" / "phone.css").read_text(encoding="utf-8")
-PAGES = ["home", "grades", "switch", "plan", "ge", "ratings", "everyone", "schedule", "due", "advisor", "lookup"]
+PAGES = ["home", "grades", "switch", "plan", "ge", "ratings", "everyone", "schedule", "advisor", "lookup"]
 
 
 def start():
@@ -205,14 +205,6 @@ class PageTest(PhoneTest):
         at.run()
         self.assertEqual((messages(at.error), messages(at.success)), (["That didn't work."], ["This did."]))
         self.assertEqual(messages(at.toast), ["That didn't work.", "This did."])
-
-    def test_adding_a_due_date_keeps_the_students_place(self):
-        at = new_student("due")
-        self.assertFalse(any("on the left" in c.value for c in at.caption))
-        next(t for t in at.text_input if t.label == "What's due?").input("Midterm 1")
-        button(at, "Add").click().run()
-        self.assertEqual([i["title"] for i in at.session_state.due["items"]], ["Midterm 1"])
-        self.assertEqual((messages(at.toast), messages(at.success)), (["Added Midterm 1."], []))
 
     def test_every_rating_shows_without_swiping(self):
         at = sample("ratings")

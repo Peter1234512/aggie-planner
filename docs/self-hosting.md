@@ -130,7 +130,7 @@ To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test da
 **Emails** need a [Resend](https://resend.com) account and a domain name you own. Without your own domain, Resend only delivers to the address you signed up to Resend with. You can't use `ucdavis.edu` or `streamlit.app`.
 
 1. In Resend, open **Domains**, add your domain, and copy the DNS records it shows to the site where you bought the domain. Wait until Resend says **Verified**.
-2. Open **API Keys** and make a key with **Full access**. The app cancels emails when a due date changes, and a key that can only send isn't allowed to do that.
+2. Open **API Keys** and make a key with **Full access**. The app cancels a waiting email when the plan changes, and a key that can only send isn't allowed to do that.
 3. On Streamlit Community Cloud, open the app's **Settings**, then **Secrets**, and add
 
    ```toml
@@ -139,9 +139,9 @@ To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test da
    ```
 
    With Docker, put the same names in `.env` without quotes. If your copy isn't at `aggie-course-planner.streamlit.app`, add `APP_URL` with its address, so the links in the emails open it.
-4. Sign in with your own email, add a due date a few days away and wait about 20 seconds. The emails waiting to go out are in Resend under **Emails**.
+4. Sign in with your own email, plan a class in a quarter whose last day to add a class is less than four weeks away, and wait about 20 seconds. The emails waiting to go out are in Resend under **Emails**.
 
-**What is stored:** the email, the saved plan (classes, grades and due dates), whether reminders are on, a random code for the link that stops them, the random ID for shared ratings, and the IDs of the emails waiting at Resend. Resend gets the email address and what each reminder says.
+**What is stored:** the email, the saved plan (classes and grades, and any due dates typed before that page was removed), whether reminders are on, a random code for the link that stops them, the random ID for shared ratings, and the IDs of the emails waiting at Resend. Resend gets the email address and what each reminder says.
 
 **What to know:**
 

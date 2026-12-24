@@ -172,10 +172,6 @@ def date_text(day, today=None):
     return f"{day:%a %b} {day.day}"
 
 
-def hours_text(hours):
-    return plural(int(hours), "hour") if float(hours).is_integer() else f"{hours:g} hours"
-
-
 def needs_first(row):
     """A failed prerequisite check in a few words: "Needs STA 108 first"."""
     codes = [c for c in dict.fromkeys(CODE.findall(row["message"])) if c != row["course"]]

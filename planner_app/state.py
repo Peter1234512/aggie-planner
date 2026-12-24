@@ -13,7 +13,7 @@ import json
 
 import streamlit as st
 
-from backend import advising, course_ratings as rating, deadlines, ge_likes as liking, minors, professors, review, watch
+from backend import advising, course_ratings as rating, ge_likes as liking, minors, professors, review, watch
 from backend.sections import REAL_OFFERINGS
 
 from . import engine
@@ -42,9 +42,6 @@ DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
 # questions: the student's own questions for an advisor, one a line (backend/advising.py).
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={}, questions="")
 SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
-# Due dates (backend/deadlines.py), hours a day for one piece, and the last weekly reset (backend/reset.py).
-DEFAULT_DUE = dict(items=[], per_day=2.0, reset=None)
-PER_DAY = (1.0, 6.0)
 DAMAGED = "That saved plan is damaged."
 NOT_PASSED = ("F", "NP", "D+", "D", "D-", "W", "I")  # Grades a student can plan to retake.
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
@@ -77,7 +74,7 @@ def init():
     if "meta" not in ss:
         ss.meta = copy.deepcopy(DEFAULT_META)
     if "due" not in ss:
-        ss.due = copy.deepcopy(DEFAULT_DUE)
+        ss.due = {}  # From when the app had a Due dates page. Nothing shows it, but a student's plan keeps what they typed.
     if "ge_likes" not in ss:
         ss.ge_likes = copy.deepcopy(liking.DEFAULT)  # What the student likes, for picking GEs (backend/ge_likes.py).
     if "before" not in ss:
@@ -98,10 +95,6 @@ def plan():
 
 def week():
     return st.session_state.week
-
-
-def due():
-    return st.session_state.due
 
 
 def ge_likes():
@@ -601,7 +594,7 @@ def _replan(route, start, keep=(), **changes):
 
 
 def undo_switch():
-    """Put back the major, minor and plan from before the switch. Grades and due dates added since stay."""
+    """Put back the major, minor and plan from before the switch. Grades added since stay."""
     before = st.session_state.before
     if not before:
         return "There's nothing to undo."
@@ -653,7 +646,7 @@ def reset():
     st.session_state.locks = []
     st.session_state.week = copy.deepcopy(DEFAULT_WEEK)
     st.session_state.meta = copy.deepcopy(DEFAULT_META)
-    st.session_state.due = copy.deepcopy(DEFAULT_DUE)
+    st.session_state.due = {}
     st.session_state.ge_likes = copy.deepcopy(liking.DEFAULT)
     st.session_state.before = None
     forget_widgets()
@@ -676,7 +669,6 @@ def load_sample(minor="mathematics"):
     st.session_state.week["course_ratings"] = {c: rating.note(n) for c, n in SAMPLE_RATINGS.items()}
     st.session_state.week["review"]["on"] = True
     st.session_state.week["watch"]["items"] = sample_watch(found["start"])
-    st.session_state.due["items"] = sample_due()
     st.session_state.meta["questions"] = SAMPLE_QUESTION
     _bump()
 
@@ -697,96 +689,6 @@ def sample_watch(term):
     return watch.put(items, term, other) if other else items
 
 
-def sample_due(today=None):
-    """Made-up due dates for the sample student: three finished (to learn from), one late and four ahead."""
-    today = today or dt.date.today()
-    rows = [("pastproj1", "project", "ECS 032A", "Project 2", -40, 6, 9),
-            ("pastpaper1", "project", "SOC 001", "Final paper", -25, 5, 8),
-            ("pastexam1", "exam", "MAT 021A", "Final exam", -30, 8, 7),
-            ("lateprobset0", "homework", "ECS 032B", "Problem set 0", -2, 2, None),
-            ("upessay1", "project", "UWP 007", "Essay 1", 6, 4, None),
-            ("upprobset1", "homework", "ECS 032B", "Problem set 1", 4, 3, None),
-            ("upexam1", "exam", "MAT 021B", "Midterm 1", 9, 6, None),
-            ("upproj1", "project", "STA 035A", "Project 1", 16, 8, None)]
-    items = [dict(id=i, kind=k, course=c, title=t, due=(today + dt.timedelta(days=d)).isoformat(), hours=float(h),
-                  actual=None if a is None else float(a), done=a is not None, steps_done=[])
-             for i, k, c, t, d, h, a in rows]
-    items[3]["steps_done"] = [0]  # Problem set 0: started, never turned in as finished.
-    return items
-
-
-# ---- Due dates. Each returns None on success or a plain message.
-
-def add_due(course, title, kind, when, hours):
-    import secrets
-    title = (title or "").strip()
-    item = dict(id=secrets.token_hex(4), kind=kind, course=(course or "").strip()[:16], title=title,
-                due=when.isoformat(), hours=float(hours) if hours else deadlines.KINDS[kind]["guess"],
-                actual=None, done=False, steps_done=[])
-    error = deadlines.check(due()["items"] + [item])
-    if error:
-        return error
-    due()["items"].append(item)
-    _bump()
-    return None
-
-
-def _due_item(item_id):
-    return next((i for i in due()["items"] if i["id"] == item_id), None)
-
-
-def set_due_step(item_id, index, on):
-    item = _due_item(item_id)
-    if item:
-        steps = set(item.get("steps_done") or [])
-        steps.add(index) if on else steps.discard(index)
-        item["steps_done"] = sorted(steps)
-
-
-def finish_due(item_id, actual):
-    item = _due_item(item_id)
-    if not item:
-        return "That due date is gone."
-    if actual is not None and not 0 < float(actual) <= deadlines.LIMITS["hours"]:
-        return "Use 0.5 to 200 hours."
-    item["done"] = True
-    item["actual"] = float(actual) if actual else None
-    _bump()
-    return None
-
-
-def reopen_due(item_id):
-    item = _due_item(item_id)
-    if item:
-        item["done"] = False
-        item["actual"] = None
-        _bump()
-
-
-def remove_due(item_id):
-    due()["items"] = [i for i in due()["items"] if i["id"] != item_id]
-    _bump()
-
-
-def set_per_day(hours):
-    due()["per_day"] = min(max(float(hours), PER_DAY[0]), PER_DAY[1])
-
-
-def set_step_plan(item_id, index, text):
-    """When and where the student will do one step ("2pm, Shields Library")."""
-    item = _due_item(item_id)
-    if not item:
-        return
-    plans = dict(item.get("plans") or {})
-    # Shown inside :blue[...] on Due dates, so square brackets become round ones.
-    text = " ".join((text or "").split()).replace("[", "(").replace("]", ")")[:60]
-    if text:
-        plans[str(index)] = text
-    else:
-        plans.pop(str(index), None)
-    item["plans"] = plans
-
-
 def questions():
     """The student's own questions for an advisor, as typed (one a line)."""
     return st.session_state.meta.get("questions", "")
@@ -801,11 +703,6 @@ def set_questions(text):
     return None
 
 
-def finish_reset(today=None):
-    due()["reset"] = (today or dt.date.today()).isoformat()
-    _bump()
-
-
 def snapshot():
     p = plan()
     return {"app": APP, "version": VERSION, "saved": dt.date.today().isoformat(),
@@ -813,7 +710,8 @@ def snapshot():
             "plan": {"history": p["history"], "quarters": {t: c for t, c in p["quarters"].items() if c},
                      "exams": p.get("exams", [])},
             "kept": st.session_state.kept, "locks": locks(), "week": week(), "meta": st.session_state.meta,
-            "due": due(), "ge_likes": ge_likes(), "before": st.session_state.before}
+            **({"due": st.session_state.due} if st.session_state.due else {}),
+            "ge_likes": ge_likes(), "before": st.session_state.before}
 
 
 def export_text():
@@ -899,18 +797,6 @@ def _read(text):
     if error:
         return error, None
     meta = {**DEFAULT_META, **(data.get("meta") or {})}
-    saved_due = {**DEFAULT_DUE, **(data.get("due") or {})}
-    error = deadlines.check(saved_due.get("items"))
-    if error:
-        return error, None
-    per_day = saved_due.get("per_day")
-    if isinstance(per_day, bool) or not isinstance(per_day, (int, float)) or not PER_DAY[0] <= per_day <= PER_DAY[1]:
-        return "That saved plan has due-date settings this app doesn't understand.", None
-    last_reset = saved_due.get("reset")
-    try:
-        last_reset = None if last_reset is None else dt.date.fromisoformat(last_reset).isoformat()
-    except (TypeError, ValueError):
-        return "That saved plan has due-date settings this app doesn't understand.", None
     error = advising.check_questions(meta.get("questions") or "")
     if error:
         return "That saved plan has advisor questions this app can't read. " + error, None
@@ -926,7 +812,7 @@ def _read(text):
         profile=p, plan=new, kept=kept, locks=locked,
         week={**w, "course_ratings": rating.keep(w["course_ratings"], new["history"])},
         ge_likes={**copy.deepcopy(liking.DEFAULT), **likes},
-        due={"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset},
+        due=old if isinstance(old := data.get("due"), dict) and old.get("items") else {},
         meta=dict(route=str(meta.get("route", ""))[:80], reasons=reasons,
                   swaps=meta.get("swaps") if isinstance(meta.get("swaps"), dict) else {},
                   slots=slots, questions=meta.get("questions") or ""),
@@ -935,4 +821,4 @@ def _read(text):
 
 def has_data():
     p = plan()
-    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()) or due()["items"])
+    return bool(p["history"] or p.get("exams") or any(p["quarters"].values()))

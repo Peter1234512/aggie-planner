@@ -292,7 +292,7 @@ def undo_bar():
         st.markdown(f":material/swap_horiz: {said}")
         if st.button(undo, icon=":material/undo:",
                      help=f"Puts back your old {'plan' if what == 'plan' else what + ' and plan'}, without changes you made "
-                          "since. Grades and due dates you added stay."):
+                          "since. Grades you added stay."):
             error = state.undo_switch()
             show_message(error, "Your old plan is back.")
             if not error:

@@ -20,7 +20,7 @@ TABLES = (
     reminders BOOLEAN NOT NULL DEFAULT TRUE,
     stop_code TEXT NOT NULL UNIQUE
 )""",
-    # The reminder emails waiting at Resend, so a change to a due date can cancel the old one.
+    # The reminder emails waiting at Resend, so a change to the plan can cancel the old one.
     """CREATE TABLE IF NOT EXISTS reminder_emails (
     email TEXT NOT NULL,
     day TEXT NOT NULL,

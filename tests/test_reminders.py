@@ -16,41 +16,51 @@ APP = "https://planner.example.com"
 Mail = mail.Mail  # The real one, which some tests put a stand-in over.
 
 
-def due(title="Midterm 1", day="2027-01-22", **more):
-    return dict(dict(id=title, kind="exam", course="MAT 021B", title=title, due=day, hours=6, done=False, steps_done=[]), **more)
+EVE, LATER = "2027-01-14", "2027-04-08"  # The days before the last day to add a class in Winter and in Spring 2027.
 
 
-def saved(*items, **more):
-    return dict(dict(due=dict(items=list(items), per_day=2.0)), **more)
+def saved(*terms, watching=(), **more):
+    """A plan with a class in each of these quarters."""
+    return dict(plan=dict(quarters={t: ["MAT 021B"] for t in terms}),
+                week=dict(watch=dict(items=[dict(term="Winter 2027", course=c, crns=[]) for c in watching])), **more)
+
+
+WINTER = saved("Winter 2027")
+
+
+def far(test):
+    """Look far enough ahead to have two emails waiting: Winter's and Spring's."""
+    real = reminders.coming
+    patch = mock.patch.object(reminders, "coming", lambda plan, today: real(plan, today, 120))
+    patch.start()
+    test.addCleanup(patch.stop)
 
 
 class SayTest(unittest.TestCase):
-    def said(self, *items, today=TODAY, **more):
-        return [(r["date"].isoformat(), r["what"]) for r in reminders.coming(saved(*items, **more), today)]
-
-    def test_when_to_start_and_the_day_before(self):
-        self.assertEqual(self.said(due()), [("2027-01-18", "Start MAT 021B Midterm 1"), ("2027-01-21", "MAT 021B Midterm 1 is tomorrow")])
-
-    def test_finished_started_and_late_work(self):
-        self.assertEqual(self.said(due(done=True)), [])
-        self.assertEqual(self.said(due(steps_done=[0])), [("2027-01-21", "MAT 021B Midterm 1 is tomorrow")])
-        self.assertEqual(self.said(due(day="2027-01-02")), [])
-        self.assertEqual(self.said(due(day="2027-01-07")), [("2027-01-06", "MAT 021B Midterm 1 is tomorrow")])
-
-    def test_one_day_of_work_is_one_reminder(self):
-        self.assertEqual(self.said(due("Form", kind="other", hours=1, course="")), [("2027-01-21", "Form is due tomorrow")])
-
-    def test_nothing_further_than_four_weeks(self):
-        self.assertEqual(self.said(due(day="2027-03-15")), [])
+    def days(self, plan, today=TODAY):
+        return [r["date"].isoformat() for r in reminders.coming(plan, today)]
 
     def test_the_last_day_to_add_a_class(self):
         last = watch.last_add_day("Winter 2027")
-        found = reminders.coming(saved(plan=dict(quarters={"Winter 2027": ["MAT 021B"]}),
-                                       week=dict(watch=dict(items=[dict(term="Winter 2027", course="STA 035B", crns=[])]))), TODAY)
-        self.assertEqual([r["date"] for r in found], [last - dt.timedelta(days=1)])
+        found = reminders.coming(saved("Winter 2027", watching=["STA 035B"]), TODAY)
+        self.assertEqual([(r["date"], r["what"]) for r in found], [(last - dt.timedelta(days=1), "Tomorrow is the last day to add a Winter 2027 class")])
         self.assertIn("Confirm it with the registrar.", found[0]["more"])
         self.assertIn("You're still watching STA 035B.", found[0]["more"])
-        self.assertEqual(self.said(plan=dict(quarters={"Winter 2027": []})), [])
+        self.assertNotIn("watching", reminders.coming(WINTER, TODAY)[0]["more"])
+
+    def test_only_quarters_the_student_planned_or_watches(self):
+        self.assertEqual(self.days(dict(plan=dict(quarters={"Winter 2027": []}))), [])
+        self.assertEqual(self.days(saved(watching=["STA 035B"])), [EVE])
+
+    def test_nothing_past_or_further_than_four_weeks(self):
+        both = saved("Winter 2027", "Spring 2027")
+        self.assertEqual(self.days(both), [EVE])
+        self.assertEqual(self.days(both, dt.date.fromisoformat(EVE)), [EVE])
+        self.assertEqual(self.days(both, dt.date(2027, 1, 15)), [])
+
+    def test_due_dates_from_an_older_plan_say_nothing(self):
+        old = dict(items=[dict(id="a", kind="exam", course="MAT 021B", title="Midterm 1", due="2027-01-22", hours=6, done=False, steps_done=[])])
+        self.assertEqual(reminders.coming(dict(due=old), TODAY), [])
 
     def test_an_empty_or_new_account(self):
         self.assertEqual(reminders.coming({}, TODAY), [])
@@ -61,27 +71,30 @@ class WriteTest(unittest.TestCase):
     def emails(self, plan, on=True):
         return reminders.emails(dict(plan=json.dumps(plan), reminders=on, stop_code="secret-code"), TODAY, APP)
 
-    def test_one_email_a_day_with_everything_in_it(self):
-        found = self.emails(saved(due(), due("Paper", "2027-01-22", kind="project", course="UWP 001")))
-        self.assertIn("2027-01-21", found)
-        message = found["2027-01-21"][1]
-        self.assertEqual(message["subject"], "MAT 021B Midterm 1 is tomorrow (+1 more)")
+    def test_what_the_email_says(self):
+        found = self.emails(saved("Winter 2027", watching=["STA 035B"]))
+        self.assertEqual(list(found), [EVE])
+        message = found[EVE][1]
+        self.assertEqual(message["subject"], "Tomorrow is the last day to add a Winter 2027 class")
         for part in (message["text"], message["html"]):
-            self.assertIn("UWP 001 Paper is due tomorrow", part)
+            self.assertIn("Confirm it with the registrar.", part)
+            self.assertIn("STA 035B", part)
+            self.assertIn(reminders.CALENDAR, part)
+            self.assertIn(f"{APP}/schedule", part)
             self.assertIn(f"{APP}/?stop=secret-code", part)
         self.assertEqual(message["headers"], {"List-Unsubscribe": f"<{APP}/?stop=secret-code>"})
 
-    def test_a_title_cannot_add_html_or_a_header(self):
-        message = next(iter(self.emails(saved(due('<img src=x onerror="a()">\r\nBcc: x@y.zz'))).values()))[1]
+    def test_a_course_name_cannot_add_html(self):
+        message = self.emails(saved("Winter 2027", watching=['<img src=x onerror="a()">']))[EVE][1]
         self.assertNotIn("<img", message["html"])
-        self.assertNotRegex(message["subject"], r"[\r\n]")
+        self.assertIn("&lt;img", message["html"])
 
     def test_off_or_the_sample_student_means_no_email(self):
-        self.assertEqual(self.emails(saved(due()), on=False), {})
-        self.assertEqual(self.emails(saved(due(), profile=dict(sample=True))), {})
+        self.assertEqual(self.emails(WINTER, on=False), {})
+        self.assertEqual(self.emails(saved("Winter 2027", profile=dict(sample=True))), {})
 
     def test_the_same_plan_says_the_same_thing_tomorrow(self):
-        row = dict(plan=json.dumps(saved(due())), reminders=True, stop_code="secret-code")
+        row = dict(plan=json.dumps(WINTER), reminders=True, stop_code="secret-code")
         later = reminders.emails(row, TODAY + dt.timedelta(days=5), APP)
         self.assertEqual({d: s for d, (s, _) in reminders.emails(row, TODAY, APP).items()}, {d: s for d, (s, _) in later.items()})
 
@@ -128,53 +141,60 @@ class RefreshTest(Tables):
         self.db, self.resend = self.con(), Resend()
         self.version = {}
 
-    def plan(self, *items, email=ANA, today=TODAY):
+    def plan(self, plan, email=ANA, today=TODAY):
         if email not in self.version:
             accounts.sign_in(self.db, email)
             self.version[email] = 0
-        self.version[email] = accounts.save(self.db, email, self.version[email], json.dumps(saved(*items)), "")
+        self.version[email] = accounts.save(self.db, email, self.version[email], json.dumps(plan), "")
         self.refresh(email, today)
 
     def refresh(self, email=ANA, today=TODAY):
         with self.resend.mail() as post:
             reminders.refresh(self.db, email, post, APP, today)
 
+    def said(self):
+        return [b["text"] for b in self.resend.waiting.values()]
+
     def test_emails_follow_the_plan(self):
-        self.plan(due())
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+        far(self)
+        self.plan(WINTER)
+        self.assertEqual(self.resend.days(), [EVE])
         calls = len(self.resend.calls)
         self.refresh()
         self.assertEqual(len(self.resend.calls), calls)  # Nothing changed.
-        self.plan(due(day="2027-01-25"))
-        self.assertEqual(self.resend.days(), ["2027-01-21", "2027-01-24"])
-        self.assertIn("Start", next(b for b in self.resend.waiting.values() if b["scheduled_at"].startswith("2027-01-21"))["subject"])
-        self.plan(due(day="2027-01-25", done=True))
+        self.plan(saved("Winter 2027", watching=["STA 035B"]))
+        self.assertEqual(self.resend.days(), [EVE])  # Replaced, not doubled.
+        self.assertIn("STA 035B", self.said()[0])
+        self.plan(saved("Spring 2027"))
+        self.assertEqual(self.resend.days(), [LATER])
+        self.plan(saved())
         self.assertEqual(self.resend.days(), [])
         self.assertFalse([said for said, _ in accounts.waiting(self.db, ANA).values() if said])
 
     def test_each_student_gets_only_their_own(self):
-        self.plan(due())
-        self.plan(due("Essay", "2027-01-15", course="UWP 001"), email=BEN)
-        self.plan()
+        self.plan(saved("Winter 2027", watching=["STA 035B"]))
+        self.plan(saved("Winter 2027", watching=["UWP 001"]), email=BEN)
+        self.plan(saved())
         self.assertEqual(self.resend.days(), [])
         self.assertTrue(self.resend.days(BEN))
         self.assertTrue(all(b["to"] == [BEN] and "UWP 001" in b["text"] for b in self.resend.waiting.values()))
 
     def test_later_days_are_added_on_the_next_visit(self):
-        self.plan(due(day="2027-02-10"))
+        self.plan(saved("Spring 2027"))
         self.assertEqual(self.resend.days(), [])
-        self.refresh(today=dt.date(2027, 1, 20))
-        self.assertEqual(self.resend.days(), ["2027-02-06", "2027-02-09"])
+        self.refresh(today=dt.date(2027, 3, 20))
+        self.assertEqual(self.resend.days(), [LATER])
 
     def test_an_email_that_went_out_is_forgotten_not_canceled(self):
-        self.plan(due())
+        far(self)
+        self.plan(saved("Winter 2027", "Spring 2027"))
         calls = len(self.resend.calls)
-        self.refresh(today=dt.date(2027, 1, 19))
+        self.refresh(today=dt.date(2027, 1, 15))
         self.assertEqual(len(self.resend.calls), calls)
-        self.assertEqual(list(accounts.waiting(self.db, ANA)), ["2027-01-21"])
+        self.assertEqual(list(accounts.waiting(self.db, ANA)), [LATER])
 
     def test_turning_it_off_cancels_everything(self):
-        self.plan(due())
+        self.plan(WINTER)
         accounts.set_reminders(self.db, ANA, False)
         self.refresh()
         self.assertEqual(self.resend.days(), [])
@@ -184,27 +204,28 @@ class RefreshTest(Tables):
         for _ in range(2):
             accounts.set_reminders(self.db, ANA, True)
             self.refresh()
-            self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+            self.assertEqual(self.resend.days(), [EVE])
             accounts.set_reminders(self.db, ANA, False)
             self.refresh()
             self.assertEqual(self.resend.days(), [])
 
-    def test_changing_a_date_and_changing_it_back(self):
-        for day, days in (("2027-01-22", ["2027-01-18", "2027-01-21"]), ("2027-01-25", ["2027-01-21", "2027-01-24"])) * 2:
-            self.plan(due(day=day))
-            self.assertEqual(self.resend.days(), days)
+    def test_changing_the_plan_and_changing_it_back(self):
+        for watching in ((), ("STA 035B",)) * 2:
+            self.plan(saved("Winter 2027", watching=watching))
+            self.assertEqual((self.resend.days(), "STA 035B" in self.said()[0]), ([EVE], bool(watching)))
 
     def test_a_lost_answer_does_not_send_twice(self):
         accounts.sign_in(self.db, ANA)
-        accounts.save(self.db, ANA, 0, json.dumps(saved(due())), "")
+        accounts.save(self.db, ANA, 0, json.dumps(WINTER), "")
         with mock.patch.object(accounts, "note_waiting", side_effect=OSError), self.assertRaises(OSError):
             self.refresh()
         self.refresh()
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+        self.assertEqual(self.resend.days(), [EVE])
 
     def test_a_full_quota_stops_and_the_next_visit_finishes(self):
+        far(self)
         accounts.sign_in(self.db, ANA)
-        accounts.save(self.db, ANA, 0, json.dumps(saved(due())), "")
+        accounts.save(self.db, ANA, 0, json.dumps(saved("Winter 2027", "Spring 2027")), "")
         with self.resend.mail() as post, self.assertRaises(mail.Full):
             real, sent = post.schedule, []
 
@@ -216,19 +237,19 @@ class RefreshTest(Tables):
 
             with mock.patch.object(post, "schedule", one_then_full):
                 reminders.refresh(self.db, ANA, post, APP, TODAY)
-        self.assertEqual(self.resend.days(), ["2027-01-18"])  # The soonest one made it.
+        self.assertEqual(self.resend.days(), [EVE])  # The soonest one made it.
         self.refresh()
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+        self.assertEqual(self.resend.days(), [EVE, LATER])
 
     def test_a_busy_or_broken_resend_is_tried_again(self):
         self.resend.answers = [httpx.Response(429, json={"name": "rate_limit_exceeded"}), httpx.Response(500)]
-        self.plan(due())
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+        self.plan(WINTER)
+        self.assertEqual(self.resend.days(), [EVE])
 
     def test_a_wrong_key_is_not_tried_again(self):
         self.resend.answers = [httpx.Response(401, json={})]
         with self.assertRaises(httpx.HTTPStatusError):
-            self.plan(due())
+            self.plan(WINTER)
         self.assertEqual(len(self.resend.calls), 1)
 
 
@@ -249,13 +270,13 @@ class TimerTest(Tables):
     def test_it_reaches_resend_and_the_database(self):
         con, resend = self.con(), Resend()
         accounts.sign_in(con, ANA)
-        accounts.save(con, ANA, 0, json.dumps(saved(due())), "")
+        accounts.save(con, ANA, 0, json.dumps(WINTER), "")
         with mock.patch.dict("os.environ", {sharing.NAME: "postgresql://x@y/z", "RESEND_API_KEY": "re_test", "REMINDERS_FROM": "a@example.com"}), \
                 mock.patch.object(mail, "Mail", lambda *_: resend.mail()), \
                 mock.patch.object(watch, "now", lambda: dt.datetime.combine(TODAY, dt.time(12))):
             account.soon(ANA, 0)
             account.BOX.timers.pop(ANA).join(10)
-        self.assertEqual(resend.days(), ["2027-01-18", "2027-01-21"])
+        self.assertEqual(resend.days(), [EVE])
         self.assertIsNone(account.BOX.trouble.pop(ANA))
 
 
@@ -275,7 +296,7 @@ class BellTest(AccountCase):
 
     def signed_in(self, email=ANA):
         at = self.visitor("MAT 021A")
-        at.session_state["due"] = dict(items=[due()], per_day=2.0, reset=None)
+        at.session_state["plan"] = {**at.session_state["plan"], "quarters": {"Winter 2027": ["MAT 021B"]}}
         self.sign_in(at, email)
         return at
 
@@ -285,8 +306,10 @@ class BellTest(AccountCase):
 
     def test_signing_in_schedules_the_emails(self):
         at = self.signed_in()
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
-        self.assertIn("Start MAT 021B Midterm 1", self.said().replace("\\", "").replace("\u2060", ""))
+        self.assertEqual(self.resend.days(), [EVE])
+        said = self.said().replace("\\", "").replace("\u2060", "")
+        self.assertIn("Tomorrow is the last day to add a Winter 2027 class. That's Fri, Jan 15,", said)
+        self.assertIn("Confirm it with the registrar.", said)
         self.assertTrue(next(t for t in at.toggle if t.key == "w_reminders").value)
 
     def test_the_switch(self):
@@ -294,7 +317,7 @@ class BellTest(AccountCase):
         self.turn(at, False)
         self.assertEqual(self.resend.days(), [])
         self.turn(at, True)
-        self.assertEqual(self.resend.days(), ["2027-01-18", "2027-01-21"])
+        self.assertEqual(self.resend.days(), [EVE])
 
     def test_the_link_in_the_email_stops_them_without_signing_in(self):
         self.signed_in()
