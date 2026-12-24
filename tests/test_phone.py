@@ -131,6 +131,11 @@ class GradesTest(PhoneTest):
         self.assertNotIn("AP exam credit", messages(at.header))
         self.assertTrue(button(at, "Add AP exam credit"))
 
+    def test_searching_ap_exams_never_offers_all_of_them(self):
+        at = sample("grades")
+        button(at, "Add AP exam credit").click().run()
+        self.assertEqual(at.multiselect(key="w_ap_names").proto.select_all, 0)
+
 
 class PageTest(PhoneTest):
     def test_every_page_loads_the_phone_styles(self):

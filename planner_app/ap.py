@@ -88,7 +88,8 @@ def dialog():
     others = [e for e in plan.get("exams", []) if e["name"] not in options]
     st.caption("Pick each AP exam you took and tap your score. We'll show what it's worth before you save.")
     names = st.multiselect("Which AP exams did you take?", options, default=[n for n in saved if n in options],
-                           placeholder="Type an exam, like Calculus AB", key="w_ap_names")
+                           placeholder="Type an exam, like Calculus AB", key="w_ap_names",
+                           select_all=False)  # Else the first choice for "calculus" adds three exams.
     exams, missing = [], []
     for name in names:
         before = saved.get(name, {})
