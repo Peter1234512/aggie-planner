@@ -5,10 +5,32 @@ This local snapshot was checked on December 20, 2026 for the 2026–27 catalog y
 | Quarter | Courses listed | Courses with usable times | Public CRNs | Usable bundles | Incomplete |
 |---|---:|---:|---:|---:|---:|
 | Fall 2026 | 32 | 31 | 198 | 196 | 2 |
-| Winter 2027 | 47 | 43 | 203 | 198 | 5 |
+| Winter 2027 | 69 | 65 | 280 | 275 | 5 |
 | Spring 2027 | 10 | 6 | 16 | 10 | 6 |
 
-The snapshot has 417 CRNs across 59 distinct courses. Of those, 404 bundles covering 51 distinct courses have complete meeting times. Of those, 128 bundles for ECI 189C, MAT 012, MAT 017A, MAT 019A, MAT 021A and MAT 127A can be browsed but require manual prerequisite or placement review. The remaining 276 timed bundles still depend on the student’s own prerequisites and time constraints. Subjects are MAT, EDU, ENG, ECI, EEC and ECS. **No complete ECS or EEC schedules are included.** The public registrar search was inaccessible to this importer. The department's [CS course schedule](https://cs.ucdavis.edu/course-schedule) is tentative. Introductory CS, statistics, physics and other missing subjects need a permitted term-specific source with section and component details. Later terms have no included sections. The fictional version 1 data stays in the opt-in demo.
+The snapshot has 494 CRNs across 81 distinct courses. Of those, 481 bundles covering 73 distinct courses have complete meeting times. Of those, 142 bundles for ECI 189C, MAT 012, MAT 017A, MAT 019A, MAT 021A, MAT 127A and STA 013 can be browsed but require manual prerequisite or placement review. The remaining 339 timed bundles still depend on the student’s own prerequisites and time constraints. Subjects are MAT, STA (Winter 2027 only), EDU, ENG, ECI, EEC and ECS. **No complete ECS or EEC schedules are included.** The Registrar's Class Search turns programs away, so its times come from [pages a person saves](#add-a-subject-from-class-search). The department's [CS course schedule](https://cs.ucdavis.edu/course-schedule) is tentative. Introductory CS, physics and other missing subjects can be added the same way. Later terms have no included sections. The fictional version 1 data stays in the opt-in demo.
+
+## Add a subject from Class Search
+
+[Class Search](https://registrar-apps.ucdavis.edu/courses/search/index.cfm) is public and has every subject, but it blocks programs. The app never contacts it and doesn't try to get around the block. A person saves the page instead:
+
+1. Open Class Search, pick the quarter and one **Subject Area**, change nothing else, and press **Search**.
+2. Save the results page from the browser (Ctrl+S, or Cmd+S on a Mac). Don't save pages from Schedule Builder: they can show a student's name and ID.
+3. Run the importer with the quarter you picked, the files and the day you saved them.
+
+```sh
+.venv/bin/python -m scripts.import_class_search "Winter 2027" sta.html ecs.html --saved 2026-12-24
+.venv/bin/python -m unittest tests.test_class_search tests.test_sections tests.test_ratings
+```
+
+Saved pages stay out of the repository. What the importer does and doesn't know:
+
+- **Quarter:** the saved page doesn't say which quarter was picked, so it's typed in. The STA page was requested as Winter 2027. On December 24, 2026 more than half of its sections had no open seats and 43 had a waitlist, so it's a quarter with registration open, and it lists the second class of A-B-C series such as STA 200B and 231B.
+- **Type of meeting:** the list doesn't say lecture, discussion or lab. The importer compares each meeting's weekly time with the "Learning Activities" hours in the [General Catalog](https://catalog.ucdavis.edu/courses-subject-code/sta/). When two types have the same hours, the lecture is the meeting that A01, A02, A03 and so on all share. When that doesn't settle it, the type stays "Class". Checked against the 745 Math meetings whose type the department prints: 653 got the same type, 92 stayed "Class" and none got a different one.
+- **Rooms** aren't in the list. The app says "Room not listed" in the table and leaves the room out of calendar files.
+- **Teachers** are printed as a last name and an initial. "Farris, A" becomes "A. Farris". See [below](#what-a-professor-comparison-means) for their links.
+- **Left out:** rows without a public CRN (independent study and similar; their courses are remembered, so the app doesn't call them "not offered"), graduate courses, and Saturday meetings, which the week can't show.
+- **Overlap with a department's own list:** the department's entry stays, with its rooms and full names, when the times match. Otherwise Class Search replaces it, and the importer prints each difference. `scripts/import_sections.py` keeps the Class Search sections when it rebuilds the rest.
 
 ## Rebuild or audit
 
@@ -30,7 +52,10 @@ The scheduler excludes incomplete and unknown-time options before ranking. An un
 
 ## What a professor comparison means
 
-The snapshot has 86 named instructor labels. Of those, 46 have direct Rate My Professors links matched by school, department and name. Another 29 have ambiguous aliases, duplicate profiles or partial names, and 11 have no verified match. The latter two groups get a RateMyProfessors search link for the name at UC Davis, not a profile link. The department timetable supplies each listing. Match IDs were checked manually against public search result titles and school/department labels. A profile link does not validate a review. No reviews, scores, student reports or rating summaries were collected. Automated review ingestion would require an authorized feed or explicit permission.
+The snapshot has 104 named instructor labels. Of those, 46 have direct Rate My Professors links matched by school, department and name. Another 47 have ambiguous aliases, duplicate profiles or partial names, and 11 have no verified match. The latter two groups never get a checked profile link. 14 of the 47 get a likely match, and the rest get a RateMyProfessors search link for the name at UC Davis.
+
+**Likely matches need review.** Class Search gives only "A. Farris", so nobody's identity is confirmed. On December 24, 2026, public search result titles showed one UC Davis page for that last name and initial, listed under Statistics, for 11 of the 18 Statistics instructors. Three more (Lingfei Cui, Qijia Jiang and Wolfgang Polonik) are listed under Mathematics. The link shows the full name, and its note says to check it's the same person. Jairo Fúquene Patiño's page there says "Jairo Patino". A. Kim, M. Pouokam and X. Tai have more than one page and Z. Quan has none that we found, so they get the search link.
+ The department timetable supplies each listing. Match IDs were checked manually against public search result titles and school/department labels. A profile link does not validate a review. No reviews, scores, student reports or rating summaries were collected. Automated review ingestion would require an authorized feed or explicit permission.
 
 Each evidence record stores its course, term, source and number of primary documents. A sample of one document does not represent one student. The three published grading policies are [Benjamin Morris, MAT 021B, Fall 2019](https://www.math.ucdavis.edu/~morris/21B/), [Janko Gravner, MAT 108, Fall 2026](https://www.math.ucdavis.edu/~gravner/MAT108/) and [Janko Gravner, MAT 135B, Winter 2023](https://www.math.ucdavis.edu/~gravner/MAT135B/). Some instructor pages change in place between quarters. Verify that the page still shows the cited term. Published grade bands describe only their stated term. No authorized public same-course, same-instructor historical grade distributions with sample counts were verified. [UC Davis Enrollment Management Analytics](https://enrollmentmanagement.ucdavis.edu/analytics/data-requests) describes the data request process. No request was submitted.
 
