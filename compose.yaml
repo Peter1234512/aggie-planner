@@ -9,6 +9,8 @@ services:
       - "127.0.0.1:8501:8501"
     environment:
       APP_PASSWORD: ${APP_PASSWORD:-}
+      # Optional: lets students share course ratings. See docs/self-hosting.md.
+      RATINGS_DATABASE_URL: ${RATINGS_DATABASE_URL:-}
     volumes:
       - planner-data:/data
     restart: unless-stopped

@@ -8,7 +8,7 @@ There are three ways to run the planner. All three run the same app.
 | Docker | A home server, a NAS or a small cloud machine | Docker with Compose |
 | Plain Python | Trying it on your own computer | Python 3.12 or 3.13 |
 
-Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades. The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
+Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades. The one thing that can leave your browser is a course rating, and only if the owner [set up shared ratings](#shared-course-ratings) and the student turned on **Share my ratings**. The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
 
 ## Streamlit Community Cloud
 
@@ -22,6 +22,8 @@ To add a password, open the app's **Settings**, then **Secrets**, and add
 ```toml
 APP_PASSWORD = "pick-a-long-password"
 ```
+
+To let students share how hard their classes were, see [Shared course ratings](#shared-course-ratings).
 
 ## Docker
 
@@ -75,6 +77,49 @@ planner.example.com {
 Caddy gets the HTTPS certificate for you. Don't open port 8501 straight to the internet: without HTTPS, the password travels in plain text.
 
 The password keeps strangers out of a small, personal copy. It is one shared password, not separate accounts. If several people will use your copy, Streamlit's built-in sign-in (`st.login`, with Google or another OpenID provider) is the stronger choice.
+
+## Shared course ratings
+
+This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same.
+
+With it, a student can turn on **Share my ratings**. Everyone then sees how hard a class is on average, once 5 students have rated it. It needs a Postgres database. These steps use [Neon](https://neon.com), which has a free plan:
+
+1. Make a free account at [neon.com](https://neon.com). It doesn't ask for a credit card.
+2. Create a project. Pick **AWS US West (Oregon)** as the region. You can't change it later.
+3. On the project's page, choose **Connect** and copy the connection string. It starts with `postgresql://`. It holds the database's password, so don't post it anywhere or commit it.
+4. On Streamlit Community Cloud, open the app's **Settings**, then **Secrets**, and add
+
+   ```toml
+   RATINGS_DATABASE_URL = "postgresql://..."
+   ```
+
+   With Docker, put `RATINGS_DATABASE_URL=postgresql://...` in `.env` instead. With plain Python, set it in your shell.
+5. Open **Course ratings**. A card called **Share with other students** is there now. The app makes its table by itself.
+
+**What is stored:** the class code, the rating, the quarter it was taken and a code made from a random ID that the student's browser keeps. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
+
+**What to know:**
+
+- There's no login, so the app can't check that someone took a class, and a person who uses two browsers can rate twice. The app says so next to every average.
+- A student who clears their browser's data can't take their ratings back anymore. The app warns them.
+- Averages are read about once an hour, so a new rating takes up to an hour to show. That lets the free database sleep in between.
+- If the database can't be reached, the app says so, keeps the rating with the student's plan and tries again. The app's log has the reason.
+
+To see what's there, run this in Neon's **SQL Editor**:
+
+```sql
+SELECT course, round(avg(score), 1) AS average, count(*) FROM shared_course_ratings GROUP BY course ORDER BY course;
+```
+
+To take out ratings that look fake for one class, change the code and run
+
+```sql
+DELETE FROM shared_course_ratings WHERE course = 'MAT 021A';
+```
+
+A browser that shared one of those sends it again only when its student changes something. To turn sharing off for everyone, remove `RATINGS_DATABASE_URL`.
+
+To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test database. Its ratings table is deleted.
 
 ## Plain Python
 
