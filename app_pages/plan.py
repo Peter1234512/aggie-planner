@@ -334,6 +334,11 @@ def options_view(locked):
         st.warning("We couldn't build a plan with these goals. " + " ".join(found["messages"][:2]),
                    icon=":material/warning:")
         st.caption("Try more units per quarter, allowing summer classes, or a later graduation quarter.")
+        with st.container(horizontal=True, gap="small"):
+            if done["quarters"] and st.button("Go back to my plan", icon=":material/arrow_back:"):
+                st.session_state.pop("choosing", None)
+                st.rerun()
+            ui.goals_popover()
         return
     labels = {r["id"]: PLAIN_ROUTES.get(r["id"].rsplit("-", 1)[-1], (r["label"], r["summary"]))
               for r in found["routes"]}

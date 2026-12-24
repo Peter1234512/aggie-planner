@@ -131,6 +131,21 @@ class PlanPageTest(unittest.TestCase):
         press("Fill the gaps for me")
         self.assertTrue(self.bar(at).startswith("With this plan Major 8 done + 84 planned of 92"), self.bar(at))
 
+    def test_no_plan_fits_still_has_a_way_back(self):
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        press = lambda label: next(b for b in at.button if b.label == label).click().run()  # noqa: E731
+        press("Try a sample student")
+        ss = at.session_state
+        full = {**ss.plan["quarters"], "Fall 2029": [*ss.plan["quarters"]["Fall 2029"], "EDU 154"]}
+        full["Winter 2029"] = [c for c in full["Winter 2029"] if c not in ("EDU 154", "STA 137")]
+        ss["plan"] = dict(ss.plan, quarters=full)
+        at.switch_page("app_pages/plan.py").run()
+        press("Fill the gaps for me")
+        self.assertTrue(any("We couldn't build a plan with these goals." in w.value for w in at.warning))
+        self.assertTrue(self.bar(at).startswith("Your units"))
+        press("Go back to my plan")
+        self.assertIn("Remake my plan", [b.label for b in at.button])
+
     def test_the_bar_says_when_ge_is_covered_or_there_is_no_total(self):
         from planner_app import units as page
 
