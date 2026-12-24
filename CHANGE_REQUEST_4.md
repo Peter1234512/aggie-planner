@@ -146,6 +146,8 @@ The science rows go wrong because `data/rules.v2.json` has only 6 of the science
 
 **Done when:** a Data Science student with a Business minor switches to Computer Science, skips the STA 35 series, remakes the plan, and it doesn't come back.
 
+**Status: built.** What turned out differently. Kept classes almost never delay the switch, because the planner puts the prep classes first, so the page usually says you could apply "the same as if you skipped them all" and gives the delay for graduation instead. The line for a single class only shows when keeping it really moves the switch. When a skipped class needs another skipped class first, clearing its box brings both back. The note about statistics works for any minor, not just Business, and also shows on the minor's own page. The student under **Done means** is a test in [`tests/test_skip.py`](tests/test_skip.py).
+
 ## Done means
 
 Add this made-up student as a test, and walk through it on the live app:
