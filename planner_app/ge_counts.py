@@ -1,4 +1,4 @@
-"""The counters at the top of Pick GEs: one for every type of GE, plus the total (backend/ge_picker.py `counters`)."""
+"""The counters on Pick GEs: one for every type of GE, plus the total (backend/ge_picker.py `counters`)."""
 from __future__ import annotations
 
 from html import escape
@@ -10,7 +10,7 @@ from backend.degree import term_rank
 
 from . import units, words
 
-AREA = "w_ge_area"  # The picker in the search below the counters.
+AREA = "w_ge_area"  # The type picked in Find a class.
 QUERY = "w_ge_query"
 
 _JUMP_HTML = """<p class="jump" role="status" tabindex="-1"></p>"""
@@ -91,39 +91,34 @@ def _grid(rows):
             _counter(row)
 
 
-def card(counts, left, planned_late, button):
-    """All the counters. left: about how many GE classes to go. planned_late: some count only by a guess.
+def cert(counts):
+    """A posted IGETC or Cal-GETC covers lower-division GE, so there's nothing to count."""
+    st.write(f"**{counts['cert']} covers your lower-division GE,** so there's nothing to count here. Writing and "
+             "American history rules are checked separately on your Graduation plan.")
+    st.caption(f"See the [GE rules ↗]({counts['source']}), and confirm with an advisor.")
 
-    button: draws what goes under the heading.
-    """
-    with st.container(border=True, key="card_ge", gap="small"):
-        st.header("Every type of GE", anchor=False)
-        if counts["cert"]:
-            st.write(f"**{counts['cert']} covers your lower-division GE,** so there's nothing to count here. Writing and "
-                     "American history rules are checked separately on your Graduation plan.")
-            st.caption(f"See the [GE rules ↗]({counts['source']}), and confirm with an advisor.")
-            return
-        button()
-        st.caption("Press a type to see classes for it." + (
-            " One class can fill a big area and a skill at once, and major classes fill some too. So you need fewer "
-            "classes than these add up to." if left else ""))
-        st.subheader("Big areas", anchor=False)
-        total = counts["total"]
-        with st.container(key="ge_total", gap="xsmall"):
-            st.html('<div class="unit unit-ge"><p class="unit-name">All three together</p>' + units.numbers(total) + _left(total) + "</div>")
-        _grid(counts["areas"])
-        st.caption("Each area needs at least 12 units. Up to 20 in each count toward the 52.")
-        st.subheader("Skills", anchor=False)
-        _grid(counts["skills"])
-        notes = ["UC Davis counts GE in units, not classes. We guess 4 units for each class still needed.",
-                 "A class can have many GE labels, but it fills only one big area and one skill. We show the ones it really fills.",
-                 "For Oral Skills, extra Writing Experience units count too.",
-                 "Classes you're taking now are in planned."]
-        if planned_late:
-            notes.append("GE labels after Summer 2027 are a guess from this year's catalog. Check each new catalog.")
-        with st.expander("How these are counted", icon=":material/info:"):
-            st.markdown("\n".join(f"- {n}" for n in [*notes, f"See the [GE rules in the catalog ↗]({counts['source']})."]))
-        st.caption("This is the app's estimate. Confirm with an advisor.")
+
+def body(counts, left, planned_late):
+    """All the counters. left: about how many GE classes to go. planned_late: some count only by a guess."""
+    st.caption("Press a type to see classes for it." + (
+        " One class can fill a big area and a skill at once, and major classes fill some too. So you need fewer "
+        "classes than these add up to." if left else ""))
+    st.subheader("Big areas", anchor=False)
+    total = counts["total"]
+    with st.container(key="ge_total", gap="xsmall"):
+        st.html('<div class="unit unit-ge"><p class="unit-name">All three together</p>' + units.numbers(total) + _left(total) + "</div>")
+    _grid(counts["areas"])
+    st.caption("Each area needs at least 12 units. Up to 20 in each count toward the 52.")
+    st.subheader("Skills", anchor=False)
+    _grid(counts["skills"])
+    notes = ["UC Davis counts GE in units, not classes. We guess 4 units for each class still needed.",
+             "A class can have many GE labels, but it fills only one big area and one skill. We show the ones it really fills.",
+             "For Oral Skills, extra Writing Experience units count too.",
+             "Classes you're taking now are in planned."]
+    if planned_late:
+        notes.append("GE labels after Summer 2027 are a guess from this year's catalog. Check each new catalog.")
+    st.markdown("**How these are counted**\n" + "\n".join(f"- {n}" for n in [*notes, f"See the [GE rules in the catalog ↗]({counts['source']})."]))
+    st.caption("This is the app's estimate. Confirm with an advisor.")
 
 
 def late(plan):

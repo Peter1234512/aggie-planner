@@ -213,7 +213,7 @@ class PageTest(unittest.TestCase):
         self.press("Add my GEs to my plan")
         self.press("Cancel")
         self.assertEqual(self.at.session_state["plan"], before)
-        self.assertIn("Every type of GE", [h.value for h in self.at.header])
+        self.assertIn("Where you stand", [h.value for h in self.at.header])
 
     def test_spots_that_were_kept_can_still_be_picked(self):
         kept, gone = self.slots[:2], self.slots[2:]

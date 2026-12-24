@@ -37,7 +37,7 @@ def _details(row, term):
     return " · ".join(parts)
 
 
-def _show_check(found, plan, term, new):
+def show_check(found, plan, term, new):
     """Every problem in plain words, then the quarter's units and the finish."""
     for text in found["problems"]:
         st.markdown(f":red[:material/error:] {text}")
@@ -83,13 +83,34 @@ def _fix(plan, profile, code, new, found, only_key, query_key):
     return chosen
 
 
-def body(code, term, areas=(), more=None):
-    """The picker inside a dialog. more: a button's label for other changes, shown on the Graduation plan."""
+def _instead(plan, profile, code, only_key, query_key):
+    """Classes that do work, one press each. Shown when the picked one opens something that one more class can't fix."""
+    works = [r["course"] for r in likes.options(plan, profile, code, "", state.ge_likes())[0]][:4]
+    if not works:
+        return
+
+    def pick(other):
+        st.session_state[query_key] = ""
+        st.session_state[f"w_rep_pick_{code}__True"] = other
+
+    st.markdown("**These work instead:**")
+    for other in works:
+        st.button(f"{other} {words.course_title(other)}", key=f"rep_works_{code}_{other}", icon=":material/check:", on_click=pick, args=(other,))
+
+
+def body(code, term, areas=(), more=None, save=None, rule=""):
+    """The picker inside a dialog. more: a button's label for other changes, shown on the Graduation plan.
+
+    save: on Pick GEs, the function that saves. It never saves a swap that opens something, so there's no Replace anyway:
+    the main button adds the class that fixes it, or the picker shows classes that work. rule: what can go here.
+    """
     plan, profile, liked = state.plan(), state.profile(), state.ge_likes()
     need = likes.covers(plan, profile, code)
     names = list(dict.fromkeys(name for _, name in need))
     names = [n for n in names if n != likes.NAMES["ge-topical"]] or names
-    if names:
+    if save:
+        st.markdown(f"**{rule}** " + ("Those come first." if names else "Pick one you like."))
+    elif names:
         st.markdown(f"Your plan needs it for **{words.join_and(names)}**. Classes that keep everything covered come first.")
     else:
         st.markdown((f"We picked it for {words.join_and([words.area_name(a) for a in areas])}. " if areas else "") +
@@ -114,25 +135,39 @@ def body(code, term, areas=(), more=None):
         st.caption(f"No class for “{query.strip()}” keeps everything covered. Turn the switch off to see the rest." if only and not taken else
                    "" if taken else f"No classes match “{query.strip()}”. Try one word, like wine, or the subject and number, like VEN 3.")
     extra, risky = None, False
-    if pick:
+    if pick and save:
+        found = likes.check(plan, profile, code, pick)
+        extra = likes.extra_class(plan, profile, code, pick, liked) if found["problems"] and (found["opened"] or found["short"]) else None
+        if extra:
+            st.markdown(f"On its own, {pick} would leave a gap:\n" + "\n".join(f"- {text}" for text in found["problems"]))
+            st.markdown(f"**{extra[0]}** {words.course_title(extra[0])} in {extra[1]} fixes that. With both classes:")
+        show_check(likes.check(plan, profile, code, pick, extra) if extra else found, plan, term, pick)
+        if term in REAL_OFFERINGS and pick in REAL_OFFERINGS[term]:
+            when = [pick if c == code else c for c in plan["quarters"][term]]
+            st.caption(f"{term}: {ui.times_words(term, when, pick, state.week())}.")
+        if found["problems"] and not extra:
+            _instead(plan, profile, code, only_key, query_key)
+            pick = None
+    elif pick:
         found = likes.check(plan, profile, code, pick)
         extra = _fix_and_show(plan, profile, code, pick, term, found, only_key, query_key)
         after = likes.check(plan, profile, code, pick, extra) if extra else found
         risky = bool(after["problems"]) or any(r["over"] for r in after["limits"])
         if extra:
             st.markdown("**With both classes:**")
-            _show_check(after, plan, term, pick)
+            show_check(after, plan, term, pick)
     if term not in REAL_OFFERINGS:
         st.caption(f"Times for {term} aren't posted yet. Check Schedule Builder before you sign up.")
     with st.container(horizontal=True):
-        label = "Pick a class first" if not pick else "Replace anyway" if risky else f"Use {pick}"
+        label = ("Pick a class first" if not pick else f"Use {pick} and add {extra[0]} in {extra[1]}" if save and extra else
+                 "Replace anyway" if risky else f"Use {pick}")
         if st.button(label, type="secondary" if risky else "primary", icon=":material/swap_horiz:", disabled=not pick,
                      key=f"rep_use_{code}"):
-            error = state.replace_ge(code, pick, extra)
-            if not error:
-                st.session_state.flash_ok = f"{pick} replaces {code} in {term}." + (
-                    f" We added {extra[0]} to {extra[1]} too." if extra else "")
-            ui.show_message(error)
+            error = (save or state.replace_ge)(code, pick, extra)
+            said = f"{pick} replaces {code} in {term}." + (f" We added {extra[0]} to {extra[1]} too." if extra else "")
+            if not error and not save:
+                st.session_state.flash_ok = said
+            ui.show_message(error, said if save else None)
             st.rerun()
         if more and st.button(more, key=f"rep_other_{code}"):
             st.session_state.dialog = ("class", code)
@@ -140,7 +175,7 @@ def body(code, term, areas=(), more=None):
 
 
 def _fix_and_show(plan, profile, code, pick, term, found, only_key, query_key):
-    _show_check(found, plan, term, pick)
+    show_check(found, plan, term, pick)
     return _fix(plan, profile, code, pick, found, only_key, query_key)
 
 
@@ -233,7 +268,7 @@ def view(plan, profile, picks, mine):
         else:
             st.info(f"{count} Nothing you had covered is lost. Your plan still has other gaps.", icon=":material/info:")
     else:
-        st.warning("Nothing you like can replace a GE without opening a gap. Add another topic, or use Replace on one class to see why.",
+        st.warning("Nothing you like can replace a GE without opening a gap. Add another topic, or press Swap on one class to see why.",
                    icon=":material/info:")
     with st.container(horizontal=True):
         if traded and st.button("Use this plan", type="primary", icon=":material/check:"):

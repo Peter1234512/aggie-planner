@@ -330,6 +330,132 @@
   }
 }
 
+/* Pick GEs: the 12 types as a check list, and classes in simple rows (planner_app/ge_mine.py and ge_find.py). */
+.stApp .ge-checks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.stApp .ge-checks li {
+  margin: 0;
+  padding: 0 0 0 22px;
+  text-indent: -22px;
+  font-size: inherit;
+  line-height: 22px;
+}
+.ge-checks i {
+  display: inline-block;
+  width: 22px;
+  text-indent: 0;
+  font-style: normal;
+  font-weight: 700;
+  color: #17693b;
+}
+.ge-checks span {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ge-checks :is(.ge-short, .ge-ask) :is(i, span) {
+  color: #a9460a;
+}
+.stApp :is(.st-key-card_stand, .st-key-card_ge_mine, .st-key-card_like, .st-key-card_ge_find) [data-testid="stHeading"] h2 {
+  padding: 2px 0;
+}
+.stApp [class*="st-key-gerow_"],
+.stApp [class*="st-key-gefound_"] {
+  padding-top: 10px;
+  border-top: 1px solid #e6edf5;
+}
+.stApp .ge-row p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+}
+.stApp .ge-row .ge-row-name {
+  font-size: 16px;
+  line-height: 24px;
+}
+.stApp .ge-row .ge-row-when,
+.ge-row-now {
+  color: #586a81;
+}
+.ge-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.stApp .ge-row > div > p:last-child:not(.ge-row-when) {
+  flex: 1;
+}
+.stApp .ge-row .ge-tag {
+  padding: 0 9px;
+  border: 1px solid;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ge-tag-any {
+  color: #17693b;
+  background: #edf8f1;
+}
+.ge-tag-similar {
+  color: #8a3b06;
+  background: #fff4ea;
+}
+.ge-tag-yours {
+  color: #164e93;
+  background: #ecf4fd;
+}
+.ge-tag-locked {
+  color: #46566b;
+  background: #f0f3f7;
+}
+@media (max-width: 900px) {
+  .stApp .ge-checks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .stApp .ge-checks {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 10px;
+    font-size: 14px;
+  }
+  /* The buttons go under the class, big enough for a thumb. */
+  .stApp :is([class*="st-key-gerow_"], [class*="st-key-gefound_"]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .stApp :is([class*="st-key-gerow_"], [class*="st-key-gefound_"]) button {
+    min-height: 44px;
+  }
+  .ge-row-now {
+    display: none;
+  }
+  /* The name, then the quarter next to the tag, then the rule. */
+  .ge-row:has(> div) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1px 10px;
+  }
+  .ge-row > div {
+    display: contents;
+  }
+  .stApp .ge-row > div > p:is(.ge-row-name, :last-child:not(.ge-row-when)) {
+    flex: 1 0 100%;
+  }
+}
+
 /* The bar that stays on screen on Graduation plan. The wrapper around it is what sticks, under the 60px top bar. */
 .stApp [data-testid="stLayoutWrapper"]:has(> .st-key-units_bar) {
   position: sticky;

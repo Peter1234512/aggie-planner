@@ -329,12 +329,29 @@ class PageTest(unittest.TestCase):
                 self.assertEqual(at.session_state["ge_likes"], expected)
                 self.assertEqual(json.loads(at.session_state["saved"])["ge_likes"], expected)
 
+    def open_board(self, code):
+        """Press a class on Graduation plan, where a student can still break a rule on purpose."""
+        def script(code):
+            from planner_app import ge_replace, state, ui
+
+            state.init()
+            ui.flash()
+            if state.planned_term(code):
+                ge_replace.body(code, state.planned_term(code))
+
+        saved = {k: self.at.session_state[k] for k in ("plan", "profile", "kept", "locks", "meta", "ge_likes")}
+        self.at = AppTest.from_function(script, default_timeout=60, kwargs=dict(code=code))
+        for key, value in saved.items():
+            self.at.session_state[key] = value
+        self.at.run()
+        self.assertFalse(self.at.exception)
+
     def test_replace_shows_warnings_then_a_fix(self):
         self.pills().set_value(["music", "film"]).run()
         self.press("Use what I like")
         stays = next(m.value for m in self.at.markdown if m.value.startswith("**These stay:**")).split("**")[3]
         self.press("Use this plan")
-        self.press(key=f"ge_replace_{stays}")
+        self.open_board(stays)
         self.assertIn("Your plan needs it for **American History & Institutions", self.said())
         next(t for t in self.at.text_input if t.key == f"w_rep_query_{stays}").set_value("music").run()
         radio = next(r for r in self.at.radio if (r.key or "").startswith(f"w_rep_pick_{stays}"))
@@ -354,19 +371,13 @@ class PageTest(unittest.TestCase):
 
     def test_replace_anyway(self):
         slot = "CHI 010"
-        self.press(key=f"ge_replace_{slot}")
+        self.open_board(slot)
         next(t for t in self.at.text_input if t.key == f"w_rep_query_{slot}").set_value("ITA 40Y").run()
         radio = next(r for r in self.at.radio if (r.key or "").startswith(f"w_rep_pick_{slot}"))
         radio.set_value("ITA 040Y").run()
         self.press(key=f"rep_use_{slot}")
         self.assertIn("ITA 040Y", everything(self.at.session_state["plan"]))
         self.assertIn("ITA 040Y", self.at.session_state["kept"])
-
-    def test_a_locked_class_says_so(self):
-        self.at.session_state["locks"] = ["CHI 010"]
-        self.at.run()
-        self.press(key="ge_replace_CHI 010")
-        self.assertIn("You locked this class.", self.said())
 
     def test_new_plans_use_likes_and_keep_own_picks(self):
         self.at.session_state["ge_likes"] = like("music", "film")

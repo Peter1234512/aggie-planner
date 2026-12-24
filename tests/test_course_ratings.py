@@ -191,6 +191,7 @@ class WalkthroughTest(AppCase):
 
     def test_the_whole_walk(self):
         self.press("Try a sample student")
+        self.at.session_state["w_ge_counts_open"] = True
         self.go("ge")
         kinds = ["English Composition", *(name for name, _ in ge_picker.AREAS.values())]
         self.assertEqual(len(kinds), 12)
@@ -205,8 +206,9 @@ class WalkthroughTest(AppCase):
 
         spots = list(self.at.session_state["meta"]["slots"])
         self.assertEqual(len(spots), 6)
-        for code in spots:
-            self.press(key=f"ge_remove_{code}")
+        plan = self.at.session_state["plan"]
+        self.at.session_state["plan"] = {**plan, "quarters": {t: [c for c in q if c not in spots] for t, q in plan["quarters"].items()}}
+        self.at.run()
         self.press("Add my GEs to my plan")
         self.press("Use this plan")
         self.finish()

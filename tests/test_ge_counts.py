@@ -94,6 +94,7 @@ class PageTest(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.at = AppTest.from_file(APP, default_timeout=120).run()
         next(b for b in self.at.button if b.label == "Try a sample student").click().run()
+        self.at.session_state["w_ge_counts_open"] = True
         self.at.switch_page("app_pages/ge.py").run()
 
     def meters(self):
@@ -130,7 +131,13 @@ class PageTest(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.session_state["w_ge_area"], "WC")
         self.assertEqual(self.at.text_input(key="w_ge_query").value, "")
-        self.assertTrue(all("World Cultures" in row for row in self.at.dataframe[0].value["Counts for"]))
+        found = [h.proto.body for h in self.at.get("html") if "Can replace" in h.proto.body]
+        self.assertTrue(found and all("World Cultures" in row for row in found))
+
+    def test_the_counters_open_on_a_press(self):
+        self.at.session_state["w_ge_counts_open"] = False
+        self.at.run()
+        self.assertEqual((self.meters(), self.names()), ([], []))
 
     def test_your_units_links_here(self):
         self.at.switch_page("app_pages/plan.py").run()

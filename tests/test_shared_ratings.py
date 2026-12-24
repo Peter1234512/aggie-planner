@@ -5,6 +5,7 @@ Postgres, set TEST_DATABASE_URL to an empty test database: its shared_course_rat
 """
 import json
 import os
+import re
 import sqlite3
 import unittest
 from pathlib import Path
@@ -445,6 +446,10 @@ class GePagesTest(AppCase):
         self.press("Try a sample student")
         self.go(page)
 
+    def found(self):
+        """The classes in Find a class: [their words]."""
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h.proto.body)).strip() for h in self.at.get("html") if "Can replace" in h.proto.body]
+
     def like_toggle(self):
         return next((t for t in self.at.toggle if t.key == "w_like_easiest"), None)
 
@@ -452,27 +457,27 @@ class GePagesTest(AppCase):
         with mock.patch.dict(os.environ, {sharing.NAME: ""}):
             self.sample()
             self.assertIsNone(self.like_toggle())
-            self.assertNotIn("Difficulty", self.at.dataframe[0].value)
+            self.assertTrue(self.found())
+            self.assertNotIn("students say", " ".join(self.found()))
 
     def test_before_enough_ratings(self):
         self.add("MUS 010", 1, 1, 1, 1)
         self.sample()
         self.assertTrue(self.like_toggle().disabled)
-        self.assertNotIn("Difficulty", self.at.dataframe[0].value)
+        self.assertNotIn("students say", " ".join(self.found()))
         self.assertNotIn("w_ge_easiest", [t.key for t in self.at.toggle])
 
-    def test_the_column_the_order_and_the_like(self):
+    def test_the_rating_the_order_and_the_like(self):
         self.sample()
-        row = self.at.dataframe[0].value.iloc[20]["Class"]
+        row = " ".join(self.found()[2].split()[:2])
         sharing.BOX.clear()
         self.add(row, 1, 1, 2, 1, 1)
         self.go("ge")
-        table = self.at.dataframe[0].value
-        self.assertEqual(table.set_index("Class").loc[row, "Difficulty"], "1.2 Very easy (5 ratings)")
-        self.assertEqual(table.iloc[0]["Difficulty"], "Not enough ratings yet")
+        self.assertIn("students say 1.2 Very easy (5 ratings)", self.found()[2])
+        self.assertNotIn("students say", self.found()[0])
         self.assertIn("not from UC Davis", self.said())
         next(t for t in self.at.toggle if t.key == "w_ge_easiest").set_value(True).run()
-        self.assertEqual(self.at.dataframe[0].value.iloc[0]["Class"], row)
+        self.assertTrue(self.found()[0].startswith(row))
         self.assertFalse(self.like_toggle().disabled)
         self.like_toggle().set_value(True).run()
         self.assertFalse(self.at.exception)
