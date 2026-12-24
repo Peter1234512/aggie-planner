@@ -241,6 +241,27 @@
         "You can declare it once you've finished one of its classes with at least a 2.0 and are signed up for the last one."
       ]
     },
+    "african-american-african-studies": {
+      "label": "African American & African Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/african-american-african-studies/african-american-african-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "one lower-division AAS class",
+          "count": 1,
+          "classes": ["AAS 010", "AAS 012", "AAS 015", "AAS 017", "AAS 018", "AAS 080"]
+        },
+        {
+          "label": "five upper-division AAS classes",
+          "count": 5,
+          "each": 4,
+          "range": ["AAS 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "aging-adult-development": {
       "label": "Aging & Adult Development",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/aging-adult-development-minor/",
@@ -396,6 +417,15 @@
       },
       "letter": true,
       "notes": ["Take every class for a letter grade. P/NP grades don't count."]
+    },
+    "american-studies": {
+      "label": "American Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/american-studies/american-studies-minor/",
+      "units": 20,
+      "slots": [{"label": "five upper-division AMS classes", "count": 5, "each": 4, "range": ["AMS 100-199"]}],
+      "prep": [],
+      "ask": null,
+      "notes": []
     },
     "animal-science--animal-biology": {
       "label": "Animal Science (Animal Biology)",
@@ -750,6 +780,93 @@
       "ask": null,
       "notes": []
     },
+    "arab-studies": {
+      "label": "Arab Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/arab-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "MSA 100",
+          "count": 1,
+          "classes": ["MSA 100"]
+        },
+        {
+          "label": "MSA 180",
+          "count": 1,
+          "classes": ["MSA 180"]
+        },
+        {
+          "label": "HIS 193A or HIS 193B",
+          "count": 1,
+          "classes": ["HIS 193A", "HIS 193B", "HIS 193BV"]
+        },
+        {
+          "label": "MSA 181C or MSA 182C",
+          "count": 1,
+          "classes": ["MSA 181C", "MSA 182C"]
+        },
+        {
+          "label": "electives from the core course list, to reach 20 units",
+          "rest": true,
+          "classes": [
+            "MSA 111A", "MSA 121A", "COM 175", "ARB 140", "COM 172", "MSA 121C", "MSA 122A", "MSA 150", "GSW 185",
+            "MSA 181C", "MSA 182C", "ANT 142", "ARB 001", "ARB 001A", "ARB 002", "ARB 003", "ARB 021", "ARB 022",
+            "ARB 023", "ARB 121", "ARB 122", "ARB 123", "ARB 198", "AHI 155", "COM 053C", "COM 155", "COM 166",
+            "HIS 006", "HIS 102R", "HIS 112C", "HIS 115F", "HIS 190A", "HIS 190B", "HIS 190C", "HIS 193A",
+            "HIS 193B", "HIS 193BV", "POL 135", "POL 136", "RST 060", "RST 065C", "RST 160", "RST 161", "RST 162",
+            "RST 163", "WMS 184", "GSW 184"
+          ],
+          "gone": ["WMS 185"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["MSA 121A", "COM 175", "ARB 140", "COM 172", "MSA 121C"]
+            },
+            {
+              "max": 1,
+              "classes": ["ARB 001", "ARB 001A"]
+            },
+            {
+              "max": 1,
+              "classes": ["WMS 184", "GSW 184"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [{"max": 1, "range": ["* 001-099"]}, {"max": 1, "classes": ["MSA 181C", "MSA 182C"]}],
+      "notes": [
+        "Only one lower-division class can count.",
+        "You can petition to count more than 4 units of MSA 181C and 182C, or other classes that are at least half about the Arab World."
+      ]
+    },
+    "asian-american-studies": {
+      "label": "Asian American Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/asian-american-studies-minor/",
+      "units": 28,
+      "slots": [
+        {
+          "label": "two of ASA 1 to 4",
+          "count": 2,
+          "classes": ["ASA 001", "ASA 002", "ASA 003", "ASA 004"]
+        },
+        {
+          "label": "five upper-division ASA classes",
+          "count": 5,
+          "each": 4,
+          "classes": [
+            "ASA 100", "ASA 102", "ASA 112", "ASA 113", "ASA 114", "ASA 115", "ASA 116", "ASA 121", "ASA 130",
+            "ASA 131", "ASA 132", "SPH 132", "ASA 141", "ASA 150", "ASA 150B", "ASA 150C", "ASA 150D", "ASA 150E",
+            "ASA 150F", "ASA 155", "ASA 189A", "ASA 189B", "ASA 189C", "ASA 189D", "ASA 189E", "ASA 189F",
+            "ASA 189G", "ASA 189H", "ASA 189I", "ASA 192", "ASA 198", "ASA 199"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["At most 4 units each of ASA 192, 198 and 199 can count."]
+    },
     "atmospheric-science": {
       "label": "Atmospheric Science",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/atmospheric-science-minor/",
@@ -1022,6 +1139,35 @@
       ],
       "ask": null,
       "notes": ["The catalog says to talk with a Chemistry major advisor if you want this minor."]
+    },
+    "chicana-chicano-studies": {
+      "label": "Chicana/Chicano Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/chicana-chicano-studies/chicana-chicano-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "CHI 10 or CHI 50",
+          "count": 1,
+          "classes": ["CHI 010", "CHI 010V", "CHI 050"]
+        },
+        {
+          "label": "one history or theory class",
+          "count": 1,
+          "classes": ["CHI 150", "CHI 150V", "CHI 181", "HIS 169A", "HIS 169B"]
+        },
+        {
+          "label": "four more classes from the CHI list",
+          "count": 4,
+          "classes": [
+            "CHI 110", "CHI 110V", "CHI 111", "CHI 112", "CHI 120", "CHI 121", "CHI 122", "CHI 123", "CHI 130",
+            "CHI 131", "CHI 132", "CHI 154", "CHI 155", "CHI 156", "CHI 160", "CHI 165", "CHI 171", "ART 171",
+            "CHI 172"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
     },
     "climate-science-policy": {
       "label": "Climate Science & Policy",
@@ -1353,6 +1499,26 @@
       "prep": [],
       "ask": null,
       "notes": ["The program advisor can approve a class that isn't listed."]
+    },
+    "east-asian-studies": {
+      "label": "East Asian Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-studies/east-asian-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "five upper-division CHN, JPN or EAS classes",
+          "count": 5,
+          "each": 4,
+          "classes": ["EAS 190", "EAS 192", "EAS 194H", "EAS 196A", "EAS 196B", "EAS 198"],
+          "range": ["CHN 100-199", "JPN 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "Classes on the major's depth list and study abroad classes about East or Southeast Asia also count. Ask the department."
+      ]
     },
     "economics": {
       "label": "Economics",
@@ -1951,6 +2117,27 @@
           "label": "7 units from the fungal biology list",
           "units": 7,
           "classes": ["FST 104", "PLP 040", "PLP 135", "PLP 185", "SAS 030", "SSC 111"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "gender-sexuality-womens-studies": {
+      "label": "Gender, Sexuality, & Women's Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/gender-sexuality-womens-studies/gender-sexuality-womens-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "GSW 50",
+          "count": 1,
+          "classes": ["GSW 050", "GSW 050V"]
+        },
+        {
+          "label": "five upper-division GSW classes",
+          "count": 5,
+          "each": 4,
+          "range": ["GSW 100-199"]
         }
       ],
       "prep": [],
@@ -2596,6 +2783,50 @@
       "ask": null,
       "notes": []
     },
+    "india-south-asia-studies": {
+      "label": "India & South Asia Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/india-south-asia-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "MSA 100",
+          "count": 1,
+          "classes": ["MSA 100"]
+        },
+        {
+          "label": "MSA 180",
+          "count": 1,
+          "classes": ["MSA 180"]
+        },
+        {
+          "label": "MSA 181B or MSA 182B",
+          "count": 1,
+          "classes": ["MSA 181B", "MSA 182B"]
+        },
+        {
+          "label": "HIS 196A or HIS 196B",
+          "count": 1,
+          "classes": ["HIS 196A", "HIS 196B"]
+        },
+        {
+          "label": "electives from the core course list, to reach 20 units",
+          "rest": true,
+          "classes": [
+            "MSA 112", "MSA 181B", "MSA 182B", "ANT 145", "ASA 150F", "COM 053B", "COM 148", "COM 156", "RST 158",
+            "HND 001", "HND 002", "HND 003", "HIN 021", "HIN 022", "HIN 023", "HIS 008", "HIS 102Q", "HIS 196A",
+            "HIS 196B", "MUS 148", "RST 030", "RST 068", "RST 069", "RST 156", "RST 157"
+          ],
+          "gone": ["HIN 001", "HIN 002", "HIN 003"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [{"max": 1, "range": ["* 001-099"]}, {"max": 1, "classes": ["MSA 181B", "MSA 182B"]}],
+      "notes": [
+        "Only one lower-division class can count.",
+        "You can petition to count other classes, or more than 4 units of MSA 181B and 182B."
+      ]
+    },
     "insect-biology": {
       "label": "Insect Biology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/insect-biology-minor/",
@@ -2791,6 +3022,72 @@
       },
       "notes": ["Up to 3 units from Education Abroad and 3 from an approved international internship can count."]
     },
+    "iran-persian-studies": {
+      "label": "Iran & Persian Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/iran-persian-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "MSA 100",
+          "count": 1,
+          "classes": ["MSA 100"]
+        },
+        {
+          "label": "MSA 180",
+          "count": 1,
+          "classes": ["MSA 180"]
+        },
+        {
+          "label": "MSA 181A or MSA 182A",
+          "count": 1,
+          "classes": ["MSA 181A", "MSA 182A"]
+        },
+        {
+          "label": "HIS 190D or HIS 193D",
+          "count": 1,
+          "classes": ["HIS 190D", "HIS 193D"]
+        },
+        {
+          "label": "electives from the core course list, to reach 20 units",
+          "rest": true,
+          "classes": ["COM 155", "HIS 190D", "HIS 193D", "MSA 131A", "CTS 146A", "MSA 151A", "MSA 181A", "MSA 182A"],
+          "most": [{"max": 1, "classes": ["MSA 131A", "CTS 146A", "CTS 146A", "MSA 131A"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [{"max": 1, "range": ["* 001-099"]}, {"max": 1, "classes": ["MSA 181A", "MSA 182A"]}],
+      "notes": [
+        "Only one lower-division class can count.",
+        "You can petition to count other classes, or more than 4 units of MSA 181A and 182A."
+      ]
+    },
+    "jewish-studies": {
+      "label": "Jewish Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/history/jewish-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "one introductory class",
+          "count": 1,
+          "classes": ["HIS 011", "JST 010", "RST 012", "RST 021", "RST 023"]
+        },
+        {
+          "label": "four more classes from the list",
+          "count": 4,
+          "classes": [
+            "COM 147", "GER 116", "JST 116", "GER 117", "GER 127", "GER 141", "HIS 011", "HIS 110", "HIS 112A",
+            "HIS 112B", "HIS 112C", "HIS 113", "HIS 142A", "HIS 142B", "JST 101", "JST 110", "JST 111", "JST 112",
+            "JST 120", "JST 121", "RST 012", "RST 102", "RST 123", "RST 124", "RST 125", "RST 126", "RST 130",
+            "RST 135", "RUS 120", "POL 135", "POL 136", "POL 179", "SOC 174"
+          ],
+          "gone": ["ENL 171A"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "landscape-restoration": {
       "label": "Landscape Restoration",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/landscape-restoration-minor/",
@@ -2850,6 +3147,75 @@
         "Take every class for a letter grade. P/NP grades don't count.",
         "BIS 2C or PLS 2 comes before most of these classes."
       ]
+    },
+    "latin-american-hemispheric-studies": {
+      "label": "Latin American & Hemispheric Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/hemispheric-institute-americas/latin-american-hemispheric-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "AAS 18 or HIS 7A, 7B or 7C",
+          "count": 1,
+          "classes": ["AAS 018", "HIS 007A", "HIS 007B", "HIS 007C"]
+        },
+        {
+          "label": "two core classes",
+          "count": 2,
+          "classes": [
+            "AAS 180", "ANT 144", "ANT 175", "CHI 130", "HIS 168", "MUS 127", "SPA 171", "NAS 115", "NAS 123",
+            "NAS 123V", "SPA 150N", "SPA 151", "SPA 170", "POL 143A", "POL 143B"
+          ],
+          "gone": ["MUS 127S", "SPA 171S"],
+          "most": [{"max": 1, "classes": ["MUS 127", "SPA 171"]}, {"max": 1, "classes": ["SPA 150N", "SPA 151"]}]
+        },
+        {
+          "label": "12 units of electives",
+          "units": 12,
+          "classes": [
+            "AAS 107A", "AAS 155A", "DRA 155A", "AAS 163", "AAS 172", "AAS 180", "ANT 104N", "ANT 131", "ANT 141",
+            "ANT 144", "ANT 172", "ANT 175", "ANT 176", "AHI 151", "AHI 181", "CHI 112", "CHI 113", "CHI 113V",
+            "CHI 114", "CHI 114V", "CHI 114S", "CHI 130", "CHI 135S", "CHI 146S", "CHI 147S", "CHI 160", "CHI 171",
+            "ART 171", "COM 151", "COM 152", "COM 152S", "COM 165", "COM 165S", "GSW 102", "HIS 157", "HIS 158",
+            "HIS 159", "HIS 160", "HIS 161", "HMR 161", "HIS 162", "HIS 163A", "HIS 163B", "HIS 164", "HIS 165",
+            "HIS 165V", "HIS 166A", "HIS 166B", "HIS 167", "HIS 168", "HIS 169A", "HIS 169B", "HMR 130", "MUS 127",
+            "SPA 171", "MUS 129A", "MUS 150", "MUS 152", "MUS 153", "MUS 198", "NAS 107", "NAS 110A", "NAS 110B",
+            "NAS 110C", "NAS 110D", "NAS 115", "NAS 120", "NAS 123", "NAS 123V", "NAS 125", "NAS 133", "NAS 133A",
+            "NAS 133B", "NAS 184", "POL 143A", "POL 143B", "POR 100", "POR 130", "POR 141", "POR 159", "POR 161",
+            "POR 162", "POR 163", "RST 130", "SOC 104", "IRE 104", "SPA 117", "SPA 117V", "SPA 149", "SPA 150N",
+            "SPA 151", "SPA 153", "SPA 155", "SPA 156", "SPA 157", "SPA 159", "SPA 159S", "SPA 159Y", "SPA 160",
+            "SPA 170", "SPA 172", "SPA 173", "SPA 174", "SPA 175", "SPA 176", "SPA 177"
+          ],
+          "gone": [
+            "ANT 141C", "MUS 127S", "SPA 171S", "NAS 181A", "NAS 181B", "NAS 181C", "SPA 154", "SPA 158",
+            "SPA 170S", "SPA 179", "SPA 179Y"
+          ],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["COM 152", "COM 152S"]
+            },
+            {
+              "max": 1,
+              "classes": ["COM 165", "COM 165S"]
+            },
+            {
+              "max": 1,
+              "classes": ["MUS 127", "SPA 171"]
+            },
+            {
+              "max": 1,
+              "classes": ["SPA 159", "SPA 159S", "SPA 159Y"]
+            },
+            {
+              "max": 1,
+              "classes": ["SPA 171", "MUS 127"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Study abroad in Latin America can count as a core class."]
     },
     "managerial-economics": {
       "label": "Managerial Economics",
@@ -3066,6 +3432,41 @@
       "ask": null,
       "notes": []
     },
+    "middle-east-south-asia-studies": {
+      "label": "Middle East/South Asia Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/middle-east-south-asia-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "MSA 100",
+          "count": 1,
+          "classes": ["MSA 100"]
+        },
+        {
+          "label": "one Middle East class",
+          "count": 1,
+          "classes": [
+            "ANT 142", "ASA 189E", "COM 166", "HIS 113", "HIS 190A", "HIS 190B", "HIS 190C", "HIS 193A", "HIS 193B",
+            "HIS 193BV", "MUS 129B", "RST 160", "RST 161", "RST 162", "WMS 184", "GSW 184"
+          ]
+        },
+        {
+          "label": "4 units about South Asia",
+          "units": 4,
+          "classes": ["ANT 145", "ASA 150F", "ASA 189E", "HIS 102Q", "HIS 196A", "HIS 196B", "MUS 129B", "MUS 148"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [{"max": 1, "range": ["* 001-099"]}],
+      "manual": [
+        {
+          "label": "8 more units of electives",
+          "text": "They come from the core course list for the major, which this minor's page doesn't repeat."
+        }
+      ],
+      "notes": ["Only one lower-division class can count."]
+    },
     "museum-studies": {
       "label": "Museum Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/museum-studies-minor/",
@@ -3095,6 +3496,28 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "native-american-studies": {
+      "label": "Native American Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/native-american-studies/native-american-studies-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "one lower-division NAS class",
+          "count": 1,
+          "each": 4,
+          "range": ["NAS 001-099"]
+        },
+        {
+          "label": "five upper-division NAS classes",
+          "count": 5,
+          "each": 4,
+          "range": ["NAS 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Take at least two of these at UC Davis."]
     },
     "nematology": {
       "label": "Nematology",
@@ -3627,6 +4050,99 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "sexuality-studies": {
+      "label": "Sexuality Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/gender-sexuality-womens-studies/sexuality-studies-minor/",
+      "units": 19,
+      "slots": [
+        {
+          "label": "GSW 170",
+          "count": 1,
+          "classes": ["GSW 170"],
+          "gone": ["WMS 170"]
+        },
+        {
+          "label": "two electives",
+          "count": 2,
+          "each": 4,
+          "classes": ["ANT 139BN", "ENL 186", "HIS 184", "HDE 012", "HDE 012V", "PSC 158", "GSW 070"]
+        },
+        {
+          "label": "two Field B classes",
+          "count": 2,
+          "classes": ["ASA 112", "CHI 160", "ENL 166", "HIS 132", "POL 152", "SOC 120", "GSW 140", "GSW 179"],
+          "gone": ["WMS 140", "WMS 179"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "most": [{"max": 1, "range": ["* 001-099"]}],
+      "manual": [
+        {
+          "label": "classes from different programs",
+          "text": "Split your classes about evenly between two programs, or take them in at least three."
+        }
+      ],
+      "notes": [
+        "Only one lower-division class can count.",
+        "The minor advisor can approve special topics classes and up to 4 units of internship, group or individual study."
+      ]
+    },
+    "social-ethnic-gender-relations": {
+      "label": "Social, Ethnic & Gender Relations",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/social-ethnic-gender-relations-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "five upper-division classes, each from a different group",
+          "count": 5,
+          "each": 4,
+          "range": ["AAS 100-199", "ASA 100-199", "CHI 100-199", "GSW 100-199", "NAS 100-199"],
+          "classes": [
+            "AMS 110", "AMS 130", "AMS 139", "AMS 150", "AMS 151", "AMS 152", "AMS 153", "AMS 154", "AMS 155",
+            "AMS 156", "AMS 157"
+          ],
+          "most": [
+            {
+              "max": 1,
+              "range": ["AAS 100-199"]
+            },
+            {
+              "max": 1,
+              "range": ["ASA 100-199"]
+            },
+            {
+              "max": 1,
+              "range": ["CHI 100-199"]
+            },
+            {
+              "max": 1,
+              "range": ["GSW 100-199"]
+            },
+            {
+              "max": 1,
+              "range": ["NAS 100-199"]
+            },
+            {
+              "max": 1,
+              "range": ["AMS 100-199"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/social-ethnic-gender-relations-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "notes": [
+        
+        "The groups are African American & African Studies, Asian American Studies, Chicana/o Studies, Gender, Sexuality & Women's Studies, Native American Studies, and American Studies classes with the Domestic Diversity GE."
+      ]
     },
     "social-science-data-analysis-visualization": {
       "label": "Social Science Data Analysis & Visualization",
