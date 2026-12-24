@@ -287,6 +287,12 @@ def evaluate_selected(catalog, plan, major_id):
     return _audit(catalog, normalized, ledger, major_id, series, plan)
 
 
+def open_spots(catalog, plan, major):
+    """The classes breadth.suggestions would add to this plan for its open GE and writing rules."""
+    plan, _ = _normalized(catalog, plan, major)
+    return breadth.suggestions(catalog, plan, major)
+
+
 def _uses(catalog, major, series, plan, rows):
     """The major's rows, each with what it counts and what could take its place, for the minor's sharing rule."""
     pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan, everything=True) if r["kind"] in ("any", "pick")}

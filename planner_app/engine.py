@@ -263,6 +263,36 @@ def ge_needs(plan, profile):
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
+def _spots(key):
+    plan, major, tracks = json.loads(key)
+    return routes.open_spots(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major)
+
+
+def ge_left(plan, profile):
+    """About how many GE classes are still needed: the planner's own GE spots, plus missing writing classes.
+
+    The counters can't be added up for this. One class can fill a big area and a skill, and major and minor
+    classes that aren't in the plan yet will fill some too, so the planner has to place those first.
+    """
+    evaluation = evaluate(plan, profile)
+    counts = ge_picker.counters(evaluation)
+    if counts["cert"]:
+        return 0
+    writing = ge_picker.missing_writing(evaluation)
+    if not any(row["need"] for row in [counts["total"], *counts["areas"], *counts["skills"]]):
+        return 0
+    if modeled(profile["major"]) and any(
+            r["status"] == "remaining" and r["area"] in ("major", "minor") for r in evaluation["requirements"]):
+        start = start_term(plan, profile["summers"])
+        mine = [c for t in TERMS[TERMS.index(start):] for c in plan["quarters"].get(t, [])]
+        found = make_routes(plan, profile, mine)["routes"]
+        if found:
+            return max(1, len(found[0]["slots"]) + writing)
+    spots = _spots(_key(with_minor(plan, profile), profile["major"], profile_tracks(profile)))
+    return max(1, sum(bool(item.get("ge")) for item in spots) + writing)
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
 def _switch(key):
     plan, current, target, goals = json.loads(key)
     return switch.summary(CATALOG, plan, current, target, goals)

@@ -59,6 +59,48 @@ def needs(evaluation):
     return result
 
 
+ENGLISH = "ENGLISH"
+TOTAL = "TOPICAL"
+TYPICAL = 4  # Most classes are 4 units. Only for "about how many classes".
+
+
+def _count(code, name, hint, rows):
+    """One counter from the rows breadth.evaluate made. `counted` lists the classes those rows really used."""
+    target, done, planned = (sum(r[k] for r in rows) for k in ("target", "completed", "planned"))
+    need = max(0, target - done - planned)
+    return dict(code=code, name=name, hint=hint, target=target, done=done, planned=planned, need=need,
+                classes=-(-need // TYPICAL), counted=list(dict.fromkeys(c for r in rows for c in r["counted"])),
+                source=rows[0]["source"],
+                # The units are there, but something about them has to be confirmed first.
+                confirm=not need and any(r["status"] == "review" for r in rows))
+
+
+def counters(evaluation):
+    """Every type of GE with its units: the total, the three big areas, and the nine skills.
+
+    dict(total, areas, skills, cert). A posted IGETC or Cal-GETC covers lower-division GE, so then
+    there's nothing to count: `cert` names it and the rest is empty.
+    """
+    rows = {r["id"]: r for r in evaluation["breadth"]["rows"]}
+    if "ge-topical" not in rows:
+        posted = rows.get("ge-cert")
+        return dict(total=None, areas=[], skills=[], cert=posted["label"] if posted else "Your transfer record",
+                    source=posted["source"] if posted else breadth.G)
+    # English composition is part of GE in the catalog, but each college has its own list of classes.
+    english = _count(ENGLISH, "English Composition", "Two writing classes. Your college has its own list.",
+                     [rows["writing-lower"], rows["writing-upper"]])
+    kinds = {code: _count(code, *AREAS[code], [rows[key]]) for code, key in ROW_IDS.items()}
+    return dict(total=_count(TOTAL, "All three together", "", [rows["ge-topical"]]),
+                areas=[kinds[c] for c in breadth.TOP], skills=[english, *(kinds[c] for c in breadth.CORE)],
+                cert=None, source=breadth.G)
+
+
+def missing_writing(evaluation):
+    """How many of the two English composition classes aren't done or planned."""
+    return sum(r["status"] != "completed" and not r["counted"]
+               for r in evaluation["breadth"]["rows"] if r["id"] in ("writing-lower", "writing-upper"))
+
+
 def _used(plan):
     """Courses that already count: {code: what to tell the student}."""
     used = {}
