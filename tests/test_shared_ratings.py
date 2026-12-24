@@ -366,7 +366,8 @@ class EveryoneTest(AppCase):
         return [[re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in body.split('<p class="rated-name">')[1:]] for body in found]
 
     def heads(self):
-        return [h.value for h in self.at.header]
+        """The page's own headings, without the one inside the bell."""
+        return [h.value for h in self.at.header if h.value != "Save your plan and get reminders"]
 
     def test_every_rating_shows_from_the_first_one(self):
         self.add("MAT 021A", 4)

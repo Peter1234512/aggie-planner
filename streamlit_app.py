@@ -23,7 +23,7 @@ with reloading():
         for name in [n for n in sys.modules if n.split(".")[0] in ("planner_app", "backend")]:
             del sys.modules[name]
 
-    from planner_app import gate, menu, sharing, state
+    from planner_app import account, gate, menu, sharing, state
 
 st.set_page_config(page_title="Aggie course planner", page_icon=":material/school:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -66,10 +66,14 @@ page = st.navigation(pages, position="top")
 # Save, open, sample and start over live in the "Your plan" menu in each page's header
 # (ui.page_head), which also keeps the plan in this browser (device.remember).
 
+sharing.sync()
+account.sync()
+
 note = st.session_state.pop("device_note", None)
 if note:
-    st.toast(note, icon=":material/devices:")
+    st.toast(note, icon=":material/devices:", duration="long")
 
-sharing.sync()
+account.bar()
 menu.close_on(page.url_path or "home")
-page.run()
+if not account.page():
+    page.run()

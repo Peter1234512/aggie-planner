@@ -1,7 +1,7 @@
 import streamlit as st
 
 from backend import minors
-from planner_app import ap, engine, pictures, progress, state, ui, weekly, words
+from planner_app import account, ap, engine, pictures, progress, state, ui, weekly, words
 
 ui.begin()
 profile = state.profile()
@@ -21,7 +21,8 @@ if not profile.get("ready"):
         st.header("Just looking?", anchor=False)
         st.write("See how everything works with a made-up Data Science student who failed one class.")
         ui.try_sample("home")
-        st.caption("Have a saved plan? Open it from **Your plan** at the top.")
+        st.caption("Been here before? Press **Sign in** at the top right and type your email. Have a plan file? Open it from **Your plan**."
+                   if account.ready() and not account.me() else "Have a saved plan? Open it from **Your plan** at the top.")
     st.stop()
 
 plan = state.plan()

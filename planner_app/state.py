@@ -1,8 +1,9 @@
-"""Each visitor's plan lives only in their own browser session.
+"""Each visitor's plan lives in their own browser session.
 
-Nothing personal is stored on the server. Students keep their work by saving
-a small file ("Save my plan") or by letting this browser remember it (see
-device.py). Every change goes through the same validation as the web API.
+Without an account nothing personal is stored on the server. Students keep their
+work by signing in with an email (account.py), by saving a small file ("Save my
+plan") or by letting this browser remember it (device.py). Every change goes
+through the same validation as the web API.
 """
 from __future__ import annotations
 

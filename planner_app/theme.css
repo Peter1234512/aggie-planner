@@ -107,6 +107,72 @@
 }
 
 /* On a phone: say what the arrows next to the logo open. The other pages are only in there. */
+/* The bell (planner_app/account.py): Streamlit can't put a button in the top bar, so this one floats over it. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-top_right) {
+  position: absolute;
+}
+.stApp .st-key-top_right {
+  position: fixed;
+  z-index: 999991; /* Just over the top bar, under dialogs. */
+  top: 10px;
+  right: 56px;
+  width: auto;
+}
+.stApp .st-key-top_right [data-testid="stPopover"] button {
+  min-height: 40px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.st-key-bell_panel hr {
+  margin: 4px 0;
+}
+/* "Delete your account?" opens from here. The panel would cover it, so it steps aside until that's answered. */
+body:has([data-testid="stDialog"]) [data-testid="stPopoverBody"]:has(.st-key-bell_panel) {
+  display: none;
+}
+/* "Press Enter to submit" would sit on top of the email. The Continue button says it already. */
+.st-key-bell_panel [data-testid="InputInstructions"] {
+  display: none;
+}
+@media (min-width: 769px) {
+  /* Room for it, so the page links stop before they reach it. */
+  .stApp:has(.st-key-top_right) [data-testid="stMainMenu"] {
+    margin-left: 160px;
+  }
+}
+@media (max-width: 768px) {
+  .stApp .st-key-top_right {
+    right: 10px;
+  }
+}
+@media (max-width: 640px) {
+  /* Only the bell fits. The words are still there for screen readers. */
+  .stApp .st-key-top_right [data-testid="stPopover"] button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .stApp .st-key-top_right [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stApp .st-key-top_right [data-testid="stPopoverButton"] > div > [aria-hidden="true"] {
+    display: none;
+  }
+  .stApp .st-key-top_right [data-testid="stPopoverButton"] * {
+    gap: 0;
+    margin: 0;
+  }
+}
+@media (max-width: 379px) {
+  .stApp:has(.st-key-top_right) [data-testid="stHeaderLogo"] {
+    width: 160px;
+    height: auto;
+  }
+}
 @media (max-width: 640px) {
   .stApp [data-testid="stExpandSidebarButton"] {
     width: auto;

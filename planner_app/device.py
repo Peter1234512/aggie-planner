@@ -1,8 +1,10 @@
 """Remember the plan in this browser (localStorage), so a refresh loses nothing.
 
-The plan never leaves the student's device this way: the browser keeps it,
+Without an account the plan never leaves the student's device: the browser keeps it,
 not the server. On the first run of a session the component reads what the
 browser saved and hands it back once; after that it writes every change.
+A signed-in student's plan is in their account too (account.py). The browser then
+keeps which account it is, and a copy for when the account can't be reached.
 A saved plan the app can't open stays in the browser until the student has a new
 one, and they can download it from the "Your plan" menu.
 The random ID for shared ratings (sharing.py) is kept beside the plan, not in it,
@@ -16,7 +18,7 @@ import streamlit as st
 
 from backend import shared_ratings
 
-from . import sharing, state
+from . import account, sharing, state
 
 _HTML = """<p class="note" role="status" aria-live="polite"></p>"""
 
@@ -37,6 +39,7 @@ _JS = """
 const asked = new WeakSet()
 const STORE_KEY = "aggie-course-planner/v1"
 const SHARE_KEY = "aggie-course-planner/share"
+const ACCOUNT_KEY = "aggie-course-planner/account"
 
 function put(store, key, value) {
   if (!value) store.removeItem(key)
@@ -58,14 +61,19 @@ export default function (component) {
     if (note) note.textContent = "This browser can't remember your plan. Use Save my plan."
     if (mode === "read" && !asked.has(parentElement)) {
       asked.add(parentElement)
-      setTriggerValue("found", { plan: "", share: "", kept: false })
+      setTriggerValue("found", { plan: "", share: "", account: "", kept: false })
     }
     return
   }
   if (mode === "read") {
     if (!asked.has(parentElement)) {
       asked.add(parentElement)
-      setTriggerValue("found", { plan: store.getItem(STORE_KEY) || "", share: store.getItem(SHARE_KEY) || "", kept: true })
+      setTriggerValue("found", {
+        plan: store.getItem(STORE_KEY) || "",
+        share: store.getItem(SHARE_KEY) || "",
+        account: store.getItem(ACCOUNT_KEY) || "",
+        kept: true,
+      })
     }
     if (note) note.textContent = "Checking this device for a saved plan..."
     return
@@ -76,6 +84,7 @@ export default function (component) {
   }
   if (mode === "write" && typeof data.value === "string") {
     if (typeof data.share === "string") put(store, SHARE_KEY, data.share)
+    if (typeof data.account === "string") put(store, ACCOUNT_KEY, data.account)
     if (data.empty) {
       put(store, STORE_KEY, "")
       if (note) note.textContent = "Your plan will be remembered on this device."
@@ -107,6 +116,7 @@ def _restore():
         st.session_state.device_note = (
             "Welcome back! We opened the plan this device remembered." if not error else
             "This device had a plan we couldn't open. It's still here: get a copy under Your plan.")
+    account.restore(found.get("account"))
 
 
 def _restore_share(text):
@@ -125,7 +135,9 @@ def status():
     if st.session_state.get("unopened") and not state.has_data():
         return "This browser still has the plan we couldn't open. Adding classes replaces it, so get a copy first."
     if not state.has_data() and not state.profile().get("ready"):
-        return "Your plan will be kept in this browser."
+        return "Your plan will be saved to your account." if account.me() else "Your plan will be kept in this browser."
+    if account.me():
+        return account.me()["note"] or "Saved to your account, with a copy in this browser."
     if sharing.mine()["sent"]:
         return "Kept in this browser. Only the ratings you share are stored in our database."
     return "Kept in this browser. Nothing is stored on our server."
@@ -141,5 +153,6 @@ def remember():
         return
     share = sharing.mine()
     _STORE(key=KEY, data={"mode": "write", "share": json.dumps(share) if share["id"] else "", "value": state.export_text(), "empty": not state.has_data()
-                          and not state.profile().get("ready")},
+                          and not state.profile().get("ready"),
+                          "account": account.kept() if account.ready() else None},  # None: leave what's there alone.
            on_found_change=_restore)

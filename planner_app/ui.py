@@ -8,7 +8,7 @@ import streamlit as st
 from backend import minors
 from backend.sections import CLASS_SEARCH, SAVED
 
-from . import device, engine, sharing, state, words
+from . import account, device, engine, sharing, state, words
 from .engine import TERMS
 
 STATE_BADGES = {
@@ -197,8 +197,8 @@ def save_controls(where):
 
 @st.dialog("Start over?")
 def start_over():
-    st.write("This clears your classes, grades and plan from this tab and this device. "
-             "Save your plan first if you might want it back.")
+    st.write("This clears your classes, grades and plan from this tab and this device" + (", and from your account" if account.me() else "")
+             + ". Save your plan first if you might want it back.")
     if sharing.mine()["sent"]:
         st.write("It also deletes the ratings you shared with other students.")
     cols = st.container(horizontal=True)
@@ -256,7 +256,11 @@ def plan_menu():
         st.caption(device.status())
         save_controls("menu")
         try_sample("menu")
-        if st.button("Start over", icon=":material/restart_alt:", key="start_over_menu", width="stretch"):
+        if account.me() and state.is_sample():
+            if st.button("Back to my plan", icon=":material/undo:", key="back_to_mine", width="stretch"):
+                show_message(account.reopen(), "This is your own plan again.")
+                st.rerun()
+        elif st.button("Start over", icon=":material/restart_alt:", key="start_over_menu", width="stretch"):
             start_over()
 
 
