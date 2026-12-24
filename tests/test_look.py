@@ -46,6 +46,11 @@ class LookTests(unittest.TestCase):
             self.assertTrue((ROOT / face["url"].removeprefix("app/")).is_file(), face["url"])
         self.assertIn(f"font-family: {THEME['fontFaces'][1]['family']},", CSS)
 
+    def test_main_button_in_the_banner_is_white_on_navy(self):
+        # The banner colors its text blue, which made Download my sheet unreadable on its navy button.
+        rule = r'st-key-page_banner button\[kind="primary"\][^{]*\{\s*color: #fff;'
+        self.assertRegex(CSS, rule)
+
     def test_pictures_in_the_styles_exist(self):
         for path in re.findall(r'url\("app/(static/[^"]+)"\)', CSS):
             self.assertTrue((ROOT / path).is_file(), path)

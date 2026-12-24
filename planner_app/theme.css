@@ -70,6 +70,9 @@
   color: #465e78;
   font-weight: 500;
 }
+.stApp .st-key-page_banner button[kind="primary"] [data-testid="stMarkdownContainer"] p {
+  color: #fff;
+}
 /* On narrow screens the text gets the full width and the drawing moves under it. */
 @media (max-width: 900px) {
   .stApp .st-key-page_banner {
