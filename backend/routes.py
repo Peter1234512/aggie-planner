@@ -93,10 +93,13 @@ def _rule(key, label, source, kind="review", codes=(), area="major", note="", ta
 
 
 def _version(ids, options, known):
-    """The way through a "choose one series" group that the student is furthest along: `ids` when it's a tie."""
+    """The way through a "choose one series" group that the student is furthest along: `ids` when it's a tie.
+
+    A way that would need a class with no credit left, like STA 032 after STA 100, comes after the others.
+    """
     def progress(option):
         have = sum(c in known for c in option)
-        return have == len(option), have
+        return have == len(option), not any(c not in known and choices.worthless(c, known) for c in option), have
     return max([ids, *options], key=progress)
 
 

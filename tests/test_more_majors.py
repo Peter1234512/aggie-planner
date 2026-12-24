@@ -126,6 +126,13 @@ class MathematicsTest(unittest.TestCase):
         self.assertEqual(audit(MAT, ["ENG 006"])["Programming and MATLAB"]["status"], "completed")
         self.assertEqual(audit(MAT, ["ECS 032AV"])["Programming and MATLAB"]["remaining"], ["MAT 022AL"])
 
+    def test_a_way_with_no_credit_left_is_the_last_choice(self):
+        """ECS 032A gives no credit after ECS 036A, so ENG 006 is the way that's sure to count."""
+        self.assertEqual(audit(MAT, ["ECS 036A"])["Programming and MATLAB"]["remaining"], ["ENG 006"])
+        found = route(MAT, ["MAT 021A", "ECS 036A"], current=CS)
+        self.assertIn("ENG 006", planned(found))
+        self.assertFalse({"ECS 032A", "MAT 022AL"} & set(planned(found)))
+
     def test_a_class_is_enrichment_or_the_capstone(self):
         rows = audit(MAT, ["MAT 135B"])
         self.assertEqual((rows["Capstone"]["completed"], rows["Enrichment courses"]["completed"]), (1, 0))
