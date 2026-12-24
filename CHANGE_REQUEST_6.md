@@ -101,6 +101,19 @@ The results below were measured on December 24, 2026, after change request 5 was
 
 ## 3. Make Pick GEs easy to use
 
+**Status: built.** What turned out differently:
+
+- The page is 2.8 screens on a laptop (it was 4.7) and 4.9 on a phone (it was 8.3). The first laptop screen shows 4 classes you can swap.
+- **Remove** is on every class, but in a full plan it nearly always opens Swap, because taking out 4 units leaves the sample plan 3 short of 180. The page says so.
+- A few classes repeat credit from one the student has, like the online version of UWP 1. They don't earn all their units, so they can't take a **Swap for anything** place. The page says why.
+- A class another planned class needs first goes under **Can't be swapped**. This now also counts when the catalog allows the instructor's consent instead, like MUS 3A before MUS 3B.
+- A swap can put a quarter 1 unit over the student's limit, with a warning. The limit isn't in the rule for this page.
+- Before the student searches, **Find a class** shows 3 suggestions. A search shows 5, with a button for more. Quarters come up when they matter: when a class is added as an extra.
+- Undo covers the last change. A switch of major from before it can still be undone after that.
+- The full counters and the class lists work the same for the majors the app can't plan yet.
+
+Found and fixed on the way: 17 classes that end in "Summer Session 1 2027" crashed any page that checked them, and **Fill the gaps for me** had no way back when nothing fit.
+
 **What:** picking GEs is one of the most important things students do here. The page should show which classes they can replace, let them put in what they want, and keep every requirement covered.
 
 **Today,** everything needed is on the page, but it's hard to find and easy to break:
