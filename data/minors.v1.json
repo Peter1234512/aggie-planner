@@ -397,6 +397,39 @@
       "letter": true,
       "notes": ["Take every class for a letter grade. P/NP grades don't count."]
     },
+    "atmospheric-science": {
+      "label": "Atmospheric Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/atmospheric-science-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ATM 60",
+          "count": 1,
+          "classes": ["ATM 060"]
+        },
+        {
+          "label": "ATM 110",
+          "count": 1,
+          "classes": ["ATM 110"]
+        },
+        {
+          "label": "three upper-division ATM classes",
+          "count": 3,
+          "each": 4,
+          "range": ["ATM 100-191"]
+        },
+        {
+          "label": "one more upper-division ATM class, or ESM 131",
+          "count": 1,
+          "each": 4,
+          "classes": ["ESM 131"],
+          "range": ["ATM 100-191"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["The minor advisor has to approve your classes.", "ATM 192 and 199 don't count."]
+    },
     "biomedical-engineering": {
       "label": "Biomedical Engineering",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
@@ -981,6 +1014,48 @@
       },
       "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
     },
+    "environmental-geology": {
+      "label": "Environmental Geology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/environmental-geology-minor/",
+      "units": 27,
+      "slots": [
+        {
+          "label": "ESM 186",
+          "count": 1,
+          "classes": ["ESM 186"]
+        },
+        {
+          "label": "GEL 130",
+          "count": 1,
+          "gone": ["GEL 130"]
+        },
+        {
+          "label": "EPS 134",
+          "count": 1,
+          "classes": ["GEL 134", "EPS 134"]
+        },
+        {
+          "label": "HYD 141 or ECI 142",
+          "count": 1,
+          "classes": ["HYD 141", "ECI 142"]
+        },
+        {
+          "label": "SSC 118",
+          "count": 1,
+          "classes": ["SSC 118"]
+        },
+        {
+          "label": "two more classes from the policy and water list",
+          "count": 2,
+          "each": 4,
+          "classes": ["ESP 160", "ESP 171", "ESP 179", "HYD 144", "EBS 144"],
+          "gone": ["GEL 156", "HYD 146"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "environmental-horticulture": {
       "label": "Environmental Horticulture",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/environmental-horticulture-minor/",
@@ -1221,6 +1296,340 @@
         "Take the three required classes for a letter grade. One elective can be P/NP."
       ]
     },
+    "geographic-studies": {
+      "label": "Geographic Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/geographic-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "LED 10",
+          "count": 1,
+          "classes": ["LED 010"],
+          "gone": ["LDA 010"]
+        },
+        {
+          "label": "one human geography class",
+          "count": 1,
+          "classes": [
+            "AAS 100", "AAS 107C", "AAS 155A", "DRA 155A", "AAS 172", "AAS 176", "AAS 180", "AAS 182", "CRD 140",
+            "CRD 141", "CRD 142", "NUT 120BN"
+          ]
+        },
+        {
+          "label": "one physical geography class",
+          "count": 1,
+          "each": 4,
+          "classes": ["ESM 120", "ESM 144", "PLS 144", "EVE 147", "WFC 110", "WFC 111", "WFC 120", "WFC 156", "WFC 157"]
+        },
+        {
+          "label": "one geography methods class",
+          "count": 1,
+          "each": 4,
+          "classes": ["ABT 181N", "ABT 182", "HYD 182", "ESM 185", "ESM 186", "LED 150", "ABT 150"],
+          "gone": ["LDA 150"]
+        },
+        {
+          "label": "more units from the three areas, to reach 20",
+          "rest": true,
+          "classes": [
+            "AAS 100", "AAS 107C", "AAS 155A", "DRA 155A", "AAS 172", "AAS 176", "AAS 180", "AAS 182", "CRD 140",
+            "CRD 141", "CRD 142", "NUT 120BN", "ESM 120", "ESM 144", "PLS 144", "EVE 147", "WFC 110", "WFC 111",
+            "WFC 120", "WFC 156", "WFC 157", "ABT 181N", "ABT 182", "HYD 182", "ESM 185", "ESM 186", "LED 150",
+            "ABT 150"
+          ],
+          "gone": ["LDA 150"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "Other upper-division classes can count if the advisor approves them, and so can up to 4 units of 192 or 199."
+      ]
+    },
+    "geology--engineering-geology": {
+      "label": "Geology (Engineering Geology)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geology-minor/",
+      "units": 19,
+      "minor": "geology",
+      "track": "Engineering Geology",
+      "slots": [
+        {
+          "label": "ECI 171",
+          "count": 1,
+          "classes": ["ECI 171"]
+        },
+        {
+          "label": "ECI 171L",
+          "count": 1,
+          "classes": ["ECI 171L"]
+        },
+        {
+          "label": "EPS 50 with its lab",
+          "series": [["EPS 050", "EPS 050L"], ["GEL 050", "GEL 050L"]]
+        },
+        {
+          "label": "three engineering geology classes",
+          "count": 3,
+          "each": 3,
+          "classes": [
+            "GEL 134", "EPS 134", "GEL 161", "EPS 161", "GEL 162", "EPS 162", "HYD 103N", "EBS 103", "HYD 144",
+            "EBS 144", "SSC 118", "SSC 120"
+          ],
+          "gone": ["GEL 156", "HYD 146"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GEL 134", "EPS 134"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 161", "EPS 161"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 162", "EPS 162"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [],
+      "only": {
+        "not": ["geology-ab", "geology-bs"],
+        "text": "The catalog says Geology majors can't have a minor in Geology."
+      }
+    },
+    "geology--general-geology": {
+      "label": "Geology (General Geology)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geology-minor/",
+      "units": 20,
+      "minor": "geology",
+      "track": "General Geology",
+      "slots": [
+        {
+          "label": "ESP 1 or EPS 50",
+          "count": 1,
+          "classes": ["ESP 001", "EPS 050", "GEL 050"]
+        },
+        {
+          "label": "EPS 102",
+          "count": 1,
+          "classes": ["EPS 102", "GEL 101"]
+        },
+        {
+          "label": "EPS 50L",
+          "count": 1,
+          "classes": ["GEL 050L", "EPS 050L"]
+        },
+        {
+          "label": "EPS 107",
+          "count": 1,
+          "classes": ["GEL 107", "EPS 107"]
+        },
+        {
+          "label": "EPS 108",
+          "count": 1,
+          "classes": ["GEL 108", "EPS 108"]
+        },
+        {
+          "label": "EPS 109",
+          "count": 1,
+          "classes": ["GEL 109", "EPS 109"]
+        },
+        {
+          "label": "EPS 116 or EPS 134",
+          "count": 1,
+          "classes": ["GEL 116N", "ESP 116N", "EPS 116", "EPS 134", "GEL 134"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [],
+      "only": {
+        "not": ["geology-ab", "geology-bs"],
+        "text": "The catalog says Geology majors can't have a minor in Geology."
+      }
+    },
+    "geology--geochemistry": {
+      "label": "Geology (Geochemistry)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geology-minor/",
+      "units": 21,
+      "minor": "geology",
+      "track": "Geochemistry",
+      "slots": [
+        {
+          "label": "GEL 60",
+          "count": 1,
+          "classes": ["GEL 060"]
+        },
+        {
+          "label": "EPS 146 or EPS 148",
+          "count": 1,
+          "classes": ["GEL 146", "EPS 146", "EPS 148", "GEL 148"]
+        },
+        {
+          "label": "CHE 110A",
+          "count": 1,
+          "classes": ["CHE 110A"]
+        },
+        {
+          "label": "CHE 110B",
+          "count": 1,
+          "classes": ["CHE 110B"]
+        },
+        {
+          "label": "two geochemistry electives",
+          "count": 2,
+          "each": 3,
+          "classes": ["CHE 110C", "GEL 108", "GEL 146", "EPS 146", "GEL 148", "EPS 148", "HYD 134", "SSC 102"],
+          "most": [{"max": 1, "classes": ["GEL 146", "EPS 146"]}, {"max": 1, "classes": ["GEL 148", "EPS 148"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Chemistry majors can swap an elective in for CHE 110B."],
+      "only": {
+        "not": ["geology-ab", "geology-bs"],
+        "text": "The catalog says Geology majors can't have a minor in Geology."
+      }
+    },
+    "geology--paleobiology": {
+      "label": "Geology (Paleobiology)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geology-minor/",
+      "units": 20,
+      "minor": "geology",
+      "track": "Paleobiology",
+      "slots": [
+        {
+          "label": "EPS 107",
+          "count": 1,
+          "classes": ["GEL 107", "EPS 107"]
+        },
+        {
+          "label": "EPS 107L",
+          "count": 1,
+          "classes": ["GEL 107L", "EPS 107L"]
+        },
+        {
+          "label": "EPS 108",
+          "count": 1,
+          "classes": ["GEL 108", "EPS 108"]
+        },
+        {
+          "label": "EPS 141 or EPS 144",
+          "count": 1,
+          "classes": ["GEL 141", "EPS 141", "EPS 144", "GEL 144"]
+        },
+        {
+          "label": "9 more units from the paleobiology list",
+          "units": 9,
+          "classes": [
+            "ANT 151", "ANT 152", "EVE 100", "EVE 100V", "EVE 101", "EVE 102", "EVE 112", "EVE 112L", "GEL 109",
+            "EPS 109", "GEL 150C", "ESP 150C", "EPS 150C"
+          ],
+          "gone": ["EVE 105", "EVE 140", "EVE 149"],
+          "most": [{"max": 1, "classes": ["GEL 109", "EPS 109"]}, {"max": 1, "classes": ["GEL 150C", "ESP 150C", "EPS 150C"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [],
+      "only": {
+        "not": ["geology-ab", "geology-bs"],
+        "text": "The catalog says Geology majors can't have a minor in Geology."
+      }
+    },
+    "geophysics": {
+      "label": "Geophysics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geophysics-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "four geophysics classes",
+          "count": 4,
+          "each": 3,
+          "classes": [
+            "GEL 131", "EPS 131", "GEL 160", "EPS 160", "GEL 161", "EPS 161", "GEL 162", "EPS 162", "GEL 163",
+            "EPS 163"
+          ],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GEL 131", "EPS 131"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 160", "EPS 160"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 161", "EPS 161"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 162", "EPS 162"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 163", "EPS 163"]
+            }
+          ]
+        },
+        {
+          "label": "more units from both lists, to reach 18",
+          "rest": true,
+          "classes": [
+            "GEL 131", "EPS 131", "GEL 160", "EPS 160", "GEL 161", "EPS 161", "GEL 162", "EPS 162", "GEL 163",
+            "EPS 163", "ECI 175", "ESM 100", "EPS 102", "GEL 101", "GEL 116N", "ESP 116N", "EPS 116", "GEL 134",
+            "EPS 134", "GEL 150A", "ESP 150A", "EPS 150A", "GEL 150B", "ESP 150B", "EPS 150B", "HYD 144", "EBS 144"
+          ],
+          "gone": ["GEL 130", "GEL 142", "GEL 147", "GEL 149", "GEL 156", "HYD 146"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GEL 131", "EPS 131"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 160", "EPS 160"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 161", "EPS 161"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 162", "EPS 162"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 163", "EPS 163"]
+            },
+            {
+              "max": 1,
+              "classes": ["EPS 102", "GEL 101"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 116N", "ESP 116N", "EPS 116"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 134", "EPS 134"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 150B", "ESP 150B", "EPS 150B"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "global-disease-biology": {
       "label": "Global Disease Biology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/global-disease-biology-minor/",
@@ -1433,6 +1842,104 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "international-science-studies--agriculture-food-fiber-systems": {
+      "label": "International Science Studies (Agriculture, Food & Fiber Systems)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+      "units": 23,
+      "minor": "international-science-studies",
+      "track": "Agriculture, Food & Fiber Systems",
+      "slots": [
+        {
+          "label": "two global issue classes",
+          "count": 2,
+          "each": 3,
+          "classes": ["ATM 116", "PLS 150", "ARE 115B", "ARE 115BY", "ECN 115B", "ECN 115BY"]
+        },
+        {
+          "label": "16 units from the track's list",
+          "units": 16,
+          "classes": [
+            "ATM 133", "CRD 153A", "CRD 153B", "ESM 121", "ESM 131", "FST 109", "HYD 124", "NUT 119A", "NUT 119B",
+            "PLS 150", "PLS 160", "IAD 160"
+          ],
+          "gone": ["ANT 103", "EVE 138"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+        "text": "Only one class can count for both your major and this minor, and none can count for another minor."
+      },
+      "notes": ["Up to 3 units from Education Abroad and 3 from an approved international internship can count."]
+    },
+    "international-science-studies--ecological-environmental-energy-studies": {
+      "label": "International Science Studies (Ecological, Environmental & Energy Studies)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+      "units": 23,
+      "minor": "international-science-studies",
+      "track": "Ecological, Environmental & Energy Studies",
+      "slots": [
+        {
+          "label": "two global issue classes",
+          "count": 2,
+          "each": 3,
+          "classes": ["ATM 116", "PLS 150", "ARE 115B", "ARE 115BY", "ECN 115B", "ECN 115BY"]
+        },
+        {
+          "label": "16 units from the track's list",
+          "units": 16,
+          "classes": [
+            "ARE 147", "ATM 116", "ATM 133", "ESM 100", "ESM 121", "ESM 131", "ESM 144", "PLS 144", "ESM 120",
+            "ESP 100", "ESP 151", "EVE 147", "HYD 143", "SSC 109"
+          ],
+          "gone": ["ANT 103"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+        "text": "Only one class can count for both your major and this minor, and none can count for another minor."
+      },
+      "notes": ["Up to 3 units from Education Abroad and 3 from an approved international internship can count."]
+    },
+    "international-science-studies--policy-management": {
+      "label": "International Science Studies (Policy & Management)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+      "units": 23,
+      "minor": "international-science-studies",
+      "track": "Policy & Management",
+      "slots": [
+        {
+          "label": "two global issue classes",
+          "count": 2,
+          "each": 3,
+          "classes": ["ATM 116", "PLS 150", "ARE 115B", "ARE 115BY", "ECN 115B", "ECN 115BY"]
+        },
+        {
+          "label": "16 units from the track's list",
+          "units": 16,
+          "classes": [
+            "ARE 115A", "ECN 115A", "ARE 115B", "ARE 115BY", "ECN 115B", "ECN 115BY", "ARE 138", "CRD 156",
+            "CRD 180", "ESP 175", "ARE 175", "IAD 160", "PLS 160", "IAD 170", "IRE 190"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+        "text": "Only one class can count for both your major and this minor, and none can count for another minor."
+      },
+      "notes": ["Up to 3 units from Education Abroad and 3 from an approved international internship can count."]
     },
     "landscape-restoration": {
       "label": "Landscape Restoration",
@@ -1772,6 +2279,68 @@
       "prep": [],
       "ask": null,
       "notes": ["NEM 100 has 3 units, not the 4 the page counts. Ask the advisor about it."]
+    },
+    "oceanography": {
+      "label": "Oceanography",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/oceanography-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "EPS 116",
+          "count": 1,
+          "classes": ["GEL 116N", "ESP 116N", "EPS 116"]
+        },
+        {
+          "label": "two of the 150 series",
+          "count": 2,
+          "classes": ["GEL 150A", "ESP 150A", "EPS 150A", "GEL 150B", "ESP 150B", "EPS 150B", "GEL 150C", "ESP 150C", "EPS 150C"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GEL 150B", "ESP 150B", "EPS 150B"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 150C", "ESP 150C", "EPS 150C"]
+            }
+          ]
+        },
+        {
+          "label": "more units from the list, to reach 18",
+          "rest": true,
+          "classes": [
+            "GEL 150A", "ESP 150A", "EPS 150A", "GEL 150B", "ESP 150B", "EPS 150B", "GEL 150C", "ESP 150C",
+            "EPS 150C", "ATM 121A", "ATM 121B", "ATM 158", "ESP 124", "ESP 152", "ETX 120", "ETX 127", "NUT 127",
+            "EVE 112", "EVE 114", "EVE 115", "GEL 108", "EPS 108", "GEL 109", "EPS 109", "WFC 120", "WFC 157"
+          ],
+          "gone": ["EVE 106", "GEL 152"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["GEL 150B", "ESP 150B", "EPS 150B"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 150C", "ESP 150C", "EPS 150C"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 108", "EPS 108"]
+            },
+            {
+              "max": 1,
+              "classes": ["GEL 109", "EPS 109"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "only": {
+        "not": ["marine-coastal-science-bs"],
+        "text": "The catalog says Marine & Coastal Science majors can't have a minor in Oceanography."
+      },
+      "notes": ["Some of these classes are taught at Bodega Marine Laboratory."]
     },
     "precision-agriculture": {
       "label": "Precision Agriculture",
