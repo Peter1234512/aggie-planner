@@ -60,7 +60,212 @@
       "source": "https://catalog.ucdavis.edu/courses-subject-code/ecn/"
     }
   ],
+  "gpa": {
+    "minimum": 2.0,
+    "status": "needs review",
+    "text": "You need at least a 2.0 GPA in the minor's upper-division classes. The Math department's page gives a 2.0 minimum for its minor, but we couldn't open your college's page to check it for this one."
+  },
+  "catalog": [
+    
+    "https://catalog.ucdavis.edu/departments-programs-degrees/african-american-african-studies/african-american-african-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/agricultural-resource-economics/managerial-economics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/american-studies/american-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/avian-sciences-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/art-history-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/art-studio-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/museum-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/asian-american-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/social-ethnic-gender-relations-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-efficiency-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-policy-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-science-technology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/geographic-information-systems-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/precision-agriculture-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/biological-sciences-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/quantitative-biology-bioinformatics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/chemistry/chemistry-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/chicana-chicano-studies/chicana-chicano-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/cinema-digital-media/film-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/construction-engineering-management-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/sustainability-built-environment-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/classics/classical-civilization-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/classics/greek-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/classics/latin-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/communication/communication-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/comparative-literature/comparative-literature-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computational-biology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/environmental-geology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/geophysics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/oceanography-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-languages-cultures/chinese-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-languages-cultures/japanese-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-studies/east-asian-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/education/education-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/electrical-computer-engineering/electrical-engineering-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/english/english-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/agricultural-pest-management-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/forensic-entomology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/insect-biology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/insect-ecology-evolution-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/medical-veterinary-entomology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/nematology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/climate-science-policy-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/environmental-policy-analysis-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-toxicology/environmental-toxicology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/evolution-ecology/evolution-ecology-biodiversity-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/french-italian/french-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/french-italian/italian-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/gender-sexuality-womens-studies/gender-sexuality-womens-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/gender-sexuality-womens-studies/sexuality-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/german-russian/german-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/german-russian/russian-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/global-learning-hub/global-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/accounting-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/hemispheric-institute-americas/latin-american-hemispheric-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/history/history-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/history/jewish-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/aging-adult-development-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/community-development-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/geographic-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/human-development-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/human-rights-studies/human-right-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/atmospheric-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/hydrology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/international-science-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/soil-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/watershed-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/linguistics/general-linguistics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/linguistics/linguistics-language-teachers-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/materials-science-engineering/materials-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/medieval-early-modern-studies/medieval-early-modern-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/arab-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/arabic-minor-classics/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/india-south-asia-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/iran-persian-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/middle-east-south-asia-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/music/music-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/native-american-studies/native-american-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/exercise-biology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/human-physiology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/neuroscience-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/community-nutrition-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/nutrition-food-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/nutrition-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/philosophy/philosophy-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/physics/physics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/plant-biology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/fungal-biology-ecology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/global-disease-biology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/environmental-horticulture-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/international-agricultural-development-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/landscape-restoration-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/political-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/social-science-data-analysis-visualization-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/war-peace-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/public-health-sciences/public-health-sciences-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/religion-culture-society/medical-humanities-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/religion-culture-society/religious-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/science-society/contemporary-leadership-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/science-society/science-society-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/science-technology-studies/data-in-society-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/science-technology-studies/history-philosophy-science-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/sociology/sociology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/spanish-portuguese/luso-brazilian-studies-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/spanish-portuguese/spanish-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/theatre-dance/theatre-dance-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/university-writing-program/professional-writing-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/viticulture-enology/viticulture-enology-minor/",
+    "https://catalog.ucdavis.edu/departments-programs-degrees/wildlife-fish-conservation-biology/wildlife-fish-conservation-biology-minor/"
+  ],
   "minors": {
+    "accounting": {
+      "label": "Accounting",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/accounting-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "MGT 101",
+          "count": 1,
+          "classes": ["MGT 101"]
+        },
+        {
+          "label": "MGT 103",
+          "count": 1,
+          "classes": ["MGT 103"]
+        },
+        {
+          "label": "MGT 105",
+          "count": 1,
+          "classes": ["MGT 105"]
+        },
+        {
+          "label": "MGT 107",
+          "count": 1,
+          "classes": ["MGT 107"]
+        },
+        {
+          "label": "MGT 170",
+          "count": 1,
+          "classes": ["MGT 170"]
+        }
+      ],
+      "prep": [{"label": "MGT 11A", "any": [["MGT 011A"]]}, {"label": "MGT 11B", "any": [["MGT 011B"]]}],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/accounting-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/accounting-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "pass": 1,
+      "notes": [
+        "Only 1 class can be P/NP.", "Take MGT 101 first. The catalog recommends it.",
+        "No substitutions: no transfer, study abroad or other UC Davis classes.",
+        "None of these classes can also count for another minor.",
+        "You can declare it once you've finished one of its classes with at least a 2.0 and are signed up for the last one."
+      ]
+    },
+    "aging-adult-development": {
+      "label": "Aging & Adult Development",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/aging-adult-development-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "three classes on aging",
+          "count": 3,
+          "each": 4,
+          "classes": ["HDE 100C", "HDE 117", "ENT 117", "HDE 143", "HDE 160", "HDE 161", "HDE 163"]
+        },
+        {
+          "label": "two more classes from the HDE and Psychology list",
+          "count": 2,
+          "each": 3,
+          "classes": [
+            "HDE 110", "HDE 110V", "HDE 111", "HDE 112", "HDE 131", "HDE 131V", "HDE 133", "HDE 133V", "HDE 134",
+            "HDE 135", "HDE 135V", "HDE 137", "EXB 117", "PSC 123", "NPB 152", "PSC 126"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "business": {
       "label": "Business",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/",
@@ -98,6 +303,88 @@
         "None of these classes can also count for another minor.",
         "You can declare it once you've finished one of its classes with at least a 2.0 and are signed up for the last one."
       ]
+    },
+    "chemistry": {
+      "label": "Chemistry",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/chemistry/chemistry-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "CHE 105",
+          "count": 1,
+          "classes": ["CHE 105"]
+        },
+        {
+          "label": "CHE 107A",
+          "count": 1,
+          "classes": ["CHE 107A"]
+        },
+        {
+          "label": "CHE 107B",
+          "count": 1,
+          "classes": ["CHE 107B"]
+        },
+        {
+          "label": "CHE 118A",
+          "count": 1,
+          "classes": ["CHE 118A"]
+        },
+        {
+          "label": "CHE 124A",
+          "count": 1,
+          "classes": ["CHE 124A"]
+        },
+        {
+          "label": "CHE 118B, 124B or 124C",
+          "count": 1,
+          "classes": ["CHE 118B", "CHE 124B", "CHE 124C"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "general chemistry",
+          "any": [["CHE 002A", "CHE 002B", "CHE 002C"], ["CHE 004A", "CHE 004B", "CHE 004C"]]
+        },
+        {
+          "label": "calculus",
+          "any": [
+            ["MAT 021A", "MAT 021B", "MAT 021C"],
+            ["MAT 017A", "MAT 017B", "MAT 017C"],
+            ["MAT 019A", "MAT 019B", "MAT 019C"]
+          ]
+        },
+        {
+          "label": "physics",
+          "any": [["PHY 007A", "PHY 007B", "PHY 007C"], ["PHY 009A", "PHY 009B", "PHY 009C"]]
+        }
+      ],
+      "ask": null,
+      "notes": ["The catalog says to talk with a Chemistry major advisor if you want this minor."]
+    },
+    "community-development": {
+      "label": "Community Development",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/community-development-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "CRD 1",
+          "count": 1,
+          "classes": ["CRD 001"]
+        },
+        {
+          "label": "five classes from the CRD list",
+          "count": 5,
+          "each": 4,
+          "classes": [
+            "CRD 118", "CRD 140", "CRD 141", "CRD 142", "CRD 147", "CRD 149", "CRD 151", "CRD 152", "CRD 153A",
+            "CRD 153B", "CRD 153C", "CRD 154", "CRD 156", "CRD 157", "CRD 158", "CRD 162", "CRD 164", "CRD 171",
+            "CRD 172", "CRD 176", "CRD 180"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
     },
     "computer-science": {
       "label": "Computer Science",
@@ -194,6 +481,284 @@
         "MAT 016A, B and C also cover the calculus prep."
       ]
     },
+    "education": {
+      "label": "Education",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/education/education-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "EDU 100",
+          "count": 1,
+          "classes": ["EDU 100"]
+        },
+        {
+          "label": "EDU 110",
+          "count": 1,
+          "classes": ["EDU 110"]
+        },
+        {
+          "label": "EDU 120",
+          "count": 1,
+          "classes": ["EDU 120", "EDU 120V"]
+        },
+        {
+          "label": "8 more units from the Education list or the approved outside classes",
+          "units": 8,
+          "classes": [
+            "EDU 114", "EDU 115", "EDU 119", "EDU 121", "EDU 122", "EDU 130", "EDU 142", "EDU 150", "EDU 151",
+            "EDU 152", "EDU 154", "EDU 155", "EDU 173", "LIN 173", "EDU 185", "EDU 192", "EDU 198", "EDU 199",
+            "AAS 130", "AMS 152", "CHI 102A", "CHI 102B", "CHI 102C", "CHI 132", "CHI 192", "ECN 152", "HDE 100A",
+            "HDE 100AV", "HDE 100B", "HDE 100BV", "LIN 180", "MAT 197TC", "PSC 130", "PSC 132", "PSC 141",
+            "SAS 120", "SOC 124", "SPA 116", "SPA 116V", "SPA 117", "SPA 117V", "UWP 104D", "UWP 197TC"
+          ],
+          "gone": ["EDU 147", "SPA 147", "EDU 163", "BIS 195A", "BIS 195B", "GEL 185A", "GEL 185B", "HDE 101"]
+        }
+      ],
+      "prep": [],
+      "ask": {
+        "classes": ["EDU 181", "GEL 181", "EDU 183", "GEL 183", "AED 100"],
+        "text": "It can stand in for EDU 100, but it can't be an elective once you've taken EDU 100."
+      },
+      "notes": [
+        
+        "Internships, group study and independent study can add up to 4 units at most, with at most one internship.",
+        "EDU 181 and 183, or AED 100, may replace EDU 100. Ask the department first."
+      ]
+    },
+    "environmental-toxicology": {
+      "label": "Environmental Toxicology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-toxicology/environmental-toxicology-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "ETX 101",
+          "count": 1,
+          "classes": ["ETX 101"]
+        },
+        {
+          "label": "ETX 102A",
+          "count": 1,
+          "classes": ["ETX 102A"]
+        },
+        {
+          "label": "ETX 103A",
+          "count": 1,
+          "classes": ["ETX 103A"]
+        },
+        {
+          "label": "two more ETX classes, at least 6 units",
+          "count": 2,
+          "each": 3,
+          "classes": [
+            "ETX 104", "NUT 104", "ETX 120", "ETX 127", "NUT 127", "ETX 128", "FST 128", "ETX 130", "ETX 131",
+            "ETX 135", "ETX 138", "ETX 146"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "forensic-entomology": {
+      "label": "Forensic Entomology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/forensic-entomology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ENT 100",
+          "count": 1,
+          "classes": ["ENT 100"]
+        },
+        {
+          "label": "ENT 100L",
+          "count": 1,
+          "classes": ["ENT 100L"]
+        },
+        {
+          "label": "ENT 102",
+          "count": 1,
+          "classes": ["ENT 102"]
+        },
+        {
+          "label": "ENT 104",
+          "count": 1,
+          "classes": ["ENT 104"]
+        },
+        {
+          "label": "ENT 158",
+          "count": 1,
+          "classes": ["ENT 158"]
+        },
+        {
+          "label": "ENT 105, EVE 101 or ESP 100",
+          "count": 1,
+          "classes": ["ENT 105", "EVE 101", "ESP 100"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "human-development": {
+      "label": "Human Development",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/human-development-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "HDE 100A",
+          "count": 1,
+          "classes": ["HDE 100A", "HDE 100AV"]
+        },
+        {
+          "label": "HDE 100B",
+          "count": 1,
+          "classes": ["HDE 100B", "HDE 100BV"]
+        },
+        {
+          "label": "HDE 100C or HDE 110",
+          "count": 1,
+          "classes": ["HDE 100C", "HDE 110", "HDE 110V"]
+        },
+        {
+          "label": "two more classes from the HDE list",
+          "count": 2,
+          "each": 4,
+          "classes": [
+            "HDE 104", "HDE 111", "HDE 112", "HDE 117", "ENT 117", "HDE 130", "HDE 131", "HDE 131V", "HDE 133",
+            "HDE 133V", "HDE 134", "HDE 135", "HDE 135V", "HDE 137", "HDE 160", "HDE 161", "HDE 163"
+          ],
+          "gone": ["HDE 101", "HDE 102"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "managerial-economics": {
+      "label": "Managerial Economics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/agricultural-resource-economics/managerial-economics-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "ARE 100A",
+          "count": 1,
+          "classes": ["ARE 100A"]
+        },
+        {
+          "label": "ARE 100B",
+          "count": 1,
+          "classes": ["ARE 100B"]
+        },
+        {
+          "label": "ARE 106",
+          "count": 1,
+          "classes": ["ARE 106"]
+        },
+        {
+          "label": "12 more units from the ARE list",
+          "units": 12,
+          "classes": [
+            "ARE 107", "ARE 112", "ARE 115A", "ECN 115A", "ARE 130", "ARE 136", "ARE 138", "ARE 139", "ARE 143",
+            "ARE 145", "ARE 146", "ARE 150", "ARE 155", "ARE 156", "ARE 157", "ARE 165", "ARE 171", "ARE 172",
+            "ARE 173", "ARE 175", "ESP 175", "ARE 176"
+          ]
+        }
+      ],
+      "prep": [
+        {
+          "label": "ECN 1A",
+          "any": [["ECN 001A"], ["ECN 001AV"], ["ECN 001AY"]],
+          "floor": "C-"
+        },
+        {
+          "label": "ECN 1B",
+          "any": [["ECN 001B"], ["ECN 001BV"]],
+          "floor": "C-"
+        },
+        {
+          "label": "calculus",
+          "any": [
+            ["MAT 019A", "MAT 019B", "MAT 019C"],
+            ["MAT 017A", "MAT 017B", "MAT 017C"],
+            ["MAT 021A", "MAT 021B", "MAT 021C"]
+          ],
+          "floor": "C-"
+        },
+        {
+          "label": "statistics",
+          "any": [["STA 013"], ["STA 013V"], ["STA 013Y"], ["STA 032"]],
+          "ask": ["STA 035A", "STA 035B", "STA 100"],
+          "floor": "C-"
+        },
+        {
+          "label": "STA 103",
+          "any": [["STA 103"]],
+          "floor": "C-"
+        }
+      ],
+      "ask": null,
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/agricultural-resource-economics/managerial-economics-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "notes": [
+        "Take every class for a letter grade. P/NP grades don't count.",
+        "ARE 100A needs a C− or better. So does every prep class, and STA 103 has to be for a letter grade.",
+        "At most two upper-division classes can come from UC Study Abroad. Everything else has to be at UC Davis.",
+        "MAT 16A, B and C also cover the calculus prep if you started before Fall 2024."
+      ],
+      "floor": {
+        "grade": "C-",
+        "classes": ["ARE 100A"]
+      }
+    },
+    "materials-science": {
+      "label": "Materials Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/materials-science-engineering/materials-science-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "EMS 160",
+          "count": 1,
+          "classes": ["EMS 160"]
+        },
+        {
+          "label": "EMS 162",
+          "count": 1,
+          "classes": ["EMS 162"]
+        },
+        {
+          "label": "EMS 164",
+          "count": 1,
+          "classes": ["EMS 164"]
+        },
+        {
+          "label": "EMS 172 or EMS 174",
+          "count": 1,
+          "classes": ["EMS 172", "EMS 174"]
+        },
+        {
+          "label": "one more upper-division EMS class",
+          "count": 1,
+          "each": 4,
+          "range": ["EMS 100-189"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/materials-science-engineering/materials-science-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
+    },
     "mathematics": {
       "label": "Mathematics",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/",
@@ -238,6 +803,59 @@
         "The Math department expects you to finish every prerequisite too: at least MAT 21A, 21B, 21C and 22A (or 27A)."
       ]
     },
+    "museum-studies": {
+      "label": "Museum Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/museum-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "AHI 101",
+          "count": 1,
+          "classes": ["AHI 101"]
+        },
+        {
+          "label": "AHI 110",
+          "count": 1,
+          "classes": ["AHI 110"]
+        },
+        {
+          "label": "three electives from the list",
+          "count": 3,
+          "each": 4,
+          "classes": [
+            "AHI 102", "AHI 120A", "HMR 120A", "AHI 123", "AHI 190L", "ARE 113", "CMN 131", "CMN 131V", "DES 185",
+            "DES 187", "DRA 124A", "DRA 124C", "UWP 102J", "UWP 112A"
+          ],
+          "gone": ["ANT 186A"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "soil-science": {
+      "label": "Soil Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/soil-science-minor/",
+      "units": 21,
+      "slots": [
+        {
+          "label": "SSC 100",
+          "count": 1,
+          "classes": ["SSC 100"]
+        },
+        {
+          "label": "16 units from the soil and water list",
+          "units": 16,
+          "classes": [
+            "HYD 124", "HYD 134", "PLS 158", "SSC 102", "SSC 105", "SSC 107", "SSC 109", "SSC 111", "SSC 118",
+            "SSC 120"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "statistics": {
       "label": "Statistics",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/",
@@ -280,10 +898,5 @@
       "ask": null,
       "notes": ["Prep classes don't count toward the minor's 20 units. MAT 016C also covers the calculus prep."]
     }
-  },
-  "gpa": {
-    "minimum": 2.0,
-    "status": "needs review",
-    "text": "You need at least a 2.0 GPA in the minor's upper-division classes. The Math department's page gives a 2.0 minimum for its minor, but we couldn't open your college's page to check it for this one."
   }
 }

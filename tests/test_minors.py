@@ -9,10 +9,16 @@ from streamlit.testing.v1 import AppTest
 
 from backend import minors, units
 from planner_app import engine
+from scripts import check_minors
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 CATALOG = engine.CATALOG
 DS, STATS, CS = "data-science-bs", "statistics-ab", "computer-science-bs"
+SAMPLE = [(DS, "managerial-economics"), (CS, "chemistry"), (DS, "materials-science"), (CS, "energy-efficiency"),
+          (DS, "electrical-engineering"), (CS, "nematology"), (DS, "viticulture-enology"), (CS, "oceanography"),
+          (DS, "geology--paleobiology"), (CS, "animal-science--equine"), (DS, "biological-sciences"), (CS, "psychology"),
+          (DS, "war-peace-studies"), (CS, "sexuality-studies"), (DS, "chinese"), (CS, "italian"), (DS, "art-studio"),
+          (CS, "film-studies"), (DS, "medieval-early-modern-studies"), (CS, "physics")]
 HISTORY = [dict(course=c, grade="B", term="Fall 2026", status="completed")
            for c in ("MAT 021A", "MAT 021B", "MAT 021C", "MAT 022A", "ECS 032A", "ECS 032B", "ECS 017", "STA 035A", "STA 035B",
                      "STA 035C")]
@@ -52,6 +58,10 @@ class DataTest(unittest.TestCase):
                     self.assertRegex(rule["source"], r"^https://[a-z.]+\.ucdavis\.edu/")
                     # Only what the minor's own page says counts as checked.
                     self.assertEqual(rule["status"] == "verified", key in checked[minor], (minor, key))
+
+    def test_every_minor_is_on_the_catalogs_list(self):
+        self.assertEqual(len(set(minors.DATA["catalog"])), 120)
+        self.assertLessEqual({e["source"] for e in minors.MINORS.values()}, set(minors.DATA["catalog"]))
 
     def test_every_listed_class_is_in_the_catalog(self):
         for minor, entry in minors.MINORS.items():
@@ -140,6 +150,17 @@ class PlanningTest(unittest.TestCase):
                 self.assertLessEqual(len(done["minor"]["shared"]), 1)
                 self.assertEqual([c for c in done["checks"] if c["status"] == "missing"], [])
                 self.assertIn(f"{minors.name(minor)}: ", " ".join(route["reasons"].values()))
+
+    def test_a_sample_of_minors_fits_or_says_what_is_missing(self):
+        """scripts/check_minors.py runs every major with every minor. This is one of each kind of rule."""
+        for major, minor in SAMPLE:
+            if minor not in minors.ids():
+                continue
+            with self.subTest(major=major, minor=minor):
+                self.assertIsNone(minors.blocked(CATALOG, minor, major))
+                found = check_minors.check((major, minor))
+                self.assertTrue(found["route"], found.get("why"))
+                self.assertEqual((found["unsaid"], found["problems"]), ([], []))
 
     def test_adding_a_minor_keeps_what_you_picked(self):
         def script():

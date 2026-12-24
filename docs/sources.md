@@ -67,14 +67,15 @@ Among 86 instructor labels, 46 have hand-checked RateMyProfessors profile links,
 
 ## Minors
 
-[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover five minors. Classes, counts, prep and unit totals come from each minor's 2026–27 General Catalog page, read on 2026-12-23 and 24: [Business](https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/), [Computer Science](https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/), [Economics](https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/), [Mathematics](https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/) and [Statistics](https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/).
+[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover 17 of the 120 minors in the [catalog sitemap](https://catalog.ucdavis.edu/sitemap.xml). Classes, counts, prep, unit totals, limits, tracks and who can't take a minor come from its 2026–27 General Catalog page, read on 2026-12-23 and 24. Each entry's `source` links that page, and `catalog` lists all 120 pages.
 
 | Rule | Status | Source |
 | --- | --- | --- |
-| Which classes count, prep and units | Verified | The catalog pages above |
+| Which classes count, prep and units | Verified | Each minor's catalog page |
 | Adding a minor takes a Change of Program petition before the Graduation Application | Verified | [Completing your degree](https://catalog.ucdavis.edu/academic-information-policies-regulations/completing-your-degree/) |
 | At most one class counts for both the major and the minor; the minor is outside the major's department; 2.0 GPA in the minor | Verified for Mathematics only | [Math department](https://www.math.ucdavis.edu/undergrad/majors_minor/minor) |
-| Business: at most one class shared with the major, a 2.0 GPA, at most two P/NP classes, no substitutions, not shared with another minor | Verified | Its catalog page above |
+| Business: at most one class shared with the major, a 2.0 GPA, at most two P/NP classes, no substitutions, not shared with another minor | Verified | Its [catalog page](https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/) |
+| Sharing, grade and GPA rules another minor's own page gives | Verified, with `"status": "verified"` in its entry | That page |
 | Some students sign up first (Pass One is limited) | Read from each class's catalog entry | `first` in [`data/prereqs.v1.json.gz`](../data/prereqs.v1.json.gz) |
 | The three shared rules for every minor whose own page doesn't give them | **Needs review** | The student's college: [Letters & Science](https://lettersandscience.ucdavis.edu/major-and-minor-advising/minor-declaration), [Engineering](https://engineering.ucdavis.edu/undergraduates/majors-and-minors), [Agricultural & Environmental Sciences](https://caes.ucdavis.edu/students/academics/minors), [Biological Sciences](https://basc.biology.ucdavis.edu/undergraduate/majors-minors) |
 
