@@ -103,6 +103,8 @@ Work in batches of about 10 to 15, grouped by department. Each batch is one step
 
 ## 3. The next class follows what you've taken
 
+**Status: built.** What turned out differently. The app now reads prerequisites and credit limits for every class from the catalog, which was planned for the minors; this step needed them to know what comes next and what earns no credit. Computer Science's seven electives are now three lists (four from ECS, one from math or statistics, two from either), so more finished classes count, like MAT 167. ECS 154B was removed from Computer Engineering's electives because the catalog excludes it. When a required class would earn no credit, like MAT 21A after MAT 17B, the plan leaves it out and says to ask the department. The Statistics department's lists of approved electives outside statistics block automated reading, so a person has to look those up.
+
 **What:** you finished ECS 32A, so ECS 32B is next if your new major needs it. The same goes for every series: math, chemistry, physics, biology, statistics and languages.
 
 **Today,** planning for Computer Science B.S.:
