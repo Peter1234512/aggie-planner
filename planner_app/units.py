@@ -10,13 +10,12 @@ from backend import units
 from . import engine, words
 
 
-def _meter(row):
-    """One counter: its words carry every number, so the bar is only a picture."""
-    target, done, still = row["target"], row["done"], row["open"]
-    head = f'<p class="unit-name">{escape(row["name"])}</p>'
-    if not target:
-        said = "Covered" if target == 0 else row["short"]
-        return f'<div class="unit unit-{row["id"]} unit-blank">{head}<p class="unit-big">{said}</p></div>'
+def numbers(row):
+    """Units done of the target, the bar, and what's done, planned and still needed.
+
+    The words carry every number, so the bar is only a picture.
+    """
+    target, done = row["target"], row["done"]
     first = 100 * min(done, target) / target
     second = 100 * min(row["planned"], max(0, target - done)) / target
     bar = "".join(f'<i class="{kind}" style="width:{share:.2f}%"></i>'
@@ -24,14 +23,23 @@ def _meter(row):
     key = "".join(f'<li class="key-{kind}"><i class="{kind}" aria-hidden="true"></i><b>{value:g}</b> {text}</li>'
                   for kind, value, text in (("done", done, "done"), ("planned", row["planned"], "planned"),
                                             ("need", row["need"], "still needed")))
+    return (f'<p class="unit-big"><b>{done:g}</b> of {target:g} units done</p>'
+            f'<div class="unit-bar" aria-hidden="true">{bar}</div><ul class="unit-key">{key}</ul>')
+
+
+def _meter(row):
+    """One counter with its name and how many requirements are still open."""
+    target, still = row["target"], row["open"]
+    head = f'<p class="unit-name">{escape(row["name"])}</p>'
+    if not target:
+        said = "Covered" if target == 0 else row["short"]
+        return f'<div class="unit unit-{row["id"]} unit-blank">{head}<p class="unit-big">{said}</p></div>'
     left = ""
     if still:
         what = ("area or skill", "areas or skills") if row["id"] == "ge" else ("requirement", "requirements")
         left = (f'<p class="unit-open">{"Enough units, but " if not row["need"] else ""}'
                 f'{words.plural(len(still), *what)} still open</p>')
-    return (f'<div class="unit unit-{row["id"]}">{head}'
-            f'<p class="unit-big"><b>{done:g}</b> of {target:g} units done</p>'
-            f'<div class="unit-bar" aria-hidden="true">{bar}</div><ul class="unit-key">{key}</ul>{left}</div>')
+    return f'<div class="unit unit-{row["id"]}">{head}{numbers(row)}{left}</div>'
 
 
 def _details(evaluation, rows, major_id):
@@ -72,6 +80,8 @@ def card(evaluation, major_id):
                     if st.button("Pick a minor", icon=":material/add:", key="units_pick_minor"):
                         st.session_state.switch_to_minor = True
                         st.switch_page("app_pages/switch.py")
+                if row["id"] == "ge":
+                    st.page_link("app_pages/ge.py", label="See every type of GE", icon=":material/interests:")
         with st.expander("How these are counted", icon=":material/info:"):
             _details(evaluation, rows, major_id)
         st.caption("Units are this app's estimate, and you need the right classes too. Confirm with an advisor.")

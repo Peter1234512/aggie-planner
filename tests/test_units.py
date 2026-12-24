@@ -113,12 +113,15 @@ class PlanPageTest(unittest.TestCase):
 
     def test_major_without_a_unit_total_says_so(self):
         def script():
+            from unittest import mock
+
             from planner_app import engine, state, units
 
             state.init()
             state.load_sample()
             profile = dict(state.profile(), major="economics-ab", tracks={})
-            units.card(engine.evaluate(state.plan(), profile), profile["major"])
+            with mock.patch("streamlit.page_link"):  # This script has no pages to link to.
+                units.card(engine.evaluate(state.plan(), profile), profile["major"])
 
         at = AppTest.from_function(script, default_timeout=120).run()
         self.assertFalse(at.exception)
