@@ -273,6 +273,12 @@ def _still_ahead(saved):
     return {t: [c for c in codes if term_rank(t) > tried.get(c, -1)] for t, codes in saved["quarters"].items()}
 
 
+def _back(quarters, history):
+    """The quarters from before a change, without the classes the student has taken or is finishing since."""
+    settled = {h["course"] for h in history if h.get("grade") == "I" or h.get("grade") not in NOT_PASSED}
+    return _still_ahead(dict(history=history, quarters={t: [c for c in codes if c not in settled] for t, codes in quarters.items()}))
+
+
 def set_history(rows):
     new = copy.deepcopy(plan())
     new["history"] = rows
@@ -599,8 +605,7 @@ def undo_switch():
     if not before:
         return "There's nothing to undo."
     new = copy.deepcopy(plan())
-    finished = {h["course"] for h in new["history"] if h.get("grade") not in NOT_PASSED}
-    new["quarters"] = {t: [c for c in before["quarters"].get(t, []) if c not in finished] for t in TERMS}
+    new["quarters"] = _back({t: before["quarters"].get(t, []) for t in TERMS}, new["history"])
     error = set_plan(new) or set_profile(major=before["major"], now=before.get("now"), tracks=before["tracks"], minor=before.get("minor"),
                                          skipped=before.get("skipped") or [], decided=before.get("decided", True))
     if error:
@@ -621,9 +626,8 @@ def _saved_before(raw, history, deep=True):
     if any(not isinstance(codes, list) for codes in raw["quarters"].values()):
         return None
     meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
-    # As in undo_switch: a class finished since the switch is on My grades, not in the old plan.
-    finished = {h["course"] for h in history if h.get("grade") not in NOT_PASSED}
-    raw = dict(raw, quarters={t: [c for c in codes if c not in finished] for t, codes in raw["quarters"].items()})
+    # As in undo_switch: a class taken since the switch is on My grades, not in the old plan.
+    raw = dict(raw, quarters=_back(raw["quarters"], history))
     lists = {k: [c for c in raw.get(k) or [] if isinstance(c, str)] for k in ("kept", "locks", "skipped")
              if isinstance(raw.get(k) or [], list)}
     if (len(lists) < 3 or check_profile({**DEFAULT_PROFILE, "major": raw.get("major"), "now": raw.get("now"), "tracks": raw.get("tracks"),

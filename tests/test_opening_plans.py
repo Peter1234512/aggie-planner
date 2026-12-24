@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from planner_app import device, engine
+from planner_app import device, engine, state
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 KEEPS = ("profile", "plan", "kept", "locks", "week", "ge_likes", "due", "meta", "before")
@@ -164,3 +165,22 @@ class OpeningPlansTest(unittest.TestCase):
             at = AppTest.from_function(script, args=(text,), default_timeout=60).run()
             self.assertTrue(at.session_state["error"])
             self.assertTrue(at.session_state["same"])
+
+class UndoTest(unittest.TestCase):
+    def test_undo_works_whatever_grade_was_added_since(self):
+        self.addCleanup(st.session_state.clear)
+        for grade in ("A", "I", None, "F", "D", "W"):
+            for refreshed in (False, True):
+                with self.subTest(grade=grade, refreshed=refreshed):
+                    st.session_state.clear()
+                    state.init()
+                    state.load_sample()
+                    self.assertIsNone(state.change_minor(None))
+                    code = state.plan()["quarters"]["Winter 2027"][0]
+                    self.assertIsNone(state.remove_class(code))
+                    self.assertIsNone(state.add_history(code, "Winter 2027", grade))
+                    if refreshed:
+                        self.assertIsNone(state.import_text(state.export_text()))
+                    self.assertIsNone(state.undo_switch())
+                    self.assertIn(code, [h["course"] for h in state.plan()["history"]])
+                    self.assertIsNone(state.planned_term(code))
