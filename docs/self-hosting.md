@@ -82,7 +82,7 @@ The password keeps strangers out of a small, personal copy. It is one shared pas
 
 This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same.
 
-With it, a student can turn on **Share my ratings**. Everyone then sees how hard a class is on average, once 5 students have rated it. It needs a Postgres database. These steps use [Neon](https://neon.com), which has a free plan:
+With it, a student can turn on **Share my ratings**. Everyone then sees each rating on a page of its own, **Everyone's ratings** (`/everyones-ratings`), with the class and quarter but no name. Other pages show how hard a class is on average, once 5 students have rated it. It needs a Postgres database. These steps use [Neon](https://neon.com), which has a free plan:
 
 1. Make a free account at [neon.com](https://neon.com). It doesn't ask for a credit card.
 2. Create a project. Pick **AWS US West (Oregon)** as the region. You can't change it later.
@@ -96,13 +96,15 @@ With it, a student can turn on **Share my ratings**. Everyone then sees how hard
    With Docker, put `RATINGS_DATABASE_URL=postgresql://...` in `.env` instead. With plain Python, set it in your shell.
 5. Open **Course ratings**. A card called **Share with other students** is there now. The app makes its table by itself.
 
-**What is stored:** the class code, the rating, the quarter it was taken and a code made from a random ID that the student's browser keeps. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
+**What is stored:** the class code, the rating, the quarter it was taken a code made from a random ID that the student's browser keeps, and whether the student agreed to have each rating listed. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
 
 **What to know:**
 
 - There's no login, so the app can't check that someone took a class, and a person who uses two browsers can rate twice. The app says so next to every average.
 - A student who clears their browser's data can't take their ratings back anymore. The app warns them.
-- Averages are read about once an hour, so a new rating takes up to an hour to show. That lets the free database sleep in between.
+- A new rating shows within a few seconds, even on pages that are already open. Changes made some other way, like the SQL below or a second copy of the app on the same database, take up to an hour. That lets the free database sleep in between.
+- Ratings shared before **Everyone's ratings** existed aren't listed there, because those students were told that others see only averages. They still count toward averages. **Course ratings** asks each of those students, with one button to list theirs too.
+- The page never says which ratings came from the same student.
 - If the database can't be reached, the app says so, keeps the rating with the student's plan and tries again. The app's log has the reason.
 
 To see what's there, run this in Neon's **SQL Editor**:

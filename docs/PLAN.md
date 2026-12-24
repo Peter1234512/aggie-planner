@@ -73,7 +73,7 @@ planner_app/
   engine.py            cached calls into the backend engine
   state.py             the plan in session state, with checked edits, save and open
   device.py            remembers the plan in this browser (localStorage)
-  sharing.py           shared course ratings: the switch, sending changes, reading averages
+  sharing.py           shared course ratings: the switch, sending changes, reading everyone's
   calendar.py          FullCalendar week view (Streamlit custom component)
   pictures.py          Home's path and the graduation plan board (Streamlit custom components)
   gate.py              optional APP_PASSWORD screen
