@@ -72,6 +72,7 @@ planner_app/
   engine.py            cached calls into the backend engine
   state.py             the plan in session state, with checked edits, save and open
   device.py            remembers the plan in this browser (localStorage)
+  sharing.py           shared course ratings: the switch, sending changes, reading averages
   calendar.py          FullCalendar week view (Streamlit custom component)
   pictures.py          Home's path and the graduation plan board (Streamlit custom components)
   gate.py              optional APP_PASSWORD screen
@@ -83,6 +84,7 @@ backend/ (Python 3.12+)
   ge_picker.py         GE options per area ranked by double-counting         (new)
   switch.py            simple major-switch checklist for all 125 majors      (new)
   year.py              full-year schedule + student-entered section times    (new)
+  shared_ratings.py    the one database table: ratings students choose to share (new)
   ratings.py           RateMyProfessors links (profile or UC Davis search)   (new)
   api.py               FastAPI endpoints for all of the above (used by web/)
   routes.py, degree.py, credits.py, breadth.py, solver.py ...               (existing engine)

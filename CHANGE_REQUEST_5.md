@@ -146,12 +146,20 @@ The app shows no warning before any of these are saved. One swap at a time can g
 
 ## 4. A Course ratings page
 
-**Status: Part A built. Part B isn't built: the owner decides first.** What turned out differently:
+**Status: built.** The owner said yes to Part B, with [Neon](https://neon.com) as the database. It shows once the owner adds the database's address, `RATINGS_DATABASE_URL`, to the app's secrets: see [Shared course ratings](docs/self-hosting.md#shared-course-ratings). What turned out differently:
 
 - A class that was withdrawn from (W) or is incomplete (I) can't be rated, because it wasn't finished.
 - For a class taken twice, there's still one rating. It can be rated once either try is over.
 - Taking a class off **My grades** also clears its rating.
 - With the new page in the menu, **Due dates** moved behind "4 more" on a 1280-pixel screen. **Course ratings** shows.
+- **Part B:** the database keeps a one-way code made from the browser's random ID, not the ID itself. The saved plan file never has the ID.
+- Sharing sends every rating of a finished class in the catalog. Turning it off, or **Start over**, deletes them all.
+- One browser can send 60 changes in 10 minutes. Taking ratings back always works.
+- Averages are read once an hour, so a new rating can take that long to show. That lets the free database sleep.
+- **Difficulty** shows in a list only when a class in it has 5 ratings. **Replace** says "students say 1.8 Easy (12 ratings)" under a class instead of using a column, because it's a list, not a table.
+- **Easiest first** puts classes rated easier than Medium first, then ones without enough ratings, then the rest. With no topics picked, it swaps the app's GEs for classes students rate easy.
+- If the plan in a browser is lost, its shared ratings stay until the student turns sharing off. The switch still shows then.
+- On a phone, the five choices wrap now, so "5 Very hard" is never out of sight.
 
 **What:** a new page called **Course ratings**, with that as its header, where students rate how hard their classes were.
 
@@ -202,6 +210,6 @@ Then tell the owner what's live, what still says `needs review`, and what they n
 
 Use the default and keep going. List these in your final message.
 
-- **Shared ratings (4, Part B).** Default: don't build them yet. Before asking, compare two or three free hosted databases that work with Streamlit Community Cloud. Say what each costs, where the data is kept and what the owner has to set up. Recommend one.
+- **Shared ratings (4, Part B).** Decided: yes, with Neon. Default: don't build them yet. Before asking, compare two or three free hosted databases that work with Streamlit Community Cloud. Say what each costs, where the data is kept and what the owner has to set up. Recommend one.
 - **How many ratings before an average shows.** Default: 5.
 - **Rating more than difficulty,** such as hours a week or "would take again". Default: difficulty only.
