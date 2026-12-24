@@ -397,6 +397,184 @@
       "letter": true,
       "notes": ["Take every class for a letter grade. P/NP grades don't count."]
     },
+    "animal-science--animal-biology": {
+      "label": "Animal Science (Animal Biology)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+      "units": 20,
+      "minor": "animal-science",
+      "track": "Animal Biology",
+      "slots": [
+        {
+          "label": "an introductory animal class",
+          "series": [["ANS 015"], ["ANS 042"], ["ANS 041", "ANS 041L"], ["ANS 021", "ANS 041"]]
+        },
+        {
+          "label": "ANS 103 or ANS 104",
+          "count": 1,
+          "classes": ["ANS 103", "ANS 104"]
+        },
+        {
+          "label": "growth, lactation or reproduction",
+          "series": [["ANS 123"], ["ANS 124"], ["NPB 121", "NPB 121L"]]
+        },
+        {
+          "label": "more upper-division animal classes, to reach 20 units",
+          "rest": true,
+          "classes": ["NPB 121", "NPB 121L", "NUT 115"],
+          "range": ["ANS 100-191", "ANG 100-191"],
+          "gone": ["NUT 122", "NUT 123", "NUT 123L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count."]
+    },
+    "animal-science--animal-genetics": {
+      "label": "Animal Science (Animal Genetics)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+      "units": 20,
+      "minor": "animal-science",
+      "track": "Animal Genetics",
+      "slots": [
+        {
+          "label": "introductory animal classes",
+          "series": [["ANS 015", "ANS 042"], ["ANS 041", "ANS 041L"], ["ANS 021", "ANS 041"]]
+        },
+        {
+          "label": "ANG 107",
+          "count": 1,
+          "classes": ["ANG 107"]
+        },
+        {
+          "label": "ANG 111",
+          "count": 1,
+          "classes": ["ANG 111"]
+        },
+        {
+          "label": "more upper-division animal classes, to reach 20 units",
+          "rest": true,
+          "classes": ["AVS 103", "NPB 121", "NPB 121L", "NUT 115"],
+          "range": ["ANS 100-191", "ANG 100-191"],
+          "gone": ["NUT 122", "NUT 123", "NUT 123L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        "Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count.",
+        "The page says both \"ANS 15 or ANS 42\" and \"ANS 15 and ANS 42\". The app plans both. Ask the advisor."
+      ]
+    },
+    "animal-science--aquaculture": {
+      "label": "Animal Science (Aquaculture)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+      "units": 20,
+      "minor": "animal-science",
+      "track": "Aquaculture",
+      "slots": [
+        {
+          "label": "ANS 18",
+          "count": 1,
+          "classes": ["ANS 018"]
+        },
+        {
+          "label": "ANS 118",
+          "count": 1,
+          "classes": ["ANS 118"]
+        },
+        {
+          "label": "ANS 119",
+          "count": 1,
+          "classes": ["ANS 119"]
+        },
+        {
+          "label": "more upper-division animal classes, to reach 20 units",
+          "rest": true,
+          "classes": ["ABT 161", "NUT 124", "WFC 121"],
+          "range": ["ANS 100-191", "ANG 100-191"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count."]
+    },
+    "animal-science--dairy-livestock": {
+      "label": "Animal Science (Dairy/Livestock)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+      "units": 22,
+      "minor": "animal-science",
+      "track": "Dairy/Livestock",
+      "slots": [
+        {
+          "label": "introductory livestock classes",
+          "series": [["ANS 041", "ANS 041L"], ["ANS 021", "ANS 041"]]
+        },
+        {
+          "label": "ANS 104",
+          "count": 1,
+          "classes": ["ANS 104"]
+        },
+        {
+          "label": "a pig, beef or dairy class",
+          "units": 4,
+          "classes": ["ANS 143", "ANS 144", "ANS 146"]
+        },
+        {
+          "label": "more upper-division animal classes, to reach 22 units",
+          "rest": true,
+          "classes": ["NPB 121", "NPB 121L", "NUT 115"],
+          "range": ["ANS 100-191", "ANG 100-191"],
+          "gone": ["NUT 122", "NUT 123", "NUT 123L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count."]
+    },
+    "animal-science--equine": {
+      "label": "Animal Science (Equine)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/animal-science-minor/",
+      "units": 20,
+      "minor": "animal-science",
+      "track": "Equine",
+      "slots": [
+        {
+          "label": "ANS 15",
+          "count": 1,
+          "classes": ["ANS 015"]
+        },
+        {
+          "label": "ANS 103 or ANS 104",
+          "count": 1,
+          "classes": ["ANS 103", "ANS 104"]
+        },
+        {
+          "label": "ANS 115",
+          "count": 1,
+          "classes": ["ANS 115"]
+        },
+        {
+          "label": "ANS 141",
+          "count": 1,
+          "classes": ["ANS 141"]
+        },
+        {
+          "label": "ANS 125 or ANS 126",
+          "count": 1,
+          "classes": ["ANS 125", "ANS 126"]
+        },
+        {
+          "label": "more upper-division animal classes, to reach 20 units",
+          "rest": true,
+          "classes": ["NPB 121", "NPB 121L", "NUT 115"],
+          "range": ["ANS 100-191", "ANG 100-191"],
+          "gone": ["NUT 122", "NUT 123", "NUT 123L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count."]
+    },
     "atmospheric-science": {
       "label": "Atmospheric Science",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/atmospheric-science-minor/",
@@ -429,6 +607,99 @@
       "prep": [],
       "ask": null,
       "notes": ["The minor advisor has to approve your classes.", "ATM 192 and 199 don't count."]
+    },
+    "avian-sciences": {
+      "label": "Avian Sciences",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/animal-science/avian-sciences-minor/",
+      "units": 17,
+      "slots": [
+        {
+          "label": "one lower-division AVS class",
+          "count": 1,
+          "classes": ["AVS 011", "AVS 013", "AVS 014L", "AVS 015L"]
+        },
+        {
+          "label": "15 units from the bird list",
+          "units": 15,
+          "classes": [
+            "AVS 100", "AVS 103", "AVS 115", "AVS 121", "AVS 123", "AVS 149", "AVS 150", "AVS 160", "ANS 143",
+            "NPB 117", "WFC 111", "WFC 136", "ARE 130", "MCB 150"
+          ],
+          "gone": ["NUT 123", "NUT 123L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "biological-sciences": {
+      "label": "Biological Sciences",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/biological-sciences-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "genetics, molecular biology or biochemistry",
+          "count": 1,
+          "each": 3,
+          "classes": ["BIS 101", "BIS 101V", "BIS 102", "BIS 102V", "BIS 105"]
+        },
+        {
+          "label": "animal physiology, behavior or development",
+          "count": 1,
+          "each": 3,
+          "classes": [
+            "EVE 107", "MCB 150", "NPB 100", "NPB 101", "NPB 101V", "NPB 102", "NPB 107", "NPB 117", "NPB 123",
+            "APC 100"
+          ]
+        },
+        {
+          "label": "microbiology",
+          "count": 1,
+          "each": 3,
+          "classes": ["MMG 102", "MMG 162", "MMG 170", "PLP 148", "PLB 148"]
+        },
+        {
+          "label": "plant biology",
+          "count": 1,
+          "each": 3,
+          "classes": ["PLB 105", "PLB 111", "PLB 112", "PLB 113", "PLB 116", "PLS 116", "PLB 126", "MCB 126"]
+        },
+        {
+          "label": "evolution and ecology",
+          "count": 1,
+          "each": 3,
+          "classes": [
+            "BIS 122", "ESP 100", "EVE 100", "EVE 100V", "EVE 101", "EVE 112", "EVE 115", "EVE 131", "EVE 147",
+            "PLB 117", "EVE 117", "PLB 119", "EVE 119", "PLB 127", "PLS 127", "PLB 143", "PLB 148", "PLP 148"
+          ],
+          "gone": ["EVE 105", "EVE 138", "EVE 140"]
+        },
+        {
+          "label": "more units from the five groups, to reach 18",
+          "rest": true,
+          "classes": [
+            "BIS 101", "BIS 101V", "BIS 102", "BIS 102V", "BIS 105", "EVE 107", "MCB 150", "NPB 100", "NPB 101",
+            "NPB 101V", "NPB 102", "NPB 107", "NPB 117", "NPB 123", "APC 100", "MMG 102", "MMG 162", "MMG 170",
+            "PLP 148", "PLB 148", "PLB 105", "PLB 111", "PLB 112", "PLB 113", "PLB 116", "PLS 116", "PLB 126",
+            "MCB 126", "BIS 122", "ESP 100", "EVE 100", "EVE 100V", "EVE 101", "EVE 112", "EVE 115", "EVE 131",
+            "EVE 147", "PLB 117", "EVE 117", "PLB 119", "EVE 119", "PLB 127", "PLS 127", "PLB 143"
+          ],
+          "gone": ["EVE 105", "EVE 138", "EVE 140"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/biological-sciences-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "only": {
+        "notColleges": ["College of Biological Sciences"],
+        "text": "The catalog says this minor is for students outside the College of Biological Sciences."
+      },
+      "notes": []
     },
     "biomedical-engineering": {
       "label": "Biomedical Engineering",
@@ -642,6 +913,87 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "community-nutrition": {
+      "label": "Community Nutrition",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/community-nutrition-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "NUT 111AY",
+          "count": 1,
+          "classes": ["NUT 111AY"]
+        },
+        {
+          "label": "NUT 111B",
+          "count": 1,
+          "classes": ["NUT 111B"]
+        },
+        {
+          "label": "NUT 118",
+          "count": 1,
+          "classes": ["NUT 118"]
+        },
+        {
+          "label": "NUT 120AN or NUT 120BN",
+          "count": 1,
+          "classes": ["NUT 120AN", "NUT 120BN"]
+        },
+        {
+          "label": "NPB 101",
+          "count": 1,
+          "classes": ["NPB 101", "NPB 101V"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "manual": [{"label": "2 units of NUT 192", "text": "Its units change, so the app can't plan it."}],
+      "notes": [
+        
+        "If your major needs the same biochemistry and physiology classes, only one can count for both. The page lists NUT 114 and the 116 series as replacements."
+      ]
+    },
+    "computational-biology": {
+      "label": "Computational Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computational-biology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ECS 117 or ECS 122A",
+          "count": 1,
+          "classes": ["ECS 117", "ECS 122A"]
+        },
+        {
+          "label": "ECS 124 or ECS 129",
+          "count": 1,
+          "classes": ["ECS 124", "ECS 129"]
+        },
+        {
+          "label": "12 units of electives",
+          "units": 12,
+          "classes": [
+            "BIM 117", "BIS 101", "BIS 101V", "BIS 104", "BIS 122", "BIT 150", "ECS 111", "ECS 171", "ECS 116",
+            "ECS 165A", "ECS 117", "ECS 122A", "ECS 124", "ECS 129", "ECS 130", "ECS 132", "ECS 140A", "ECS 145",
+            "ECS 158", "ECS 160", "ECS 170", "ECS 177", "EVE 100", "EVE 100V", "EVE 101", "EVE 102", "EVE 103",
+            "EVE 131", "MCB 121", "MCB 124", "MCB 182", "STA 130A", "STA 141A", "STA 141B", "STA 141C"
+          ],
+          "most": [{"max": 1, "classes": ["ECS 111", "ECS 171"]}, {"max": 1, "classes": ["ECS 116", "ECS 165A"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computational-biology-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computational-biology-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "notes": ["Most of these classes have lower-division prerequisites."]
     },
     "computer-science": {
       "label": "Computer Science",
@@ -1179,6 +1531,84 @@
       "ask": null,
       "notes": []
     },
+    "evolution-ecology-biodiversity": {
+      "label": "Evolution, Ecology & Biodiversity",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/evolution-ecology/evolution-ecology-biodiversity-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "EVE 100",
+          "count": 1,
+          "classes": ["EVE 100", "EVE 100V"]
+        },
+        {
+          "label": "EVE 101",
+          "count": 1,
+          "classes": ["EVE 101"]
+        },
+        {
+          "label": "one biodiversity class",
+          "count": 1,
+          "each": 3,
+          "classes": [
+            "ENT 103", "EVE 112", "EVE 112L", "EVE 114", "MIC 105L", "MMG 180", "NEM 110", "PLB 116", "PLS 116",
+            "PLB 148", "PLP 148", "PLS 147", "WFC 110", "WFC 110L", "WFC 111", "WFC 111L", "WFC 120", "WFC 120L",
+            "WFC 134", "WFC 134L"
+          ]
+        },
+        {
+          "label": "two advanced ecology or evolution classes",
+          "count": 2,
+          "each": 4,
+          "classes": [
+            "EVE 102", "EVE 103", "EVE 107", "EVE 109", "EVE 111", "EVE 113", "EVE 114", "EVE 115", "EVE 117",
+            "PLB 117", "EVE 119", "PLB 119", "EVE 120", "EVE 125", "EVE 127", "EVE 131", "EVE 147", "EVE 161",
+            "EVE 175", "EVE 181"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": {
+        "classes": ["EVE 180A", "EVE 180B", "ENT 180A", "ENT 180B"],
+        "text": "EVE 180A and 180B count only together. Ask the department."
+      },
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/evolution-ecology/evolution-ecology-biodiversity-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "manual": [
+        {
+          "label": "a lab or field class",
+          "text": "One of these classes needs 6 hours a week of lab or field work, or two of them 3 hours each. The app doesn't know those hours."
+        }
+      ],
+      "notes": ["EVE 180A and 180B together can also count."]
+    },
+    "exercise-biology": {
+      "label": "Exercise Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/exercise-biology-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "15 units from the EXB list",
+          "units": 15,
+          "classes": ["EXB 101", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "NPB 109"]
+        },
+        {
+          "label": "3 more units from either list",
+          "rest": true,
+          "classes": [
+            "EXB 101", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "NPB 109", "BIS 101", "BIS 101V",
+            "BIS 104", "BIS 105", "EXB 106", "CHA 101", "NPB 101", "NPB 101V"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "forensic-entomology": {
       "label": "Forensic Entomology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/forensic-entomology-minor/",
@@ -1704,6 +2134,71 @@
             "HDE 133V", "HDE 134", "HDE 135", "HDE 135V", "HDE 137", "HDE 160", "HDE 161", "HDE 163"
           ],
           "gone": ["HDE 101", "HDE 102"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "human-physiology": {
+      "label": "Human Physiology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/human-physiology-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "EXB 101",
+          "count": 1,
+          "classes": ["EXB 101"]
+        },
+        {
+          "label": "NPB 101",
+          "count": 1,
+          "classes": ["NPB 101", "NPB 101V"]
+        },
+        {
+          "label": "one exercise class",
+          "count": 1,
+          "each": 4,
+          "classes": ["EXB 110", "EXB 117", "EXB 125", "NPB 109"],
+          "gone": ["EXB 102"]
+        },
+        {
+          "label": "one body systems class",
+          "count": 1,
+          "each": 4,
+          "classes": ["NPB 113", "NPB 114", "NPB 130", "NPB 132", "NPB 157", "HPH 157", "NPB 168"]
+        },
+        {
+          "label": "one class from two of the four areas",
+          "count": 2,
+          "each": 4,
+          "classes": [
+            "EXB 106", "CHA 101", "ANT 153", "HDE 100C", "HDE 117", "ENT 117", "MCB 162", "MMI 188A", "MMI 188B",
+            "NUT 111B"
+          ],
+          "gone": ["HDE 101"],
+          "most": [
+            {
+              "max": 1,
+              "classes": ["MMI 188A", "MMI 188B"]
+            },
+            {
+              "max": 1,
+              "classes": ["EXB 106", "CHA 101"]
+            },
+            {
+              "max": 1,
+              "classes": ["ANT 153", "HDE 100C", "HDE 117", "ENT 117", "MCB 162"]
+            },
+            {
+              "max": 1,
+              "classes": ["MMI 188A", "MMI 188B"]
+            },
+            {
+              "max": 1,
+              "classes": ["NUT 111B"]
+            }
+          ]
         }
       ],
       "prep": [],
@@ -2280,6 +2775,108 @@
       "ask": null,
       "notes": ["NEM 100 has 3 units, not the 4 the page counts. Ask the advisor about it."]
     },
+    "neuroscience": {
+      "label": "Neuroscience",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/neuroscience-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "NPB 100",
+          "count": 1,
+          "classes": ["NPB 100"]
+        },
+        {
+          "label": "14 units from the neuroscience list",
+          "units": 14,
+          "classes": [
+            "NPB 100L", "NPB 107", "NPB 124", "PSC 124", "NPB 136", "NPB 162", "NPB 163", "NPB 165", "NPB 168",
+            "NPB 171", "NPB 173", "PSC 113", "PSC 121", "PSC 135", "PSC 137", "PHI 103", "HDE 163"
+          ],
+          "gone": ["NPB 164", "NPB 172"],
+          "most": [{"max": 1, "classes": ["PSC 113", "PSC 121", "PSC 135", "PSC 137", "PHI 103", "HDE 163"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Only one of PSC 113, 121, 135, 137, PHI 103 and HDE 163 can count."]
+    },
+    "nutrition-food": {
+      "label": "Nutrition & Food",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/nutrition-food-minor/",
+      "units": 22,
+      "slots": [
+        {
+          "label": "NUT 111AY",
+          "count": 1,
+          "classes": ["NUT 111AY"]
+        },
+        {
+          "label": "NUT 111B",
+          "count": 1,
+          "classes": ["NUT 111B"]
+        },
+        {
+          "label": "NUT 120AN or NUT 120BN",
+          "count": 1,
+          "classes": ["NUT 120AN", "NUT 120BN"]
+        },
+        {
+          "label": "FST 100A",
+          "count": 1,
+          "classes": ["FST 100A"]
+        },
+        {
+          "label": "FST 100B",
+          "count": 1,
+          "classes": ["FST 100B"]
+        },
+        {
+          "label": "NPB 101",
+          "count": 1,
+          "classes": ["NPB 101", "NPB 101V"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "If your major needs the same biochemistry and physiology classes, only one can count for both. The page lists NUT 114 and the 116 series as replacements."
+      ]
+    },
+    "nutrition-science": {
+      "label": "Nutrition Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/nutrition/nutrition-science-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "biochemistry",
+          "series": [["BIS 102", "BIS 103"], ["ABI 102", "ABI 103"]]
+        },
+        {
+          "label": "NUT 111AY",
+          "count": 1,
+          "classes": ["NUT 111AY"]
+        },
+        {
+          "label": "NUT 111B",
+          "count": 1,
+          "classes": ["NUT 111B"]
+        },
+        {
+          "label": "NPB 101",
+          "count": 1,
+          "classes": ["NPB 101", "NPB 101V"]
+        },
+        {
+          "label": "nutrition electives, to reach 20 units",
+          "rest": true,
+          "classes": ["NUT 105", "NUT 114", "NUT 115", "NUT 116A", "NUT 116B", "NUT 116BY", "NUT 117", "NUT 120AN", "NUT 141"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["If your major needs the same biochemistry and physiology classes, only one can count for both."]
+    },
     "oceanography": {
       "label": "Oceanography",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/oceanography-minor/",
@@ -2342,6 +2939,57 @@
       },
       "notes": ["Some of these classes are taught at Bodega Marine Laboratory."]
     },
+    "plant-biology": {
+      "label": "Plant Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/plant-biology-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "anatomy and morphology",
+          "count": 1,
+          "each": 3,
+          "classes": ["PLB 105", "PLB 116", "PLS 116"],
+          "gone": ["EVE 140"]
+        },
+        {
+          "label": "physiology and development",
+          "count": 1,
+          "each": 3,
+          "classes": ["PLB 111", "PLB 112", "PLB 123", "ENT 123", "PLP 123", "PLP 130"]
+        },
+        {
+          "label": "evolution and ecology",
+          "count": 1,
+          "each": 3,
+          "classes": ["EVE 100", "EVE 100V", "PLB 117", "EVE 117", "PLB 127", "PLB 143", "EVE 127", "PLS 127"]
+        },
+        {
+          "label": "biochemistry and molecular genetics",
+          "count": 1,
+          "each": 3,
+          "classes": ["BIT 160", "PLB 113", "PLB 126", "MCB 126", "PLS 152", "PLS 154", "PLS 171", "PLS 172"]
+        },
+        {
+          "label": "more units from the four groups, to reach 18",
+          "rest": true,
+          "classes": [
+            "PLB 105", "PLB 116", "PLS 116", "PLB 111", "PLB 112", "PLB 123", "ENT 123", "PLP 123", "PLP 130",
+            "EVE 100", "EVE 100V", "PLB 117", "EVE 117", "PLB 127", "PLB 143", "BIT 160", "PLB 113", "PLB 126",
+            "MCB 126", "PLS 152", "PLS 154", "PLS 171", "PLS 172", "EVE 127", "PLS 127"
+          ],
+          "gone": ["EVE 140"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/plant-biology-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "notes": []
+    },
     "precision-agriculture": {
       "label": "Precision Agriculture",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/precision-agriculture-minor/",
@@ -2376,6 +3024,115 @@
       "ask": null,
       "pass": 1,
       "notes": ["Only 1 class can be P/NP.", "Take the two required classes for a letter grade. One elective can be P/NP."]
+    },
+    "public-health-sciences": {
+      "label": "Public Health Sciences",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/public-health-sciences/public-health-sciences-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "SPH 101",
+          "count": 1,
+          "classes": ["SPH 101"]
+        },
+        {
+          "label": "SPH 190",
+          "count": 1,
+          "classes": ["SPH 190"]
+        },
+        {
+          "label": "SPH 102",
+          "count": 1,
+          "classes": ["SPH 102"]
+        },
+        {
+          "label": "one core SPH class",
+          "count": 1,
+          "each": 3,
+          "classes": ["SPH 104", "SPH 113", "SPH 114", "SPH 120"],
+          "gone": ["SPH 105"]
+        },
+        {
+          "label": "electives, to reach 20 units",
+          "rest": true,
+          "classes": [
+            "SPH 104", "SPH 113", "SPH 114", "SPH 120", "ANT 002", "ANT 159", "ARE 106", "ASA 132", "SPH 132",
+            "BIM 105", "BIS 020Q", "BIS 027A", "MAT 027A", "CHI 021", "CHI 040", "CHI 114", "CHI 114V", "CHI 121",
+            "CHI 140A", "CMN 147", "CMN 147V", "CMN 161", "CMN 165", "CRD 149", "CRD 150", "ECN 132", "ECN 140",
+            "ECS 124", "ESP 106", "ESP 161", "ESP 162", "ESP 174", "ETX 101", "ETX 010", "ETX 102A", "ETX 131",
+            "ETX 135", "ETX 138", "ETX 146", "EVE 125", "FAP 192C", "FAP 195", "HIS 109", "IMD 164", "IMD 194",
+            "ABT 150", "NPB 143", "NUT 111AY", "NUT 111B", "OBG 194", "PHI 005", "PHI 015", "PMI 129Y", "PSC 126",
+            "PSY 192", "SAS 013", "SAS 109", "SAS 121", "SOC 162", "SOC 163", "SOC 164", "SPH 092", "SPH 103",
+            "SPH 106", "SPH 108", "SPH 109", "SPH 111", "SPH 121", "SPH 122", "SPH 180", "SPH 192", "SPH 198",
+            "SPH 199", "STA 013", "STA 013V", "STA 013Y", "STA 100", "STA 144", "STS 164", "UWP 104F", "UWP 198",
+            "VMB 101V", "VMB 101Y", "VME 158"
+          ],
+          "gone": ["SPH 105", "ETX 117", "GBD 106", "LDA 150", "SPH 116V", "ENG 164"],
+          "most": [{"max": 1, "classes": ["STA 013", "STA 013V", "STA 013Y", "STA 100"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/public-health-sciences/public-health-sciences-minor/",
+        "text": "Only one class can count for both your major and this minor."
+      },
+      "most": [{"max": 1, "range": ["* 001-099"]}],
+      "notes": ["Only one lower-division class can count.", "Only one approved study abroad class can be an elective."]
+    },
+    "quantitative-biology-bioinformatics": {
+      "label": "Quantitative Biology & Bioinformatics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/quantitative-biology-bioinformatics-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "programming",
+          "count": 1,
+          "classes": ["ECS 032A", "ECS 032AV", "ECS 036A"]
+        },
+        {
+          "label": "BIS 107 or MAT 124",
+          "count": 1,
+          "classes": ["BIS 107", "MAT 107", "MAT 124"]
+        },
+        {
+          "label": "one bioinformatics class",
+          "count": 1,
+          "classes": ["BIT 150", "ECS 124", "ECS 129", "BIS 180L"]
+        },
+        {
+          "label": "one quantitative class",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "BIS 107", "MAT 107", "BIM 105", "ECS 111", "ECS 116", "ECS 117", "ECS 122A", "ECS 130", "ECS 145",
+            "ECS 165A", "ECS 171", "MAT 128A", "MAT 128B", "MAT 128C", "MAT 135A", "STA 101", "STA 108", "STA 130A",
+            "STA 131A", "STA 141A"
+          ]
+        },
+        {
+          "label": "two restricted electives",
+          "count": 2,
+          "each": 3,
+          "classes": [
+            "BIS 180L", "BIS 181", "BIS 183", "BIM 102", "BIM 140", "BIM 141", "BIM 143", "BIM 162", "BIM 163",
+            "BIT 150", "ECS 124", "ECS 129", "ESP 121", "WFC 122", "EVE 102", "EVE 103", "EVE 104", "EVE 175",
+            "MIC 105", "MMG 180", "MCB 123", "MCB 143", "MCB 182", "NPB 118", "NPB 136", "NPB 167", "SSB 134"
+          ],
+          "most": [{"max": 1, "classes": ["ESP 121", "WFC 122"]}, {"max": 1, "classes": ["MIC 105", "MMG 180"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/quantitative-biology-bioinformatics-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "notes": ["Experience can cover the programming part. Ask the minor advisor."]
     },
     "soil-science": {
       "label": "Soil Science",

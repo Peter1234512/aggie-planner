@@ -67,7 +67,7 @@ Among 86 instructor labels, 46 have hand-checked RateMyProfessors profile links,
 
 ## Minors
 
-[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover 50 of the 120 minors in the [catalog sitemap](https://catalog.ucdavis.edu/sitemap.xml). Classes, counts, prep, unit totals, limits, tracks and who can't take a minor come from its 2026–27 General Catalog page, read on 2026-12-23 and 24. Each entry's `source` links that page, and `catalog` lists all 120 pages.
+[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover 64 of the 120 minors in the [catalog sitemap](https://catalog.ucdavis.edu/sitemap.xml). Classes, counts, prep, unit totals, limits, tracks and who can't take a minor come from its 2026–27 General Catalog page, read on 2026-12-23 and 24. Each entry's `source` links that page, and `catalog` lists all 120 pages.
 
 | Rule | Status | Source |
 | --- | --- | --- |
