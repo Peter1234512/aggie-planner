@@ -110,6 +110,8 @@ export default function (component) {
   const { data, parentElement } = component
   const host = parentElement.querySelector(".cal")
   if (!host) return
+  // "Wednesday" doesn't fit a phone's columns. Turning the phone changes the width.
+  const dayNames = () => ({ weekday: host.clientWidth < 640 ? "short" : "long" })
   let calendar = calendars.get(parentElement)
   if (!calendar) {
     calendar = new FullCalendar.Calendar(host, {
@@ -126,7 +128,8 @@ export default function (component) {
       slotMaxTime: data.max,
       slotDuration: "00:30:00",
       slotLabelInterval: "01:00",
-      dayHeaderFormat: { weekday: host.clientWidth < 640 ? "short" : "long" },
+      dayHeaderFormat: dayNames(),
+      windowResize: () => calendar.setOption("dayHeaderFormat", dayNames()),
       eventContent: blockContent,
       eventDidMount: (info) => {
         const p = info.event.extendedProps || {}

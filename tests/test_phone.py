@@ -7,6 +7,8 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
+from planner_app import calendar
+
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
 PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor"]
@@ -110,6 +112,13 @@ class ClassTimesTest(PhoneTest):
         button(self.at, "Add busy time").click().run()
         self.assertEqual([b["label"] for b in self.at.session_state.week["blocked"]], ["Work"])
         self.assertEqual(name().value, "")
+
+
+class ScheduleTest(PhoneTest):
+    def test_day_names_follow_the_calendars_own_width(self):
+        # parentElement is a shadow root with no width, so every phone got "WednesdayThursday".
+        self.assertIn("host.clientWidth < 640", calendar._JS)
+        self.assertNotIn("parentElement.clientWidth", calendar._JS)
 
 
 class GradesTest(PhoneTest):
