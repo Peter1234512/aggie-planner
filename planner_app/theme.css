@@ -78,6 +78,17 @@
     padding-inline: 4px;
   }
 }
+/* The sign that a page is loading goes just under the bar. In it, it pushed links into "more" on every click. */
+@media (min-width: 769px) {
+  .stApp [data-testid="stStatusWidget"] {
+    position: fixed;
+    top: 68px;
+    right: 16px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: #fff;
+  }
+}
 
 /* The banner behind each page title (ui.page_head). Like the original, its pale blue runs edge to edge right
    under the top bar. border-image paints past the page's margins without making the page scroll sideways. */
