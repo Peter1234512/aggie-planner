@@ -266,6 +266,137 @@
       "ask": null,
       "notes": []
     },
+    "agricultural-pest-management": {
+      "label": "Agricultural Pest Management",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/agricultural-pest-management-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ENT 100",
+          "count": 1,
+          "classes": ["ENT 100"]
+        },
+        {
+          "label": "ENT 100L",
+          "count": 1,
+          "classes": ["ENT 100L"]
+        },
+        {
+          "label": "ENT 110",
+          "count": 1,
+          "classes": ["ENT 110"]
+        },
+        {
+          "label": "three more classes from the pest list",
+          "count": 3,
+          "each": 3,
+          "classes": ["NEM 100", "PLS 105", "PLS 176", "PLP 120", "ENT 135", "ENT 123", "PLB 123", "PLP 123"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "agricultural-systems-environment--range-natural-resources": {
+      "label": "Agricultural Systems & Environment (Range & Natural Resources)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+      "units": 18,
+      "minor": "agricultural-systems-environment",
+      "track": "Range & Natural Resources",
+      "slots": [
+        {
+          "label": "PLS 130",
+          "count": 1,
+          "classes": ["PLS 130"]
+        },
+        {
+          "label": "15 units from the range and natural resources list",
+          "units": 15,
+          "classes": ["ESP 123", "ESP 172", "PLS 112", "PLS 150", "PLS 163", "WFC 110", "WFC 151"],
+          "gone": ["PLS 131", "PLS 135"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "statistics",
+          "any": [["PLS 120"], ["STA 013"], ["STA 013V"], ["STA 013Y"], ["STA 032"], ["STA 100"]],
+          "ask": ["STA 035A", "STA 035B"]
+        },
+        {
+          "label": "plant science",
+          "any": [["PLS 002"], ["BIS 002A", "BIS 002B", "BIS 002C"]]
+        }
+      ],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "notes": ["Take every class for a letter grade. P/NP grades don't count."]
+    },
+    "agricultural-systems-environment--sustainable-agriculture": {
+      "label": "Agricultural Systems & Environment (Sustainable Agriculture)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+      "units": 18,
+      "minor": "agricultural-systems-environment",
+      "track": "Sustainable Agriculture",
+      "slots": [
+        {
+          "label": "PLS 150",
+          "count": 1,
+          "classes": ["PLS 150"]
+        },
+        {
+          "label": "SSC 100",
+          "count": 1,
+          "classes": ["SSC 100"]
+        },
+        {
+          "label": "one pest management class",
+          "count": 1,
+          "each": 3,
+          "classes": ["ENT 110", "PLS 105", "PLS 176"]
+        },
+        {
+          "label": "6 units of crop classes",
+          "units": 6,
+          "classes": ["PLS 112", "PLS 113", "PLS 114", "PLS 170A", "PLS 170B"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "statistics",
+          "any": [["PLS 120"], ["STA 013"], ["STA 013V"], ["STA 013Y"], ["STA 032"], ["STA 100"]],
+          "ask": ["STA 035A", "STA 035B"]
+        },
+        {
+          "label": "plant science",
+          "any": [["PLS 002"], ["BIS 002A", "BIS 002B", "BIS 002C"]]
+        }
+      ],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/agricultural-systems-environment-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "notes": ["Take every class for a letter grade. P/NP grades don't count."]
+    },
     "biomedical-engineering": {
       "label": "Biomedical Engineering",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
@@ -850,6 +981,49 @@
       },
       "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
     },
+    "environmental-horticulture": {
+      "label": "Environmental Horticulture",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/environmental-horticulture-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "ENH 6",
+          "count": 1,
+          "classes": ["ENH 006"]
+        },
+        {
+          "label": "ENH 105",
+          "count": 1,
+          "gone": ["ENH 105"]
+        },
+        {
+          "label": "PLS 171",
+          "count": 1,
+          "classes": ["PLS 171"]
+        },
+        {
+          "label": "three ENH classes",
+          "count": 3,
+          "each": 3,
+          "classes": ["ENH 100", "ENH 120", "ENH 125", "ENH 133"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/environmental-horticulture-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/environmental-horticulture-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "notes": ["Take every class for a letter grade. P/NP grades don't count."]
+    },
     "environmental-policy-analysis-planning": {
       "label": "Environmental Policy Analysis & Planning",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/environmental-policy-analysis-minor/",
@@ -970,6 +1144,36 @@
       "ask": null,
       "notes": []
     },
+    "fungal-biology-ecology": {
+      "label": "Fungal Biology & Ecology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/fungal-biology-ecology-minor/",
+      "units": 17,
+      "slots": [
+        {
+          "label": "PLP 130",
+          "count": 1,
+          "classes": ["PLP 130"]
+        },
+        {
+          "label": "PLP 148",
+          "count": 1,
+          "classes": ["PLP 148", "PLB 148"]
+        },
+        {
+          "label": "PLP 150",
+          "count": 1,
+          "classes": ["PLP 150"]
+        },
+        {
+          "label": "7 units from the fungal biology list",
+          "units": 7,
+          "classes": ["FST 104", "PLP 040", "PLP 135", "PLP 185", "SAS 030", "SSC 111"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "geographic-information-systems": {
       "label": "Geographic Information Systems",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/geographic-information-systems-minor/",
@@ -1015,6 +1219,51 @@
       "notes": [
         "Only 1 class can be P/NP.",
         "Take the three required classes for a letter grade. One elective can be P/NP."
+      ]
+    },
+    "global-disease-biology": {
+      "label": "Global Disease Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/global-disease-biology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "SAS 13",
+          "count": 1,
+          "classes": ["SAS 013"]
+        },
+        {
+          "label": "PMI 129Y",
+          "count": 1,
+          "classes": ["PMI 129Y"]
+        },
+        {
+          "label": "VME 158",
+          "count": 1,
+          "classes": ["VME 158"]
+        },
+        {
+          "label": "GDB 101",
+          "count": 1,
+          "classes": ["GDB 101"]
+        },
+        {
+          "label": "GDB 102",
+          "count": 1,
+          "classes": ["GDB 102"]
+        },
+        {
+          "label": "one pathogen or disease class",
+          "count": 1,
+          "each": 3,
+          "classes": ["ENT 153", "ENT 156", "GDB 103", "MMG 162", "PLP 120", "PMI 127", "PMI 128"],
+          "gone": ["MIC 162"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "Meet with the Global Disease Biology office before your last year. The catalog says you may not be able to declare it otherwise."
       ]
     },
     "human-development": {
@@ -1087,6 +1336,163 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "insect-biology": {
+      "label": "Insect Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/insect-biology-minor/",
+      "units": 19,
+      "slots": [
+        {
+          "label": "ENT 100",
+          "count": 1,
+          "classes": ["ENT 100"]
+        },
+        {
+          "label": "ENT 100L",
+          "count": 1,
+          "classes": ["ENT 100L"]
+        },
+        {
+          "label": "7 units from the entomology list",
+          "units": 7,
+          "classes": ["ENT 102", "ENT 103", "ENT 104", "ENT 105", "ENT 107", "ENT 109"]
+        },
+        {
+          "label": "two more upper-division ENT classes, at least 6 units",
+          "count": 2,
+          "each": 3,
+          "range": ["ENT 100-191"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["ENT 192, 198 and 199 don't count."]
+    },
+    "insect-ecology-evolution": {
+      "label": "Insect Ecology & Evolution",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/insect-ecology-evolution-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ENT 100",
+          "count": 1,
+          "classes": ["ENT 100"]
+        },
+        {
+          "label": "ENT 100L",
+          "count": 1,
+          "classes": ["ENT 100L"]
+        },
+        {
+          "label": "ENT 104 or ENT 105",
+          "count": 1,
+          "classes": ["ENT 104", "ENT 105"]
+        },
+        {
+          "label": "7 units from the insect ecology list",
+          "units": 7,
+          "classes": ["ENT 103", "ENT 107", "ENT 109", "ENT 158"]
+        },
+        {
+          "label": "ESP 121",
+          "count": 1,
+          "classes": ["ESP 121"],
+          "gone": ["EVE 149"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "international-agricultural-development": {
+      "label": "International Agricultural Development",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/international-agricultural-development-minor/",
+      "units": 21,
+      "slots": [
+        {
+          "label": "IAD 10",
+          "count": 1,
+          "classes": ["IAD 010"]
+        },
+        {
+          "label": "ARE 115A",
+          "count": 1,
+          "classes": ["ARE 115A", "ECN 115A"]
+        },
+        {
+          "label": "6 units of crop classes",
+          "units": 6,
+          "classes": ["PLS 101", "PLS 110", "PLS 111", "PLS 112"]
+        },
+        {
+          "label": "7 units from IAD 103, IAD 170 and CRD 142",
+          "units": 7,
+          "classes": ["IAD 103", "IAD 170", "CRD 142"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "landscape-restoration": {
+      "label": "Landscape Restoration",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/landscape-restoration-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "one plant ecology class",
+          "count": 1,
+          "each": 3,
+          "classes": ["PLB 117", "EVE 117", "PLS 127", "PLB 127", "EVE 127", "PLS 147", "PLS 144", "ESM 144"],
+          "gone": ["ESP 155"]
+        },
+        {
+          "label": "one plant or weed class",
+          "count": 1,
+          "each": 3,
+          "classes": ["ENH 100", "ENH 133", "PLB 119", "EVE 119", "PLS 176"]
+        },
+        {
+          "label": "PLS 130 or WFC 155",
+          "count": 1,
+          "classes": ["PLS 130", "WFC 155"],
+          "gone": ["ENH 150", "ESP 155L"]
+        },
+        {
+          "label": "SSC 10 or SSC 100",
+          "count": 1,
+          "classes": ["SSC 010", "SSC 100"]
+        },
+        {
+          "label": "ENH 160",
+          "count": 1,
+          "classes": ["ENH 160"]
+        },
+        {
+          "label": "ENH 160L",
+          "count": 1,
+          "classes": ["ENH 160L"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/landscape-restoration-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-sciences/landscape-restoration-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "manual": [{"label": "a 3-unit internship, PLS 192", "text": "Its units change, so the app can't plan it."}],
+      "notes": [
+        "Take every class for a letter grade. P/NP grades don't count.",
+        "BIS 2C or PLS 2 comes before most of these classes."
+      ]
     },
     "managerial-economics": {
       "label": "Managerial Economics",
@@ -1257,6 +1663,52 @@
         "The Math department expects you to finish every prerequisite too: at least MAT 21A, 21B, 21C and 22A (or 27A)."
       ]
     },
+    "medical-veterinary-entomology": {
+      "label": "Medical-Veterinary Entomology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/medical-veterinary-entomology-minor/",
+      "units": 19,
+      "slots": [
+        {
+          "label": "ENT 100",
+          "count": 1,
+          "classes": ["ENT 100"]
+        },
+        {
+          "label": "ENT 100L",
+          "count": 1,
+          "classes": ["ENT 100L"]
+        },
+        {
+          "label": "ENT 104",
+          "count": 1,
+          "classes": ["ENT 104"]
+        },
+        {
+          "label": "ENT 153",
+          "count": 1,
+          "classes": ["ENT 153"]
+        },
+        {
+          "label": "ENT 156",
+          "count": 1,
+          "classes": ["ENT 156"]
+        },
+        {
+          "label": "ENT 156L",
+          "count": 1,
+          "classes": ["ENT 156L"]
+        },
+        {
+          "label": "ENT 158 or MMG 162",
+          "count": 1,
+          "classes": ["ENT 158", "MMG 162"],
+          "gone": ["MIC 162"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "museum-studies": {
       "label": "Museum Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/art-history-art-studio/museum-studies-minor/",
@@ -1286,6 +1738,40 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "nematology": {
+      "label": "Nematology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/entomology-nematology/nematology-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "NEM 100",
+          "count": 1,
+          "classes": ["NEM 100"]
+        },
+        {
+          "label": "NEM 110",
+          "count": 1,
+          "classes": ["NEM 110"]
+        },
+        {
+          "label": "ENT 156",
+          "count": 1,
+          "classes": ["ENT 156"]
+        },
+        {
+          "label": "at least 9 more units from the list, to reach 18",
+          "rest": true,
+          "classes": [
+            "ENT 100", "ENT 100L", "ENT 110", "ENT 135", "ENT 153", "ENT 156L", "EVE 112", "MMG 102", "PLP 120",
+            "PLP 148", "PLB 148", "SSC 100", "SSC 111", "SSC 112"
+          ],
+          "gone": ["MIC 102"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["NEM 100 has 3 units, not the 4 the page counts. Ask the advisor about it."]
     },
     "precision-agriculture": {
       "label": "Precision Agriculture",
@@ -1451,6 +1937,45 @@
         "You also need at least a 2.0 overall UC GPA."
       ]
     },
+    "viticulture-enology": {
+      "label": "Viticulture & Enology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/viticulture-enology/viticulture-enology-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "VEN 2",
+          "count": 1,
+          "classes": ["VEN 002"]
+        },
+        {
+          "label": "VEN 3",
+          "count": 1,
+          "classes": ["VEN 003"]
+        },
+        {
+          "label": "VEN 103",
+          "count": 1,
+          "classes": ["VEN 103"]
+        },
+        {
+          "label": "VEN 111",
+          "count": 1,
+          "classes": ["VEN 111"]
+        },
+        {
+          "label": "12 units of VEN electives",
+          "units": 12,
+          "classes": [
+            "VEN 101A", "VEN 101B", "VEN 101C", "VEN 110", "VEN 112", "VEN 118", "VEN 123", "VEN 123L", "VEN 124",
+            "VEN 124L", "VEN 125", "VEN 125L", "VEN 126", "VEN 126L", "VEN 128", "VEN 128L", "VEN 135", "VEN 140",
+            "VEN 170"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["VEN 2 and 3 may be waived for transfer students who took a class like them."]
+    },
     "watershed-science": {
       "label": "Watershed Science",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/watershed-science-minor/",
@@ -1491,6 +2016,43 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "wildlife-fish-conservation-biology": {
+      "label": "Wildlife, Fish & Conservation Biology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/wildlife-fish-conservation-biology/wildlife-fish-conservation-biology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "WFC 100",
+          "count": 1,
+          "classes": ["WFC 100"]
+        },
+        {
+          "label": "WFC 151",
+          "count": 1,
+          "classes": ["WFC 151"]
+        },
+        {
+          "label": "WFC 154",
+          "count": 1,
+          "classes": ["WFC 154"]
+        },
+        {
+          "label": "one WFC animal class",
+          "count": 1,
+          "classes": ["WFC 110", "WFC 111", "WFC 120", "WFC 134"]
+        },
+        {
+          "label": "two more upper-division WFC classes",
+          "count": 2,
+          "each": 3,
+          "range": ["WFC 100-199"],
+          "except": ["WFC 190", "WFC 191", "WFC 192", "WFC 195", "WFC 197T", "WFC 198", "WFC 199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["The catalog allows two to four electives.", "WFC 190, 191, 192, 195, 197T, 198 and 199 don't count."]
     }
   }
 }
