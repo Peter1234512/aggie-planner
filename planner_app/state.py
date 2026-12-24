@@ -622,7 +622,12 @@ def _saved_before(raw, history, deep=True):
                 meta=dict(route=str(meta.get("route", ""))[:80],
                           **{k: meta[k] if isinstance(meta.get(k), dict) else {} for k in PLAN_DETAILS[1:]}))
 
+    if any(not isinstance(codes, list) for codes in raw["quarters"].values()):
+        return None
 
+    # As in undo_switch: a class finished since the switch is on My grades, not in the old plan.
+    finished = {h["course"] for h in history if h.get("grade") not in NOT_PASSED}
+    raw = dict(raw, quarters={t: [c for c in codes if c not in finished] for t, codes in raw["quarters"].items()})
 # ---- Whole-plan actions
 
 def reset():
