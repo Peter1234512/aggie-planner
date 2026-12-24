@@ -14,12 +14,13 @@ from tests.test_next_class import done, planned, route
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 ECN, MAT, APPLIED, PSC = "economics-ab", "mathematics-bs", "applied-mathematics-bs", "psychology-ab"
 NEW = (ECN, MAT, APPLIED, PSC)
+TRACKS = [(major, track) for major in NEW for track in routes.tracks().get(major, {None: None})]
 SETTINGS = dict(summers=False, breaks=[], searchLimit=2000, tracks={}, current=DS, targets=[], lockedTerms=[], lockedCourses=[],
                 start="Winter 2027", graduation="Spring 2030", load=16, year=CATALOG["year"])
 
 
-def audit(major, finished, quarters=None):
-    plan = {**empty_draft()["plan"], "history": done(*finished)}
+def audit(major, finished, quarters=None, track=None):
+    plan = {**empty_draft()["plan"], "history": done(*finished), "tracks": {major: track}}
     plan["quarters"] = {**plan["quarters"], **(quarters or {})}
     return {r["label"]: r for r in routes.evaluate_selected(CATALOG, plan, major)["requirements"]}
 
@@ -30,11 +31,13 @@ def petition(major, history, current=DS):
 
 class PlanTest(unittest.TestCase):
     def test_a_whole_degree_fits(self):
-        for major in NEW:
+        for major, track in TRACKS:
             for finished in ([], ["MAT 021A", "ECS 032A", "STA 035A"]):
-                with self.subTest(major=major, finished=finished):
-                    found = route(major, finished, current=DS if finished else major)
-                    rows = audit(major, finished, found["quarters"])
+                with self.subTest(major=major, track=track, finished=finished):
+                    found = route(major, finished, current=DS if finished else major, tracks={major: track} if track else {})
+                    rows = audit(major, finished, found["quarters"], track)
+                    if not finished:  # With STA 035A, Economics has a statistics class to ask the department about.
+                        self.assertGreaterEqual(rows["Major unit minimum"]["planned"], routes.PROGRAMS[major]["minimum"])
                     self.assertEqual([k for k, r in rows.items() if r["status"] == "remaining"], [])
                     self.assertEqual(found["tally"]["remaining"], 0)
                     self.assertTrue(found["finishTerm"])
@@ -51,17 +54,17 @@ class PlanTest(unittest.TestCase):
     def test_the_classes_are_on_the_catalog_page(self):
         """Every class a rule names is in the catalog snapshot of that major's page."""
         extra = {"ECN 107", "HDE 117", "ENT 117", "CGS 107", "NPB 150", "NPB 152", "NPB 124", "ESP 175", "MAT 027A", "MAT 027B", "BIS 027A", "BIS 027B", "CMN 012Y",
-                 "POL 012Y", "EPS 150A"}  # Cross-listed names of a class on the page.
+                 "POL 012Y", "EPS 150A", "GEL 183"}  # Cross-listed names of a class on the page.
         any_upper = {ECN: "More upper-division economics", MAT: "Enrichment courses", APPLIED: "Enrichment courses", PSC: "Major electives"}
-        for major in NEW:
-            program = routes.PROGRAMS[major]
+        for major, track in TRACKS:
+            program = routes._program(major, {"tracks": {major: track}})
             listed = {c for g in CATALOG["majors"][major]["groups"] for c in g["courses"]} | extra
             named = {c for g in program["groups"] for c in g[1:]}
             named |= {c for options in program["instead"].values() for o in options for c in o} if "instead" in program else set()
             for label, _, *ids in program["choices"]:
                 if label != any_upper[major]:  # This list is "any upper-division class", not a set of names.
                     named.update(ids, program["accept"].get(label, {}).get("classes", ()))
-            self.assertEqual(sorted(named - listed), [], major)
+            self.assertEqual(sorted(named - listed), [], (major, track))
             self.assertLessEqual({c for pool in program["change"]["prep"] for c in pool}, listed, major)
 
     def test_program_minimums(self):
@@ -140,6 +143,32 @@ class MathematicsTest(unittest.TestCase):
         self.assertEqual((rows["Capstone"]["completed"], rows["Enrichment courses"]["completed"]), (1, 2))
         rows = audit(MAT, ["MAT 167", "MAT 167V", "MAT 108"])
         self.assertEqual(rows["Enrichment courses"]["completed"], 1)
+
+
+class SecondaryTeachingTest(unittest.TestCase):
+    """Plan 2 of Mathematics B.S."""
+
+    def rows(self, *finished):
+        return audit(MAT, finished, track="teaching")
+
+    def test_it_asks_for_other_core_classes(self):
+        core = ["MAT 111", "MAT 115A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 141", "MAT 150A"]
+        self.assertEqual(self.rows()["Core courses"]["remaining"], core)
+        self.assertNotIn("Physics", self.rows())
+        found = route(MAT, [], tracks={MAT: "teaching"})
+        self.assertLessEqual({*core, "MAT 021D", "MAT 108"}, set(planned(found)))
+        self.assertFalse({"MAT 150C", "MAT 185A"} & set(planned(found)))
+
+    def test_physics_or_statistics(self):
+        for code in ("PHY 007A", "PHY 009A", "STA 013", "STA 013V", "STA 013Y", "STA 032", "STA 100"):
+            self.assertEqual(self.rows(code)["Physics or statistics"]["status"], "completed", code)
+        self.assertEqual(audit(MAT, ["STA 013"])["Physics"]["remaining"], ["PHY 009A"])  # Plan 1 needs physics.
+
+    def test_core_classes_arent_enrichment(self):
+        rows = self.rows("MAT 111", "MAT 115A", "MAT 141", "MAT 185A", "MAT 150B", "MAT 150C")
+        self.assertEqual((rows["Core courses"]["completed"], rows["Enrichment courses"]["completed"], rows["Capstone"]["completed"]), (3, 2, 1))
+        self.assertEqual(self.rows("EDU 183")["Capstone"]["completed"], 1)
+        self.assertEqual(audit(MAT, ["EDU 183", "MAT 150C"])["Capstone"]["completed"], 0)
 
 
 class AppliedMathematicsTest(unittest.TestCase):

@@ -1102,7 +1102,7 @@
           "more": "MAT 180, 189 and 194 count too, and MAT 192 when taken for 3 units: ask the department."
         }
       },
-      "review": "Plan 1, General Mathematics. Plan 2, Mathematics for Secondary Teaching, has other rules: ask an advisor. If you already know MATLAB, you may not need MAT 022AL. The catalog asks for basic MATLAB before MAT 022A or MAT 067, so if your plan has MAT 022AL later, learn the basics on your own first. The department's June 2024 worksheet (https://www.math.ucdavis.edu/application/files/7217/1805/5217/Math_B.S._Plan_1.pdf) also takes ECS 032B, 034, 036A, 036B or 036C for ECS 032A. That needs review: ask an advisor, because the 2026–27 catalog doesn't list them. Confirm the capstone, any enrichment class from another department and 2.0 GPAs in all major and upper-division major work.",
+      "review": "Plan 1, General Mathematics. If you already know MATLAB, you may not need MAT 022AL. The catalog asks for basic MATLAB before MAT 022A or MAT 067, so if your plan has MAT 022AL later, learn the basics on your own first. The department's June 2024 worksheet (https://www.math.ucdavis.edu/application/files/7217/1805/5217/Math_B.S._Plan_1.pdf) also takes ECS 032B, 034, 036A, 036B or 036C for ECS 032A. That needs review: ask an advisor, because the 2026–27 catalog doesn't list them. Confirm the capstone, any enrichment class from another department and 2.0 GPAs in all major and upper-division major work.",
       "minimum": 82,
       "change": {
         "status": "needs review",
@@ -1119,6 +1119,44 @@
         "gpa": null,
         "steps": "Meet a peer or staff advisor in Mathematics and make an academic plan with them. The department asks for both before it approves a change of major. Then submit the Change of Major form in OASIS.",
         "note": "The Mathematics department's page on changing majors doesn't list classes or a GPA. These are the lower-division math classes the catalog lists as preparation for the major. The department may ask for fewer classes, or for a minimum GPA."
+      },
+      "tracks": {
+        "general": {"name": "General Mathematics"},
+        "teaching": {
+          "name": "Secondary Teaching",
+          "label": "Mathematics B.S. · Secondary Teaching",
+          "groups": [
+            ["Calculus", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D"],
+            ["Linear algebra and proofs", "MAT 022A", "MAT 108"],
+            ["Programming and MATLAB", "ECS 032A", "MAT 022AL"],
+            ["Core courses", "MAT 111", "MAT 115A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 141", "MAT 150A"]
+          ],
+          "choices": [
+            ["Differential equations", 1, "MAT 022B", "BIS 027B", "MAT 027B"],
+            ["Physics or statistics", 1, "PHY 009A", "STA 013", "STA 032", "STA 100", "PHY 007A"],
+            ["Capstone", 1, "MAT 135B", "MAT 119B", "MAT 146", "MAT 115B", "MAT 185B", "MAT 118B"],
+            ["Enrichment courses", 4, "MAT 145", "MAT 167", "MAT 119A", "MAT 147", "MAT 128A", "MAT 168"]
+          ],
+          "accept": {
+            "Physics or statistics": {
+              "classes": ["STA 013V", "STA 013Y"]
+            },
+            "Capstone": {
+              "classes": ["MAT 150B", "MAT 150C", "MAT 180", "MAT 189", "MAT 194", "EDU 183", "GEL 183"],
+              "more": "MAT 150B, 150C, 180, 189 and 194 and EDU 183 (also GEL 183) count too, and MAT 192 when taken for 3 units: ask the department."
+            },
+            "Enrichment courses": {
+              "range": ["MAT 111-185"],
+              "except": ["MAT 111", "MAT 115A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 141", "MAT 150A", "MAT 180"],
+              "one": [
+                ["MAT 167", "MAT 167V"],
+                ["MAT 168", "MAT 168V"]
+              ],
+              "more": "Any other MAT class from 111 to 185B counts, except MAT 180, the core courses and your capstone. Up to four units can come from another department with an advisor's approval."
+            }
+          },
+          "review": "Plan 2, Mathematics for Secondary Teaching. If you already know MATLAB, you may not need MAT 022AL. The catalog asks for basic MATLAB before MAT 022A or MAT 067, so if your plan has MAT 022AL later, learn the basics on your own first. The department's June 2024 worksheet (https://www.math.ucdavis.edu/application/files/6217/1805/5254/Math_B.S._Plan_2.pdf) also takes ECS 032B, 034, 036A, 036B or 036C for ECS 032A. That needs review: ask an advisor, because the 2026–27 catalog doesn't list them. Confirm the capstone, any enrichment class from another department and 2.0 GPAs in all major and upper-division major work."
+        }
       }
     },
     "applied-mathematics-bs": {

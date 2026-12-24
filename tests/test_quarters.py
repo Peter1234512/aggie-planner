@@ -60,6 +60,7 @@ class PlanTest(unittest.TestCase):
         for name, finished in SWITCHERS.items():
             with self.subTest(name):
                 self.check(MAT, finished, DS)
+                self.check(MAT, finished, DS, tracks={MAT: "teaching"})
 
     def test_so_does_every_other_major_and_minor(self):
         for major, minor, finished in ((CS, "mathematics", YEAR), (EE, "mathematics", []), (ECN, "mathematics", YEAR), (DS, "mathematics", []),
