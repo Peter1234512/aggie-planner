@@ -266,6 +266,58 @@
       "ask": null,
       "notes": []
     },
+    "biomedical-engineering": {
+      "label": "Biomedical Engineering",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
+      "units": 21,
+      "slots": [
+        {
+          "label": "BIM 102 or BIM 161A or BIM 167",
+          "count": 1,
+          "classes": ["BIM 102", "BIM 161A", "BIM 167", "BIM 202"]
+        },
+        {
+          "label": "BIM 116 or NPB 101",
+          "count": 1,
+          "classes": ["BIM 116", "NPB 101", "NPB 101V"]
+        },
+        {
+          "label": "12 more units of upper-division BIM classes",
+          "units": 12,
+          "classes": [
+            "BIM 140", "BIM 141", "BIM 142", "BIM 143", "BIM 144", "BIM 146", "BIM 151", "BIM 152", "BIM 154",
+            "BIM 161A", "BIM 162", "BIM 163", "BIM 167", "BIM 170", "BIM 171", "BIM 172", "BIM 189A", "BIM 189B",
+            "BIM 189C"
+          ],
+          "range": ["BIM 100-189"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "only": {
+        "colleges": ["College of Engineering"],
+        "text": "The catalog says this minor is only for College of Engineering students."
+      },
+      "notes": [
+        "Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better.",
+        "Pick the electives with the academic advisor."
+      ]
+    },
     "business": {
       "label": "Business",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/",
@@ -361,6 +413,47 @@
       "ask": null,
       "notes": ["The catalog says to talk with a Chemistry major advisor if you want this minor."]
     },
+    "climate-science-policy": {
+      "label": "Climate Science & Policy",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/climate-science-policy-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "ATM 116",
+          "count": 1,
+          "classes": ["ATM 116"]
+        },
+        {
+          "label": "ESP 165",
+          "count": 1,
+          "classes": ["ESP 165"]
+        },
+        {
+          "label": "LED 3 or DES 127A",
+          "count": 1,
+          "classes": ["LED 003", "DES 127A"],
+          "gone": ["LDA 003"]
+        },
+        {
+          "label": "ATM 5 or SAS 25",
+          "count": 1,
+          "classes": ["ATM 005", "SAS 025", "SAS 025V"]
+        },
+        {
+          "label": "11 units from the climate list",
+          "units": 11,
+          "classes": [
+            "AMS 150", "ATM 128", "ATM 133", "CRD 158", "ECI 123", "ENL 184", "ESM 131", "ESP 163", "ECI 163",
+            "ESP 171", "GEL 108", "EPS 108", "PMI 129Y", "WFC 168"
+          ],
+          "gone": ["ECI 149", "ATM 149"],
+          "most": [{"max": 1, "classes": ["GEL 108", "EPS 108"]}]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "community-development": {
       "label": "Community Development",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/community-development-minor/",
@@ -413,6 +506,59 @@
         "text": "The catalog allows one approved class of 3 to 5 units from ECS 192 or 199. ECS 189 and the other special classes have changing units, so ask the department which count."
       },
       "notes": ["The catalog gives a total of 19 to 22 units."]
+    },
+    "construction-engineering-management": {
+      "label": "Construction Engineering & Management",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/construction-engineering-management-minor/",
+      "units": 28,
+      "slots": [
+        {
+          "label": "ECI 137",
+          "count": 1,
+          "classes": ["ECI 137"]
+        },
+        {
+          "label": "ECI 153",
+          "count": 1,
+          "classes": ["ECI 153"]
+        },
+        {
+          "label": "the sustainability class",
+          "count": 1,
+          "classes": ["ECI 123", "ECI 133"]
+        },
+        {
+          "label": "two engineering classes",
+          "count": 2,
+          "classes": ["ECI 133", "ECI 178", "ECI 179", "ECI 181", "ECI 182", "ECI 183"]
+        },
+        {
+          "label": "two economics and law classes",
+          "count": 2,
+          "each": 4,
+          "classes": [
+            "ARE 018", "ARE 112", "ARE 118", "ARE 155", "ARE 157", "ECN 134", "ECN 134Y", "ECN 162", "ECN 162Y",
+            "ESP 161", "MGT 011A"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/construction-engineering-management-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "most": [{"max": 1, "range": ["* 001-099"]}],
+      "notes": [
+        "Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better.",
+        "Only one lower-division class can count.",
+        "Every prerequisite needs a letter grade of C− or better too."
+      ]
     },
     "economics": {
       "label": "Economics",
@@ -525,6 +671,231 @@
         "EDU 181 and 183, or AED 100, may replace EDU 100. Ask the department first."
       ]
     },
+    "electrical-engineering": {
+      "label": "Electrical Engineering",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/electrical-computer-engineering/electrical-engineering-minor/",
+      "units": 21,
+      "slots": [
+        {
+          "label": "EEC 100",
+          "count": 1,
+          "classes": ["EEC 100"]
+        },
+        {
+          "label": "one pair of EEC classes",
+          "series": [
+            ["EEC 110A", "EEC 110B"],
+            ["EEC 130A", "EEC 130B"],
+            ["EEC 140A", "EEC 140B"],
+            ["EEC 140AV", "EEC 140B"],
+            ["EEC 150", "EEC 151"],
+            ["EEC 150", "EEC 160"],
+            ["EEC 150", "EEC 157A"],
+            ["EEC 150", "EEC 157AV"],
+            ["EEC 018", "EEC 180"]
+          ]
+        },
+        {
+          "label": "8 more units of EEC classes numbered 101 or above",
+          "units": 8,
+          "range": ["EEC 101-195"],
+          "except": ["EEC 192"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/electrical-computer-engineering/electrical-engineering-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/electrical-computer-engineering/electrical-engineering-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "department": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/electrical-computer-engineering/electrical-engineering-minor/",
+        "text": "The minor must be outside the department or program of your major."
+      },
+      "notes": [
+        "For a design project, you have to be signed up for both quarters.",
+        "EEC 192, 196, 198 and 199 don't count."
+      ]
+    },
+    "energy-efficiency": {
+      "label": "Energy Efficiency",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-efficiency-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ENG 188",
+          "count": 1,
+          "classes": ["ENG 188"]
+        },
+        {
+          "label": "ECI 125",
+          "count": 1,
+          "gone": ["ECI 125"]
+        },
+        {
+          "label": "12 units of electives",
+          "units": 12,
+          "classes": ["ESP 167", "DES 136A", "DES 136B", "DES 137A"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-efficiency-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-efficiency-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
+    },
+    "energy-policy": {
+      "label": "Energy Policy",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-policy-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "ENG 188",
+          "count": 1,
+          "classes": ["ENG 188"]
+        },
+        {
+          "label": "ESP 167",
+          "count": 1,
+          "classes": ["ESP 167"]
+        },
+        {
+          "label": "10 units of electives",
+          "units": 10,
+          "classes": ["ESP 171", "ESP 163", "ECI 163", "ESP 168A", "POL 105", "POL 109", "POL 122", "POL 162", "POL 164"],
+          "gone": ["ECI 125"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-policy-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-policy-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
+    },
+    "energy-science-technology": {
+      "label": "Energy Science & Technology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-science-technology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ENG 105 or ECH 152B",
+          "count": 1,
+          "classes": ["ENG 105", "ECH 152B"]
+        },
+        {
+          "label": "ENG 188",
+          "count": 1,
+          "classes": ["ENG 188"]
+        },
+        {
+          "label": "12 units of electives",
+          "units": 12,
+          "classes": [
+            "ABT 182", "HYD 182", "ARE 175", "ESP 175", "ATM 116", "EBS 161", "ECH 158C", "ECH 161L", "ECH 166",
+            "ECI 163", "ESP 163", "EME 161", "FST 123", "ESP 167", "PLS 101"
+          ],
+          "gone": ["ECH 161A", "ECH 161B", "ECI 125"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "share": {
+        "max": 1,
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-science-technology-minor/",
+        "text": "At most one class can count for both your major and this minor."
+      },
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/energy-science-technology-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
+    },
+    "environmental-policy-analysis-planning": {
+      "label": "Environmental Policy Analysis & Planning",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/environmental-policy-analysis-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "ESP 1",
+          "count": 1,
+          "classes": ["ESP 001"]
+        },
+        {
+          "label": "ESP 160",
+          "count": 1,
+          "classes": ["ESP 160"]
+        },
+        {
+          "label": "ESP 161",
+          "count": 1,
+          "classes": ["ESP 161"]
+        },
+        {
+          "label": "ESP 168A",
+          "count": 1,
+          "classes": ["ESP 168A"]
+        },
+        {
+          "label": "two more ESP classes",
+          "count": 2,
+          "each": 3,
+          "classes": [
+            "ESP 163", "ECI 163", "ESP 165", "ESP 166", "ESP 167", "ESP 168B", "ESP 169", "ESP 171", "ESP 172",
+            "ESP 179"
+          ]
+        }
+      ],
+      "prep": [{"label": "ECN 1A", "any": [["ECN 001A"], ["ECN 001AV"], ["ECN 001AY"]]}],
+      "ask": null,
+      "letter": true,
+      "manual": [
+        {
+          "label": "a basic political science class",
+          "text": "The catalog asks for a basic political science class as prep, but doesn't name one."
+        }
+      ],
+      "notes": ["Take every class for a letter grade. P/NP grades don't count."]
+    },
     "environmental-toxicology": {
       "label": "Environmental Toxicology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-toxicology/environmental-toxicology-minor/",
@@ -599,6 +970,53 @@
       "ask": null,
       "notes": []
     },
+    "geographic-information-systems": {
+      "label": "Geographic Information Systems",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/geographic-information-systems-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "ABT 182 or ABT 181N",
+          "count": 1,
+          "classes": ["ABT 182", "HYD 182", "ABT 181N"]
+        },
+        {
+          "label": "ESM 186",
+          "count": 1,
+          "classes": ["ESM 186"]
+        },
+        {
+          "label": "LED 150 or ABT 150",
+          "count": 1,
+          "classes": ["LED 150", "ABT 150"],
+          "gone": ["LDA 150"]
+        },
+        {
+          "label": "5 units of electives",
+          "units": 5,
+          "classes": [
+            "ABT 181N", "ABT 182", "HYD 182", "ESM 108", "ESM 185", "ESP 168A", "ESP 168B", "ESP 171", "ESP 179",
+            "PLS 120", "STA 100"
+          ]
+        }
+      ],
+      "prep": [
+        {
+          "label": "calculus",
+          "any": [["MAT 017A", "MAT 017B"], ["MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D"]]
+        },
+        {
+          "label": "physics",
+          "any": [["PHY 007A", "PHY 007B", "PHY 007C"], ["PHY 009A", "PHY 009B"]]
+        }
+      ],
+      "ask": null,
+      "pass": 1,
+      "notes": [
+        "Only 1 class can be P/NP.",
+        "Take the three required classes for a letter grade. One elective can be P/NP."
+      ]
+    },
     "human-development": {
       "label": "Human Development",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/human-development-minor/",
@@ -628,6 +1046,42 @@
             "HDE 133V", "HDE 134", "HDE 135", "HDE 135V", "HDE 137", "HDE 160", "HDE 161", "HDE 163"
           ],
           "gone": ["HDE 101", "HDE 102"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "hydrology": {
+      "label": "Hydrology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/hydrology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "fluid mechanics",
+          "count": 1,
+          "classes": ["HYD 103N", "EBS 103", "ENG 103"]
+        },
+        {
+          "label": "HYD 141 or ESM 100",
+          "count": 1,
+          "classes": ["HYD 141", "ESM 100"]
+        },
+        {
+          "label": "HYD 144",
+          "count": 1,
+          "classes": ["HYD 144", "EBS 144"]
+        },
+        {
+          "label": "SSC 107",
+          "count": 1,
+          "classes": ["SSC 107"]
+        },
+        {
+          "label": "one more from the list",
+          "count": 1,
+          "each": 3,
+          "classes": ["HYD 134", "CHE 100", "SSC 111", "ESP 151"]
         }
       ],
       "prep": [],
@@ -833,6 +1287,41 @@
       "ask": null,
       "notes": []
     },
+    "precision-agriculture": {
+      "label": "Precision Agriculture",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/precision-agriculture-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "ABT 150 or LED 150",
+          "count": 1,
+          "classes": ["ABT 150", "LED 150"],
+          "gone": ["LDA 150"]
+        },
+        {
+          "label": "ESM 186",
+          "count": 1,
+          "classes": ["ESM 186"]
+        },
+        {
+          "label": "PLS 120 or STA 100",
+          "count": 1,
+          "classes": ["PLS 120", "STA 100"]
+        },
+        {
+          "label": "more units from the soil and crop list, to reach 18",
+          "rest": true,
+          "classes": [
+            "ABT 181N", "ABT 182", "HYD 182", "PLS 100A", "PLS 100AL", "PLS 100B", "PLS 100BL", "PLS 100C",
+            "PLS 100CL", "SSC 109"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "pass": 1,
+      "notes": ["Only 1 class can be P/NP.", "Take the two required classes for a letter grade. One elective can be P/NP."]
+    },
     "soil-science": {
       "label": "Soil Science",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/soil-science-minor/",
@@ -897,6 +1386,111 @@
       ],
       "ask": null,
       "notes": ["Prep classes don't count toward the minor's 20 units. MAT 016C also covers the calculus prep."]
+    },
+    "sustainability-in-the-built-environment": {
+      "label": "Sustainability in the Built Environment",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/sustainability-built-environment-minor/",
+      "units": 18,
+      "slots": [
+        {
+          "label": "ECI 123",
+          "count": 1,
+          "classes": ["ECI 123"]
+        },
+        {
+          "label": "one engineering and science class",
+          "count": 1,
+          "each": 3,
+          "classes": [
+            "ATM 116", "DES 127A", "DES 127AV", "DES 127B", "DES 156", "ECI 040", "ECI 140A", "ECI 140B",
+            "ECI 149N", "ECI 155", "ECI 163", "ESP 163", "ECI 165", "ENG 188", "ETX 101", "LED 140"
+          ],
+          "gone": ["LDA 140"]
+        },
+        {
+          "label": "one social context class",
+          "count": 1,
+          "each": 3,
+          "classes": [
+            "ANT 101", "ESP 101", "ANT 104N", "CRD 142", "CRD 149", "CRD 154", "CRD 158", "CRD 172", "LED 003",
+            "PLS 162"
+          ],
+          "gone": ["LDA 003"]
+        },
+        {
+          "label": "one policy and economics class",
+          "count": 1,
+          "each": 4,
+          "classes": ["ARE 175", "ESP 175", "ARE 176", "ESP 161", "ESP 162", "ESP 171", "ESP 173", "PLS 150"]
+        },
+        {
+          "label": "more units from the three areas, to reach 18",
+          "rest": true,
+          "classes": [
+            "ATM 116", "DES 127A", "DES 127AV", "DES 127B", "DES 156", "ECI 040", "ECI 140A", "ECI 140B",
+            "ECI 149N", "ECI 155", "ECI 163", "ESP 163", "ECI 165", "ENG 188", "ETX 101", "LED 140", "ANT 101",
+            "ESP 101", "ANT 104N", "CRD 142", "CRD 149", "CRD 154", "CRD 158", "CRD 172", "LED 003", "PLS 162",
+            "ARE 175", "ESP 175", "ARE 176", "ESP 161", "ESP 162", "ESP 171", "ESP 173", "PLS 150"
+          ],
+          "gone": ["LDA 140", "LDA 003"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "gpa": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/sustainability-built-environment-minor/",
+        "text": "You need at least a 2.0 GPA in the classes for this minor."
+      },
+      "letter": true,
+      "floor": {
+        "grade": "C-"
+      },
+      "notes": [
+        "Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better.",
+        "You also need at least a 2.0 overall UC GPA."
+      ]
+    },
+    "watershed-science": {
+      "label": "Watershed Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/watershed-science-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "HYD 124 or HYD 151",
+          "count": 1,
+          "classes": ["HYD 124", "HYD 151"]
+        },
+        {
+          "label": "HYD 141 or ESM 100",
+          "count": 1,
+          "classes": ["HYD 141", "ESM 100"]
+        },
+        {
+          "label": "HYD 144 or SSC 107",
+          "count": 1,
+          "classes": ["HYD 144", "EBS 144", "SSC 107"]
+        },
+        {
+          "label": "SSC 100 or SSC 118",
+          "count": 1,
+          "classes": ["SSC 100", "SSC 118"]
+        },
+        {
+          "label": "one class on forests, streams or limnology",
+          "count": 1,
+          "classes": ["ESM 144", "PLS 144", "ESP 151", "HYD 143"]
+        },
+        {
+          "label": "one more from the list",
+          "count": 1,
+          "each": 4,
+          "classes": ["ESM 121", "ESP 161", "HYD 150"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
     }
   }
 }
