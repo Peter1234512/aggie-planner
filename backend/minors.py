@@ -372,7 +372,7 @@ def evaluate(catalog, plan, ledger, minor, major, uses, known):
         status = "completed" if got >= need else "review" if ended else "planned" if not open_ else "remaining"
         gone = [*slot.get("gone", ()), *(c for n in mine[:1] for c in slots[n][1])] if ended else []
         left = {_same(courses, c): c for n in open_ for c in reversed(slots[n][1])}
-        rows.append(_row(minor, index, slot["label"], status, target=need, completed=got, inUnits=short is not None,
+        rows.append(_row(minor, index, slot["label"], status, target=need, completed=got, inUnits=short is not None, rest=bool(slot.get("rest")),
                          planned=more, counted=sorted(held, key=have.index),
                          remaining=[c for k, c in reversed(left.items()) if k not in owned and _offered(courses, c)],
                          detail=f"{' and '.join(gone)} {'has' if len(gone) == 1 else 'have'} ended, so the app can't plan this. "

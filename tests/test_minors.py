@@ -428,6 +428,14 @@ class PageTest(unittest.TestCase):
         at.selectbox(key="w_minor_pick").set_value("russian").run()
         self.assertTrue(any("We would also add RUS 001" in c.value.replace("\u00a0", " ") for c in at.caption))
 
+    def test_short_units_point_at_the_class_that_could_not_be_planned(self):
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("animal-science--equine").run()
+        text = "\n".join(m.value for m in at.markdown)
+        self.assertIn("The units stay short because of the classes above", text)
+        self.assertEqual(text.count("We couldn't plan all of this"), 2)
+
     def test_prep_that_is_partly_done_says_what_you_have(self):
         at = self.open("switch")
         at.segmented_control(key="w_switch_topic").set_value("A minor").run()

@@ -82,7 +82,9 @@ def _line(row, new=None):
             text += "  \n:gray[The classes we would add for the other parts cover this too]"
         elif ours or some:
             text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
-        if new and row["id"] in new["left"]:
+        if new and row["id"] in new["left"] and ours and row.get("rest"):
+            text += "  \n:gray[The units stay short because of the classes above that we couldn't plan]"
+        elif new and row["id"] in new["left"]:
             text += ("  \n:orange[:material/warning:] :gray[We couldn't plan all of this. A class here has a prerequisite that "
                      "has ended or doesn't fit with your other classes, so ask the department.]")
     return text
