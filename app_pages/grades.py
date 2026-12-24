@@ -114,6 +114,7 @@ else:
 
     st.data_editor(
         table, key=editor_key, on_change=save_edits, hide_index=True, num_rows="delete",
+        column_order=["Quarter", "Class", "Grade", "Name", "How hard"],  # What you can change fits on a phone.
         disabled=["Class", "Name", "How hard"],
         column_config={
             "How hard": st.column_config.TextColumn("How hard", help="Your own rating, 1 to 5. Change it on Course ratings."),
@@ -123,7 +124,8 @@ else:
             "Name": st.column_config.TextColumn("Name", width="large"),
         },
         alt="Your classes, with the quarter and grade for each. Change a grade or quarter right in the table.")
-    st.caption("Change a quarter or grade right in the table. To remove a class, select its row and press Delete.")
+    st.caption("Change a quarter or grade right in the table. To remove a class, check the box at the start of its row, "
+               "then press the trash can above the table.")
     st.page_link("app_pages/ratings.py", label="Rate how hard they were", icon=":material/speed:")
 
 # ---- AP exam credit
@@ -184,7 +186,7 @@ else:
     guesses_key = f"w_whatif_{start}_{'_'.join(upcoming)}"
     table = pd.DataFrame([{"Class": c, "Name": words.course_title(c), "My guess": "B"} for c in upcoming])
     edited = st.data_editor(
-        table, key=guesses_key, hide_index=True, disabled=["Class", "Name"],
+        table, key=guesses_key, hide_index=True, disabled=["Class", "Name"], column_order=["Class", "My guess", "Name"],
         column_config={"My guess": st.column_config.SelectboxColumn("My guess", options=words.LETTERS,
                                                                      required=True)},
         alt=f"Your {start} classes with a guessed grade for each")
