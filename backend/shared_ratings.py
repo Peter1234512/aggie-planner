@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from .course_ratings import SCALE, classes
+from .course_ratings import SCALE, UNFINISHED, classes
 
 ENOUGH = 5  # students who must rate a class before anyone sees its average
 MOST = 100  # classes one browser can share
@@ -73,7 +73,8 @@ def _code(browser):
 
 def to_share(history, ratings, known):
     """{class: [rating, quarter]} for finished, rated classes in the catalog, newest first."""
-    rows = [r for r in classes(history) if r["state"] == "done" and r["course"] in ratings and r["course"] in known
+    over = [h for h in history if h.get("status") != "in_progress" and h.get("grade") not in UNFINISHED]
+    rows = [r for r in classes(over) if r["course"] in ratings and r["course"] in known
             and _TERM.fullmatch(r["term"] or "")]
     return {r["course"]: [ratings[r["course"]]["score"], r["term"]] for r in rows[:MOST]}
 

@@ -134,6 +134,12 @@ class RulesTest(unittest.TestCase):
         self.assertEqual([shared.label(n) for n in (1, 1.5, 2.49, 3.4, 4.5, 5)],
                          ["1.0 Very easy", "1.5 Easy", "2.5 Medium", "3.4 Medium", "4.5 Very hard", "5.0 Very hard"])
 
+    def test_the_quarter_shared_is_a_finished_one(self):
+        history = [dict(course="STA 035A", status="completed", grade="F", term="Fall 2026"),
+                   dict(course="STA 035A", status="in_progress", grade=None, term="Winter 2027")]
+        sent = shared.to_share(history, {"STA 035A": dict(score=5, on="2026-12-24")}, {"STA 035A"})
+        self.assertEqual(sent, {"STA 035A": [5, "Fall 2026"]})
+
     def test_the_address_the_owner_pastes(self):
         neon = "postgresql://owner:abc@ep-x-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
         for pasted in (neon, f"  {neon}\n", f"psql '{neon}'", f'"{neon}"'):
