@@ -182,6 +182,10 @@ def save_controls(where):
                        mime="application/json", icon=":material/download:", on_click="ignore",
                        key=f"save_{where}", width="stretch",
                        help="Downloads a small file. Open it here later to pick up where you left off.")
+    if st.session_state.get("unopened"):
+        st.download_button("Get the plan we couldn't open", st.session_state.unopened, file_name="my-old-aggie-plan.json",
+                           mime="application/json", icon=":material/download:", key=f"unopened_{where}", width="stretch",
+                           help="Your browser remembered this plan, but the app can't open it. The file still lists your classes and grades.")
     upload = st.file_uploader("Open a saved plan", type=["json"], key=f"open_{where}_{st.session_state.revision}",
                               help="Pick a file you saved with Save my plan.")
     if upload is not None:
@@ -199,6 +203,7 @@ def start_over():
     cols = st.container(horizontal=True)
     if cols.button("Yes, start over", type="primary", icon=":material/delete:"):
         sharing.turn(False)
+        st.session_state.unopened = None
         state.reset()
         st.rerun()
     if cols.button("Keep my plan"):

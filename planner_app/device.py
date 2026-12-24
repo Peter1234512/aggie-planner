@@ -3,6 +3,8 @@
 The plan never leaves the student's device this way: the browser keeps it,
 not the server. On the first run of a session the component reads what the
 browser saved and hands it back once; after that it writes every change.
+A saved plan the app can't open stays in the browser until the student has a new
+one, and they can download it from the "Your plan" menu.
 The random ID for shared ratings (sharing.py) is kept beside the plan, not in it,
 so a saved plan file never carries it.
 """
@@ -68,6 +70,10 @@ export default function (component) {
     if (note) note.textContent = "Checking this device for a saved plan..."
     return
   }
+  if (mode === "keep") {
+    if (note) note.textContent = "This browser still has the plan we couldn't open."
+    return
+  }
   if (mode === "write" && typeof data.value === "string") {
     if (typeof data.share === "string") put(store, SHARE_KEY, data.share)
     if (data.empty) {
@@ -97,9 +103,10 @@ def _restore():
     text = found.get("plan") or ""
     if text and not state.has_data():
         error = state.import_text(text)
+        st.session_state.unopened = text if error else None
         st.session_state.device_note = (
             "Welcome back! We opened the plan this device remembered." if not error else
-            "This device had a plan we couldn't open, so we started fresh.")
+            "This device had a plan we couldn't open. It's still here: get a copy under Your plan.")
 
 
 def _restore_share(text):
@@ -115,6 +122,8 @@ def status():
     """A short line for the plan menu: where the plan is kept."""
     if not st.session_state.restored:
         return "Checking this browser for a saved plan..."
+    if st.session_state.get("unopened") and not state.has_data():
+        return "This browser still has the plan we couldn't open. Adding classes replaces it, so get a copy first."
     if not state.has_data() and not state.profile().get("ready"):
         return "Your plan will be kept in this browser."
     if sharing.mine()["sent"]:
@@ -125,6 +134,10 @@ def status():
 def remember():
     if not st.session_state.restored:
         _STORE(key=KEY, data={"mode": "read"}, on_found_change=_restore)
+        return
+    if st.session_state.get("unopened") and not state.has_data():
+        # Writing now would erase a plan the next version of the app may open. Keep it until there's a new one.
+        _STORE(key=KEY, data={"mode": "keep"}, on_found_change=_restore)
         return
     share = sharing.mine()
     _STORE(key=KEY, data={"mode": "write", "share": json.dumps(share) if share["id"] else "", "value": state.export_text(), "empty": not state.has_data()
