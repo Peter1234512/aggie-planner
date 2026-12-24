@@ -43,20 +43,21 @@ def covered():
 
 
 def tracks():
-    return {STA_BS: {"applied": "Applied Statistics", "general": "General Statistics",
-                     "machine_learning": "Machine Learning", "statistical_data_science": "Statistical Data Science"},
-            DS: {"foundations": "Foundations"}}
+    """{major: {track: its name}}. A program's `tracks` start with the default one, which is the program's own rules."""
+    return {m: {k: t["name"] for k, t in p["tracks"].items()} for m, p in PROGRAMS.items() if "tracks" in p}
 
 
 def _program(major, plan):
-    if major not in PROGRAMS:
-        return None
-    program = PROGRAMS[major]
-    if major == STA_BS:
-        selected = plan.get("tracks", {}).get(major, "applied")
-        if selected != "applied":
-            program = {**program, **RULES["statisticsTracks"][selected]}
-    return program
+    """A major's rules, with the student's track. A track holds only what's different from the major's own rules.
+
+    Its `accept` adds to the major's, list by list.
+    """
+    program = PROGRAMS.get(major)
+    track = (program or {}).get("tracks", {}).get((plan.get("tracks") or {}).get(major))
+    if not track:
+        return program
+    shared, labels = program.get("accept", {}), {label for label, *_ in track.get("choices", program["choices"])}
+    return {**program, **track, "accept": {**{k: v for k, v in shared.items() if k in labels}, **track.get("accept", {})}}
 
 
 def structured_prereqs():

@@ -629,6 +629,239 @@
       "accept": {
         "Advanced statistics electives": {"classes": ["STA 137", "STA 141C", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 137 and 141C and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
         "Quantitative economics domain": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+      },
+      "tracks": {
+        "applied": {"name": "Applied Statistics"},
+        "general": {
+          "name": "General Statistics",
+          "label": "Statistics B.S. · General Statistics",
+          "minimum": 83,
+          "groups": [
+            [
+              "Calculus sequence",
+              "MAT 021A",
+              "MAT 021B",
+              "MAT 021C",
+              "MAT 021D"
+            ],
+            [
+              "Statistics core",
+              "STA 106",
+              "STA 108",
+              "STA 131A",
+              "STA 131B",
+              "STA 131C",
+              "STA 138"
+            ],
+            [
+              "Real analysis",
+              "MAT 127A",
+              "MAT 127B"
+            ]
+          ],
+          "choices": [
+            [
+              "Linear algebra",
+              1,
+              "MAT 022A",
+              "MAT 067",
+              "MAT 027A",
+              "BIS 027A"
+            ],
+            [
+              "Programming",
+              1,
+              "ECS 032A",
+              "ECS 032AV",
+              "ECS 036A"
+            ],
+            [
+              "Proofs or analysis",
+              1,
+              "MAT 108",
+              "MAT 108V",
+              "MAT 127C"
+            ],
+            [
+              "Applied linear algebra",
+              1,
+              "MAT 167",
+              "MAT 167V"
+            ],
+            [
+              "Advanced statistics electives",
+              3,
+              "STA 104",
+              "STA 135",
+              "STA 137",
+              "STA 141A",
+              "STA 145",
+              "STA 144"
+            ],
+            [
+              "Related elective",
+              1,
+              "MAT 145",
+              "MAT 150A"
+            ]
+          ],
+          "review": "Confirm the General Statistics track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+          "accept": {
+            "Advanced statistics electives": {"classes": ["STA 141B", "STA 141C", "STA 142A", "STA 142B", "STA 160", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 141B, 141C, 142A, 142B and 160 and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
+            "Related elective": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
+          }
+        },
+        "machine_learning": {
+          "name": "Machine Learning",
+          "label": "Statistics B.S. · Machine Learning",
+          "minimum": 80,
+          "groups": [
+            [
+              "Calculus sequence",
+              "MAT 021A",
+              "MAT 021B",
+              "MAT 021C",
+              "MAT 021D"
+            ],
+            [
+              "Statistics core",
+              "STA 106",
+              "STA 108",
+              "STA 131A",
+              "STA 131B",
+              "STA 131C",
+              "STA 141A",
+              "STA 142A",
+              "STA 142B"
+            ]
+          ],
+          "choices": [
+            [
+              "Linear algebra",
+              1,
+              "MAT 022A",
+              "MAT 067",
+              "MAT 027A",
+              "BIS 027A"
+            ],
+            [
+              "Programming",
+              1,
+              "ECS 032A",
+              "ECS 032AV",
+              "ECS 036A"
+            ],
+            [
+              "Sampling or Bayesian inference",
+              1,
+              "STA 144",
+              "STA 145"
+            ],
+            [
+              "Applied mathematics",
+              1,
+              "MAT 167",
+              "MAT 167V",
+              "MAT 168",
+              "MAT 168V"
+            ],
+            [
+              "Advanced statistics electives",
+              3,
+              "STA 104",
+              "STA 135",
+              "STA 137",
+              "STA 138",
+              "STA 141B"
+            ]
+          ],
+          "review": "Confirm the Machine Learning track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+          "accept": {
+            "Advanced statistics electives": {"classes": ["STA 141C", "STA 144", "STA 145", "MAT 127A", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A", "ECS 170", "ECS 174"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 141C, 144 and 145, MAT 127A, 128A and 170, and ECS 116, 117, 119, 122A, 158, 163, 165A, 170 and 174 count too. One STA 194H or 199 can count with an advisor's approval."}
+          }
+        },
+        "statistical_data_science": {
+          "name": "Statistical Data Science",
+          "label": "Statistics B.S. · Statistical Data Science",
+          "minimum": 80,
+          "groups": [
+            [
+              "Calculus sequence",
+              "MAT 021A",
+              "MAT 021B",
+              "MAT 021C",
+              "MAT 021D"
+            ],
+            [
+              "Statistics core",
+              "STA 106",
+              "STA 108",
+              "STA 135",
+              "STA 141A",
+              "STA 141B",
+              "STA 141C",
+              "STA 160"
+            ]
+          ],
+          "choices": [
+            [
+              "Linear algebra",
+              1,
+              "MAT 022A",
+              "MAT 067",
+              "MAT 027A",
+              "BIS 027A"
+            ],
+            [
+              "Programming",
+              1,
+              "ECS 032A",
+              "ECS 032AV",
+              "ECS 036A"
+            ],
+            [
+              "Probability",
+              1,
+              "STA 131A",
+              "STA 130A"
+            ],
+            [
+              "Inference",
+              1,
+              "STA 131B",
+              "STA 130B"
+            ],
+            [
+              "Machine learning",
+              1,
+              "STA 142A",
+              "STA 142B",
+              "ECS 111",
+              "ECS 171"
+            ],
+            [
+              "Applied mathematics",
+              1,
+              "MAT 167",
+              "MAT 167V",
+              "MAT 168",
+              "MAT 168V"
+            ],
+            [
+              "Advanced statistics electives",
+              2,
+              "STA 104",
+              "STA 137",
+              "STA 138",
+              "STA 144",
+              "STA 145"
+            ]
+          ],
+          "review": "Confirm the Statistical Data Science track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
+          "accept": {
+            "Advanced statistics electives": {"classes": ["STA 142A", "STA 142B", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 142A and 142B, MAT 128A and 170, and ECS 116, 117, 119, 122A, 158, 163 and 165A count too. One STA 194H or 199 can count with an advisor's approval."}
+          }
+        }
       }
     },
     "data-science-bs": {
@@ -737,7 +970,8 @@
       "minimum": 92,
       "accept": {
         "Statistics domain electives": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
-      }
+      },
+      "tracks": {"foundations": {"name": "Foundations"}}
     },
     "economics-ab": {
       "label": "Economics A.B. · General",
@@ -1057,235 +1291,6 @@
         "gpa": 2.5,
         "note": "Both classes need a letter grade. If your GPA in the two is below 2.5, a 2.0 GPA in at least three upper-division psychology classes works too.",
         "steps": "Save your progress on a Degree Worksheet in OASIS, then submit a Change of Major form in OASIS."
-      }
-    }
-  },
-  "statisticsTracks": {
-    "general": {
-      "label": "Statistics B.S. · General Statistics",
-      "minimum": 83,
-      "groups": [
-        [
-          "Calculus sequence",
-          "MAT 021A",
-          "MAT 021B",
-          "MAT 021C",
-          "MAT 021D"
-        ],
-        [
-          "Statistics core",
-          "STA 106",
-          "STA 108",
-          "STA 131A",
-          "STA 131B",
-          "STA 131C",
-          "STA 138"
-        ],
-        [
-          "Real analysis",
-          "MAT 127A",
-          "MAT 127B"
-        ]
-      ],
-      "choices": [
-        [
-          "Linear algebra",
-          1,
-          "MAT 022A",
-          "MAT 067",
-          "MAT 027A",
-          "BIS 027A"
-        ],
-        [
-          "Programming",
-          1,
-          "ECS 032A",
-          "ECS 032AV",
-          "ECS 036A"
-        ],
-        [
-          "Proofs or analysis",
-          1,
-          "MAT 108",
-          "MAT 108V",
-          "MAT 127C"
-        ],
-        [
-          "Applied linear algebra",
-          1,
-          "MAT 167",
-          "MAT 167V"
-        ],
-        [
-          "Advanced statistics electives",
-          3,
-          "STA 104",
-          "STA 135",
-          "STA 137",
-          "STA 141A",
-          "STA 145",
-          "STA 144"
-        ],
-        [
-          "Related elective",
-          1,
-          "MAT 145",
-          "MAT 150A"
-        ]
-      ],
-      "review": "Confirm the General Statistics track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
-      "accept": {
-        "Advanced statistics electives": {"classes": ["STA 141B", "STA 141C", "STA 142A", "STA 142B", "STA 160", "MAT 168", "MAT 168V"], "one": [["STA 141B", "STA 141C"], ["MAT 168", "MAT 168V"]], "more": "STA 141B, 141C, 142A, 142B and 160 and MAT 168 count too, but only one of STA 141B and 141C. One STA 194H or 199 can count with an advisor's approval."},
-        "Related elective": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
-      }
-    },
-    "machine_learning": {
-      "label": "Statistics B.S. · Machine Learning",
-      "minimum": 80,
-      "groups": [
-        [
-          "Calculus sequence",
-          "MAT 021A",
-          "MAT 021B",
-          "MAT 021C",
-          "MAT 021D"
-        ],
-        [
-          "Statistics core",
-          "STA 106",
-          "STA 108",
-          "STA 131A",
-          "STA 131B",
-          "STA 131C",
-          "STA 141A",
-          "STA 142A",
-          "STA 142B"
-        ]
-      ],
-      "choices": [
-        [
-          "Linear algebra",
-          1,
-          "MAT 022A",
-          "MAT 067",
-          "MAT 027A",
-          "BIS 027A"
-        ],
-        [
-          "Programming",
-          1,
-          "ECS 032A",
-          "ECS 032AV",
-          "ECS 036A"
-        ],
-        [
-          "Sampling or Bayesian inference",
-          1,
-          "STA 144",
-          "STA 145"
-        ],
-        [
-          "Applied mathematics",
-          1,
-          "MAT 167",
-          "MAT 167V",
-          "MAT 168",
-          "MAT 168V"
-        ],
-        [
-          "Advanced statistics electives",
-          3,
-          "STA 104",
-          "STA 135",
-          "STA 137",
-          "STA 138",
-          "STA 141B"
-        ]
-      ],
-      "review": "Confirm the Machine Learning track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
-      "accept": {
-        "Advanced statistics electives": {"classes": ["STA 141C", "STA 144", "STA 145", "MAT 127A", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A", "ECS 170", "ECS 174"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 141C, 144 and 145, MAT 127A, 128A and 170, and ECS 116, 117, 119, 122A, 158, 163, 165A, 170 and 174 count too. One STA 194H or 199 can count with an advisor's approval."}
-      }
-    },
-    "statistical_data_science": {
-      "label": "Statistics B.S. · Statistical Data Science",
-      "minimum": 80,
-      "groups": [
-        [
-          "Calculus sequence",
-          "MAT 021A",
-          "MAT 021B",
-          "MAT 021C",
-          "MAT 021D"
-        ],
-        [
-          "Statistics core",
-          "STA 106",
-          "STA 108",
-          "STA 135",
-          "STA 141A",
-          "STA 141B",
-          "STA 141C",
-          "STA 160"
-        ]
-      ],
-      "choices": [
-        [
-          "Linear algebra",
-          1,
-          "MAT 022A",
-          "MAT 067",
-          "MAT 027A",
-          "BIS 027A"
-        ],
-        [
-          "Programming",
-          1,
-          "ECS 032A",
-          "ECS 032AV",
-          "ECS 036A"
-        ],
-        [
-          "Probability",
-          1,
-          "STA 131A",
-          "STA 130A"
-        ],
-        [
-          "Inference",
-          1,
-          "STA 131B",
-          "STA 130B"
-        ],
-        [
-          "Machine learning",
-          1,
-          "STA 142A",
-          "STA 142B",
-          "ECS 111",
-          "ECS 171"
-        ],
-        [
-          "Applied mathematics",
-          1,
-          "MAT 167",
-          "MAT 167V",
-          "MAT 168",
-          "MAT 168V"
-        ],
-        [
-          "Advanced statistics electives",
-          2,
-          "STA 104",
-          "STA 137",
-          "STA 138",
-          "STA 144",
-          "STA 145"
-        ]
-      ],
-      "review": "Confirm the Statistical Data Science track, elective exclusions, unit minimum and 2.0 GPAs in all major and upper-division major work.",
-      "accept": {
-        "Advanced statistics electives": {"classes": ["STA 142A", "STA 142B", "MAT 128A", "MAT 170", "ECS 117", "ECS 119", "ECS 122A", "ECS 158", "ECS 163", "ECS 116", "ECS 165A"], "one": [["ECS 117", "ECS 122A"], ["ECS 116", "ECS 165A"]], "more": "STA 142A and 142B, MAT 128A and 170, and ECS 116, 117, 119, 122A, 158, 163 and 165A count too. One STA 194H or 199 can count with an advisor's approval."}
       }
     }
   },
