@@ -195,6 +195,17 @@ def what_if(plan, profile, guesses):
     return _what_if(_key(plan, profile["major"], guesses))
 
 
+def underway(plan, profile):
+    """The plan as a new one has to see it: classes in quarters that already started are being taken now.
+
+    A student may not have added them on My grades yet. Without this, a new plan would list them a second time.
+    """
+    ahead = TERMS.index(start_term(plan, profile["summers"]))
+    now = [dict(course=c, status="in_progress", grade=None, term=t) for t in TERMS[:ahead] for c in plan["quarters"].get(t, [])]
+    return dict(plan, history=[*plan["history"], *now],
+                quarters={t: q for t, q in plan["quarters"].items() if TERMS.index(t) >= ahead}) if now else plan
+
+
 def settings(plan, profile, kept=(), targets=()):
     """Route settings. `kept` classes stay in their quarters."""
     planned = {c for codes in plan.get("quarters", {}).values() for c in codes}
@@ -222,6 +233,7 @@ def _needed_first(key):
 
 def make_routes(plan, profile, kept=()):
     """Route options for the plan's major. Kept classes stay where they are."""
+    plan = underway(plan, profile)
     goals = settings(plan, profile, kept, [profile["major"]] if major_now(profile) != profile["major"] else ())
     goals["only"] = [profile["major"]]
     result = _routes(_key(with_minor(plan, profile), goals))
@@ -434,6 +446,7 @@ def _switch(key):
 
 
 def switch_summary(plan, profile, target, track=None):
+    plan = underway(plan, profile)
     goals = settings(plan, profile)
     tracks = dict(goals["tracks"])
     if track and track in tracks_for(target):
@@ -518,6 +531,7 @@ def switch_plan(plan, profile, target, track=None, locks=(), keep=(), prefer="sw
     `locks` stay in their quarters. `keep` classes stay in the plan, in any quarter.
     prefer: "switch" to apply as soon as possible, or "graduate" to finish as soon as possible.
     """
+    plan = underway(plan, profile)
     goals = settings(plan, profile)
     goals.update(tracks={**goals["tracks"], **({target: track} if track in tracks_for(target) else {})})
     return _switch_plan(_key(with_minor(plan, profile), profile["major"], target, goals, sorted(locks), sorted(keep), prefer))
