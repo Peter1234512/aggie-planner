@@ -841,6 +841,48 @@
         "You can petition to count more than 4 units of MSA 181C and 182C, or other classes that are at least half about the Arab World."
       ]
     },
+    "arabic": {
+      "label": "Arabic",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/middle-east-south-asia-studies/arabic-minor-classics/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "ARB 121",
+          "count": 1,
+          "classes": ["ARB 121"]
+        },
+        {
+          "label": "ARB 122",
+          "count": 1,
+          "classes": ["ARB 122"]
+        },
+        {
+          "label": "ARB 123",
+          "count": 1,
+          "classes": ["ARB 123"]
+        },
+        {
+          "label": "one Arabic language or literature class",
+          "count": 1,
+          "classes": ["COM 148", "COM 155", "COM 166", "ARB 140", "COM 172", "MSA 121C"]
+        },
+        {
+          "label": "one more from the literature or culture list",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "COM 148", "COM 155", "COM 166", "ARB 140", "COM 172", "MSA 121C", "MSA 111A", "MSA 121A", "COM 175",
+            "MSA 122A", "MSA 150", "GSW 185", "MSA 181C", "MSA 182C", "ANT 142", "AHI 155", "COM 053C", "HIS 006",
+            "HIS 102R", "HIS 112C", "HIS 115F", "HIS 190A", "HIS 190B", "HIS 190C", "HIS 193A", "HIS 193B",
+            "HIS 193BV", "POL 135", "POL 136", "RST 060", "RST 065C", "RST 160", "RST 161", "RST 162", "WMS 184",
+            "GSW 184"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "asian-american-studies": {
       "label": "Asian American Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/asian-american-studies/asian-american-studies-minor/",
@@ -1169,6 +1211,61 @@
       "ask": null,
       "notes": []
     },
+    "chinese": {
+      "label": "Chinese",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-languages-cultures/chinese-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "20 units of CHN classes, upper division except one",
+          "rest": true,
+          "classes": ["CHN 009", "CHN 010", "CHN 011", "CHN 050"],
+          "range": ["CHN 100-199"],
+          "most": [{"max": 1, "classes": ["CHN 009", "CHN 010", "CHN 011", "CHN 050"]}]
+        }
+      ],
+      "prep": [{"label": "Chinese language", "any": [["CHN 006"], ["CHN 003BL"]]}],
+      "ask": null,
+      "pass": 1,
+      "notes": [
+        "Only 1 class can be P/NP.",
+        "Placing out of the language classes also covers the prep. Ask the undergraduate advisor.",
+        "Only 4 units of CHN 192, 197T, 198 and 199 can count."
+      ]
+    },
+    "classical-civilization": {
+      "label": "Classical Civilization",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/classics/classical-civilization-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "one of CLA 1 to 4",
+          "count": 1,
+          "classes": ["CLA 001", "CLA 002", "CLA 003", "CLA 004"]
+        },
+        {
+          "label": "one upper-division Latin or Greek class",
+          "count": 1,
+          "each": 4,
+          "range": ["LAT 100-199", "GRK 100-199"]
+        },
+        {
+          "label": "two more upper-division Classics, Greek or Latin classes",
+          "count": 2,
+          "each": 4,
+          "range": ["CLA 100-199", "GRK 100-199", "LAT 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "one more class from the major's list",
+          "text": "It comes from group (a) or (b) of the Classical Civilization major."
+        }
+      ],
+      "notes": ["Upper-division Greek and Latin come after the lower-division language series."]
+    },
     "climate-science-policy": {
       "label": "Climate Science & Policy",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/environmental-science-policy/climate-science-policy-minor/",
@@ -1293,6 +1390,31 @@
       "notes": [
         
         "If your major needs the same biochemistry and physiology classes, only one can count for both. The page lists NUT 114 and the 116 series as replacements."
+      ]
+    },
+    "comparative-literature": {
+      "label": "Comparative Literature",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/comparative-literature/comparative-literature-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "one of COM 1 to 4",
+          "count": 1,
+          "classes": ["COM 001", "COM 002", "COM 003", "COM 004"]
+        },
+        {
+          "label": "five upper-division COM classes",
+          "count": 5,
+          "each": 4,
+          "range": ["COM 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": [
+        
+        "One of the five can be a literature class from another department. The advisor has to approve your classes.",
+        "The catalog recommends COM 141 and COM 195."
       ]
     },
     "computational-biology": {
@@ -1810,6 +1932,28 @@
       },
       "notes": ["Take every class for a letter grade. P/NP grades don't count.", "Every class needs a C− or better."]
     },
+    "english": {
+      "label": "English",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/english/english-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "four literature classes, ENL 107 to 186",
+          "count": 4,
+          "each": 4,
+          "range": ["ENL 107-186"]
+        },
+        {
+          "label": "one more upper-division ENL class",
+          "count": 1,
+          "each": 4,
+          "range": ["ENL 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "environmental-geology": {
       "label": "Environmental Geology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/earth-planetary-sciences/environmental-geology-minor/",
@@ -2092,6 +2236,27 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "french": {
+      "label": "French",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/french-italian/french-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "FRE 100",
+          "count": 1,
+          "classes": ["FRE 100"]
+        },
+        {
+          "label": "four FRE classes numbered 101 to 162",
+          "count": 4,
+          "each": 4,
+          "range": ["FRE 101-162"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Pick the electives with the undergraduate advisor."]
     },
     "fungal-biology-ecology": {
       "label": "Fungal Biology & Ecology",
@@ -2525,6 +2690,15 @@
       "ask": null,
       "notes": []
     },
+    "german": {
+      "label": "German",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/german-russian/german-minor/",
+      "units": 20,
+      "slots": [{"label": "20 units of upper-division GER classes", "rest": true, "range": ["GER 100-199"]}],
+      "prep": [],
+      "ask": null,
+      "notes": ["One of these can be taught in English."]
+    },
     "global-disease-biology": {
       "label": "Global Disease Biology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-pathology/global-disease-biology-minor/",
@@ -2569,6 +2743,33 @@
         
         "Meet with the Global Disease Biology office before your last year. The catalog says you may not be able to declare it otherwise."
       ]
+    },
+    "greek": {
+      "label": "Greek",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/classics/greek-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "CLA 1 or CLA 2",
+          "count": 1,
+          "classes": ["CLA 001", "CLA 002"]
+        },
+        {
+          "label": "three upper-division Greek classes",
+          "count": 3,
+          "each": 4,
+          "range": ["GRK 100-199"]
+        },
+        {
+          "label": "one more upper-division Classics, Greek or Latin class",
+          "count": 1,
+          "each": 4,
+          "range": ["CLA 100-199", "GRK 100-199", "LAT 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Upper-division Greek and Latin come after the lower-division language series."]
     },
     "history-philosophy-of-science": {
       "label": "History & Philosophy of Science",
@@ -3062,6 +3263,58 @@
         "You can petition to count other classes, or more than 4 units of MSA 181A and 182A."
       ]
     },
+    "italian": {
+      "label": "Italian",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/french-italian/italian-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "two of ITA 101 to 105",
+          "count": 2,
+          "classes": ["ITA 101", "ITA 101S", "ITA 102", "ITA 103", "ITA 104", "ITA 105"],
+          "most": [{"max": 1, "classes": ["ITA 101", "ITA 101S"]}]
+        },
+        {
+          "label": "three more upper-division ITA classes",
+          "count": 3,
+          "each": 4,
+          "range": ["ITA 100-199"]
+        }
+      ],
+      "prep": [
+        {
+          "label": "Italian language",
+          "any": [
+            ["ITA 031", "ITA 032", "ITA 021", "ITA 022", "ITA 023"],
+            ["ITA 001", "ITA 002", "ITA 003", "ITA 021", "ITA 022", "ITA 023"]
+          ]
+        }
+      ],
+      "ask": null,
+      "notes": ["Knowing Italian already can cover the prep. Ask the department."]
+    },
+    "japanese": {
+      "label": "Japanese",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/east-asian-languages-cultures/japanese-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "20 units of JPN classes, upper division except one",
+          "rest": true,
+          "classes": ["JPN 010", "JPN 025", "JPN 050"],
+          "range": ["JPN 100-199"],
+          "most": [{"max": 1, "classes": ["JPN 010", "JPN 025", "JPN 050"]}]
+        }
+      ],
+      "prep": [{"label": "Japanese language", "any": [["JPN 006"]]}],
+      "ask": null,
+      "pass": 1,
+      "notes": [
+        "Only 1 class can be P/NP.",
+        "Placing out of the language classes also covers the prep. Ask the undergraduate advisor.",
+        "Only 4 units of JPN 192, 197T, 198 and 199 can count."
+      ]
+    },
     "jewish-studies": {
       "label": "Jewish Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/history/jewish-studies-minor/",
@@ -3148,6 +3401,33 @@
         "BIS 2C or PLS 2 comes before most of these classes."
       ]
     },
+    "latin": {
+      "label": "Latin",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/classics/latin-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "CLA 3 or CLA 4",
+          "count": 1,
+          "classes": ["CLA 003", "CLA 004"]
+        },
+        {
+          "label": "three upper-division Latin classes",
+          "count": 3,
+          "each": 4,
+          "range": ["LAT 100-199"]
+        },
+        {
+          "label": "one more upper-division Classics, Latin or Greek class",
+          "count": 1,
+          "each": 4,
+          "range": ["CLA 100-199", "GRK 100-199", "LAT 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Upper-division Greek and Latin come after the lower-division language series."]
+    },
     "latin-american-hemispheric-studies": {
       "label": "Latin American & Hemispheric Studies",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/hemispheric-institute-americas/latin-american-hemispheric-studies-minor/",
@@ -3216,6 +3496,117 @@
       "prep": [],
       "ask": null,
       "notes": ["Study abroad in Latin America can count as a core class."]
+    },
+    "linguistics": {
+      "label": "Linguistics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/linguistics/general-linguistics-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "LIN 1",
+          "count": 1,
+          "classes": ["LIN 001", "LIN 001Y"]
+        },
+        {
+          "label": "LIN 103A",
+          "count": 1,
+          "classes": ["LIN 103A", "LIN 103AV"]
+        },
+        {
+          "label": "LIN 103B",
+          "count": 1,
+          "classes": ["LIN 103B"]
+        },
+        {
+          "label": "one linguistics class from the list",
+          "count": 1,
+          "classes": ["LIN 111", "LIN 112", "LIN 121", "LIN 131", "LIN 141", "LIN 151", "LIN 152"]
+        },
+        {
+          "label": "8 more units of upper-division LIN classes",
+          "units": 8,
+          "range": ["LIN 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Upper-division classes from the major's list also count. Pick them with an advisor."]
+    },
+    "linguistics-for-language-teachers": {
+      "label": "Linguistics for Language Teachers",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/linguistics/linguistics-language-teachers-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "LIN 1",
+          "count": 1,
+          "classes": ["LIN 001", "LIN 001Y"]
+        },
+        {
+          "label": "LIN 106",
+          "count": 1,
+          "classes": ["LIN 106", "ENL 106", "UWP 106"]
+        },
+        {
+          "label": "LIN 165",
+          "count": 1,
+          "classes": ["LIN 165"]
+        },
+        {
+          "label": "LIN 160 or LIN 163",
+          "count": 1,
+          "classes": ["LIN 160", "LIN 163"]
+        },
+        {
+          "label": "two of LIN 173, 180 and 182",
+          "count": 2,
+          "classes": ["LIN 173", "EDU 173", "LIN 180", "LIN 182"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "luso-brazilian-studies": {
+      "label": "Luso-Brazilian Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/spanish-portuguese/luso-brazilian-studies-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "POR 100",
+          "count": 1,
+          "classes": ["POR 100"]
+        },
+        {
+          "label": "POR 161",
+          "count": 1,
+          "classes": ["POR 161"]
+        },
+        {
+          "label": "one Spanish class",
+          "count": 1,
+          "each": 3,
+          "classes": ["SPA 111N", "SPA 115", "SPA 116", "SPA 116V"]
+        },
+        {
+          "label": "POR 162 or POR 163",
+          "count": 1,
+          "classes": ["POR 162", "POR 163"]
+        },
+        {
+          "label": "one more Portuguese class",
+          "count": 1,
+          "classes": ["POR 159", "POR 162", "POR 163"]
+        },
+        {
+          "label": "one history class",
+          "count": 1,
+          "classes": ["HIS 159", "HIS 163A", "HIS 163B"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Talk to the department before you take any of these abroad."]
     },
     "managerial-economics": {
       "label": "Managerial Economics",
@@ -3820,6 +4211,57 @@
       "pass": 1,
       "notes": ["Only 1 class can be P/NP.", "Take the two required classes for a letter grade. One elective can be P/NP."]
     },
+    "professional-writing": {
+      "label": "Professional Writing",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/university-writing-program/professional-writing-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "two classes from Group A or B: academic and professional writing",
+          "count": 2,
+          "classes": [
+            "ENL 100NF", "UWP 101", "UWP 101V", "UWP 101Y", "UWP 102A", "UWP 102B", "UWP 102C", "UWP 102D",
+            "UWP 102E", "UWP 102F", "UWP 102G", "UWP 102H", "UWP 102I", "UWP 102J", "UWP 102K", "UWP 102L",
+            "UWP 102M", "UWP 104A", "UWP 104AV", "UWP 104AY", "UWP 104B", "UWP 104C", "UWP 104D", "UWP 104E",
+            "UWP 104F", "UWP 104FV", "UWP 104FY", "UWP 104I", "UWP 104J", "UWP 104T", "UWP 110", "UWP 111A",
+            "UWP 111B", "UWP 111C", "UWP 112A"
+          ]
+        },
+        {
+          "label": "one class from Group C: theory, history and design",
+          "count": 1,
+          "classes": [
+            "ANT 120", "CLA 110", "CMN 101", "CMN 101V", "CMN 101Y", "CMN 112", "CMN 123", "CMN 131", "CMN 131V",
+            "CMN 136", "CMN 136V", "CMN 178", "DES 145", "DES 149", "ENL 105", "ENL 106", "LIN 106", "UWP 106",
+            "ENL 164", "STS 164", "HIS 101", "LIN 103B", "LIN 141", "PHI 137A", "PHI 137B", "PHI 137C", "STS 109",
+            "ANT 109", "STS 163", "UWP 100", "UWP 115", "UWP 120", "UWP 121"
+          ]
+        },
+        {
+          "label": "one more class from Group A, B or C",
+          "count": 1,
+          "classes": [
+            "ENL 100NF", "UWP 101", "UWP 101V", "UWP 101Y", "UWP 102A", "UWP 102B", "UWP 102C", "UWP 102D",
+            "UWP 102E", "UWP 102F", "UWP 102G", "UWP 102H", "UWP 102I", "UWP 102J", "UWP 102K", "UWP 102L",
+            "UWP 102M", "UWP 104A", "UWP 104AV", "UWP 104AY", "UWP 104B", "UWP 104C", "UWP 104D", "UWP 104E",
+            "UWP 104F", "UWP 104FV", "UWP 104FY", "UWP 104I", "UWP 104J", "UWP 104T", "UWP 110", "UWP 111A",
+            "UWP 111B", "UWP 111C", "UWP 112A", "ANT 120", "CLA 110", "CMN 101", "CMN 101V", "CMN 101Y", "CMN 112",
+            "CMN 123", "CMN 131", "CMN 131V", "CMN 136", "CMN 136V", "CMN 178", "DES 145", "DES 149", "ENL 105",
+            "ENL 106", "LIN 106", "UWP 106", "ENL 164", "STS 164", "HIS 101", "LIN 103B", "LIN 141", "PHI 137A",
+            "PHI 137B", "PHI 137C", "STS 109", "ANT 109", "STS 163", "UWP 100", "UWP 115", "UWP 120", "UWP 121"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "4 units of UWP 192, an internship in writing",
+          "text": "Its units change, so the app can't plan it."
+        }
+      ],
+      "notes": ["12 of the 20 units have to be UWP classes."]
+    },
     "psychology": {
       "label": "Psychology",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-minor/",
@@ -4000,6 +4442,36 @@
         "text": "At most one class can count for both your major and this minor."
       },
       "notes": ["Experience can cover the programming part. Ask the minor advisor."]
+    },
+    "russian": {
+      "label": "Russian",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/german-russian/russian-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "RUS 101A",
+          "count": 1,
+          "classes": ["RUS 101A"]
+        },
+        {
+          "label": "RUS 101B",
+          "count": 1,
+          "classes": ["RUS 101B"]
+        },
+        {
+          "label": "RUS 101C",
+          "count": 1,
+          "classes": ["RUS 101C"]
+        },
+        {
+          "label": "8 more units of upper-division RUS classes",
+          "units": 8,
+          "range": ["RUS 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
     },
     "science-society": {
       "label": "Science & Society",
@@ -4213,6 +4685,53 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "spanish": {
+      "label": "Spanish",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/spanish-portuguese/spanish-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "Group 1",
+          "count": 1,
+          "each": 4,
+          "classes": ["SPA 100", "SPA 141", "SPA 141S", "SPA 168", "SPA 170"],
+          "gone": ["SPA 100S", "SPA 170S"]
+        },
+        {
+          "label": "Group 2",
+          "count": 1,
+          "each": 3,
+          "classes": ["SPA 111N", "SPA 115", "SPA 116", "SPA 116V", "SPA 118"]
+        },
+        {
+          "label": "Group 3",
+          "count": 1,
+          "each": 4,
+          "classes": ["SPA 130", "SPA 131N", "SPA 134A", "SPA 142"]
+        },
+        {
+          "label": "Group 4",
+          "count": 1,
+          "each": 4,
+          "classes": ["SPA 150N", "SPA 151", "SPA 157", "SPA 159", "SPA 159S", "SPA 159Y"]
+        },
+        {
+          "label": "Group 5",
+          "count": 1,
+          "each": 4,
+          "classes": ["SPA 117", "SPA 117V", "SPA 169", "SPA 174", "SPA 176", "SPA 177"]
+        },
+        {
+          "label": "one more upper-division SPA class",
+          "count": 1,
+          "each": 4,
+          "range": ["SPA 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["Talk to the department before you take any of these abroad."]
     },
     "statistics": {
       "label": "Statistics",
