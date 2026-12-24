@@ -175,7 +175,7 @@ Then tell the owner what's live, what's still `needs review`, and what a person 
 
 Use the default and keep going. List these in your final message.
 
-- **More majors.** The app has full rules for 7. The other 118 have only prep lists, so it can't plan a switch to them. Default: leave them for later.
+- **More majors.** The app has full rules for 7. The other 118 have only prep lists, so it can't plan a switch to them. Default: leave them for later. **Since then:** Economics A.B., Mathematics B.S. and Psychology A.B. have full rules too, so 10 do and 115 have only prep lists.
 - **Two minors at once.** Default: one.
 - **College rules on blocked pages.** The four college pages on minors block automated reading. Default: keep the stricter rule, labeled `needs review`, until a person reads them.
 
