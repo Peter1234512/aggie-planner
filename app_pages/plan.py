@@ -15,7 +15,7 @@ SEASON_ORDER = ["Fall", "Winter", "Spring", "Summer"]
 LOW = ("F", "NP", "D+", "D", "D-")
 BOARD_KEY = "plan_board"
 
-ui.flash()
+ui.begin()
 profile = state.profile()
 plan = state.plan()
 ready = profile.get("ready")

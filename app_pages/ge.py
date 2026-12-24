@@ -3,7 +3,7 @@ import streamlit as st
 from backend import ge_picker
 from planner_app import engine, ge_add, ge_change, ge_counts, ge_find, ge_mine, ge_replace, likes, state, ui
 
-ui.flash()
+ui.begin()
 profile = state.profile()
 plan = state.plan()
 if not profile.get("ready"):

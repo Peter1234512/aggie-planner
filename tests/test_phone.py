@@ -13,7 +13,7 @@ from planner_app import calendar
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
 CSS = (ROOT / "planner_app" / "phone.css").read_text(encoding="utf-8")
-PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor", "lookup"]
+PAGES = ["home", "grades", "switch", "plan", "ge", "ratings", "schedule", "due", "advisor", "lookup"]
 
 
 def start():

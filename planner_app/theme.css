@@ -438,6 +438,9 @@
   .stApp :is([class*="st-key-gerow_"], [class*="st-key-gefound_"]) button {
     min-height: 44px;
   }
+  .stApp :is(.st-key-card_stand, .st-key-card_ge_mine, .st-key-card_like, .st-key-card_ge_find) {
+    gap: 10px;
+  }
   .ge-row-now {
     display: none;
   }

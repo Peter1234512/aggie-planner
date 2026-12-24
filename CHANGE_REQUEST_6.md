@@ -103,7 +103,7 @@ The results below were measured on December 24, 2026, after change request 5 was
 
 **Status: built.** What turned out differently:
 
-- The page is 2.8 screens on a laptop (it was 4.7) and 4.9 on a phone (it was 8.3). The first laptop screen shows 4 classes you can swap. A new student can have 12 GE classes instead of 9, so a list that long shows 8 and a button for the rest.
+- The page is 2.8 screens on a laptop (it was 4.7) and 4.8 on a phone (it was 8.3). The first laptop screen shows 4 classes you can swap. A new student can have 12 GE classes instead of 9, so a list that long shows 8 and a button for the rest.
 - **Remove** is on every class, but in a full plan it nearly always opens Swap, because taking out 4 units leaves the sample plan 3 short of 180. The page says so.
 - A few classes repeat credit from one the student has, like the online version of UWP 1. They don't earn all their units, so they can't take a **Swap for anything** place. The page says why.
 - A class another planned class needs first goes under **Can't be swapped**. This now also counts when the catalog allows the instructor's consent instead, like MUS 3A before MUS 3B.
