@@ -575,6 +575,181 @@
       "ask": null,
       "notes": ["Classes with changing units (92, 99, 192, 197T, 198 and 199) don't count."]
     },
+    "anthropology--archaeology": {
+      "label": "Anthropology (Archaeology)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+      "units": 20,
+      "minor": "anthropology",
+      "track": "Archaeology",
+      "slots": [
+        {
+          "label": "ANT 170",
+          "count": 1,
+          "classes": ["ANT 170"]
+        },
+        {
+          "label": "two world archaeology classes",
+          "count": 2,
+          "classes": ["ANT 172", "ANT 174", "ANT 175", "ANT 176", "ANT 177", "ANT 178"],
+          "gone": ["ANT 179"]
+        },
+        {
+          "label": "two archaeology methods classes",
+          "count": 2,
+          "classes": [
+            "ANT 156A", "ANT 156B", "ANT 180", "ANT 181", "ANT 181L", "ANT 182", "ANT 183", "ANT 184", "ANT 185",
+            "ANT 187", "ANT 188"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "anthropology--evolutionary": {
+      "label": "Anthropology (Evolutionary)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+      "units": 18,
+      "minor": "anthropology",
+      "track": "Evolutionary",
+      "slots": [
+        {
+          "label": "five evolutionary anthropology classes",
+          "count": 5,
+          "each": 4,
+          "classes": [
+            "ANT 101", "ANT 102", "ANT 122A", "ANT 128A", "ANT 141", "ANT 150", "ANT 151", "ANT 152", "ANT 153",
+            "ANT 154A", "ANT 154C", "ANT 154CL", "ANT 155", "ANT 156A", "ANT 156B", "ANT 157", "ANT 157L",
+            "ANT 158", "ANT 159", "ANT 160", "ANT 170", "ANT 172", "ANT 174", "ANT 175", "ANT 176", "ANT 177",
+            "ANT 178", "ANT 180", "ANT 181", "ANT 181L", "ANT 182", "ANT 183", "ANT 184", "ANT 185", "ANT 187",
+            "ANT 188"
+          ],
+          "gone": ["ANT 141C"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "anthropology--general": {
+      "label": "Anthropology (General)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+      "units": 18,
+      "minor": "anthropology",
+      "track": "General",
+      "slots": [
+        {
+          "label": "one evolutionary anthropology class",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "ANT 101", "ESP 101", "ANT 102", "ANT 122A", "ANT 128A", "ANT 150", "ANT 151", "ANT 152", "ANT 153",
+            "ANT 154A", "ANT 155", "ANT 157", "ANT 158"
+          ],
+          "gone": ["ANT 103"]
+        },
+        {
+          "label": "one archaeology class",
+          "count": 1,
+          "classes": [
+            "ANT 170", "ANT 172", "ANT 174", "ANT 175", "ANT 176", "ANT 177", "ANT 180", "ANT 181", "ANT 182",
+            "ANT 183", "ANT 184", "ANT 185", "ANT 187", "ANT 188"
+          ],
+          "gone": ["ANT 179"]
+        },
+        {
+          "label": "one class about a part of the world",
+          "count": 1,
+          "classes": [
+            "ANT 133", "ANT 141", "ANT 142", "ANT 143A", "ANT 144", "ANT 145", "ANT 146N", "ANT 147", "MSA 131B",
+            "CTS 146B", "ANT 148A", "ANT 178"
+          ],
+          "gone": ["ANT 140A", "ANT 140B"]
+        },
+        {
+          "label": "two sociocultural classes",
+          "count": 2,
+          "classes": [
+            "ANT 100", "ANT 104N", "ANT 107", "ANT 109", "STS 109", "ANT 111", "STS 111", "ANT 117", "ANT 120",
+            "ANT 121", "STS 121", "ANT 122A", "ANT 122B", "ANT 123AN", "ANT 124", "ANT 125B", "ANT 126A",
+            "ANT 126B", "ANT 127", "ANT 129", "STS 129", "ANT 130A", "ANT 130BN", "ANT 131", "ANT 132", "ANT 133",
+            "ANT 134", "ANT 135", "ANT 136", "ANT 137", "ANT 138", "ANT 139AN", "ANT 139BN"
+          ],
+          "gone": ["ANT 125A", "ANT 128B"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["The page also allows other sociocultural classes named for a part of the world."]
+    },
+    "anthropology--global-human-health": {
+      "label": "Anthropology (Global Human Health)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+      "units": 19,
+      "minor": "anthropology",
+      "track": "Global Human Health",
+      "slots": [
+        {
+          "label": "ANT 15",
+          "count": 1,
+          "classes": ["ANT 015"]
+        },
+        {
+          "label": "four global health classes, at least 16 units",
+          "count": 4,
+          "each": 4,
+          "classes": [
+            "ANT 101", "ANT 102", "ANT 104N", "ANT 121", "STS 121", "ANT 129", "STS 129", "ANT 132", "ANT 138",
+            "ANT 139BN", "ANT 150", "ANT 152", "ANT 153", "ANT 154A", "ANT 156A", "ANT 156B", "ANT 158", "ANT 159"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": {
+        "classes": ["ANT 157", "ANT 157L"],
+        "text": "ANT 157 and 157L count only together, for 6 units. Ask the department."
+      },
+      "notes": []
+    },
+    "anthropology--sociocultural": {
+      "label": "Anthropology (Sociocultural)",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/anthropology/anthropology-minor/",
+      "units": 20,
+      "minor": "anthropology",
+      "track": "Sociocultural",
+      "slots": [
+        {
+          "label": "ANT 100",
+          "count": 1,
+          "classes": ["ANT 100"]
+        },
+        {
+          "label": "one class about a part of the world",
+          "count": 1,
+          "range": ["ANT 140-148"]
+        },
+        {
+          "label": "one more sociocultural class",
+          "count": 1,
+          "range": ["ANT 100-148"],
+          "except": ["ANT 101", "ANT 128A"]
+        },
+        {
+          "label": "two sociocultural classes from the list",
+          "count": 2,
+          "classes": [
+            "ANT 104N", "ANT 107", "ANT 109", "STS 109", "ANT 111", "STS 111", "ANT 117", "ANT 120", "ANT 121",
+            "STS 121", "ANT 122A", "ANT 122B", "ANT 123AN", "ANT 124", "ANT 125B", "ANT 126A", "ANT 126B",
+            "ANT 127", "ANT 129", "STS 129", "ANT 130A", "ANT 130BN", "ANT 131", "ANT 132", "ANT 133", "ANT 134",
+            "ANT 135", "ANT 136", "ANT 137", "ANT 138", "ANT 139AN", "ANT 139BN"
+          ],
+          "gone": ["ANT 125A", "ANT 128B"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "atmospheric-science": {
       "label": "Atmospheric Science",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/land-air-water-resources/atmospheric-science-minor/",
@@ -889,6 +1064,27 @@
       "ask": null,
       "notes": []
     },
+    "communication": {
+      "label": "Communication",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/communication/communication-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "CMN 1 or CMN 3",
+          "count": 1,
+          "classes": ["CMN 001", "CMN 001V", "CMN 003", "CMN 003Y", "CMN 003V"]
+        },
+        {
+          "label": "five upper-division CMN classes",
+          "count": 5,
+          "each": 4,
+          "range": ["CMN 100-199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "community-development": {
       "label": "Community Development",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/community-development-minor/",
@@ -1075,6 +1271,88 @@
         "Only one lower-division class can count.",
         "Every prerequisite needs a letter grade of C− or better too."
       ]
+    },
+    "contemporary-leadership": {
+      "label": "Contemporary Leadership",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/science-society/contemporary-leadership-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "SAS 130",
+          "count": 1,
+          "classes": ["SAS 130"]
+        },
+        {
+          "label": "ethics and values",
+          "count": 1,
+          "classes": ["ANS 170", "ECS 188", "ENL 107", "PHI 115", "PHI 116", "PHI 117", "PSC 175"]
+        },
+        {
+          "label": "communication and relationships",
+          "count": 1,
+          "classes": [
+            "ANT 139AN", "CMN 136", "CMN 136V", "CRD 172", "LIN 163", "PSC 151", "PSC 151V", "SOC 126", "SOC 132",
+            "SOC 132V", "UWP 104A", "UWP 104AV", "UWP 104AY", "UWP 104B", "UWP 104C", "UWP 104D", "UWP 104E",
+            "UWP 104F", "UWP 104FV", "UWP 104FY"
+          ]
+        },
+        {
+          "label": "organizations and cultures",
+          "count": 1,
+          "classes": ["AMS 125", "CRD 152", "CRD 154", "CRD 158", "CRD 164", "SOC 156", "SOC 180A", "GSW 140"],
+          "gone": ["WMS 140"]
+        },
+        {
+          "label": "multiculturalism and social change",
+          "count": 1,
+          "classes": ["AMS 153", "AMS 156", "CRD 176", "ENL 179", "HIS 173", "NAS 134", "POL 124", "POL 130"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "manual": [
+        {
+          "label": "2 units of SAS 192 and 2 of SAS 190X",
+          "text": "Their units change, so the app can't plan them."
+        }
+      ],
+      "notes": []
+    },
+    "data-in-society": {
+      "label": "Data in Society",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/science-technology-studies/data-in-society-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "STS 101",
+          "count": 1,
+          "classes": ["STS 101", "STS 101V"]
+        },
+        {
+          "label": "STS 112",
+          "count": 1,
+          "classes": ["STS 112"]
+        },
+        {
+          "label": "STS 115",
+          "count": 1,
+          "classes": ["STS 115"]
+        },
+        {
+          "label": "STS 195",
+          "count": 1,
+          "classes": ["STS 195"]
+        },
+        {
+          "label": "one STS elective",
+          "count": 1,
+          "each": 4,
+          "classes": ["STS 100", "STS 109", "STS 110", "STS 114", "STS 152", "STS 192"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["The program advisor can approve a class that isn't listed."]
     },
     "economics": {
       "label": "Economics",
@@ -2105,6 +2383,45 @@
         "Meet with the Global Disease Biology office before your last year. The catalog says you may not be able to declare it otherwise."
       ]
     },
+    "history-philosophy-of-science": {
+      "label": "History & Philosophy of Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/science-technology-studies/history-philosophy-science-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "PHI 30",
+          "count": 1,
+          "classes": ["PHI 030"]
+        },
+        {
+          "label": "one history class",
+          "count": 1,
+          "classes": ["HIS 135A", "HIS 135B", "HIS 136", "STS 136", "HIS 138A", "HIS 139A", "HIS 139B", "HIS 185A", "HIS 185B"]
+        },
+        {
+          "label": "one philosophy class",
+          "count": 1,
+          "classes": ["PHI 107", "PHI 108", "PHI 109", "PHI 111"]
+        },
+        {
+          "label": "one science and technology studies class",
+          "count": 1,
+          "classes": ["STS 130A", "STS 130B", "STS 131", "STS 150", "STS 180"]
+        },
+        {
+          "label": "two more from the three areas",
+          "count": 2,
+          "classes": [
+            "HIS 135A", "HIS 135B", "HIS 136", "STS 136", "HIS 138A", "HIS 139A", "HIS 139B", "HIS 185A",
+            "HIS 185B", "PHI 107", "PHI 108", "PHI 109", "PHI 111", "STS 130A", "STS 130B", "STS 131", "STS 150",
+            "STS 180"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
     "human-development": {
       "label": "Human Development",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-ecology/human-development-minor/",
@@ -2204,6 +2521,44 @@
       "prep": [],
       "ask": null,
       "notes": []
+    },
+    "human-rights": {
+      "label": "Human Rights",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/human-rights-studies/human-right-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "HMR 134",
+          "count": 1,
+          "classes": ["HMR 134"]
+        },
+        {
+          "label": "three more HMR classes",
+          "count": 3,
+          "each": 4,
+          "classes": [
+            "HMR 120A", "AHI 120A", "HMR 130", "HMR 131", "HMR 136", "HMR 138", "HMR 140A", "HMR 140B", "HMR 161",
+            "HIS 161", "HMR 162Y", "HIS 126Y", "HMR 190"
+          ],
+          "range": ["HMR 100-199"]
+        },
+        {
+          "label": "one elective on human rights",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "AAS 180", "AMS 156", "ANT 126A", "HIS 115E", "HIS 142A", "HIS 142B", "HIS 159", "HIS 165", "HIS 165V",
+            "HIS 184", "NAS 120", "POL 124", "SOC 104", "IRE 104", "ANT 126B", "ANT 130A", "CHI 130", "HIS 115D",
+            "HIS 172", "HIS 177B", "MSA 150", "NAS 180", "POL 126", "POL 142B", "POL 146B", "POL 152", "POL 166",
+            "POL 168", "POL 176", "SOC 130", "SOC 160", "GSW 140", "WMS 145", "GSW 145", "GSW 148", "GSW 170",
+            "GSW 175", "WMS 182", "WMS 184", "GSW 184"
+          ],
+          "gone": ["WMS 140", "WMS 148", "WMS 170", "WMS 175"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["The program advisor can approve a class that isn't listed."]
     },
     "hydrology": {
       "label": "Hydrology",
@@ -2990,6 +3345,23 @@
       },
       "notes": []
     },
+    "political-science": {
+      "label": "Political Science",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/political-science-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "six upper-division POL classes",
+          "count": 6,
+          "each": 4,
+          "range": ["POL 100-199"],
+          "except": ["POL 193", "POL 198", "POL 199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["POL 193, 198 and 199 don't count. At most 5 units of POL 192 can."]
+    },
     "precision-agriculture": {
       "label": "Precision Agriculture",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/precision-agriculture-minor/",
@@ -3024,6 +3396,78 @@
       "ask": null,
       "pass": 1,
       "notes": ["Only 1 class can be P/NP.", "Take the two required classes for a letter grade. One elective can be P/NP."]
+    },
+    "psychology": {
+      "label": "Psychology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-minor/",
+      "units": 23,
+      "slots": [
+        {
+          "label": "PSC 41",
+          "count": 1,
+          "classes": ["PSC 041", "PSC 041V"]
+        },
+        {
+          "label": "Group A: perception and cognition",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "PSC 100", "PSC 100Y", "PSC 130", "PSC 131", "PSC 132", "PSC 133", "CGS 107", "ECN 107", "PSC 135",
+            "PSC 136", "PSC 139"
+          ]
+        },
+        {
+          "label": "Group B: psychobiology",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "PSC 101", "PSC 113", "PSC 121", "PSC 122", "NPB 150", "PSC 123", "NPB 152", "PSC 124", "NPB 124",
+            "PSC 125", "PSC 126", "PSC 137", "PSC 159"
+          ]
+        },
+        {
+          "label": "Group C: social and personality",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "PSC 151", "PSC 151V", "PSC 152", "PSC 154", "PSC 154V", "PSC 158", "PSC 161", "PSC 162", "PSC 165",
+            "PSC 168"
+          ]
+        },
+        {
+          "label": "Group D: developmental",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "HDE 100A", "HDE 100AV", "HDE 100B", "HDE 100BV", "PSC 140", "PSC 140V", "PSC 140Y", "PSC 141",
+            "PSC 142", "PSC 143", "PSC 145", "PSC 146", "PSC 148"
+          ]
+        },
+        {
+          "label": "one more approved elective",
+          "count": 1,
+          "each": 4,
+          "classes": [
+            "PSC 100", "PSC 100Y", "PSC 130", "PSC 131", "PSC 132", "PSC 133", "CGS 107", "ECN 107", "PSC 135",
+            "PSC 136", "PSC 139", "PSC 101", "PSC 113", "PSC 121", "PSC 122", "NPB 150", "PSC 123", "NPB 152",
+            "PSC 124", "NPB 124", "PSC 125", "PSC 126", "PSC 137", "PSC 159", "PSC 151", "PSC 151V", "PSC 152",
+            "PSC 154", "PSC 154V", "PSC 158", "PSC 161", "PSC 162", "PSC 165", "PSC 168", "HDE 100A", "HDE 100AV",
+            "HDE 100B", "HDE 100BV", "PSC 140", "PSC 140V", "PSC 140Y", "PSC 141", "PSC 142", "PSC 143", "PSC 145",
+            "PSC 146", "PSC 148", "PSC 103A", "PSC 103B", "PSC 104", "PSC 107", "PSC 120", "PSC 124L", "PSC 134",
+            "PSC 138", "PSC 150", "PSC 150V", "PSC 153", "PSC 155", "PSC 156", "PSC 157", "PSC 169", "PSC 170",
+            "PSC 175", "PSC 180A", "PSC 180B", "PSC 180C", "PSC 180D", "PSC 182", "PSC 185", "PSC 190", "PSC 192",
+            "PSC 194HA", "PSC 194HB", "PSC 198", "PSC 199", "AAS 141", "ANT 132", "CHI 120", "CHI 121", "CHI 122",
+            "CHI 123", "CMN 120", "CMN 120V", "CMN 122", "CNS 100", "EDU 110", "HDE 100C", "HDE 117", "ENT 117",
+            "HDE 163", "LIN 171", "NPB 102", "NPB 168", "POL 170", "SOC 126", "SOC 135", "SOC 152", "SOC 171"
+          ],
+          "range": ["PSC 100-199"],
+          "except": ["PSC 197T"],
+          "gone": ["EXB 102"]
+        }
+      ],
+      "prep": [{"label": "PSC 1", "any": [["PSC 001"], ["PSC 001Y"]]}],
+      "ask": null,
+      "notes": []
     },
     "public-health-sciences": {
       "label": "Public Health Sciences",
@@ -3133,6 +3577,103 @@
         "text": "At most one class can count for both your major and this minor."
       },
       "notes": ["Experience can cover the programming part. Ask the minor advisor."]
+    },
+    "science-society": {
+      "label": "Science & Society",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/science-society/science-society-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "SAS 1",
+          "count": 1,
+          "gone": ["SAS 001"]
+        },
+        {
+          "label": "SAS 120",
+          "count": 1,
+          "classes": ["SAS 120"]
+        },
+        {
+          "label": "one SAS class",
+          "count": 1,
+          "each": 3,
+          "classes": ["SAS 002", "SAS 002V", "SAS 005", "SAS 020", "SAS 030"]
+        },
+        {
+          "label": "history and philosophy of science",
+          "count": 1,
+          "classes": ["CRD 118", "CRD 162", "HIS 185A", "HIS 185B", "PHI 107", "PHI 108", "PHI 109"]
+        },
+        {
+          "label": "policy and decision making",
+          "count": 1,
+          "each": 4,
+          "classes": ["ARE 120", "ARE 147", "ARE 150", "CNS 100", "ESP 160", "ESP 165", "POL 175", "SOC 155"]
+        },
+        {
+          "label": "communication of science",
+          "count": 1,
+          "each": 4,
+          "classes": ["AED 172", "ANT 120", "CMN 130", "CMN 140", "LIN 163", "POL 165", "POL 165V"]
+        },
+        {
+          "label": "culture, ethics and applications",
+          "count": 1,
+          "each": 4,
+          "classes": ["CRD 142", "FPS 110", "SOC 144"],
+          "gone": ["PLP 140"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": []
+    },
+    "social-science-data-analysis-visualization": {
+      "label": "Social Science Data Analysis & Visualization",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/social-science-data-analysis-visualization-minor/",
+      "units": 24,
+      "slots": [
+        {
+          "label": "one lower-division data class",
+          "count": 1,
+          "each": 4,
+          "classes": ["POL 012Y", "PSC 012Y", "CMN 012Y", "POL 051", "SOC 056", "SOC 056Y"],
+          "gone": ["SOC 012Y"]
+        },
+        {
+          "label": "five upper-division data classes",
+          "count": 5,
+          "each": 4,
+          "classes": [
+            "ANT 109", "CMN 102", "CMN 102V", "CMN 110", "CMN 150V", "CMN 151", "CMN 152V", "ECN 102", "ECN 140",
+            "EDU 114", "LIN 127", "POL 114", "PSC 103A", "PSC 103B", "PSC 104", "PSC 107", "PSC 120", "SOC 103",
+            "SOC 106"
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": {
+        "classes": ["SOC 195"],
+        "text": "It counts only when its topic fits. Ask the department."
+      },
+      "notes": []
+    },
+    "sociology": {
+      "label": "Sociology",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/sociology/sociology-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "five upper-division SOC classes",
+          "count": 5,
+          "each": 4,
+          "range": ["SOC 100-199"],
+          "except": ["SOC 192", "SOC 193", "SOC 194HA", "SOC 194HB", "SOC 197T", "SOC 198", "SOC 199"]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["SOC 192, 193, 194HA, 194HB, 197T, 198 and 199 don't count."]
     },
     "soil-science": {
       "label": "Soil Science",
@@ -3301,6 +3842,74 @@
       "prep": [],
       "ask": null,
       "notes": ["VEN 2 and 3 may be waived for transfer students who took a class like them."]
+    },
+    "war-peace-studies": {
+      "label": "War-Peace Studies",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/political-science/war-peace-studies-minor/",
+      "units": 20,
+      "slots": [
+        {
+          "label": "five classes, one or two from each of the three areas",
+          "count": 5,
+          "classes": [
+            "ANT 123AN", "ANT 126B", "COM 157", "PHI 115", "PHI 118", "POL 121", "POL 123", "POL 124", "POL 132",
+            "POL 176", "SOC 157", "HIS 134A", "HIS 138C", "HIS 142A", "HIS 143", "HIS 144A", "HIS 144B", "HIS 145",
+            "HIS 170B", "HIS 171B", "HIS 174B", "NAS 130B", "POL 130", "POL 131", "ANT 142", "ANT 143A", "ANT 144",
+            "HIS 165", "HIS 165V", "HIS 191F", "HIS 194C", "NAS 120", "POL 142A"
+          ],
+          "most": [
+            {
+              "max": 2,
+              "classes": [
+                "ANT 123AN", "ANT 126B", "COM 157", "PHI 115", "PHI 118", "POL 121", "POL 123", "POL 124", "POL 132",
+                "POL 176", "SOC 157"
+              ]
+            },
+            {
+              "max": 2,
+              "classes": [
+                "HIS 134A", "HIS 138C", "HIS 142A", "HIS 143", "HIS 144A", "HIS 144B", "HIS 145", "HIS 170B",
+                "HIS 171B", "HIS 174B", "NAS 130B", "POL 130", "POL 131"
+              ]
+            },
+            {
+              "max": 2,
+              "classes": ["ANT 142", "ANT 143A", "ANT 144", "HIS 165", "HIS 165V", "HIS 191F", "HIS 194C", "NAS 120", "POL 142A"]
+            },
+            {
+              "max": 2,
+              "range": ["ANT 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["COM 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["HIS 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["NAS 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["PHI 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["POL 100-199"]
+            },
+            {
+              "max": 2,
+              "range": ["SOC 100-199"]
+            }
+          ]
+        }
+      ],
+      "prep": [],
+      "ask": null,
+      "notes": ["At most two classes from one department."]
     },
     "watershed-science": {
       "label": "Watershed Science",
