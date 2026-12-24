@@ -54,3 +54,12 @@ class UnitRulesTest(unittest.TestCase):
         entry = check(Winter_2028=["CGS 001"], Spring_2028=["CGS 001V"])["ledger"]["entries"][-1]
         self.assertEqual((entry["units"], entry["status"]), (0, "review"))
         self.assertIn("ask an advisor", entry["detail"])
+
+class PickGesTest(unittest.TestCase):
+    def test_the_other_version_of_a_class_cant_be_added(self):
+        for have, other in (("SOC 001", "SOC 001V"), ("SOC 001V", "SOC 001")):
+            for plan in (dict(history=[took(have)], quarters={}), dict(history=[], quarters={"Winter 2027": [have]})):
+                with self.subTest(other, planned=bool(plan["quarters"])):
+                    found = engine.ge_options(plan, DATA, "ANY", "Winter 2028", other)["options"]
+                    row = next(r for r in found if r["course"] == other)
+                    self.assertEqual((row["addable"], row["status"]), (False, f"Same class as {have}"))

@@ -157,7 +157,9 @@ def options(catalog, plan, evaluation, area, term, query="", limit=40, rated=Non
     if area != ANY and area not in AREAS:
         raise ValueError("Unknown GE area.")
     remaining = {code for code, row in needs(evaluation).items() if row["need"] > 0 and code in AREAS}
+    from .ge_likes import base  # The online version of a class is the same class.
     used = _used(plan)
+    same = {base(c, catalog["courses"]): c for c in used}
     offered = set(catalog.get("available", {}).get(term, []))
     courses = catalog["courses"]
     query = (query or "").strip()
@@ -173,7 +175,8 @@ def options(catalog, plan, evaluation, area, term, query="", limit=40, rated=Non
                 elsewhere.append(dict(course=code, title=course.get("title", ""),
                                       ge=[dict(code=c, name=AREAS[c][0]) for c in codes]))
             continue
-        status = used.get(code)
+        twin = same.get(base(code, courses))
+        status = used.get(code) or (twin and f"Same class as {twin}")
         if status and tiers is None:
             continue
         units = course.get("units") or 0
