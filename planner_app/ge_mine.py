@@ -58,6 +58,9 @@ def stand(plan, profile, counts, to_go, button):
 
 # ---- 2. Your GE classes
 
+MOST = 9  # A longer list shows one fewer than this, then a button, so the page stays short.
+
+
 def _text(row, tag, rule, now=""):
     """A class in a list: its name, when and how big, its tag and what can go in its place."""
     when = f"{row['term']} · {words.unit_count(row['units'])}"
@@ -96,8 +99,14 @@ def card(plan, lists, to_go):
         else:
             st.caption("None to swap yet. " + ("**Add my GEs to my plan** or find one below." if to_go and engine.modeled(state.profile()["major"])
                                                else "Find one below."))
-        for row in ge:
+        homes = st.session_state.ge_homes  # Starts over with a new major or minor.
+        homes["all"] = homes.get("all") or 0 < len(ge) <= MOST  # Once every class was on screen, none gets hidden again.
+        shown = len(ge) if homes["all"] else MOST - 1
+        for row in ge[:shown]:
             _row(row)
+        if shown < len(ge):
+            st.button(f"Show {len(ge) - shown} more you can swap", icon=":material/expand_more:", key="ge_mine_more",
+                      on_click=lambda: homes.update(all=True))
         if free:
             with st.expander(f"Free choice: {words.plural(len(free), 'class', 'classes')} you can swap too", icon=":material/interests:"):
                 st.caption("These only fill units, so almost any class can take their place.")

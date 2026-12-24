@@ -71,7 +71,7 @@ class TwentySwaps(Rules):
                 for _ in range(200):
                     ge, free, _ = ge_change.classes(state.plan(), state.profile())
                     # A few new classes for each look at the plan, so the test stays quick.
-                    for new in self.random.sample(EVERY, 6):
+                    for new in self.random.sample(EVERY, 20):
                         rows = [r for r in ge + free if state.planned_term(r["course"])]
                         places = [] if new in self.planned() else ge_change.places(state.plan(), state.profile(), new,
                                                                                     self.random.sample(rows, min(4, len(rows))))
@@ -467,7 +467,11 @@ class WholeWalkTest(PageCase):
         self.assert_complete()
 
         self.go("ge")
-        self.assertRegex(self.said(), r"\*\*Every GE is covered.\*\* You can swap any of these \d+ classes.")
+        self.assertIn("**Every GE is covered.** You can swap any of these 12 classes.", self.said())
+        swaps = [b.key for b in at.button if (b.key or "").startswith("ge_swap_")]
+        self.press("Show 4 more you can swap")
+        self.assertEqual(len([b for b in at.button if (b.key or "").startswith("ge_swap_")]), len(swaps) + 4)
+        self.assertNotIn("ge_mine_more", [b.key for b in at.button])
         at.text_input(key="w_ge_query").set_value("music").run()
         found = next(b for b in at.button if b.label == "Use this class")
         music = found.key.removeprefix("ge_use_")
