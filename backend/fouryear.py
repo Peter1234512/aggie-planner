@@ -156,7 +156,8 @@ def limits(catalog, plan, settings, evaluation):
     ledger = evaluation["ledger"]
     left = regular_terms(settings, start, goal)
     need = max(0, DEGREE_UNITS - ledger["earned"] - ledger["inProgress"])
-    room = len(left) * load
+    caps = settings.get("caps") or {}
+    room = sum(max(load, caps.get(t, 0)) for t in left)
     out = []
     if need > room:
         out.append(f"You still need {need:g} units, but {_plural(len(left), 'quarter')} at up to {load} "
@@ -233,14 +234,17 @@ def outlook(catalog, plan, settings, evaluation):
             not any(r.startswith(("You still need", "Prerequisites put")) for r in reasons)):
         units = [catalog["courses"][c]["units"] for t in terms for c in plan["quarters"][t] if c in catalog["courses"]]
         if units and sum(u == 4 for u in units) * 2 >= len(units):
-            reasons.append(f"Most classes are 4 units, so a {load}-unit limit often fits only {load // 4 * 4}. "
-                           f"Try {load // 4 * 4 + 4} units a quarter.")
+            more = load // 4 * 4 + 4
+            reasons.append(f"Most classes are 4 units, so a {load}-unit limit often fits only {load // 4 * 4}."
+                           + (f" Try {more} units a quarter." if more in LOADS else ""))
     notes = []
     for term in terms:
         units = sum(catalog["courses"][c]["units"] for c in plan["quarters"][term] if c in catalog["courses"])
-        if units > load:
+        if units > max(load, (settings.get("caps") or {}).get(term, 0)):
             notes.append(f"{term} has {units:g} units, over your {load}-unit limit.")
-        elif units < FULL_TIME:
+        elif units > load:
+            notes.append(f"{term} has {units:g} units, more than your usual {load}. You picked that to graduate on time.")
+        elif units < FULL_TIME and not term.startswith("Summer"):
             notes.append(f"{term} has {units:g} units. Full time is {FULL_TIME} or more. "
                          "Add a class, or check with an advisor if you plan a lighter quarter.")
     unsure = sorted({c for t in terms for c in plan["quarters"][t] if offering(catalog, c, t) == "missing"})

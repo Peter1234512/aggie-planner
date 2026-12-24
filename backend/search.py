@@ -26,6 +26,8 @@ are safe:
   come strictly after it;
 * the units left must fit the room left.
 
+`caps` gives single quarters a higher limit than `cap`: {quarter: units}.
+
 `room_for(course, others this quarter)` is a second kind of room, like at most two classes from one
 subject. It only limits what the search adds. Like units, a full quarter stays the best quarter.
 """
@@ -34,7 +36,7 @@ from math import ceil
 
 
 def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), priority=(),
-             rank=None, limit=2000, balance_until=None, apply_after=None, room_for=None):
+             rank=None, limit=2000, balance_until=None, apply_after=None, room_for=None, caps=None):
     terms = tuple(terms)
     frozen, breaks, priority = set(frozen), set(breaks), set(priority)
     fixed = {t: tuple((fixed or {}).get(t, ())) for t in terms}
@@ -44,6 +46,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
     rank = rank or (lambda c, t: (c not in priority, c))
     apply_after = apply_after or (lambda last: last)
     room_for = room_for or (lambda c, chosen: True)
+    caps = {t: max(cap, (caps or {}).get(t, 0)) for t in terms}
     visited, limited, best, best_key = 0, False, None, None
     budget = max(1, limit)
     blocked = ""
@@ -54,11 +57,11 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
     for t, courses in fixed.items():
         if courses and t in breaks:
             return result("infeasible", f"Release the lock in {t} or remove that break.")
-        if sum(loads[c] for c in courses) > cap:
-            return result("infeasible", f"Locks in {t} exceed {cap} units. Unlock a course or raise the load.")
-    if any(n > cap for n in loads.values()):
+        if sum(loads[c] for c in courses) > caps[t]:
+            return result("infeasible", f"Locks in {t} exceed {caps[t]} units. Unlock a course or raise the load.")
+    if any(n > max(caps.values()) for n in loads.values()):
         return result("infeasible", "A required registration exceeds the quarter limit. Raise the load.")
-    capacity = sum(cap for t in terms if t not in breaks and t not in frozen)
+    capacity = sum(caps[t] for t in terms if t not in breaks and t not in frozen)
     capacity += sum(sum(loads[c] for c in q) for t, q in fixed.items() if t in frozen)
     if sum(loads.values()) > capacity:
         return result("infeasible", "The required units exceed the available quarters. Add summer, release a lock or raise the load.")
@@ -86,11 +89,11 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
             chosen = list(fixed[t])
             used = sum(loads[c] for c in chosen)
             if t not in frozen and t not in breaks:
-                bound = cap
+                bound = caps[t]
                 if balance_until is not None and i < balance_until:
                     future = [q for q in terms[i:balance_until+1] if q not in breaks and q not in frozen]
                     units = sum(loads[c] for c in pending) + sum(loads[c] for q in future for c in fixed[q])
-                    bound = min(cap, max(5, 4 * ceil(units / max(1, 4 * len(future)))))
+                    bound = min(caps[t], max(5, 4 * ceil(units / max(1, 4 * len(future)))))
                 order = sorted(pending, key=lambda c: rank(c, t))
                 avoid = None
                 while order:
@@ -127,7 +130,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
         n = len(terms)
         everything = set(movable) | pinned
         open_terms = [i for i, t in enumerate(terms) if t not in frozen and t not in breaks]
-        room = [cap - sum(loads[c] for c in fixed[t]) if t not in frozen and t not in breaks else 0 for t in terms]
+        room = [caps[t] - sum(loads[c] for c in fixed[t]) if t not in frozen and t not in breaks else 0 for t in terms]
         pinned_at = {c: i for i, t in enumerate(terms) for c in fixed[t]}
         # Quarters where each course could ever be ready, and what must come strictly first.
         # Earlier and this quarter never overlap: the most generous state for a
@@ -308,7 +311,7 @@ def schedule(terms, loads, cap, ready, *, fixed=None, frozen=(), breaks=(), prio
                     return
                 visited += 1
                 chosen = base + subset
-                if sum(loads[c] for c in chosen) > cap or any(not room_for(c, chosen) for c in subset) or any(not ready(c, t, earlier, chosen) for c in chosen):
+                if sum(loads[c] for c in chosen) > caps[t] or any(not room_for(c, chosen) for c in subset) or any(not ready(c, t, earlier, chosen) for c in chosen):
                     continue
                 explore(i + 1, pending.difference(subset), earlier.union(chosen), rows + [chosen])
                 if limited:
@@ -338,11 +341,12 @@ def _uneven(courses, kinds):
     return cost
 
 
-def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priority=(), allowed=None, tries=400, room_for=None):
+def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priority=(), allowed=None, tries=400, room_for=None,
+        caps=None):
     """Trade classes between quarters so minor classes sit next to major classes and GEs.
 
     It starts from a finished schedule and only makes trades that keep every class ready, stay
-    under `cap`, leave `fixed` classes and `closed` quarters alone, use no later quarter than the
+    under `cap` (or the quarter's own limit in `caps`), leave `fixed` classes and `closed` quarters alone, use no later quarter than the
     schedule already does, and don't end the `priority` classes later. So mixing never costs time.
 
     kinds: {class: "major", "minor" or "ge"}. allowed(class, term): False to keep a class out of a quarter.
@@ -350,6 +354,7 @@ def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priorit
     plan = [list(rows.get(t, ())) for t in terms]
     room_for = room_for or (lambda c, chosen: True)
     pinned = {c for q in (fixed or {}).values() for c in q}
+    most = [max(cap, (caps or {}).get(t, 0)) for t in terms]
     used = [i for i, q in enumerate(plan) if q and terms[i] not in closed]
     if not used:
         return {t: list(q) for t, q in zip(terms, plan)}
@@ -383,7 +388,7 @@ def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priorit
                         if a is b or kinds.get(a) == kinds.get(b) and a and b or a and not may(a, j) or b and not may(b, i):
                             continue
                         shift = (loads[b] if b else 0) - (loads[a] if a else 0)
-                        if units[i] + shift > cap or units[j] - shift > cap:
+                        if units[i] + shift > most[i] or units[j] - shift > most[j]:
                             continue
                         # A class moves on its own only if both quarters stay full-time, or were lighter already.
                         if not (a and b) and min(units[i] + shift, units[j] - shift) < min(12, units[i], units[j]):

@@ -974,13 +974,13 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     start = terms.index(settings["start"])
     active = terms[start:]
     goal = terms.index(settings["graduation"])
-    cap = settings["load"]
+    cap, caps = settings["load"], settings.get("caps") or {}  # caps: single quarters with a higher limit.
     limit = settings.get("searchLimit", 2000)
     frozen = set(settings.get("lockedTerms", ()))
     locks = set(settings.get("lockedCourses", ()))
     breaks = set(settings.get("breaks", ()))
     if not settings.get("summers"):
-        breaks.update(t for t in terms if t.startswith("Summer"))
+        breaks.update(t for t in terms if t.startswith("Summer") and t not in frozen)
     locked = {t: [c for c in plan["quarters"].get(t, ()) if t in frozen or c in locks] for t in terms}
     fixed = {c for q in locked.values() for c in q}
 
@@ -1162,7 +1162,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
 
     rows, info = search.schedule(active, loads, cap, ready, fixed=locked, frozen=frozen, breaks=breaks,
                                  priority=prep, rank=rank, limit=limit, apply_after=apply_after, room_for=room,
-                                 balance_until=goal-start if strategy == "balanced" else None)
+                                 balance_until=goal-start if strategy == "balanced" else None, caps=caps)
     if rows is None:
         limited = [c for c in sorted(pending) if c in info["detail"] and offerings.quarters(catalog["courses"], c)]
         if limited:
@@ -1188,7 +1188,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         posted, movable = catalog.get("available", {}), set(settings.get("movable", ()))
         still = {t: [c for c in q if t in frozen or c not in movable] for t, q in locked.items()}
         mixed = audited(search.mix(active, rows, loads, cap, ready, _kinds(check["requirements"]), fixed=still,
-                                   closed=frozen | breaks, priority=prep, room_for=room,
+                                   closed=frozen | breaks, priority=prep, room_for=room, caps=caps,
                                    allowed=lambda c, t: not posted.get(t) or c in posted[t]))
         if not mixed[4] and mixed[5] <= short and _open(mixed[3]) <= _open(check):
             quarters, scheduled, ledger, check, errors, short = mixed
@@ -1280,7 +1280,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 continue
             candidate = catalog["courses"][alt]
             if (candidate.get("aliases") and other.intersection(candidate["aliases"])) or (
-                    hours[t] - loads[c] + candidate["units"] > cap):
+                    hours[t] - loads[c] + candidate["units"] > max(cap, caps.get(t, 0))):
                 continue
             courses.setdefault(alt, candidate)
             same = (set(quarters[t]) - {c}) | {alt}
