@@ -738,6 +738,243 @@
       "accept": {
         "Statistics domain electives": {"classes": [], "more": "The department keeps this list on a page that blocks automated reading, so it needs review: more classes may count. Ask the department."}
       }
+    },
+    "economics-ab": {
+      "label": "Economics A.B. · General",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-ab/",
+      "checked": "2026-12-24",
+      "college": "letters",
+      "petition": [],
+      "groups": [
+        ["Calculus series", "MAT 021A", "MAT 021B"],
+        ["Economics core", "ECN 100B", "ECN 101", "ECN 102"]
+      ],
+      "instead": {
+        "Calculus series": [
+          ["MAT 017A", "MAT 017B"],
+          ["MAT 019A", "MAT 019B", "MAT 019C"]
+        ]
+      },
+      "choices": [
+        ["Principles of microeconomics", 1, "ECN 001A", "ECN 001AV", "ECN 001AY"],
+        ["Principles of macroeconomics", 1, "ECN 001B", "ECN 001BV"],
+        ["Statistics", 1, "STA 013", "STA 013V", "STA 013Y", "STA 032"],
+        ["Intermediate microeconomics", 1, "ECN 100A", "ECN 100AV"],
+        ["Economic history", 1, "ECN 110B", "ECN 117", "ECN 110A"],
+        ["General specialization", 3, "ECN 121A", "ECN 130", "ECN 151A", "ECN 151B", "ECN 131"],
+        ["More upper-division economics", 3, "ECN 160A", "ECN 160B", "ECN 115A", "ECN 136"]
+      ],
+      "accept": {
+        "Economic history": {
+          "classes": ["ECN 110BY", "ECN 111A", "ECN 111AV", "ECN 111AY", "ECN 111B"]
+        },
+        "General specialization": {
+          "classes": ["ECN 103", "ECN 106", "ECN 106Y", "ECN 116", "ECN 121B", "ECN 122", "ECN 125", "ECN 130Y", "ECN 131V", "ECN 131Y", "ECN 132", "ECN 134", "ECN 134Y", "ECN 135", "ECN 135Y", "ECN 136", "ECN 137", "ECN 138", "ECN 140", "ECN 141", "ECN 142", "ECN 142Y", "ECN 145", "ECN 152", "ECN 160A", "ECN 160AY", "ECN 160B", "ECN 164", "ECN 167", "ECN 167Y", "ARE 139", "ARE 156", "ARE 166", "ARE 175", "ESP 175", "ARE 176"],
+          "one": [
+            ["ECN 106", "ECN 106Y"],
+            ["ECN 130", "ECN 130Y"],
+            ["ECN 131", "ECN 131V", "ECN 131Y"],
+            ["ECN 134", "ECN 134Y"],
+            ["ECN 135", "ECN 135Y"],
+            ["ECN 142", "ECN 142Y"],
+            ["ECN 160A", "ECN 160AY"],
+            ["ECN 167", "ECN 167Y"]
+          ],
+          "more": "The other classes in the catalog's General list count too. ECN 190 (selected topics only) and ECN 194HA and 194HB need the department's approval."
+        },
+        "More upper-division economics": {
+          "range": ["ECN 103-189"],
+          "one": [
+            ["ECN 106", "ECN 106Y"],
+            ["ECN 130", "ECN 130Y"],
+            ["ECN 131", "ECN 131V", "ECN 131Y"],
+            ["ECN 134", "ECN 134Y"],
+            ["ECN 135", "ECN 135Y"],
+            ["ECN 142", "ECN 142Y"],
+            ["ECN 160A", "ECN 160AY"],
+            ["ECN 167", "ECN 167Y"],
+            ["ECN 110B", "ECN 110BY"],
+            ["ECN 111A", "ECN 111AV", "ECN 111AY"],
+            ["ECN 115B", "ECN 115BY"],
+            ["ECN 162", "ECN 162Y"]
+          ],
+          "more": "Any other upper-division ECN class counts. Ask the department about ECN 190 and above, and about classes from other departments."
+        }
+      },
+      "perQuarter": {
+        "subject": "ECN",
+        "max": 2
+      },
+      "review": "General specialization, one of the catalog's seven. Pick another with an advisor. The catalog expects ECN 100A, 100B and 101 at UC Davis, and no more than two economics courses in a quarter. It lists ECN 100B but not ECN 100BV: ask before you rely on it. Confirm 2.0 GPAs in all major and upper-division major work.",
+      "minimum": 64,
+      "change": {
+        "status": "needs review",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-ab/",
+        "ask": "https://economics.ucdavis.edu/undergraduate",
+        "prep": [
+          ["ECN 001A", "ECN 001AV", "ECN 001AY"],
+          ["ECN 001B", "ECN 001BV"],
+          ["MAT 021A", "MAT 017A", "MAT 019A"],
+          ["MAT 021B", "MAT 017B", "MAT 019B"]
+        ],
+        "gpa": null,
+        "note": "The Economics department's page on changing majors blocks automated reading. These are the classes the catalog asks for before ECN 100A, the first upper-division class in the major. The department may ask for fewer classes, or for a minimum GPA."
+      }
+    },
+    "mathematics-bs": {
+      "label": "Mathematics B.S. · General Mathematics",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-bs/",
+      "checked": "2026-12-24",
+      "college": "letters",
+      "petition": [],
+      "groups": [
+        ["Calculus", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D"],
+        ["Linear algebra and proofs", "MAT 022A", "MAT 108"],
+        ["Programming and MATLAB", "ECS 032A", "MAT 022AL"],
+        ["Physics", "PHY 009A"],
+        ["Core courses", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 150A", "MAT 150B", "MAT 150C", "MAT 185A"]
+      ],
+      "instead": {
+        "Linear algebra and proofs": [
+          ["MAT 067"],
+          ["MAT 022A", "MAT 108V"],
+          ["BIS 027A", "MAT 108"],
+          ["BIS 027A", "MAT 108V"],
+          ["MAT 027A", "MAT 108"],
+          ["MAT 027A", "MAT 108V"]
+        ],
+        "Programming and MATLAB": [
+          ["ECS 032AV", "MAT 022AL"],
+          ["ENG 006"]
+        ]
+      },
+      "choices": [
+        ["Differential equations", 1, "MAT 022B", "BIS 027B", "MAT 027B"],
+        ["Capstone", 1, "MAT 135B", "MAT 119B", "MAT 146", "MAT 115B", "MAT 185B", "MAT 118B"],
+        ["Enrichment courses", 4, "MAT 115A", "MAT 145", "MAT 167", "MAT 119A", "MAT 141", "MAT 147"]
+      ],
+      "accept": {
+        "Enrichment courses": {
+          "range": ["MAT 111-185"],
+          "except": ["MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 150A", "MAT 150B", "MAT 150C", "MAT 180", "MAT 185A"],
+          "one": [
+            ["MAT 167", "MAT 167V"],
+            ["MAT 168", "MAT 168V"]
+          ],
+          "more": "Any other MAT class from 111 to 185B counts, except MAT 180, the core courses and your capstone. Up to four units can come from another department with an advisor's approval."
+        },
+        "Capstone": {
+          "classes": ["MAT 180", "MAT 189", "MAT 194"],
+          "more": "MAT 180, 189 and 194 count too, and MAT 192 when taken for 3 units: ask the department."
+        }
+      },
+      "review": "Plan 1, General Mathematics. Plan 2, Mathematics for Secondary Teaching, has other rules: ask an advisor. If you already know MATLAB, you may not need MAT 022AL. Confirm the capstone, any enrichment class from another department and 2.0 GPAs in all major and upper-division major work.",
+      "minimum": 82,
+      "change": {
+        "status": "needs review",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-bs/",
+        "ask": "https://www.math.ucdavis.edu/undergrad/majors_minor/forms",
+        "prep": [
+          ["MAT 021A"],
+          ["MAT 021B"],
+          ["MAT 021C"],
+          ["MAT 021D"],
+          ["MAT 022A", "MAT 067", "MAT 027A", "BIS 027A"],
+          ["MAT 022B", "MAT 027B", "BIS 027B"]
+        ],
+        "gpa": null,
+        "steps": "Meet a peer or staff advisor in Mathematics and make an academic plan with them. The department asks for both before it approves a change of major. Then submit the Change of Major form in OASIS.",
+        "note": "The Mathematics department's page on changing majors doesn't list classes or a GPA. These are the lower-division math classes the catalog lists as preparation for the major. The department may ask for fewer classes, or for a minimum GPA."
+      }
+    },
+    "psychology-ab": {
+      "label": "Psychology A.B.",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-ab/",
+      "checked": "2026-12-24",
+      "college": "letters",
+      "petition": [],
+      "groups": [],
+      "choices": [
+        ["General psychology", 1, "PSC 001", "PSC 001V", "PSC 001Y"],
+        ["Statistics", 1, "STA 013", "PSC 012Y", "STA 013V", "STA 013Y"],
+        ["Research methods", 1, "PSC 041", "PSC 041V"],
+        ["Biology", 1, "BIO 001", "BIS 002A"],
+        ["Core group A · Perception and cognition", 1, "PSC 100", "PSC 135", "PSC 130"],
+        ["Core group B · Psychobiology", 1, "PSC 126", "PSC 159", "PSC 101"],
+        ["Core group C · Social and personality", 1, "PSC 162", "PSC 152", "PSC 154"],
+        ["Core group D · Developmental", 1, "PSC 140", "PSC 142", "PSC 148"],
+        ["Major electives", 4, "PSC 153", "PSC 157", "PSC 150", "PSC 170", "PSC 169", "PSC 185"]
+      ],
+      "spread": {
+        "labels": ["Core group C · Social and personality", "Core group A · Perception and cognition", "Core group D · Developmental", "Core group B · Psychobiology"],
+        "extra": 2,
+        "short": "Major electives",
+        "note": "Two of the four core groups need two classes and the other two need one."
+      },
+      "accept": {
+        "Statistics": {
+          "classes": ["STA 100", "CMN 012Y", "POL 012Y"]
+        },
+        "Biology": {
+          "classes": ["BIO 002", "BIO 003", "BIS 010"],
+          "needs": {
+            "BIS 010": ["ANT 001", "MCB 010", "NPB 010"]
+          },
+          "more": "BIO 002 or 003 count if you meet their prerequisites. BIS 010 counts together with ANT 001, MCB 010 or NPB 010."
+        },
+        "Core group A · Perception and cognition": {
+          "classes": ["PSC 100Y", "PSC 131", "PSC 132", "PSC 133", "CGS 107", "ECN 107", "PSC 136"],
+          "one": [
+            ["PSC 100", "PSC 100Y"]
+          ]
+        },
+        "Core group B · Psychobiology": {
+          "classes": ["PSC 113", "PSC 121", "PSC 122", "NPB 150", "PSC 123", "NPB 152", "PSC 124", "NPB 124", "PSC 125", "PSC 137"],
+          "more": "Three-unit classes count toward the core groups, and then you need one more elective to reach 40 upper-division units."
+        },
+        "Core group C · Social and personality": {
+          "classes": ["PSC 151", "PSC 151V", "PSC 154V", "PSC 158", "PSC 161", "PSC 165", "PSC 168"],
+          "one": [
+            ["PSC 151", "PSC 151V"],
+            ["PSC 154", "PSC 154V"]
+          ]
+        },
+        "Core group D · Developmental": {
+          "classes": ["PSC 140V", "PSC 140Y", "HDE 100A", "HDE 100AV", "HDE 100B", "HDE 100BV", "PSC 141", "PSC 143", "PSC 145", "PSC 146"],
+          "one": [
+            ["PSC 140", "PSC 140V", "PSC 140Y", "HDE 100A", "HDE 100AV", "HDE 100B", "HDE 100BV"]
+          ]
+        },
+        "Major electives": {
+          "range": ["PSC 100-189"],
+          "classes": ["AAS 141", "ANT 132", "CHI 120", "CHI 121", "CHI 122", "CHI 123", "CMN 120", "CMN 120V", "CMN 122", "EDU 110", "HDE 100A", "HDE 100AV", "HDE 100B", "HDE 100BV", "HDE 100C", "HDE 117", "ENT 117", "HDE 163", "LIN 171", "NPB 168", "POL 170", "SOC 126", "SOC 135", "SOC 152", "SOC 171"],
+          "units": 4,
+          "one": [
+            ["PSC 100", "PSC 100Y"],
+            ["PSC 140", "PSC 140V", "PSC 140Y"],
+            ["PSC 150", "PSC 150V"],
+            ["PSC 151", "PSC 151V"],
+            ["PSC 154", "PSC 154V"],
+            ["CMN 120", "CMN 120V"],
+            ["HDE 100A", "HDE 100AV"],
+            ["HDE 100B", "HDE 100BV"]
+          ],
+          "more": "Any other upper-division PSC class counts, and the catalog's list from other departments. The plan counts classes of 4 or more units here. Ask the department how CNS 100, NPB 102, PSC 124L and research, internship or seminar units (PSC 190 to 199) fit in."
+        }
+      },
+      "review": "The major needs 40 upper-division units from core groups and electives, and each class counts once. Confirm electives from other departments, three-unit classes and 2.0 GPAs in all major and upper-division major work.",
+      "minimum": 56,
+      "change": {
+        "status": "verified",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-ab/",
+        "prep": [
+          ["PSC 001", "PSC 001V", "PSC 001Y"],
+          ["PSC 041", "PSC 041V"]
+        ],
+        "gpa": 2.5,
+        "note": "Both classes need a letter grade. If your GPA in the two is below 2.5, a 2.0 GPA in at least three upper-division psychology classes works too.",
+        "steps": "Save your progress on a Degree Worksheet in OASIS, then submit a Change of Major form in OASIS."
+      }
     }
   },
   "statisticsTracks": {

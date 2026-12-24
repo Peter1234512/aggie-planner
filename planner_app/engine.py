@@ -43,6 +43,11 @@ def modeled(major):
     return major in routes.PROGRAMS
 
 
+def switch_unchecked(major):
+    """True when the app can plan this major, but its rules for changing into it still need review."""
+    return routes.CHANGE.get(major, {}).get("status") == "needs review"
+
+
 def quarter_start(term):
     season, year = term.split()
     month, day = STARTS[season]

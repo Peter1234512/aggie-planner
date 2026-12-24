@@ -1,0 +1,248 @@
+"""Economics A.B., Mathematics B.S. and Psychology A.B.: their catalog rules, plans and steps to switch."""
+import os
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from streamlit.testing.v1 import AppTest
+
+from backend import choices, milestones, routes, search, switch
+from backend.routes import CS, DS
+from backend.seed import CATALOG, empty_draft
+from tests.test_next_class import done, planned, route
+
+APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
+ECN, MAT, PSC = "economics-ab", "mathematics-bs", "psychology-ab"
+NEW = (ECN, MAT, PSC)
+SETTINGS = dict(summers=False, breaks=[], searchLimit=2000, tracks={}, current=DS, targets=[], lockedTerms=[], lockedCourses=[],
+                start="Winter 2027", graduation="Spring 2030", load=16, year=CATALOG["year"])
+
+
+def audit(major, finished, quarters=None):
+    plan = {**empty_draft()["plan"], "history": done(*finished)}
+    plan["quarters"] = {**plan["quarters"], **(quarters or {})}
+    return {r["label"]: r for r in routes.evaluate_selected(CATALOG, plan, major)["requirements"]}
+
+
+def petition(major, history, current=DS):
+    return switch.summary(CATALOG, {**empty_draft()["plan"], "history": history}, current, major, SETTINGS)
+
+
+class PlanTest(unittest.TestCase):
+    def test_a_whole_degree_fits(self):
+        for major in NEW:
+            for finished in ([], ["MAT 021A", "ECS 032A", "STA 035A"]):
+                with self.subTest(major=major, finished=finished):
+                    found = route(major, finished, current=DS if finished else major)
+                    rows = audit(major, finished, found["quarters"])
+                    self.assertEqual([k for k, r in rows.items() if r["status"] == "remaining"], [])
+                    self.assertEqual(found["tally"]["remaining"], 0)
+                    self.assertTrue(found["finishTerm"])
+                    self.assertFalse([c for c in planned(found) if choices.worthless(c, finished)])
+
+    def test_every_rule_names_its_catalog_page(self):
+        for major in NEW:
+            program = routes.PROGRAMS[major]
+            self.assertEqual(program["source"], CATALOG["majors"][major]["source"])
+            self.assertTrue(program["checked"])
+            for rule in routes.major_rules(CATALOG, empty_draft()["plan"], major):
+                self.assertEqual(rule["source"], program["source"])
+
+    def test_the_classes_are_on_the_catalog_page(self):
+        """Every class a rule names is in the catalog snapshot of that major's page."""
+        extra = {"ECN 107", "HDE 117", "ENT 117", "CGS 107", "NPB 150", "NPB 152", "NPB 124", "ESP 175", "MAT 027A", "MAT 027B", "BIS 027A", "BIS 027B", "CMN 012Y",
+                 "POL 012Y"}  # Cross-listed names of a class on the page.
+        any_upper = {ECN: "More upper-division economics", MAT: "Enrichment courses", PSC: "Major electives"}
+        for major in NEW:
+            program = routes.PROGRAMS[major]
+            listed = {c for g in CATALOG["majors"][major]["groups"] for c in g["courses"]} | extra
+            named = {c for g in program["groups"] for c in g[1:]}
+            named |= {c for options in program["instead"].values() for o in options for c in o} if "instead" in program else set()
+            for label, _, *ids in program["choices"]:
+                if label != any_upper[major]:  # This list is "any upper-division class", not a set of names.
+                    named.update(ids, program["accept"].get(label, {}).get("classes", ()))
+            self.assertEqual(sorted(named - listed), [], major)
+            self.assertLessEqual({c for pool in program["change"]["prep"] for c in pool}, listed, major)
+
+    def test_program_minimums(self):
+        self.assertEqual([routes.PROGRAMS[m]["minimum"] for m in NEW], [64, 82, 56])
+
+
+class EconomicsTest(unittest.TestCase):
+    def test_at_most_two_economics_classes_a_quarter(self):
+        for finished in ([], ["ECN 001A", "ECN 001B", "MAT 021A", "MAT 021B", "STA 013"]):
+            found = route(ECN, finished)
+            for term, codes in found["quarters"].items():
+                self.assertLessEqual(sum(c.startswith("ECN") for c in codes), 2, term)
+
+    def test_the_limit_stops_the_search_not_the_student(self):
+        room = lambda c, chosen: c[0] != "A" or not any(d[0] == "A" for d in chosen if d != c)  # noqa: E731
+        loads = dict.fromkeys(("A1", "A2", "B1"), 4)
+        rows, info = search.schedule(["Q1", "Q2"], loads, 12, lambda *_: True, room_for=room)
+        self.assertEqual(sorted(map(sorted, rows.values())), [["A1", "B1"], ["A2"]])
+        self.assertEqual(info["status"], "optimal")
+        rows, _ = search.schedule(["Q1", "Q2"], loads, 12, lambda *_: True, room_for=room, fixed={"Q1": ["A1", "A2"]})
+        self.assertLessEqual({"A1", "A2"}, set(rows["Q1"]))  # A locked quarter stays.
+
+    def test_a_started_calculus_series_goes_on(self):
+        for finished, expected in ((["MAT 017A"], {"MAT 017B"}), (["MAT 019A"], {"MAT 019B", "MAT 019C"}), ([], {"MAT 021A", "MAT 021B"}),
+                                   (["MAT 017A", "MAT 017B"], set())):
+            new = {c for c in planned(route(ECN, finished)) if c.startswith("MAT")}
+            self.assertEqual(new, expected, finished)
+        self.assertEqual(audit(ECN, ["MAT 017A", "MAT 017B", "MAT 021A"])["Calculus series"]["status"], "completed")
+        self.assertEqual(audit(ECN, ["MAT 019A", "MAT 019B"])["Calculus series"]["remaining"], ["MAT 019C"])
+
+    def test_a_version_isnt_planned_twice(self):
+        for finished, twin in ((["ECN 001AV"], "ECN 001A"), (["ECN 100AV"], "ECN 100A"), (["ECN 130Y"], "ECN 130")):
+            self.assertNotIn(twin, planned(route(ECN, finished)))
+
+    def test_sta_35a_is_a_question_for_the_department(self):
+        found = route(ECN, ["MAT 021A", "STA 035A"], current=DS)
+        self.assertFalse([c for c in planned(found) if c.startswith("STA")])
+        row = audit(ECN, ["MAT 021A", "STA 035A"], found["quarters"])["Statistics"]
+        self.assertEqual(row["status"], "review")
+        self.assertIn("Ask the department", row["detail"])
+        # ECN 102 asks for STA 13 or 32, "or consent of instructor". Consent is the only way left.
+        self.assertEqual(next(c["status"] for c in found["checks"] if c["course"] == "ECN 102"), "review")
+
+    def test_consent_is_never_a_shortcut(self):
+        gone = lambda c: c == "STA 013"  # noqa: E731
+        consent = {"review": "consent of instructor"}
+        blocked, open_ = {"course": "STA 013"}, {"course": "STA 032"}
+        self.assertEqual(routes._by_consent({"any": [blocked, consent]}, gone), consent)
+        for expr in (None, consent, blocked, {"any": [blocked, open_, consent]}, {"any": [{"any": [blocked, open_]}, consent]}):
+            self.assertEqual(routes._by_consent(expr, gone), expr)
+
+
+class MathematicsTest(unittest.TestCase):
+    def test_linear_algebra_and_proofs(self):
+        label = "Linear algebra and proofs"
+        for finished in (["MAT 067"], ["MAT 022A", "MAT 108"], ["MAT 022A", "MAT 108V"], ["BIS 027A", "MAT 108"]):
+            self.assertEqual(audit(MAT, finished)[label]["status"], "completed", finished)
+        self.assertEqual(audit(MAT, ["BIS 027A"])[label]["remaining"], ["MAT 108"])
+        self.assertNotIn("MAT 108", planned(route(MAT, ["MAT 021A", "MAT 021B", "MAT 021C", "MAT 067"])))
+
+    def test_programming_and_matlab(self):
+        self.assertEqual(audit(MAT, ["ENG 006"])["Programming and MATLAB"]["status"], "completed")
+        self.assertEqual(audit(MAT, ["ECS 032AV"])["Programming and MATLAB"]["remaining"], ["MAT 022AL"])
+
+    def test_a_class_is_enrichment_or_the_capstone(self):
+        rows = audit(MAT, ["MAT 135B"])
+        self.assertEqual((rows["Capstone"]["completed"], rows["Enrichment courses"]["completed"]), (1, 0))
+        rows = audit(MAT, ["MAT 135B", "MAT 119B", "MAT 180", "MAT 127A"])
+        self.assertEqual((rows["Capstone"]["completed"], rows["Enrichment courses"]["completed"]), (1, 2))
+        rows = audit(MAT, ["MAT 167", "MAT 167V", "MAT 108"])
+        self.assertEqual(rows["Enrichment courses"]["completed"], 1)
+
+
+class PsychologyTest(unittest.TestCase):
+    GROUPS = {k[11]: k for k in (c[0] for c in routes.PROGRAMS[PSC]["choices"]) if k.startswith("Core group")}
+
+    def targets(self, rows):
+        return {k: rows[label]["target"] for k, label in self.GROUPS.items()}
+
+    def test_two_from_two_core_groups_and_one_from_the_others(self):
+        for finished, double in (([], "AC"), (["PSC 101", "PSC 121"], "BC"), (["PSC 101", "PSC 121", "PSC 140", "PSC 142"], "BD")):
+            with self.subTest(finished):
+                self.assertEqual(self.targets(audit(PSC, finished)), {k: 1 + (k in double) for k in "ABCD"})
+
+    def test_a_third_class_from_a_group_is_an_elective(self):
+        rows = audit(PSC, ["PSC 100", "PSC 130", "PSC 131", "PSC 101", "PSC 121", "PSC 162", "PSC 152"])
+        self.assertEqual(sum(rows[label]["completed"] for label in self.GROUPS.values()), 5)
+        self.assertEqual(rows["Major electives"]["completed"], 2)
+
+    def test_forty_upper_division_units(self):
+        """A plan always reaches the catalog's 40 units, also after three-unit classes."""
+        for finished in ([], ["PSC 101", "NPB 101", "PSC 123", "PSC 121", "PSC 124"], ["PSC 150V"], ["HDE 100B"]):
+            with self.subTest(finished):
+                found = route(PSC, ["PSC 001", "PSC 041", *finished])
+                rows = audit(PSC, ["PSC 001", "PSC 041", *finished], found["quarters"])
+                counted = [c for label in [*self.GROUPS.values(), "Major electives"] for c in rows[label]["counted"]]
+                self.assertEqual(len(counted), len(set(counted)))
+                self.assertGreaterEqual(sum(CATALOG["courses"][c]["units"] for c in counted), 40)
+                self.assertFalse([k for k, r in rows.items() if r["status"] == "remaining"])
+
+    def test_only_one_developmental_survey(self):
+        rows = audit(PSC, ["PSC 140", "HDE 100A"])
+        self.assertEqual(rows[self.GROUPS["D"]]["completed"], 1)
+        self.assertEqual(rows["Major electives"]["completed"], 1)
+
+    def test_biology_options(self):
+        for finished, count in ((["BIS 010"], 0), (["BIS 010", "NPB 010"], 1), (["ANT 001"], 0), (["BIO 001"], 1), (["BIS 002A"], 1)):
+            self.assertEqual(audit(PSC, finished)["Biology"]["completed"], count, finished)
+
+
+class SwitchTest(unittest.TestCase):
+    def test_psychology_rules_come_from_the_catalog(self):
+        self.assertEqual(milestones.CHANGE[PSC]["status"], "verified")
+        rows = petition(PSC, done("MAT 021A"))
+        self.assertEqual([c["code"] for c in rows["groups"][0]["courses"]], ["PSC 001", "PSC 041"])
+        self.assertEqual([(g["minimum"], g["floor"]) for g in rows["gpa"] if g["label"] == "GPA in the prep classes"], [(2.5, False)])
+        self.assertEqual(rows["milestones"]["apply"]["term"], "Fall 2027")
+        self.assertIn("2.5 GPA", rows["milestones"]["apply"]["detail"])
+
+    def test_a_grade_below_the_minimum(self):
+        low = [dict(h, grade="C") for h in done("PSC 001", "PSC 041")]
+        rows = petition(PSC, low)
+        self.assertIsNone(rows["milestones"]["apply"]["term"])
+        self.assertFalse(next(g["met"] for g in rows["gpa"] if g["minimum"] == 2.5))
+        mixed = [dict(h, grade=g) for h, g in zip(done("PSC 001", "PSC 041"), ("A", "C"))]
+        self.assertTrue(petition(PSC, mixed)["milestones"]["apply"]["term"])
+
+    def test_unchecked_rules_say_needs_review(self):
+        for major in (ECN, MAT):
+            self.assertEqual(milestones.CHANGE[major]["status"], "needs review")
+            comparison = routes.generate(CATALOG, {**empty_draft()["plan"], "history": done("MAT 021A")},
+                                         {**SETTINGS, "targets": [major]})["comparisons"][1]
+            rows = {r["id"]: r for r in comparison["petition"]}
+            self.assertIn("Needs review", rows["prep"]["detail"])
+            self.assertIn("Needs review", rows["gpa-review"]["detail"])
+            self.assertNotIn("Preparation GPA", rows)  # No made-up minimum.
+            self.assertEqual(rows["prep"]["source"], milestones.CHANGE[major]["ask"])
+            self.assertIn("need review", comparison["milestones"]["apply"]["detail"])
+            self.assertNotIn("C-", comparison["milestones"]["apply"]["detail"])
+
+    def test_prep_is_never_certain_until_a_person_checks_it(self):
+        ready = done("MAT 021A", "MAT 021B", "ECN 001A", "ECN 001B")
+        comparison = routes.generate(CATALOG, {**empty_draft()["plan"], "history": ready}, {**SETTINGS, "targets": [ECN]})["comparisons"][1]
+        self.assertEqual(comparison["petition"][0]["status"], "review")
+
+    def test_from_computer_science(self):
+        self.assertTrue(route(MAT, ["MAT 021A", "ECS 036A"], current=CS)["finishTerm"])
+
+
+class PageTest(unittest.TestCase):
+    def setUp(self):
+        env = mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k != "APP_PASSWORD"}, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def open(self, major):
+        at = AppTest.from_file(APP, default_timeout=60).run()
+        next(b for b in at.button if b.label == "Try a sample student").click().run()
+        at.switch_page("app_pages/switch.py").run()
+        at.selectbox(key="w_switch_target").select(major).run()
+        self.assertFalse(at.exception)
+        return " ".join(str(e.value) for kind in (at.header, at.subheader, at.markdown, at.caption, at.info) for e in kind)
+
+    def test_the_list_doesnt_claim_unchecked_rules(self):
+        at = AppTest.from_file(APP, default_timeout=60).run()
+        next(b for b in at.button if b.label == "Try a sample student").click().run()
+        at.switch_page("app_pages/switch.py").run()
+        text = next(c.value for c in at.caption if "We know every rule" in c.value)
+        known, unsure = text.split("We can plan")
+        self.assertIn("Psychology A.B.", known)
+        for name in ("Economics A.B.", "Mathematics B.S."):
+            self.assertNotIn(name, known)
+            self.assertIn(name, unsure)
+
+    def test_switch_major(self):
+        for major, name in ((ECN, "Economics"), (MAT, "Mathematics"), (PSC, "Psychology")):
+            with self.subTest(major):
+                text = self.open(major)
+                self.assertIn(f"You could be in {name}", text)
+                self.assertEqual("couldn't check this department's rules" in text, major != PSC)
+
+
+if __name__ == "__main__":
+    unittest.main()

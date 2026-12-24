@@ -21,6 +21,8 @@ def short_name(major):
 
 
 def _source(major):
+    if major in routes.CHANGE:
+        return routes.CHANGE[major].get("ask", routes.CHANGE[major]["source"])
     key = ("lottery" if major == LOTTERY else "statistics" if major in routes.STATS else
            "department" if major in milestones.CS else "engineering")
     return routes.SOURCES[key]
@@ -52,6 +54,9 @@ def caveat(major):
         why = "Data Science picks students at random from everyone who applies and qualifies, so you may need more than one try."
     else:
         why = "We know when you could apply, not how long approval takes."
+        if engine.switch_unchecked(major):
+            why = ("We couldn't check this department's rules for changing majors, so we used the prep classes in the catalog. "
+                   "It may ask for something else.")
     return f"This date is an estimate. {REVIEW} {why} [Ask the department ↗]({_source(major)})"
 
 

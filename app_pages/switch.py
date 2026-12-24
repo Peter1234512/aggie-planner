@@ -54,9 +54,12 @@ if profile.get("now"):
 target = st.selectbox("Which major are you thinking about?", others, index=None, key="w_switch_target",
                       format_func=words.major_name, placeholder="Pick a major", width=520)
 if not target:
-    full = [words.major_name(m) for m in others if engine.modeled(m)]
-    st.caption("We know every rule (GPA minimums and deadlines) for: " + ", ".join(full) + " For other "
-               "majors we show the prep classes from the UC Davis catalog.")
+    unsure = [m for m in others if engine.switch_unchecked(m)]
+    full = [words.major_name(m) for m in others if engine.modeled(m) and m not in unsure]
+    st.caption("We know every rule (GPA minimums and deadlines) for: " + ", ".join(full)
+               + (f" We can plan {words.join_and([words.major_name(m) for m in unsure])} too, but we couldn't check the GPA "
+                  "to switch into " + ("them." if len(unsure) > 1 else "it.") if unsure else "")
+               + " For other majors we show the prep classes from the UC Davis catalog.")
     st.stop()
 
 choices = engine.tracks_for(target)
