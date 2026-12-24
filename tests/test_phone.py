@@ -1,6 +1,7 @@
 """What a student meets on a phone: errors where they're looking, clock times, tables, and the most-used button in reach."""
 import datetime as dt
 import os
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,6 +12,7 @@ from planner_app import calendar
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
+CSS = (ROOT / "planner_app" / "phone.css").read_text(encoding="utf-8")
 PAGES = ["home", "grades", "switch", "ratings", "schedule", "due", "advisor", "lookup"]
 
 
@@ -206,6 +208,12 @@ class PageTest(PhoneTest):
         rows = [g for g in at.button_group if g.key and g.key.startswith("w_rate_")]
         self.assertEqual(len(rows), 4)
         self.assertTrue(all(g.proto.wrap for g in rows))
+
+
+class PhoneStylesTest(unittest.TestCase):
+    def test_iphones_dont_zoom_in_on_a_box(self):
+        rule = re.search(r"body :is\(input:not[^{]+\{([^}]+)\}", CSS)
+        self.assertGreaterEqual(int(re.search(r"font-size: (\d+)px", rule[1])[1]), 16)
 
 
 if __name__ == "__main__":

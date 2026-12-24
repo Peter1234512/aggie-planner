@@ -7,6 +7,11 @@ body .st-key-messages {
 
 /* ---- Fingers, on any screen size */
 @media (pointer: coarse) {
+  /* An iPhone zooms the page in when you tap a box with text under 16px, and leaves it zoomed. */
+  body :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea),
+  body :is([data-testid="stTimeInput"], [data-testid="stDateInput"]) [role="spinbutton"] {
+    font-size: 16px;
+  }
   /* A table's own buttons always show on a touch screen, above its right end. Give them room, so they don't
      cover the button or heading there. */
   body [data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] > [data-testid="stDataFrame"]) {
