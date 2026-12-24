@@ -1,6 +1,7 @@
 """Plain words for everything the app shows. No jargon on screen."""
 from __future__ import annotations
 
+import datetime as dt
 import re
 
 from backend.degree import term_rank
@@ -137,9 +138,14 @@ def average_words(points):
     return f"a little better than {article} {below}"
 
 
+def day_year(iso):
+    """2026-12-24 -> Dec 24, 2026."""
+    day = dt.date.fromisoformat(iso)
+    return f"{day:%b} {day.day}, {day.year}"
+
+
 def date_text(day, today=None):
     """today, tomorrow, or Mon Jan 18."""
-    import datetime as dt
     today = today or dt.date.today()
     if day == today:
         return "today"

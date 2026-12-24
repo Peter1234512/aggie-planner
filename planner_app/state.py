@@ -12,7 +12,7 @@ import json
 
 import streamlit as st
 
-from backend import advising, deadlines, ge_likes as liking, minors, professors, review, watch
+from backend import advising, course_ratings as rating, deadlines, ge_likes as liking, minors, professors, review, watch
 from backend.sections import REAL_OFFERINGS
 
 from . import engine
@@ -29,10 +29,12 @@ WIDGET_PREFIX = "w_"
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
                        summers=False, ready=False, now=None, minor=None, skipped=[])
 # difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
+# course_ratings: how hard the student found each class they finished (backend/course_ratings.py).
 # watch: classes and sections the student wants a seat in, and reminder times (backend/watch.py).
 # review: short recall blocks after each lecture (backend/review.py): on or off, minutes, and where per class.
 DEFAULT_WEEK = dict(custom={}, blocked=[], pins={}, picks={}, likes=["gaps"],
-                    review=dict(on=False, minutes=20, where={}), difficulty={}, watch=copy.deepcopy(watch.DEFAULT))
+                    review=dict(on=False, minutes=20, where={}), difficulty={}, course_ratings={},
+                    watch=copy.deepcopy(watch.DEFAULT))
 # questions: the student's own questions for an advisor, one a line (backend/advising.py).
 DEFAULT_META = dict(route="", reasons={}, swaps={}, slots={}, questions="")
 SAMPLE_QUESTION = "Is 16 units a quarter too much while I retake STA 035A?"
@@ -42,6 +44,7 @@ PER_DAY = (1.0, 6.0)
 NOT_PASSED = ("F", "NP", "D+", "D", "D-", "W", "I")  # Grades a student can plan to retake.
 LOADS = range(12, 18)  # units a quarter the plan allows: full time (12) through 17
 
+SAMPLE_RATINGS = {"MAT 021A": 4, "STA 035A": 5, "ECS 032A": 2}  # Made up, like the sample student.
 SAMPLE_HISTORY = [
     dict(course="MAT 021A", status="completed", grade="B+", term="Fall 2026"),
     dict(course="STA 035A", status="completed", grade="F", term="Fall 2026"),
@@ -131,6 +134,22 @@ def set_difficulty(name, score):
     return error
 
 
+def course_ratings():
+    """{class: {"score", "on"}}: how hard the student found it, 1 to 5. Weeks saved before this get none."""
+    return st.session_state.week.setdefault("course_ratings", {})
+
+
+def set_course_rating(code, score):
+    """Save the rating of one class, or clear it when `score` is None. None, or a plain message."""
+    new = {c: item for c, item in course_ratings().items() if c != code}
+    if score is not None:
+        new[code] = rating.note(score)
+    error = rating.check(new)
+    if not error:
+        st.session_state.week["course_ratings"] = new
+    return error
+
+
 def set_review(**changes):
     """Change review settings (on, minutes, or where={code: place}). None, or a plain message."""
     new = copy.deepcopy(review_settings())
@@ -210,6 +229,7 @@ def set_plan(new):
     st.session_state.locks = [c for c in st.session_state.get("locks", []) if c in kept]
     slots = st.session_state.meta.get("slots") or {}
     st.session_state.meta["slots"] = {c: a for c, a in slots.items() if c in kept}
+    st.session_state.week["course_ratings"] = rating.keep(course_ratings(), new["history"])
     _set_skipped(profile().get("skipped") or [])
     _bump()
     return None
@@ -583,6 +603,7 @@ def load_sample(minor="mathematics"):
     if best:
         apply_route(best, found["start"])
     st.session_state.week["likes"] = ["gaps", "later"]
+    st.session_state.week["course_ratings"] = {c: rating.note(n) for c, n in SAMPLE_RATINGS.items()}
     st.session_state.week["review"]["on"] = True
     st.session_state.week["watch"]["items"] = sample_watch(found["start"])
     st.session_state.due["items"] = sample_due()
@@ -760,7 +781,7 @@ def import_text(text):
             or any(v not in ("later", "gaps", "days") for v in w["likes"])
             or any(not isinstance(v, int) or not 0 <= v <= 2 for v in w["picks"].values())):
         return "That saved plan has schedule settings this app doesn't understand."
-    error = (engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"])
+    error = (engine.check_week(w) or review.check(w["review"]) or professors.check(w["difficulty"]) or rating.check(w["course_ratings"])
              or watch.check(w["watch"], TERMS, CATALOG["courses"]))
     if error:
         return error
@@ -794,7 +815,7 @@ def import_text(text):
     st.session_state.plan = new
     st.session_state.kept = kept
     st.session_state.locks = locked
-    st.session_state.week = w
+    st.session_state.week = {**w, "course_ratings": rating.keep(w["course_ratings"], new["history"])}
     st.session_state.ge_likes = {**copy.deepcopy(liking.DEFAULT), **likes}
     st.session_state.due = {"items": saved_due["items"], "per_day": float(per_day), "reset": last_reset}
     st.session_state.meta = dict(route=str(meta.get("route", ""))[:80],
