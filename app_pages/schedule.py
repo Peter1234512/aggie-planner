@@ -67,8 +67,8 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
             label = st.text_input("What is it?", placeholder="Like work or soccer practice", max_chars=48)
             days = st.pills("Which days?", range(5), selection_mode="multi", format_func=lambda d: words.DAYS[d])
             a, b = st.columns(2)
-            begin = a.time_input("From", value=dt.time(12, 0), step=900)
-            end = b.time_input("To", value=dt.time(13, 0), step=900)
+            begin = a.time_input("From", value=dt.time(12, 0), step=900, format="12h")
+            end = b.time_input("To", value=dt.time(13, 0), step=900, format="12h")
             wrong = st.container()  # Above the button: below it is off the bottom of a phone's screen.
             if st.form_submit_button("Add busy time", icon=":material/add:"):
                 new = copy.deepcopy(week)
@@ -371,9 +371,9 @@ with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
             days = d.pills("Days", range(5), selection_mode="multi", format_func=lambda x: words.DAYS[x],
                            key=f"w_custom_days_{term}_{kind}")
             begin = e.time_input("Starts", value=dt.time(10, 0) if kind == "Lecture" else dt.time(14, 10),
-                                 step=300, key=f"w_custom_start_{term}_{kind}")
+                                 step=300, key=f"w_custom_start_{term}_{kind}", format="12h")
             end = f.time_input("Ends", value=dt.time(10, 50) if kind == "Lecture" else dt.time(15, 0),
-                               step=300, key=f"w_custom_end_{term}_{kind}")
+                               step=300, key=f"w_custom_end_{term}_{kind}", format="12h")
             if days:
                 meeting_rows.append(dict(kind=kind, days=sorted(days), start=begin.hour * 60 + begin.minute,
                                          end=end.hour * 60 + end.minute))
@@ -386,7 +386,14 @@ with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
                 if who.strip():
                     entry["instructor"] = who.strip()
                 entries.append(entry)
-            problem = engine.check_week(new) if meeting_rows else "Pick at least one day for the lecture."
+            early = next((m for m in meeting_rows if m["start"] < 6 * 60), None)
+            if not meeting_rows:
+                problem = "Pick at least one day for the lecture."
+            elif early:  # Schedule Builder says 3:10, and the box starts on AM.
+                problem = (f"The {early['kind'].lower()} starts at {words.minutes_text(early['start'])}. Did you mean "
+                           f"{words.minutes_text(early['start'] + 12 * 60)}? Change AM to PM, then add it again.")
+            else:
+                problem = engine.check_week(new)
             if problem:
                 wrong.error(problem, icon=":material/error:")
             else:

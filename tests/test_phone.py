@@ -81,6 +81,19 @@ class ClassTimesTest(PhoneTest):
         self.assertEqual(self.form_errors(), ["A class must end after it starts."])
         self.assertEqual(self.saved(), {})
 
+    def test_a_time_left_on_am_is_caught(self):
+        self.add(dt.time(3, 10), dt.time(4, 0))
+        self.assertIn("The lecture starts at 3:10am. Did you mean 3:10pm?", self.form_errors()[0])
+        self.assertEqual(self.saved(), {})
+        self.add(dt.time(15, 10), dt.time(16, 0))
+        self.assertEqual(self.form_errors(), [])
+        self.assertEqual(self.saved()["STA 035A"][0]["meetings"][0]["start"], 15 * 60 + 10)
+
+    def test_times_are_asked_for_the_way_schedule_builder_shows_them(self):
+        self.assertGreaterEqual(len(self.at.time_input), 6)  # Busy times, lecture and discussion.
+        source = (ROOT / "app_pages" / "schedule.py").read_text(encoding="utf-8")
+        self.assertEqual(source.count("time_input("), source.count('format="12h"'))
+
     def test_a_busy_time_with_no_name_is_said_in_its_menu(self):
         button(self.at, "Add busy time").click().run()
         self.assertEqual(self.at.session_state.week["blocked"], [])
