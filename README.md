@@ -97,6 +97,12 @@ To run the checks:
 npm --prefix web test
 ```
 
+## Open source
+
+Aggie Course Planner is free to use, change and share under the [MIT License](LICENSE). [NOTICE.md](NOTICE.md) lists what belongs to others, such as UC Davis catalog text and the fonts.
+
+**Want to help?** [Open an issue](https://github.com/Peter1234512/aggie-planner/issues) for a wrong requirement, a missing class or an idea, or send a pull request. Two things keep the app trustworthy: link the UC Davis page behind any academic fact, and never add real student records or copied ratings. Run `make check` first.
+
 ## The detailed planner
 
 The original, detailed planner (Next.js and FastAPI) is still here, for when you need every detail: AP, IB and transfer credit, approvals, locked quarters and the full audit. It keeps its own saved draft, separate from the simple app.
@@ -256,7 +262,7 @@ Read the [worked interval example, backtracking trace, complexity analysis, two 
 | `PUT /api/draft?workspace=personal` | Save the complete draft and current revision. A stale revision returns HTTP 409. |
 | `POST /api/reset` | Supply the target revision and a `demo` boolean. True restores the demo. False clears the personal draft. |
 
-A weekly search accepts 1–8 unique courses, 16 blocked times at most, 48 bundles per course and eight meetings per bundle. Days run from Monday (0) to Friday (4), with integer minutes from local midnight. Preference weights run from 0 to 5. The API retains up to three options and stops after 50,000 attempted choices.
+A weekly search accepts 1–8 unique courses, 16 blocked times at most, 150 bundles per course and eight meetings per bundle. Days run from Monday (0) to Friday (4), with integer minutes from local midnight. Preference weights run from 0 to 5. The API retains up to three options and stops after 50,000 attempted choices.
 
 | Search status | Meaning |
 | --- | --- |
