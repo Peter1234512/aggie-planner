@@ -1,14 +1,14 @@
 # Aggie Course Planner
 
 <p align="center">
-  <a href="docs/promo/video.mp4">
+  <a href="https://aggie-course-planner.streamlit.app/~/+/app/static/promo/video.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/promo/still.jpg" />
       <img src="docs/promo/preview.webp" width="800" alt="Class cards fall like dominoes: an F in STA 035A knocks over seven later classes, up to a graduation card for Spring 2030. Remake my plan stands them back up. Press to watch the video." />
     </picture>
   </a>
   <br />
-  <a href="docs/promo/video.mp4"><b>Watch the video</b></a> (43 seconds, with sound). The student in it is made up.
+  <a href="https://aggie-course-planner.streamlit.app/~/+/app/static/promo/video.mp4"><b>Watch the video</b></a> (43 seconds, with sound), or <a href="static/promo/video.mp4?raw=true">download it</a>. The student in it is made up.
 </p>
 
 <img align="right" src="web/public/books.png" width="190" alt="Illustrated stack of books and notes" />
