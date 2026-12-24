@@ -525,6 +525,12 @@ def _honors(code):
     return bool(re.search(r"\d(H[A-Z]?|[A-Z]H)$", code))
 
 
+def first_for(catalog, expressions, codes, added):
+    """The classes in `added` that `codes` need as prerequisites, directly or not."""
+    after = _after(catalog["courses"], expressions, {*codes, *added})
+    return [c for c in added if c not in codes and after[c] & set(codes)]
+
+
 def goals(catalog, minor, major, used, have, grades, history, expressions, skipped=()):
     """Classes to add for the minor: ({class: reason}, {class: other choices}, what couldn't be filled).
 
@@ -613,6 +619,8 @@ def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted
     never: classes it can't use this time. blockers: gets each class it picked that keeps another one out.
     """
     courses = catalog["courses"]
+    # The app doesn't know what languages a student grew up with, so it doesn't pick these for them.
+    never = {*never, *(c for c, info in courses.items() if "for Heritage Speakers" in info["title"])} - set(have)
     add, unsure, missing = {}, 0, []
 
     def take(codes, goal):

@@ -190,6 +190,10 @@ def page():
         new = _planned_rows(found, plan, profile, pick) if not complete else None
         st.markdown("\n\n".join(_line(r, new) for r in rows if r["kind"] in ("pick", "prep", "manual")
                                 or r["kind"] == "units" and r["status"] == "review"))
+        first = engine.first_for({c for key, codes in new.items() if key != "left" for c in codes}, added) if new else ()
+        if first:
+            st.caption(f":material/info: We would also add {words.codes(first)}, because those classes need "
+                       f"{'it' if len(first) == 1 else 'them'} first.")
         if info["low"]:
             st.caption(f"{words.codes(info['low'])} {'isn' if len(info['low']) == 1 else 'aren'}'t counted, because of the grade. "
                        "See the rules below.")

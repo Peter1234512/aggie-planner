@@ -415,6 +415,11 @@ def put_back(plan, profile, code, keep=()):
     return back, switch_plan(trial, rest, profile["major"], profile_tracks(profile).get(profile["major"]), keep, back)
 
 
+def first_for(codes, added):
+    """The classes in `added` that `codes` need first."""
+    return minors.first_for(CATALOG, routes.structured_prereqs(), codes, added)
+
+
 def minor_plan(plan, profile, minor, keep=()):
     """The plan with this minor added: which classes go in, come out or move, and the new finish date.
 

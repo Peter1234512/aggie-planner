@@ -171,6 +171,10 @@ class PlanningTest(unittest.TestCase):
         if "animal-science--equine" in minors.ids():
             self.assertLess(int(check_minors.check((DS, "animal-science--equine"))["units"].split("/")[0]), 20)
 
+    def test_heritage_speaker_classes_are_never_picked(self):
+        if "chinese" in minors.ids():
+            self.assertIn("CHN 006", check_minors.check((DS, "chinese"))["classes"])
+
     def test_adding_a_minor_keeps_what_you_picked(self):
         def script():
             import streamlit as st
@@ -416,6 +420,14 @@ class PageTest(unittest.TestCase):
         self.assertIn("without the parts below that we couldn't plan", text)
         self.assertIn("**A basic political science class** · ask the department", text)
         self.assertTrue(any("STA 035A and STA 035B aren't on the catalog's list" in c.value.replace("\u00a0", " ") for c in at.caption))
+
+    def test_prerequisites_the_minor_brings_are_named(self):
+        if "russian" not in minors.ids():
+            return
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("russian").run()
+        self.assertTrue(any("We would also add RUS 001" in c.value.replace("\u00a0", " ") for c in at.caption))
 
     def test_how_close_lists_minors(self):
         at = self.open("plan")
