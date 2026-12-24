@@ -400,5 +400,16 @@ class PageTest(unittest.TestCase):
                 self.assertIn(routes.tracks()[major][track], " ".join(str(e.value) for kind in (at.markdown, at.caption) for e in kind))
 
 
+class TrackNameTest(unittest.TestCase):
+    def test_the_plan_says_which_track_it_is_for(self):
+        from planner_app import words
+        for major, tracks, name in (("economics-ab", {}, "Economics A.B. (General)"), ("economics-ab", {"economics-ab": "policy"}, "Economics A.B. (Policy)"),
+                                    ("mathematics-bs", {"mathematics-bs": "teaching"}, "Mathematics B.S. (Secondary Teaching)"),
+                                    ("data-science-bs", {}, "Data Science B.S."), ("computer-science-bs", {}, "Computer Science B.S.")):
+            with self.subTest(name):
+                self.assertEqual(words.major_and_track({"major": major, "tracks": tracks}), name)
+        self.assertEqual(words.plan_major({"major": "economics-ab", "tracks": None, "now": "data-science-bs"}),
+                         "Economics A.B. (General) (switching from Data Science B.S.)")
+
 if __name__ == "__main__":
     unittest.main()

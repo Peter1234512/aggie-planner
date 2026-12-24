@@ -7,7 +7,7 @@ import re
 from backend.degree import term_rank
 from backend.ge_picker import AREAS
 
-from .engine import CATALOG, TERMS
+from .engine import CATALOG, TERMS, tracks_for
 
 CODE = re.compile(r"\b[A-Z]{2,4} \d{3}[A-Z]?\b")
 SEASONS = ("Fall", "Winter", "Spring", "Summer")
@@ -34,9 +34,16 @@ def major_name(major_id):
     return " ".join(filter(None, [major.get("title"), major.get("degree")])) or major_id or "No major yet"
 
 
+def major_and_track(profile):
+    """The plan's major with its track when there's more than one: "Economics A.B. (Policy)"."""
+    name, choices = major_name(profile["major"]), tracks_for(profile["major"])
+    picked = (profile.get("tracks") or {}).get(profile["major"])
+    return f"{name} ({choices.get(picked) or next(iter(choices.values()))})" if len(choices) > 1 else name
+
+
 def plan_major(profile):
     """The plan's major, and the one the student is still in while a switch waits for approval."""
-    name = major_name(profile["major"])
+    name = major_and_track(profile)
     return f"{name} (switching from {major_name(profile['now'])})" if profile.get("now") else name
 
 

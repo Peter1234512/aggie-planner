@@ -391,7 +391,7 @@ def options_view(locked):
 
 def plan_for():
     """Before the first plan: which major it's for, and the way to change that first."""
-    name = f"**{words.major_name(profile['major'])}**"
+    name = f"**{words.major_and_track(profile)}**"
     minor = f"the **{minors.name(profile['minor'])}**" if profile.get("minor") else "no minor"
     ask = f"You're still in {words.end(words.major_name(profile['now']))}" if profile.get("now") else (
         "Thinking of switching? Do that first.")
