@@ -104,6 +104,14 @@ The results below were measured on December 24, 2026 with the made-up sample stu
 
 ## 3. Replace GEs with ones I like
 
+**Status: built.** What turned out differently:
+
+- With music and film, the sample student gets 8 of the 9 GEs as music or film classes. One class stays for American History & Institutions, and the page says so.
+- The app also makes the swaps in new, remade and filled plans, right after the planner makes them. Plans made on **Switch major** or by adding a minor still start from the short list. **Use what I like** changes those with one press.
+- In quarters with posted classes, likes only use classes posted for that quarter.
+- When the student turns off **No prerequisites**, likes also search GE classes that need another class first, but use one only when the plan meets the prerequisite.
+- A GE that no rule needs right now used to be labeled **Required** on the plan. Now it says **GE**, and a class no rule asks for says **Free choice**.
+
 **What:** a **Replace** button on every GE in the plan, and a place to say what you like so the app picks better ones.
 
 **Today:** **Pick GEs** only has **Remove**. The Graduation plan page has a picker for the GE spots it holds, but 3 of the sample student's 9 GE classes aren't held spots, so they don't get it. The preview only checks prerequisites, so real problems slip through:
