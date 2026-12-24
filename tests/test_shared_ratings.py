@@ -1,0 +1,367 @@
+"""Sharing course ratings: the table, what leaves the browser, and that nothing breaks without a database.
+
+The SQL runs here on SQLite, through a small stand-in for the Postgres driver. To run the same tests on a real
+Postgres, set TEST_DATABASE_URL to an empty test database: its shared_course_ratings table is deleted.
+"""
+import json
+import os
+import sqlite3
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from streamlit.testing.v1 import AppTest
+
+from backend import course_ratings, shared_ratings as shared
+from planner_app import sharing, state
+
+APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
+URL = "postgresql://someone:secret@db.example.com/ratings"
+REAL = os.environ.get("TEST_DATABASE_URL", "")
+connect_for_real = shared.connect
+
+
+class Lite:
+    """A SQLite connection that takes the few psycopg calls the app makes."""
+
+    def __init__(self, path):
+        self.con = sqlite3.connect(path, timeout=10, check_same_thread=False)
+
+    def execute(self, sql, values=()):
+        return self.con.execute(sql.replace("%s", "?"), values)
+
+    def commit(self):
+        self.con.commit()
+
+    def close(self):
+        self.con.close()
+
+
+class Table(unittest.TestCase):
+    """A fresh, empty table for each test, and an app that starts knowing nothing about it."""
+
+    def setUp(self):
+        self.down = False
+        if REAL:
+            with connect_for_real(REAL) as con:
+                con.execute("DROP TABLE IF EXISTS shared_course_ratings")
+        else:
+            keep = self.enterContext(__import__("tempfile").TemporaryDirectory())
+            self.path = f"{keep}/ratings.sqlite3"
+        self.opened = []
+        for patch in (mock.patch.object(shared, "connect", self.open), mock.patch.dict(os.environ, {"APP_PASSWORD": "", sharing.NAME: URL})):
+            patch.start()
+            self.addCleanup(patch.stop)
+        sharing.BOX.clear()
+        self.addCleanup(sharing.BOX.clear)
+
+    def open(self, url):
+        self.opened.append(url)
+        if self.down:
+            raise OSError("The database is asleep.")
+        con = connect_for_real(REAL) if REAL else Lite(self.path)
+        self.addCleanup(con.close)
+        return con
+
+    def table(self):
+        """{(class, rating, quarter)} and the codes, straight from the table."""
+        con = self.open("test")
+        try:
+            shared.set_up(con)
+            return con.execute("SELECT browser, course, score, term FROM shared_course_ratings ORDER BY course").fetchall()
+        finally:
+            con.close()
+
+    def rows(self):
+        return [tuple(r[1:]) for r in self.table()]
+
+    def add(self, course, *scores):
+        """Ratings from other students."""
+        con = self.open("test")
+        shared.set_up(con)
+        for n, score in enumerate(scores):
+            who = f"other-student-number-{n}"
+            old = {c: [s, t] for b, c, s, t in con.execute("SELECT * FROM shared_course_ratings").fetchall() if b == shared._code(who)}
+            shared.save(con, who, {**old, course: [score, "Fall 2025"]})
+        con.close()
+
+
+class TableTest(Table):
+    def test_save_replaces_and_deletes(self):
+        con = self.open("test")
+        shared.set_up(con)
+        shared.set_up(con)  # Harmless the second time.
+        me = "a-random-browser-id"
+        shared.save(con, me, {"MAT 021A": [4, "Fall 2026"], "ECS 032A": [2, "Fall 2026"]})
+        shared.save(con, me, {"MAT 021A": [3, "Fall 2026"]})
+        self.assertEqual(self.rows(), [("MAT 021A", 3, "Fall 2026")])
+        shared.save(con, "another-browser-id", {"MAT 021A": [5, "Fall 2025"]})
+        shared.save(con, me, {})
+        self.assertEqual(self.rows(), [("MAT 021A", 5, "Fall 2025")])
+        con.close()
+
+    def test_only_four_things_are_stored_and_not_the_id_itself(self):
+        con = self.open("test")
+        shared.set_up(con)
+        shared.save(con, "a-random-browser-id", {"MAT 021A": [4, "Fall 2026"]})
+        found = con.execute("SELECT * FROM shared_course_ratings")
+        self.assertEqual([d[0] for d in found.description], ["browser", "course", "score", "term"])
+        self.assertNotIn("a-random-browser-id", str(found.fetchall()))
+        con.close()
+
+    def test_the_table_refuses_a_wrong_rating(self):
+        con = self.open("test")
+        shared.set_up(con)
+        with self.assertRaises(Exception):
+            shared.save(con, "a-random-browser-id", {"MAT 021A": [6, "Fall 2026"]})
+        con.close()
+        self.assertEqual(self.rows(), [])
+
+    def test_an_average_needs_five_students(self):
+        self.add("MAT 021A", 5, 4, 4, 3)
+        con = self.open("test")
+        self.assertEqual(shared.averages(con), {})
+        self.add("MAT 021A", 5, 4, 4, 3, 1)
+        self.assertEqual(shared.averages(con), {"MAT 021A": (3.4, 5)})
+        con.close()
+
+
+class RulesTest(unittest.TestCase):
+    def test_words(self):
+        self.assertEqual([shared.label(n) for n in (1, 1.5, 2.49, 3.4, 4.5, 5)],
+                         ["1.0 Very easy", "1.5 Easy", "2.5 Easy", "3.4 Medium", "4.5 Very hard", "5.0 Very hard"])
+
+    def test_the_address_the_owner_pastes(self):
+        neon = "postgresql://owner:abc@ep-x-pooler.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+        for pasted in (neon, f"  {neon}\n", f"psql '{neon}'", f'"{neon}"'):
+            self.assertEqual(shared.address(pasted), neon)
+        for wrong in ("", None, "neon.tech", "mysql://x"):
+            self.assertEqual(shared.address(wrong), "")
+
+    def test_the_connection_is_always_encrypted(self):
+        with mock.patch("psycopg.connect") as opened:
+            shared.connect("postgresql://a:b@db.example.com/x")
+            self.assertEqual(opened.call_args.kwargs["sslmode"], "require")
+            shared.connect("postgresql://a:b@db.example.com/x?sslmode=verify-full")
+            self.assertEqual(opened.call_args.kwargs["sslmode"], "verify-full")
+            shared.connect("postgresql://a:b@localhost/x")
+            self.assertNotIn("sslmode", opened.call_args.kwargs)
+
+    def test_only_finished_rated_catalog_classes_are_shared(self):
+        row = lambda course, **more: dict(dict(course=course, status="completed", grade="A", term="Fall 2026"), **more)  # noqa: E731
+        history = [row("MAT 021A"), row("ECS 032A", grade="W"), row("SOC 001", grade=None, status="in_progress"), row("MY OWN CLASS"),
+                   row("STA 035A", term=None), row("CHE 002A")]
+        ratings = {h["course"]: course_ratings.note(4) for h in history if h["course"] != "CHE 002A"}
+        known = {"MAT 021A", "ECS 032A", "SOC 001", "STA 035A", "CHE 002A"}
+        self.assertEqual(shared.to_share(history, ratings, known), {"MAT 021A": [4, "Fall 2026"]})
+
+    def test_what_the_browser_kept_is_checked(self):
+        good = dict(id="a-random-browser-id", on=True, sent={"MAT 021A": [4, "Fall 2026"]})
+        self.assertEqual(shared.read(good), good)
+        for bad in (None, [], "x", {}, {**good, "id": "short"}, {**good, "id": "has spaces in it, which is wrong"}, {**good, "id": 5},
+                    {**good, "on": 1}, {**good, "sent": []}, {**good, "sent": {"MAT 021A": 4}}, {**good, "sent": {"MAT 021A": [9, "Fall 2026"]}},
+                    {**good, "sent": {"MAT 021A": [4, None]}}, {**good, "sent": {f"T {n}": [4, "Fall 2026"] for n in range(shared.MOST + 1)}}):
+            self.assertIsNone(shared.read(bad), bad)
+
+
+class AppCase(Table):
+    def start(self, history=("MAT 021A", "ECS 032A"), kept=True):
+        """The app for a student with their own classes, in a browser that can remember things."""
+        self.at = AppTest.from_file(APP, default_timeout=120).run()
+        ss = self.at.session_state
+        ss["restored"], ss["share_kept"] = True, kept
+        ss["profile"] = {**ss["profile"], "ready": True}
+        ss["plan"] = {**ss["plan"], "history": [dict(course=c, status="completed", grade="A", term="Spring 2026") for c in history]}
+        self.go("ratings")
+        return self.at
+
+    def go(self, page):
+        self.at.switch_page(f"app_pages/{page}.py").run()
+        self.assertFalse(self.at.exception)
+
+    def rate(self, code, score):
+        next(g for g in self.at.button_group if g.key == f"w_rate_{code}").set_value(score).run()
+        self.assertFalse(self.at.exception)
+
+    def toggle(self):
+        return next((t for t in self.at.toggle if t.key == "w_share"), None)
+
+    def share(self, on=True):
+        self.toggle().set_value(on).run()
+        self.assertFalse(self.at.exception)
+
+    def press(self, label):
+        next(b for b in self.at.button if b.label == label).click().run()
+        self.assertFalse(self.at.exception)
+
+    def said(self):
+        return "\n".join(x.value for kind in (self.at.markdown, self.at.caption, self.at.warning) for x in kind)
+
+
+class SharingTest(AppCase):
+    def test_nothing_is_sent_until_the_student_turns_it_on(self):
+        self.start()
+        self.rate("MAT 021A", 4)
+        self.assertFalse(self.toggle().value)
+        self.assertEqual(self.rows(), [])
+        self.assertIsNone(self.at.session_state["share"]["id"])
+        self.assertIn("Nobody else sees them.", self.said())
+        self.share()
+        self.assertEqual(self.rows(), [("MAT 021A", 4, "Spring 2026")])
+        self.assertIn("You're sharing 1 rating, without your name.", self.said())
+        self.assertIn("Only the ratings you share are stored in our database.", self.said())
+
+    def test_change_clear_and_stop(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.rate("ECS 032A", 2)
+        self.rate("MAT 021A", 5)
+        self.assertEqual(self.rows(), [("ECS 032A", 2, "Spring 2026"), ("MAT 021A", 5, "Spring 2026")])
+        self.assertEqual(len({r[0] for r in self.table()}), 1)
+        next(b for b in self.at.button if b.key == "rate_clear_ECS 032A").click().run()
+        self.assertEqual(self.rows(), [("MAT 021A", 5, "Spring 2026")])
+        self.share(False)
+        self.assertEqual(self.rows(), [])
+        self.assertEqual(self.at.session_state["share"], dict(id=None, on=False, sent={}))
+        self.assertEqual(self.at.session_state["week"]["course_ratings"]["MAT 021A"]["score"], 5)  # The student's own stays.
+
+    def test_the_saved_file_never_has_the_id(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        ident = self.at.session_state["share"]["id"]
+        self.assertGreaterEqual(len(ident), 20)
+        ss = self.at.session_state
+        saved = json.dumps([ss["profile"], ss["plan"], ss["week"], ss["meta"], ss["due"], ss["ge_likes"], ss["before"]])
+        self.assertNotIn(ident, saved)
+        self.assertNotIn("share", state.snapshot.__code__.co_consts)
+
+    def test_an_unchanged_page_leaves_the_database_alone(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        sharing.averages()
+        before = len(self.opened)
+        self.go("lookup")
+        self.go("ratings")
+        self.assertEqual(len(self.opened), before)
+
+    def test_start_over_takes_shared_ratings_back(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        next(b for b in self.at.button if b.key == "start_over_menu").click().run()
+        self.assertIn("It also deletes the ratings you shared with other students.", self.said())
+        self.press("Yes, start over")
+        self.assertEqual(self.rows(), [])
+
+    def test_the_sample_student_is_never_shared(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.press("Try a sample student")
+        self.press("Show the sample")
+        self.go("ratings")
+        self.assertIn("these ratings are never shared", self.said())
+        self.rate("SOC 001", 1)
+        self.assertEqual(self.rows(), [("MAT 021A", 4, "Spring 2026")])  # Still only the student's own.
+        self.share(False)
+        self.assertEqual(self.rows(), [])
+        self.assertTrue(self.toggle().disabled)
+
+    def test_an_old_sample_plan_is_still_the_sample(self):
+        self.start()
+        self.at.session_state["plan"] = {**self.at.session_state["plan"], "history": list(state.SAMPLE_HISTORY)}
+        self.go("ratings")
+        self.assertTrue(self.toggle().disabled)
+
+    def test_a_browser_that_cannot_remember_cannot_share(self):
+        self.start(kept=False)
+        self.assertTrue(self.toggle().disabled)
+        self.assertIn("Sharing is off here.", self.said())
+
+    def test_a_lost_plan_does_not_delete_shared_ratings(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.at.session_state["plan"] = state.empty_plan()
+        self.at.session_state["week"] = {**self.at.session_state["week"], "course_ratings": {}}
+        self.go("ratings")
+        self.assertEqual(self.rows(), [("MAT 021A", 4, "Spring 2026")])
+        self.share(False)  # The switch is still there to take them back.
+        self.assertEqual(self.rows(), [])
+
+    def test_one_browser_cannot_send_too_fast_but_can_always_stop(self):
+        self.start()
+        with mock.patch.object(sharing, "LIMIT", 2):
+            self.share()
+            for score in (1, 2, 3):
+                self.rate("MAT 021A", score)
+            self.assertEqual(self.rows(), [("MAT 021A", 2, "Spring 2026")])
+            self.assertIn(sharing.SLOW, self.said())
+            self.share(False)
+            self.assertEqual(self.rows(), [])
+
+
+class DownTest(AppCase):
+    def test_a_database_that_is_down_changes_nothing_else(self):
+        self.down = True
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.assertIn(sharing.DOWN, self.said())
+        self.assertEqual(self.at.session_state["week"]["course_ratings"]["MAT 021A"]["score"], 4)
+        tries = len(self.opened)
+        self.go("lookup")
+        self.assertEqual(len(self.opened), tries)  # Not asked again on every page.
+        self.down = False
+        sharing.BOX.down_until = 0
+        self.go("ratings")
+        self.assertEqual(self.rows(), [("MAT 021A", 4, "Spring 2026")])
+        self.assertNotIn(sharing.DOWN, self.said())
+
+    def test_stopping_while_it_is_down_finishes_later(self):
+        self.start()
+        self.share()
+        self.rate("MAT 021A", 4)
+        self.down = True
+        self.share(False)
+        self.assertIn(sharing.DOWN, self.said())
+        self.assertTrue(self.at.session_state["share"]["id"])  # Still needed, to delete them later.
+        self.down = False
+        sharing.BOX.down_until = 0
+        self.go("home")
+        self.assertEqual(self.rows(), [])
+        self.assertIsNone(self.at.session_state["share"]["id"])
+
+    def test_with_no_database_the_page_is_as_before(self):
+        with mock.patch.dict(os.environ, {sharing.NAME: ""}):
+            self.start()
+            self.assertIsNone(self.toggle())
+            self.rate("MAT 021A", 4)
+            self.assertIn("Your ratings are saved only with your plan. Nobody else sees them.", self.said())
+            self.go("lookup")
+            next(t for t in self.at.text_input if t.key == "w_lookup_class_query").set_value("MAT 21A").run()
+            self.assertNotIn("students say", self.said())
+        self.assertEqual(self.opened, [])
+
+
+class ShownTest(AppCase):
+    def test_look_up_and_course_ratings(self):
+        self.add("MAT 021A", 5, 4, 4, 3, 1)
+        self.add("ECS 032A", 1, 1, 1, 1)
+        self.start()
+        self.assertIn("Students say 3.4 Medium (5 ratings)", self.said())
+        self.assertIn("not from UC Davis", self.said())
+        self.assertNotIn("1.0", self.said())
+        self.go("lookup")
+        box = next(t for t in self.at.text_input if t.key == "w_lookup_class_query")
+        box.set_value("MAT 21A").run()
+        self.assertIn("How hard students say it is: **3.4 Medium (5 ratings)**", self.said())
+        next(t for t in self.at.text_input if t.key == "w_lookup_class_query").set_value("ECS 32A").run()
+        self.assertIn("**Not enough ratings yet**", self.said())
+
+
+if __name__ == "__main__":
+    unittest.main()

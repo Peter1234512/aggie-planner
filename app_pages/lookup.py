@@ -1,7 +1,7 @@
 import streamlit as st
 
 from backend import breadth, course_ratings
-from planner_app import engine, professors, state, ui, words
+from planner_app import engine, professors, sharing, state, ui, words
 
 ui.flash()
 ui.page_head("Look up", "Find any UC Davis class or professor, with prerequisites, sections and RateMyProfessors links.")
@@ -37,6 +37,9 @@ if kind == "Classes":
         st.markdown(f":material/speed: You rated it **{course_ratings.label(rated['score'])}** on {words.day_year(rated['on'])}.")
     elif any(r["course"] == code and r["state"] == "done" for r in course_ratings.classes(plan["history"])):
         st.page_link("app_pages/ratings.py", label="You finished this class. Rate how hard it was", icon=":material/speed:")
+    if sharing.ready():
+        said = sharing.words_for(code)
+        st.markdown(f":material/groups: How hard students say it is: **{said}**", help=sharing.FROM)
     st.markdown("**Before you take it:** " + (course.get("prerequisiteText") or "Nothing"))
     if course.get("creditLimit"):
         st.caption(course["creditLimit"])

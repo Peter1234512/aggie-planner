@@ -26,8 +26,9 @@ WIDGET_PREFIX = "w_"
 # minor: one of backend/minors.py's minors, or None.
 # skipped: classes the student checked off on Switch major. No new plan or suggestion brings one back,
 # unless the major or minor can't be finished without it.
+# sample: this is the made-up student, so nothing in it is ever shared (sharing.py).
 DEFAULT_PROFILE = dict(major=DS, tracks={DS: "foundations"}, graduation="Spring 2030", load=16,
-                       summers=False, ready=False, now=None, minor=None, skipped=[])
+                       summers=False, ready=False, now=None, minor=None, skipped=[], sample=False)
 # difficulty: the RateMyProfessors difficulty a student typed in, by professor (backend/professors.py).
 # course_ratings: how hard the student found each class they finished (backend/course_ratings.py).
 # watch: classes and sections the student wants a seat in, and reminder times (backend/watch.py).
@@ -444,7 +445,7 @@ def check_profile(p):
         return "Pick a graduation quarter from the list."
     if not isinstance(p.get("load"), int) or p["load"] not in LOADS:
         return f"Pick between {LOADS[0]} and {LOADS[-1]} units a quarter."
-    if not isinstance(p.get("summers"), bool) or not isinstance(p.get("ready", False), bool):
+    if any(not isinstance(p.get(k, False), bool) for k in ("summers", "ready", "sample")) or "summers" not in p:
         return "That saved plan has a setting this app doesn't understand."
     tracks = p.get("tracks") or {}
     if not isinstance(tracks, dict) or any(
@@ -593,7 +594,7 @@ def reset():
 def load_sample(minor="mathematics"):
     """A fictional Data Science student with a Mathematics minor who failed one class."""
     reset()
-    st.session_state.profile = {**DEFAULT_PROFILE, "ready": True, "minor": minor}
+    st.session_state.profile = {**DEFAULT_PROFILE, "ready": True, "minor": minor, "sample": True}
     new = empty_plan()
     new["history"] = copy.deepcopy(SAMPLE_HISTORY)
     st.session_state.plan = new
@@ -609,6 +610,12 @@ def load_sample(minor="mathematics"):
     st.session_state.due["items"] = sample_due()
     st.session_state.meta["questions"] = SAMPLE_QUESTION
     _bump()
+
+
+def is_sample():
+    """The made-up student, also after changes, and in plans saved before the mark existed."""
+    history = plan()["history"]
+    return bool(profile().get("sample")) or all(row in history for row in SAMPLE_HISTORY)
 
 
 def sample_watch(term):

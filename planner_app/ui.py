@@ -5,7 +5,7 @@ import streamlit as st
 
 from backend import minors
 
-from . import device, engine, state, words
+from . import device, engine, sharing, state, words
 from .engine import TERMS
 
 STATE_BADGES = {
@@ -150,8 +150,11 @@ def save_controls(where):
 def start_over():
     st.write("This clears your classes, grades and plan from this tab and this device. "
              "Save your plan first if you might want it back.")
+    if sharing.mine()["sent"]:
+        st.write("It also deletes the ratings you shared with other students.")
     cols = st.container(horizontal=True)
     if cols.button("Yes, start over", type="primary", icon=":material/delete:"):
+        sharing.turn(False)
         state.reset()
         st.rerun()
     if cols.button("Keep my plan"):
