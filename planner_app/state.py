@@ -462,7 +462,7 @@ def check_profile(p):
     if not isinstance(p.get("load"), int) or p["load"] not in LOADS:
         return f"Pick between {LOADS[0]} and {LOADS[-1]} units a quarter."
     heavier = p.get("heavier") or {}
-    if not isinstance(heavier, dict) or any(t not in TERMS or type(n) is not int or not 0 < n <= ontime.MOST for t, n in heavier.items()):
+    if not isinstance(heavier, dict) or any(t not in TERMS or type(n) not in (int, float) or not 0 < n <= ontime.MOST for t, n in heavier.items()):
         return "That saved plan has a unit limit this app doesn't understand."
     if any(not isinstance(p.get(k, False), bool) for k in ("summers", "ready", "sample")) or "summers" not in p:
         return "That saved plan has a setting this app doesn't understand."

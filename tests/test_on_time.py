@@ -179,9 +179,10 @@ class Limits(unittest.TestCase):
         self.assertNotIn(20, fouryear.LOADS)
 
     def test_a_saved_limit_is_checked(self):
-        for bad in ({"Winter 2029": 40}, {"Someday": 18}, {"Winter 2029": "20"}, {"Winter 2029": True}, [1]):
+        for bad in ({"Winter 2029": 40}, {"Someday": 18}, {"Winter 2029": "20"}, {"Winter 2029": True}, {"Winter 2029": float("nan")}, [1]):
             self.assertIn("unit limit", state.check_profile(dict(SWITCHING, heavier=bad)) or "", bad)
-        self.assertIsNone(state.check_profile(dict(SWITCHING, heavier={"Winter 2029": 20})))
+        for fine in (20, 17.5):  # Some classes are 1.5 or 4.5 units, like BIS 006.
+            self.assertIsNone(state.check_profile(dict(SWITCHING, heavier={"Winter 2029": fine})))
 
 
 def late_page(goal="Winter 2030", page="plan"):
