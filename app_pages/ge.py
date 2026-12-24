@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from backend import breadth, ge_picker
-from planner_app import engine, ge_add, ge_counts, progress, state, ui, words
+from planner_app import engine, ge_add, ge_counts, ge_replace, likes, state, ui, words
 
 ui.flash()
 profile = state.profile()
@@ -34,7 +34,15 @@ ui.undo_bar()
 if st.session_state.get(ge_add.OPEN) and engine.modeled(profile["major"]):
     ge_add.view(plan, profile)
     st.stop()
+own = state.own_picks()
+reasons = st.session_state.meta.get("reasons") or {}
+picks = likes.app_picks(plan, profile, reasons, own)
+if st.session_state.get(ge_replace.OPEN) and picks:
+    ge_replace.view(plan, profile, picks, own)
+    st.stop()
 ge_counts.card(counts, to_go, ge_counts.late(plan), button=lambda: ge_add.button(plan, profile, to_go))
+
+ge_replace.card(plan, profile, picks)
 
 chosen_area = st.session_state.get(ge_counts.AREA)
 with st.container(gap=None):
@@ -119,17 +127,18 @@ if area:
             st.rerun()
 
 st.header("GE classes in your plan", anchor=False)
-st.caption("Don't like a GE we picked for you? Remove it here, then pick one you like above.")
-roles = progress.roles(engine.evaluate(plan, profile))
-mine = [(t, c) for t in words.future_terms(start) for c in plan["quarters"].get(t, [])
-        if "GE" in roles.get(c, []) and "Major" not in roles.get(c, [])]
+st.caption("Don't like one? Replace it, and we check that everything stays covered.")
+mine = likes.ge_classes(plan, profile, reasons, own)
 if not mine:
     st.caption("None yet.")
 for term, code in mine:
     areas_here = [words.area_name(a) for a in breadth.designations(code, term) if a in needs]
-    with st.container(horizontal=True, vertical_alignment="center", wrap=False):
-        st.markdown(f"**{code}** {words.course_title(code)}  \n:gray[{term} · {', '.join(areas_here)}]",
-                    width="stretch")
+    who = " · you picked it" if code in own else ""
+    said, tools = st.columns([3, 1], vertical_alignment="center")
+    said.markdown(f"**{code}** {words.course_title(code)}  \n:gray[{term} · {', '.join(areas_here)}{who}]")
+    with tools.container(horizontal=True, wrap=False):
+        if st.button("Replace", key=f"ge_replace_{code}", icon=":material/swap_horiz:", help=f"Pick another class instead of {code}"):
+            ge_replace.dialog(code)
         if st.button("Remove", key=f"ge_remove_{code}", icon=":material/delete:", type="tertiary",
                      help=f"Take {code} out of your plan"):
             ui.show_message(state.remove_class(code), f"Removed {code}.")

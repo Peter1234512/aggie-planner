@@ -1,9 +1,8 @@
 import copy
-import re
 
 import streamlit as st
 
-from planner_app import engine, pictures, progress, state, switchdate, ui, units, words
+from planner_app import engine, ge_replace, likes, pictures, progress, state, switchdate, ui, units, words
 from planner_app.engine import TERMS
 
 PLAIN_ROUTES = {
@@ -12,7 +11,6 @@ PLAIN_ROUTES = {
     "shared": ("Keep options open", "Takes classes that count for more than one major."),
 }
 SEASON_ORDER = ["Fall", "Winter", "Spring", "Summer"]
-CODE = re.compile(r"\b[A-Z]{2,4} \d{3}[A-Z]?\b")
 LOW = ("F", "NP", "D+", "D", "D-")
 BOARD_KEY = "plan_board"
 
@@ -65,15 +63,6 @@ def kind(code, roles=roles, reasons=reasons):
     return progress.kind(code, roles, reasons, retakes)
 
 
-def short_problem(row):
-    """'Take STA 108 with C- or better...' -> 'Needs STA 108 first'."""
-    codes = [c for c in dict.fromkeys(CODE.findall(row["message"])) if c != row["course"]]
-    if not codes:
-        return "Can't take it yet"
-    joiner = " or " if "One option" in row["message"] else " and "
-    return "Needs " + joiner.join(codes[:3]) + " first"
-
-
 def units_of(codes):
     return sum(words.units(c) for c in codes)
 
@@ -90,7 +79,7 @@ def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=
     says what each class is for; `apply_in` is the quarter to apply to a new major.
     """
     holds = holds or {}
-    trouble = {(p["course"], p["term"]): short_problem(p) for p in issues}
+    trouble = {(p["course"], p["term"]): words.needs_first(p) for p in issues}
     years, by_fall = [], {}
     for row in rows:
         term = row["term"]
@@ -185,8 +174,7 @@ def preview(new_quarters):
 
 def show_effects(added, fixed):
     for row in added:
-        problem = short_problem(row)
-        st.markdown(f":red[:material/error:] **{row['course']}** in {row['term']}: {problem[0].lower()}{problem[1:]}. "
+        st.markdown(f":red[:material/error:] **{row['course']}** in {row['term']}: {words.first_lower(words.needs_first(row))}. "
                     "You'd need to fix this.")
     for row in fixed:
         st.markdown(f":green[:material/check_circle:] Fixes **{row['course']}** in {row['term']}.")
@@ -259,9 +247,14 @@ def class_dialog(code):
     if code in state.locks():
         st.caption("Unlock it to move, swap or remove it.")
         return
-    action = st.segmented_control("What do you want to do?", ["Move", "Swap", "Remove"], default="Move",
+    # A GE gets the same picker as Pick GEs, which checks every GE rule before it's saved.
+    swap = "Replace" if role == "ge" else "Swap"
+    action = st.segmented_control("What do you want to do?", ["Move", swap, "Remove"], default="Move",
                                   required=True, key=f"w_class_action_{code}")
-    {"Move": move_body, "Swap": swap_body, "Remove": remove_body}[action](code, here)
+    if action == "Replace":
+        ge_replace.body(code, here)
+    else:
+        {"Move": move_body, "Swap": swap_body, "Remove": remove_body}[action](code, here)
 
 
 @st.dialog("Add a class")
@@ -287,58 +280,6 @@ def clear_dialog():
         ui.show_message(state.clear_future(start), "Cleared your plan.")
         st.session_state.pop("choosing", None)
         st.rerun()
-
-
-@st.dialog("Pick a GE class", on_dismiss="rerun")
-def slot_dialog(code):
-    here = state.planned_term(code)
-    areas = slots.get(code) or []
-    if not here or not areas:
-        st.write("This GE spot isn't in your plan anymore.")
-        return
-    names = words.join_and([words.area_name(a) for a in areas])
-    st.markdown(f"Pick any class that counts for **{names}** in {here}.")
-    st.caption(f"For now this spot holds **{code}** {words.course_title(code)}, so your units add up. "
-               "Classes that also count for another GE area you still need come first.")
-    area = areas[0]
-    if len(areas) > 1:
-        area = st.segmented_control("Show classes for", areas, default=areas[0], required=True,
-                                    format_func=words.area_name, key=f"w_slot_area_{code}")
-    query = st.text_input("Search GE classes", placeholder="Try wine, or VEN 3", key=f"w_slot_query_{code}")
-    without = copy.deepcopy(plan)
-    without["quarters"] = {t: [c for c in codes if c != code] for t, codes in plan["quarters"].items()}
-    result = engine.ge_options(without, profile, area, here, query)
-    rows = [o for o in result["options"] if o["addable"]][:15]
-    if not rows:
-        st.caption(f"No {words.area_name(area)} classes match “{query}”. Try one word, like wine, "
-                   "or the subject and number, like VEN 3.")
-        return
-
-    def label(o):
-        extra = [f"{o['units']:g} units"]
-        if o["helps"]:
-            extra.append("also " + words.join_and([h["name"] for h in o["helps"]]))
-        if not o["open"]:
-            extra.append("has prerequisites")
-        if o["course"] == code:
-            extra.append("held now")
-        return f"**{o['course']}** {o['title']} · " + " · ".join(extra)
-
-    pick = st.radio("Classes", [o["course"] for o in rows], key=f"w_slot_pick_{code}_{area}_{query}",
-                    format_func=lambda c: label(next(o for o in rows if o["course"] == c)),
-                    label_visibility="collapsed")
-    if pick and pick != code:
-        swapped = {t: [pick if c == code else c for c in codes] for t, codes in plan["quarters"].items()}
-        show_effects(*preview(swapped))
-    st.caption("Check Schedule Builder to see if a class is offered that quarter.")
-    with st.container(horizontal=True):
-        if st.button(f"Use {pick}" if pick else "Pick a class first", type="primary", icon=":material/check:",
-                     disabled=not pick, key=f"slot_use_{code}"):
-            ui.show_message(state.fill_slot(code, pick), f"{pick} fills your {slot_name(areas)} GE in {here}.")
-            st.rerun()
-        if st.button("Move, lock or remove it", key=f"slot_other_{code}"):
-            st.session_state.dialog = ("class", code)
-            st.rerun()
 
 
 def picked():
@@ -384,6 +325,8 @@ def add_to():
 
 def options_view(locked):
     found = engine.make_routes(plan, profile, locked)
+    # The GEs the planner picks become classes the student likes. Ones already in the plan stay when it only fills gaps.
+    found = dict(found, routes=[likes.on_route(r, plan, profile, state.ge_likes(), locked, state.week()) for r in found["routes"]])
     if not found["routes"]:
         st.warning("We couldn't build a plan with these goals. " + " ".join(found["messages"][:2]),
                    icon=":material/warning:")
@@ -554,7 +497,7 @@ if request:
     if what == "class":
         class_dialog(value)
     elif what == "slot":
-        slot_dialog(value)
+        ge_replace.dialog(value, more="Move, lock or remove it")
     elif what == "drop":
         drop(*value.split("|", 1))
     elif what == "add":

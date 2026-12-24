@@ -5,7 +5,7 @@ import streamlit as st
 
 from backend import ge_picker
 
-from . import engine, ge_counts, progress, state, ui, words
+from . import engine, ge_counts, likes, progress, state, ui, words
 from .engine import TERMS
 
 OPEN = "ge_adding"
@@ -54,12 +54,6 @@ def _fixes(plan, profile, mine, free):
             st.rerun()
 
 
-def _times(term, codes, code, week):
-    if engine.times_fit(term, codes, code, week):
-        return "posted times fit your week"
-    return "times are posted, but they clash" if engine.has_times(term, code, week) else "no times yet"
-
-
 def _by_quarter(plan, new, fresh, counts, week, extra):
     """Each quarter that gets a class: its units before and after, and what each new class is for."""
     for term in TERMS:
@@ -71,7 +65,7 @@ def _by_quarter(plan, new, fresh, counts, week, extra):
         lines = [f"**{term}** · {before:g} → {after:g} units"]
         for code in codes:
             fills = words.join_and(counts.get(code) or ["Units toward 180"])
-            when = _times(term, new["quarters"][term], code, week)
+            when = ui.times_words(term, new["quarters"][term], code, week)
             unit = " · keeps you at 180 units" if code in extra and code in counts else ""
             lines.append(f"- **{code}** {words.course_title(code)}  \n  :gray[{fills}{unit} · {when}]")
         st.markdown(lines[0] + "\n\n" + "\n".join(lines[1:]))
@@ -96,6 +90,8 @@ def view(plan, profile):
             _close()
             st.rerun()
         return
+    # New GEs come from what the student likes. Classes that were already planned stay.
+    route = likes.on_route(route, plan, profile, state.ge_likes(), [c for q in plan["quarters"].values() for c in q], week)
     new, why = state.with_route(route, found["start"])
     evaluation = engine.evaluate(new, profile)
     counts = ge_picker.counters(evaluation)
