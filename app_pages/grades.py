@@ -174,7 +174,7 @@ elif not gpa["plannedUnits"]:
 else:
     goal = st.number_input("My GPA goal", min_value=2.0, max_value=4.0, value=3.0, step=0.1, key="w_goal", width=220,
                            help="Many majors, internships and grad schools look for 3.0 or higher.")
-    need = gpa_tools.needed_average(gpa["overall"], gpa["units"], goal, gpa["plannedUnits"])
+    need = gpa_tools.needed_average(gpa["stays"], gpa["staysUnits"], goal, gpa["plannedUnits"])
     if gpa["overall"] >= goal and need is not None and need <= 0:
         st.success(f"You're already at {goal:.1f} or higher. Keep it up!", icon=":material/celebration:")
     elif need is None or need > 4.0:

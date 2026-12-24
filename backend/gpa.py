@@ -123,6 +123,21 @@ def grade_for(points):
     return None  # Above 4.0: not reachable.
 
 
+def _after_retakes(catalog, plan, ledger, major_id):
+    """(average, units) that stay once the planned retakes replace the grades they can.
+
+    The ledger decides which old grades go, so the 16-unit repeat limit holds.
+    """
+    tried = {h["course"] for h in plan.get("history", []) if h.get("grade") in POINTS}
+    again = {c: term for c, term in _planned_terms(plan).items() if c in tried}  # In plan order, as the limit counts them.
+    counted = ledger.get("gpaAttempts", [])
+    if again:
+        trial = _with_guesses(plan, dict.fromkeys(again, "A"))
+        counted = [r for r in _gpa_of(catalog, trial, major_id).get("gpaAttempts", []) if again.get(r["course"], "") != r.get("term")]
+    value, units, _ = _average(counted)
+    return value, units
+
+
 def summary(catalog, plan, ledger, major_id, targets=(2.0, 3.0, 3.2, 3.5)):
     """Overall, per-quarter and major GPA plus retake effects and targets."""
     counted = ledger.get("gpaAttempts", [])
@@ -159,11 +174,12 @@ def summary(catalog, plan, ledger, major_id, targets=(2.0, 3.0, 3.2, 3.5)):
     future = sum(catalog["courses"][c]["units"] for codes in plan.get("quarters", {}).values()
                  for c in codes if c in catalog["courses"])
     goal = []
+    stays, stays_units = _after_retakes(catalog, plan, ledger, major_id)
     for target in targets:
-        need = needed_average(overall, units, target, future) if units else None
+        need = needed_average(stays, stays_units, target, future) if units else None
         goal.append(dict(target=target, need=need,
                          grade=grade_for(need) if need is not None else None,
                          reached=bool(overall is not None and overall >= target)))
     return dict(overall=overall, units=units, points=round(points, 3), terms=terms,
                 major=major_gpa, majorUnits=major_units, problems=problems,
-                plannedUnits=future, targets=goal, choices=CHOICES)
+                plannedUnits=future, stays=stays, staysUnits=stays_units, targets=goal, choices=CHOICES)
