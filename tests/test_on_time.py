@@ -136,6 +136,13 @@ class Remade(unittest.TestCase):
         self.assertEqual(heavy["change"]["heavier"], {t: n for t, n in units(heavy).items() if n > 16})
         self.assertLessEqual(max(units(heavy).values()), ontime.HEAVY)
 
+    def test_no_two_buttons_say_the_same(self):
+        profile = dict(state.DEFAULT_PROFILE, major="economics-ab", minor="communication", ready=True, decided=True)
+        found = engine.on_time(built(profile, TAKEN[:1]), profile)["options"]
+        said = [on_time.label(o, profile) for o in found]
+        self.assertGreater(len(said), len(set(said)))  # Two answers differ only in which quarters are heavier.
+        self.assertEqual([on_time.label(o, profile) for o in on_time.different(found, profile)], list(dict.fromkeys(said)))
+
     def test_a_plan_with_a_gap_is_filled(self):
         profile = dict(SWITCHING, minor=None)
         plan = built(profile)

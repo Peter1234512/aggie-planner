@@ -70,6 +70,14 @@ def detail(option, profile):
     return " ".join(said)
 
 
+def different(options, profile):
+    """Without a button that says the same as one before it. The first is the smaller change."""
+    seen = {}
+    for option in options:
+        seen.setdefault(label(option, profile), option)
+    return list(seen.values())
+
+
 def _use(option, plan, profile, mine, base):
     route = base if option["kind"] == "move" else option["route"]
     if option["kind"] != "move" and route:  # New GE picks come from what the student likes.
@@ -94,7 +102,7 @@ def card(plan, profile, mine, locked, base=None):
     everything = st.session_state.get(MORE) == goal
     with st.spinner(f"Finding ways to graduate by {goal}..."):
         found = engine.on_time(plan, profile, mine, locked, None if everything else SECONDS)
-    options, stuck = found["options"], found["stuck"]
+    options, stuck = different(found["options"], profile), found["stuck"]
     if not options and not stuck:
         return False
     real = [o for o in options if o["kind"] != "goal"]
