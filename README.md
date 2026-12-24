@@ -24,9 +24,21 @@ Not sure where to start? Open the app and click **Try a sample student**. It sho
 | **Advisor** | Get one sheet to bring to an advising meeting: what to ask first, the classes coming up that the app couldn't fully check, your plan by quarter and room for notes. Add your own questions. Download it to print, or copy it as text to email. |
 | **Look up** | Any class's prerequisites and sections, or any professor. Add a class to your plan right under its prerequisites. **Professors** opens with the ones teaching your next quarter's classes. |
 
+## Accounts and reminder emails
+
+Press **Sign in** at the top right and type your email. That's the whole sign-up: no password, name or form.
+
+- **Your own plan.** Each email has its own classes, grades, GE picks and due dates, saved as you work. Sign in on any device to open them. **Sign out** clears that browser, so the next person starts with their own plan.
+- **Nothing is replaced without asking.** If your account and the browser hold different plans, or you changed the plan on two devices, the app asks which one to keep.
+- **The bell.** Once you're signed in it lists what's coming up in the next four weeks: when to start each piece of work, what's due tomorrow, and the last day to add a class.
+- **Reminder emails.** The same list by email at 8 in the morning, once a day at most and only on days with something to do. Turn them off under the bell or with the link in every email. Emails are set up about four weeks ahead each time you open the app, so open it at least once a month.
+- **What to know.** With no password, anyone who types your email can open your plan and change it. **Delete my account** under the bell deletes the saved plan and cancels the emails.
+
+You can use everything else without an account. The owner turns accounts and emails on: see [Accounts and reminder emails](docs/self-hosting.md#accounts-and-reminder-emails).
+
 ## Your plan stays with you
 
-Your plan and due dates are kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. If the app ever can't open the plan your browser kept, it stays there until you add classes, and **Your plan → Get the plan we couldn't open** downloads a copy. The server doesn't store your classes or grades, and it never contacts RateMyProfessors. The one thing you can choose to store is how hard your classes were: with **Share my ratings** on, we keep the class, your rating, the quarter and a random ID, never your name, grades or plan. Everyone can see each rating on **Everyone's ratings**. Turn it off and they're deleted. Professor links open their site only when you press them.
+Without an account, your plan and due dates are kept in your browser on this device. Click **Save my plan** to download it as a file, and **Open a saved plan** to pick it up on another device. If the app ever can't open the plan your browser kept, it stays there until you add classes, and **Your plan → Get the plan we couldn't open** downloads a copy. The server doesn't store your classes or grades unless you sign in, and it never contacts RateMyProfessors. Without an account, the one thing you can choose to store is how hard your classes were: with **Share my ratings** on, we keep the class, your rating, the quarter and a random ID, never your name, grades or plan. Everyone can see each rating on **Everyone's ratings**. If you sign in, that ID is saved in your account too, so your ratings count once on all your devices. Turn it off and they're deleted. Professor links open their site only when you press them.
 
 ## Open it
 

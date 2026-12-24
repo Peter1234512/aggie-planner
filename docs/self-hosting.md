@@ -8,7 +8,7 @@ There are three ways to run the planner. All three run the same app.
 | Docker | A home server, a NAS or a small cloud machine | Docker with Compose |
 | Plain Python | Trying it on your own computer | Python 3.12 or 3.13 |
 
-Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades. The one thing that can leave your browser is a course rating, and only if the owner [set up shared ratings](#shared-course-ratings) and the student turned on **Share my ratings**. The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
+Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades unless the owner adds a database. Then two things can leave a student's browser, and only if the student chooses to: their plan, by [signing in](#accounts-and-reminder-emails), and their course ratings, by turning on **Share my ratings** ([shared ratings](#shared-course-ratings)). The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
 
 ## Streamlit Community Cloud
 
@@ -23,7 +23,7 @@ To add a password, open the app's **Settings**, then **Secrets**, and add
 APP_PASSWORD = "pick-a-long-password"
 ```
 
-To let students share how hard their classes were, see [Shared course ratings](#shared-course-ratings).
+To let students sign in, get reminder emails and share how hard their classes were, see [Shared course ratings](#shared-course-ratings) for the database, then [Accounts and reminder emails](#accounts-and-reminder-emails).
 
 ## Docker
 
@@ -80,7 +80,7 @@ The password keeps strangers out of a small, personal copy. It is one shared pas
 
 ## Shared course ratings
 
-This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same.
+This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same. The same database also turns on [accounts](#accounts-and-reminder-emails).
 
 With it, a student can turn on **Share my ratings**. Everyone then sees each rating on a page of its own, **Everyone's ratings** (`/everyones-ratings`), with the class and quarter but no name. Other pages show how hard a class is on average, once 5 students have rated it. It needs a Postgres database. These steps use [Neon](https://neon.com), which has a free plan:
 
@@ -96,12 +96,12 @@ With it, a student can turn on **Share my ratings**. Everyone then sees each rat
    With Docker, put `RATINGS_DATABASE_URL=postgresql://...` in `.env` instead. With plain Python, set it in your shell.
 5. Open **Course ratings**. A card called **Share with other students** is there now. The app makes its table by itself.
 
-**What is stored:** the class code, the rating, the quarter it was taken, a code made from a random ID that the student's browser keeps, and whether the student agreed to have each rating listed. No name, email, grade, major, plan or time. Turning the switch off, or **Start over**, deletes that student's rows.
+**What is stored:** the class code, the rating, the quarter it was taken, a code made from a random ID that the student's browser keeps, and whether the student agreed to have each rating listed. No name, email, grade, major, plan or time. If the student signs in, their account keeps the random ID too, so whoever runs the database could match the two. Turning the switch off, or **Start over**, deletes that student's rows.
 
 **What to know:**
 
-- There's no login, so the app can't check that someone took a class, and a person who uses two browsers can rate twice. The app says so next to every average.
-- A student who clears their browser's data can't take their ratings back anymore. The app warns them.
+- The app can't check that someone took a class, and a person who uses two browsers without signing in can rate twice. The app says so next to every average.
+- A student who isn't signed in and clears their browser's data can't take their ratings back anymore. The app warns them.
 - A new rating shows within a few seconds, even on pages that are already open. Changes made some other way, like the SQL below or a second copy of the app on the same database, take up to an hour. That lets the free database sleep in between.
 - Ratings shared before **Everyone's ratings** existed aren't listed there, because those students were told that others see only averages. They still count toward averages. **Course ratings** asks each of those students, with one button to list theirs too.
 - The page never says which ratings came from the same student.
@@ -122,6 +122,40 @@ DELETE FROM shared_course_ratings WHERE course = 'MAT 021A';
 A browser that shared one of those sends it again only when its student changes something. To turn sharing off for everyone, remove `RATINGS_DATABASE_URL`.
 
 To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test database. Its ratings table is deleted.
+
+## Accounts and reminder emails
+
+**Accounts** turn on by themselves once `RATINGS_DATABASE_URL` is set, with the steps in [Shared course ratings](#shared-course-ratings). A **Sign in** button shows up at the top right. The app makes its two tables, `accounts` and `reminder_emails`, by itself.
+
+**Emails** need a [Resend](https://resend.com) account and a domain name you own. Without your own domain, Resend only delivers to the address you signed up to Resend with. You can't use `ucdavis.edu` or `streamlit.app`.
+
+1. In Resend, open **Domains**, add your domain, and copy the DNS records it shows to the site where you bought the domain. Wait until Resend says **Verified**.
+2. Open **API Keys** and make a key with **Full access**. The app cancels emails when a due date changes, and a key that can only send isn't allowed to do that.
+3. On Streamlit Community Cloud, open the app's **Settings**, then **Secrets**, and add
+
+   ```toml
+   RESEND_API_KEY = "re_..."
+   REMINDERS_FROM = "Aggie Course Planner <reminders@your-domain.com>"
+   ```
+
+   With Docker, put the same names in `.env` without quotes. If your copy isn't at `aggie-course-planner.streamlit.app`, add `APP_URL` with its address, so the links in the emails open it.
+4. Sign in with your own email, add a due date a few days away and wait about 20 seconds. The emails waiting to go out are in Resend under **Emails**.
+
+**What is stored:** the email, the saved plan (classes, grades and due dates), whether reminders are on, a random code for the link that stops them, the random ID for shared ratings, and the IDs of the emails waiting at Resend. Resend gets the email address and what each reminder says.
+
+**What to know:**
+
+- **There's no password.** Anyone who types a student's email can open and change that student's plan. The app says so where you sign in. That was the owner's choice, to keep signing in simple.
+- **Limits.** Resend's free plan sends 100 emails a day and 3,000 a month (checked December 24, 2026). When that runs out, the soonest reminders are already set, and the rest are added the next time the student opens the app. We don't know if Resend counts an email on the day it's scheduled or the day it's sent.
+- **Four weeks ahead.** The app sleeps when nobody uses it, so it can't send emails itself. It hands Resend the next four weeks each time a student opens the app or changes something. A student who stays away longer gets no emails until they come back.
+- **The last day to add a class** comes from our copy of the academic calendar, which is marked `needs review`. The email says to confirm it with the registrar.
+- If the database can't be reached, changes stay in the student's browser and are saved when it's back.
+
+To see how many accounts there are, run this in Neon's **SQL Editor**:
+
+```sql
+SELECT count(*) AS students, count(*) FILTER (WHERE reminders) AS with_reminders FROM accounts;
+```
 
 ## Plain Python
 

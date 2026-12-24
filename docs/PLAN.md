@@ -51,7 +51,7 @@ The simple front end is a Streamlit app (`streamlit_app.py`) on the same Python 
 | shadcn/ui | The Streamlit theme copies shadcn/ui's look: the zinc palette, the Inter font, and 6px corners. No React components are used. | `.streamlit/config.toml` |
 | FullCalendar | The weekly calendar is FullCalendar 6's time-grid view, bundled (MIT license) in a Streamlit component. | Weekly schedule |
 
-Your plan stays in your browser on that device and in the file from **Save my plan**. The Streamlit app doesn't use the Next.js UI's SQLite draft. The two keep separate plans.
+Your plan stays in your browser on that device and in the file from **Save my plan**. If you sign in with your email, it's saved to your account too. The Streamlit app doesn't use the Next.js UI's SQLite draft. The two keep separate plans.
 
 ## 3. Design rules for the simple UI
 
@@ -73,6 +73,7 @@ planner_app/
   engine.py            cached calls into the backend engine
   state.py             the plan in session state, with checked edits, save and open
   device.py            remembers the plan in this browser (localStorage)
+  account.py           the bell: sign in with an email, save the plan to the account, reminder emails
   sharing.py           shared course ratings: the switch, sending changes, reading everyone's
   calendar.py          FullCalendar week view (Streamlit custom component)
   pictures.py          Home's path and the graduation plan board (Streamlit custom components)
