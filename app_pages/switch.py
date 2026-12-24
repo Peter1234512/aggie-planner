@@ -25,6 +25,20 @@ ui.undo_bar()
 plan = state.plan()
 start = engine.start_term(plan, profile["summers"])
 
+first_plan = not any(plan["quarters"].values())  # No plan yet, so this page is where it starts.
+if first_plan or not state.decided():
+    with st.container(border=True, key="card_stay", horizontal=True, vertical_alignment="center", gap="small"):
+        st.markdown("**Happy where you are?** " + (f"Then make your plan for {words.end(name)}" if engine.modeled(now) else
+                                                   "Then go on to your plan."), width="stretch")
+        if st.button(f"I'm staying in {switchdate.short_name(now)}", icon=":material/check:", key="stay",
+                     type="secondary" if st.session_state.get("w_switch_target") or profile.get("now") else "primary"):
+            error = state.stay()
+            ui.show_message(error)
+            if error:
+                st.rerun()
+            state.forget_widgets()
+            st.switch_page("app_pages/plan.py")
+
 if st.session_state.pop("switch_to_minor", False):  # From "Pick a minor" on the Graduation plan page.
     st.session_state.w_switch_topic = "A minor"
 st.session_state.setdefault("w_switch_topic", "A new major")
@@ -84,6 +98,8 @@ if info["modeled"]:
     switchdate.card(target, dates, chain, sooner, ask36)
 elif planned_switch:
     switchdate.in_new_major(target, "switch")
+if info["modeled"] and first_plan:  # Nothing to compare yet, so the way forward comes right after the date.
+    switching.first(info, target, track)
 
 courses = [c for g in info["groups"] for c in g["courses"]]
 ready = sum(c["state"] == "done" for c in courses)
@@ -129,7 +145,7 @@ if fast and not info["current"]:
         note += "It assumes you pass and classes are offered as planned. Confirm with an advisor."
         st.caption(note)
 
-if info["modeled"]:
+if info["modeled"] and not first_plan:
     switching.card(info, target, track)
 if not planned_switch:
     minor.with_major(target, info["name"])
@@ -140,7 +156,7 @@ if not info["modeled"]:
     st.info("We have this major's prep class list from the UC Davis catalog, but not its GPA minimums or "
             "deadlines. Ask the department's advisors before you apply.", icon=":material/info:")
 
-st.header("Prep classes in your plan", anchor=False)
+st.header("Prep classes you need" if first_plan else "Prep classes in your plan", anchor=False)
 missing = []
 for group in info["groups"]:
     title = " · ".join(filter(None, [group["emphasis"], group["label"]]))
@@ -152,7 +168,7 @@ for group in info["groups"]:
     st.markdown("  \n".join(lines))
     if group["pick"] == "ask":
         st.caption("Ask the department which of these you need. Some lists let you pick one.")
-if missing:
+if missing and not (first_plan and info["modeled"]):  # A first plan has them all.
     if st.button(f"Add {words.plural(len(missing), 'missing prep class', 'missing prep classes')} to my plan",
                  icon=":material/add:", type="primary"):
         errors = []

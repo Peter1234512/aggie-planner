@@ -2,6 +2,7 @@ import copy
 
 import streamlit as st
 
+from backend import minors
 from planner_app import engine, ge_replace, likes, pictures, progress, state, switchdate, ui, units, words
 from planner_app.engine import TERMS
 
@@ -375,7 +376,20 @@ def options_view(locked):
                    legend=legend_for(years, ()))
 
 
+def plan_for():
+    """Before the first plan: which major it's for, and the way to change that first."""
+    name = f"**{words.major_name(profile['major'])}**"
+    minor = f"the **{minors.name(profile['minor'])}**" if profile.get("minor") else "no minor"
+    ask = f"You're still in {words.end(words.major_name(profile['now']))}" if profile.get("now") else (
+        "Thinking of switching? Do that first.")
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key="plan_for"):
+        st.markdown(f"This plan is for {name} with {minor}. {ask}")
+        if st.button("Switch major", icon=":material/swap_horiz:", key="switch_first"):
+            st.switch_page("app_pages/switch.py")
+
+
 if not done["quarters"] and modeled:
+    plan_for()
     st.header("Here's a plan that gets you there", anchor=False)
     st.caption("Pick a style you like, then press Use this plan. You can change any class after.")
     options_view(state.own_picks())

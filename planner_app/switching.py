@@ -78,7 +78,8 @@ def changes(found, profile, stay=(), why="Locked", target=None):
     again = [c for c in found["added"] if c in (profile.get("skipped") or ())]
     if again:
         lines.append("**You skipped these before, but they're needed now:** " + words.codes(again))
-    for label, codes in (("Taken out", found["removed"]), ("Added", found["added"]),
+    first = not any(state.plan()["quarters"].values())
+    for label, codes in (("Taken out", found["removed"]), ("Classes in this plan" if first else "Added", found["added"]),
                          ("Moved to another quarter", found["moved"])):
         if codes:
             lines.append(f"**{label}** ({len(codes)} · {_units(codes)}): " + words.codes(codes))
@@ -99,16 +100,27 @@ def changes(found, profile, stay=(), why="Locked", target=None):
             codes = route["quarters"].get(term)
             if codes:
                 st.markdown(f"**{term}** · {_units(codes)}\n" + "\n".join(
-                    f"- {c} {words.course_title(c)}" + (" :blue-badge[New]" if c in added else "") for c in codes))
+                    f"- {c} {words.course_title(c)}" + (" :blue-badge[New]" if c in added and not first else "") for c in codes))
 
 
-@st.dialog("Switch my plan", width="large")
 def _preview(found, info, target, track):
+    first = not any(state.plan()["quarters"].values())
+    title = "Your first plan" if first and found["route"] else "Switch my plan"
+    st.dialog(title, width="large")(_preview_body)(found, info, target, track, first)
+
+
+def _preview_body(found, info, target, track, first):
+    """What the new plan changes, before it's saved. first: there's no plan yet, so this makes one."""
     profile = state.profile()
     route = found["route"]
     again = profile["major"] == target
-    st.markdown(("Your plan stays for" if again else f"From **{words.major_name(profile['major'])}** to") +
-                f" **{info['name']}** in this planner only. It doesn't file anything with UC Davis, and you still have to apply.")
+    if first and route:
+        now = words.major_name(engine.major_now(profile))
+        st.markdown(f"This plan is for **{words.end(info['name'])}** It doesn't file anything with UC Davis. You're in {now} until your "
+                    "switch is approved, so we plan classes you can take now.")
+    else:
+        st.markdown(("Your plan stays for" if again else f"From **{words.major_name(profile['major'])}** to") +
+                    f" **{info['name']}** in this planner only. It doesn't file anything with UC Davis, and you still have to apply.")
     if route:
         changes(found, profile, state.locks(), target=target)
     elif not found.get("prep_only"):
@@ -126,13 +138,19 @@ def _preview(found, info, target, track):
         st.switch_page("app_pages/plan.py")
 
     with st.container(horizontal=True, gap="small"):
-        if route and st.button("Update my plan" if again else "Switch my plan", type="primary", icon=":material/swap_horiz:"):
+        if route and st.button("Use this plan" if first else "Update my plan" if again else "Switch my plan", type="primary",
+                               icon=":material/check:" if first else ":material/swap_horiz:"):
             switch(route)
+        if first and route:
+            if st.button("Compare plan styles", help="Opens Graduation plan, where you pick from three plans for this major."):
+                switch()
+            return
         if not again and st.button("Only change my major", type="secondary" if route else "primary",
                      help="Keeps every class where it is now. You can fix the plan yourself."):
             switch()
-        st.download_button("Save my old plan first", state.export_text(), file_name="my-aggie-plan.json",
-                           mime="application/json", icon=":material/download:", on_click="ignore", key="save_before_switch")
+        if not first:
+            st.download_button("Save my old plan first", state.export_text(), file_name="my-aggie-plan.json",
+                               mime="application/json", icon=":material/download:", on_click="ignore", key="save_before_switch")
     st.caption("You can undo this on the Graduation plan page. Confirm with an advisor before you drop a class "
                "you're signed up for.")
 
@@ -328,9 +346,6 @@ def _choose(found, info, current, target, track, soonest, base, back):
     """
     rows, name = [r for r in found["unneeded"] + found["only_ge"] if r["course"] not in back], info["name"]
     needs = f"{name}, a GE or your minor" if state.profile().get("minor") else f"{name} or a GE"
-    if not any(state.plan()["quarters"].values()):
-        st.markdown(f"You don't have planned classes yet. We can make a plan for {name}.")
-        return found
     if not rows:
         st.markdown(f"None. Every class you've planned still counts for {needs}.")
         return found
@@ -367,6 +382,20 @@ def _choose(found, info, current, target, track, soonest, base, back):
     _pick_way(chosen)
     _summary(found, chosen, info, soonest)
     return chosen
+
+
+def first(info, target, track):
+    """With no plan yet there's nothing to skip: one button that makes the first plan for this major."""
+    profile = state.profile()
+    with st.spinner("Checking when you'd finish..."):
+        found = engine.switch_plan(state.plan(), profile, target, track, state.locks(), prefer=_prefer())
+    with st.container(border=True, key="card_first_plan"):
+        st.subheader(f"Your plan for {words.major_name(target)}", anchor=False)
+        st.markdown("You don't have a plan yet, so we'll make your first one for this major." + (
+            f" You'd graduate in {finish_words(found, profile['graduation'])}." if found["route"] else ""))
+        if st.button("Make a plan for this major", type="primary", icon=":material/route:", help="Shows the plan first."):
+            _preview(found, info, target, track)
+        st.caption("You can change your mind later. Your plan would change too, so it's easier to decide now.")
 
 
 def card(info, target, track):

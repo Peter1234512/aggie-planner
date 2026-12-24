@@ -19,6 +19,13 @@ def button(at, label):
     return next(b for b in at.button if b.label == label)
 
 
+def finish_setup(at):
+    """A Data Science student who isn't thinking of switching."""
+    at.selectbox(key="w_goal_major_start").select("data-science-bs").run()
+    at.segmented_control(key="w_goal_decided_start").set_value(True).run()
+    return button(at, "Let's go").click().run()
+
+
 class StreamlitAppTest(unittest.TestCase):
     def setUp(self):
         # Never reach the network in tests, and keep the password gate off unless a test sets it.
@@ -48,12 +55,12 @@ class StreamlitAppTest(unittest.TestCase):
             button(at, "Open").click().run()
             self.assertFalse(at.exception)
             self.assertTrue(at.session_state.unlocked)
-            self.assertEqual(at.selectbox(key="w_goal_major_start").value, "data-science-bs")
+            self.assertIsNone(at.selectbox(key="w_goal_major_start").value)
 
-    def test_setup_defaults_to_data_science_and_finishes(self):
+    def test_setup_starts_with_no_major_and_finishes(self):
         at = start()
-        self.assertEqual(at.selectbox(key="w_goal_major_start").value, "data-science-bs")
-        button(at, "Let's go").click().run()
+        self.assertIsNone(at.selectbox(key="w_goal_major_start").value)
+        finish_setup(at)
         self.assertTrue(at.session_state.profile["ready"])
         # Home leads with the answer: when the student finishes.
         self.assertIn("Let's make your graduation plan", [t.value for t in at.title])
@@ -70,8 +77,7 @@ class StreamlitAppTest(unittest.TestCase):
             self.assertFalse(at.error, page)
 
     def test_adding_a_failed_class_offers_a_retake(self):
-        at = start()
-        button(at, "Let's go").click().run()
+        at = finish_setup(start())
         at.switch_page("app_pages/grades.py").run()
         at.text_input(key="w_add_history_query").input("sta 35a").run()
         picker = next(s for s in at.selectbox if s.key and s.key.startswith("w_add_history_pick"))
