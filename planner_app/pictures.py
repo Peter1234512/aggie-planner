@@ -243,6 +243,7 @@ button.chip:hover { background: color-mix(in srgb, var(--soft), var(--ink) 7%); 
   .cell.none { display: none; }
   .cell.empty { background: none; }
   .cell.next::before, .cell.late::before { left: 0; }
+  .add { width: 2.75rem; height: 2.75rem; margin-block: -0.6rem; font-size: 1.4rem; }  /* Big enough for a thumb. */
 }
 """
 

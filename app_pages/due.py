@@ -186,7 +186,7 @@ def item_card(item):
 with right:
     st.header("Coming up", anchor=False)
     if not ahead:
-        st.caption("Nothing yet. Add one on the left.")
+        st.caption("Nothing yet. Fill in **Add a due date** to start.")
     for item in ahead:
         item_card(item)
     if ahead:

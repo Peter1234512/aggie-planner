@@ -453,7 +453,7 @@ else:
 for note in look["notes"]:
     st.caption(f":material/info: {note}")
 
-st.caption(":material/touch_app: Drag a class to another quarter, or press it to move, swap, lock or remove it.")
+st.caption(":material/touch_app: Press a class to move, swap, lock or remove it. On a computer you can also drag it to another quarter.")
 rows, _ = progress.timeline(plan, profile)
 years, seasons = board_years(rows, start, problems, grid=view, holds=slots,
                              apply_in=switching_to and (switching_to["dates"].get("apply") or {}).get("term"))
