@@ -292,7 +292,9 @@ def _records(plan, ledger):
 
 def _graded(entry, plan, codes):
     """The classes whose grade counts: not under the minor's lowest grade, and not too many P's."""
-    grades = {h["course"]: h.get("grade") for h in plan["history"] if h["status"] == "completed"}
+    again = {h["course"] for h in plan["history"] if h["status"] == "in_progress"} | {c for q in plan["quarters"].values() for c in q}
+    grades = {h["course"]: h.get("grade") for h in plan["history"]
+              if h["status"] == "completed" and h["course"] not in again}  # A retake can still earn a better one.
     floor, passes = entry.get("floor"), 0 if entry.get("letter") else entry.get("pass")
     found, used = [], 0
     for code in codes:
