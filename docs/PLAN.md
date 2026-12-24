@@ -111,7 +111,7 @@ Dockerfile, compose.yaml                                                     (ne
 ### Phase 2: needs live data
 
 - [x] **RateMyProfessors, link out only.** The live rating lookup added on December 21, 2026 was removed on December 22, 2026: RateMyProfessors' terms forbid scraping or copying ratings. Each section now links to the hand-checked profile or to a UC Davis search for the name.
-- [ ] **Import real section times for ECS and every other subject.** STA for Winter 2027 is in. The Registrar's public class search blocks programs, so each subject needs its results page [saved from a browser](sections.md#add-a-subject-from-class-search). Until then, type times in from Schedule Builder. The app saves them and schedules around them.
+- [ ] **Import real section times for ECS and every other subject.** STA for Winter 2027 is in. The Registrar's public class search blocks programs, so each subject needs its results page [saved from a browser](sections.md#add-a-subject-from-class-search). Until then, students [paste a copied results page](sections.md#paste-class-times-into-your-own-plan) into **Get class times** on Weekly schedule, or type times in from Schedule Builder.
 - [ ] **Refresh the catalog** for 2027–28 when it is published (`docs/catalog-import.md`).
 
 ### Phase 3: nice to have

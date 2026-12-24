@@ -10,6 +10,16 @@ This local snapshot was checked on December 20, 2026 for the 2026–27 catalog y
 
 The snapshot has 494 CRNs across 81 distinct courses. Of those, 481 bundles covering 73 distinct courses have complete meeting times. Of those, 142 bundles for ECI 189C, MAT 012, MAT 017A, MAT 019A, MAT 021A, MAT 127A and STA 013 can be browsed but require manual prerequisite or placement review. The remaining 339 timed bundles still depend on the student’s own prerequisites and time constraints. Subjects are MAT, STA (Winter 2027 only), EDU, ENG, ECI, EEC and ECS. **No complete ECS or EEC schedules are included.** The Registrar's Class Search turns programs away, so its times come from [pages a person saves](#add-a-subject-from-class-search). The department's [CS course schedule](https://cs.ucdavis.edu/course-schedule) is tentative. Introductory CS, physics and other missing subjects can be added the same way. Later terms have no included sections. The fictional version 1 data stays in the opt-in demo.
 
+## Paste class times into your own plan
+
+When a class in the plan has no times, **Weekly schedule** shows **Get class times**. The student searches the listed classes on Class Search, copies the whole results page and pastes it. `backend/class_search.py` reads the text; nothing contacts the site.
+
+- Only classes in that quarter of the plan are kept, in the student's own plan. The shared snapshot below doesn't change.
+- Each section keeps its CRN, its teacher and the day it was copied. Its source is Class Search.
+- The meeting type follows the same rules as the importer below. The weekly hours are in [activities.v1.json.gz](../data/activities.v1.json.gz), from the General Catalog's subject pages (4,659 undergraduate classes, read December 24, 2026). Classes with a choice or a range of hours are left out. To rebuild it: `.venv/bin/python -m scripts.import_activities --cache FOLDER`, which needs `requirements-import.txt`.
+- The app says so when the copied page is for another quarter, when a class wasn't on it, when it has no weekday time or no CRN, and when only part of the page was copied. Chrome copies the quarter that was picked. If a browser doesn't, the app asks the student to check it.
+- Tried with the text Chrome copies from a saved results page: all 181 rows were read, and the Statistics sections were identical to the imported ones. Other browsers and the **multi course search** list haven't been checked on the live site, so they need review.
+
 ## Add a subject from Class Search
 
 [Class Search](https://registrar-apps.ucdavis.edu/courses/search/index.cfm) is public and has every subject, but it blocks programs. The app never contacts it and doesn't try to get around the block. A person saves the page instead:
@@ -26,7 +36,7 @@ The snapshot has 494 CRNs across 81 distinct courses. Of those, 481 bundles cove
 Saved pages stay out of the repository. What the importer does and doesn't know:
 
 - **Quarter:** the saved page doesn't say which quarter was picked, so it's typed in. The STA page was requested as Winter 2027. On December 24, 2026 more than half of its sections had no open seats and 43 had a waitlist, so it's a quarter with registration open, and it lists the second class of A-B-C series such as STA 200B and 231B.
-- **Type of meeting:** the list doesn't say lecture, discussion or lab. The importer compares each meeting's weekly time with the "Learning Activities" hours in the [General Catalog](https://catalog.ucdavis.edu/courses-subject-code/sta/). When two types have the same hours, the lecture is the meeting that A01, A02, A03 and so on all share. When that doesn't settle it, the type stays "Class". Checked against the 745 Math meetings whose type the department prints: 653 got the same type, 92 stayed "Class" and none got a different one.
+- **Type of meeting:** the list doesn't say lecture, discussion or lab. The importer compares each meeting's weekly time with the "Learning Activities" hours in the [General Catalog](https://catalog.ucdavis.edu/courses-subject-code/sta/). When two types have the same hours, the lecture is the meeting that A01, A02, A03 and so on all share. When that doesn't settle it, the type stays "Class". Checked against the 745 Math meetings whose type the department prints: 677 got the same type, 68 stayed "Class" and none got a different one.
 - **Rooms** aren't in the list. The app says "Room not listed" in the table and leaves the room out of calendar files.
 - **Teachers** are printed as a last name and an initial. "Farris, A" becomes "A. Farris". See [below](#what-a-professor-comparison-means) for their links.
 - **Left out:** rows without a public CRN (independent study and similar; their courses are remembered, so the app doesn't call them "not offered"), graduate courses, and Saturday meetings, which the week can't show.
