@@ -504,9 +504,11 @@ class _Needs:
             found = self.before(self.expression(code), (*path, code))
             return None if found is None else ((*found[0], code), found[1])
         if "all" in expr:
-            codes, unsure = [], False
+            codes, unsure, have = [], False, self.have
             for child in expr["all"]:
+                self.have = {*have, *codes}  # A class one part adds can cover the next part too.
                 found = self.before(child, path)
+                self.have = have
                 if found is None:
                     return None
                 codes += [c for c in found[0] if c not in codes]

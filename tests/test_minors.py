@@ -61,7 +61,8 @@ class DataTest(unittest.TestCase):
 
     def test_every_minor_is_on_the_catalogs_list(self):
         self.assertEqual(len(set(minors.DATA["catalog"])), 120)
-        self.assertLessEqual({e["source"] for e in minors.MINORS.values()}, set(minors.DATA["catalog"]))
+        self.assertEqual({e["source"] for e in minors.MINORS.values()}, set(minors.DATA["catalog"]))
+        self.assertEqual(len({e["label"].split(" (")[0] for e in minors.MINORS.values()}), 120)
 
     def test_every_listed_class_is_in_the_catalog(self):
         for minor, entry in minors.MINORS.items():
@@ -154,8 +155,6 @@ class PlanningTest(unittest.TestCase):
     def test_a_sample_of_minors_fits_or_says_what_is_missing(self):
         """scripts/check_minors.py runs every major with every minor. This is one of each kind of rule."""
         for major, minor in SAMPLE:
-            if minor not in minors.ids():
-                continue
             with self.subTest(major=major, minor=minor):
                 self.assertIsNone(minors.blocked(CATALOG, minor, major))
                 found = check_minors.check((major, minor))
@@ -163,17 +162,19 @@ class PlanningTest(unittest.TestCase):
                 self.assertEqual((found["unsaid"], found["problems"]), ([], []))
 
     def test_the_rest_of_the_units_plans_no_extra_class(self):
-        if "geographic-studies" in minors.ids():
-            self.assertLess(int(check_minors.check((CS, "geographic-studies"))["units"].split("/")[0]), 24)
+        self.assertLess(int(check_minors.check((CS, "geographic-studies"))["units"].split("/")[0]), 24)
 
     def test_a_class_that_cannot_be_planned_is_not_padded(self):
         """ANS 115 and 141 can't be planned after STA 35A. Other animal classes don't make up for them."""
-        if "animal-science--equine" in minors.ids():
-            self.assertLess(int(check_minors.check((DS, "animal-science--equine"))["units"].split("/")[0]), 20)
+        self.assertLess(int(check_minors.check((DS, "animal-science--equine"))["units"].split("/")[0]), 20)
+
+    def test_one_class_covers_two_parts_of_a_prerequisite(self):
+        """NUT 112 needs ABI 102 and 103, and ABI 103 takes ABI 102 or BIS 102. Both 102s would repeat each other."""
+        found = check_minors.check(("electrical-engineering-bs", "community-nutrition"))
+        self.assertEqual((found["missing"], found["problems"]), ([], []))
 
     def test_heritage_speaker_classes_are_never_picked(self):
-        if "chinese" in minors.ids():
-            self.assertIn("CHN 006", check_minors.check((DS, "chinese"))["classes"])
+        self.assertIn("CHN 006", check_minors.check((DS, "chinese"))["classes"])
 
     def test_adding_a_minor_keeps_what_you_picked(self):
         def script():
@@ -422,12 +423,26 @@ class PageTest(unittest.TestCase):
         self.assertTrue(any("STA 035A and STA 035B aren't on the catalog's list" in c.value.replace("\u00a0", " ") for c in at.caption))
 
     def test_prerequisites_the_minor_brings_are_named(self):
-        if "russian" not in minors.ids():
-            return
         at = self.open("switch")
         at.segmented_control(key="w_switch_topic").set_value("A minor").run()
         at.selectbox(key="w_minor_pick").set_value("russian").run()
         self.assertTrue(any("We would also add RUS 001" in c.value.replace("\u00a0", " ") for c in at.caption))
+
+    def test_prep_that_is_partly_done_says_what_you_have(self):
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("physics").run()
+        self.assertIn("· still needed. You have MAT 021A", "\n".join(m.value for m in at.markdown).replace("\u00a0", " "))
+
+    def test_a_minor_the_app_cannot_plan_never_shows_complete(self):
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("medieval-early-modern-studies").run()
+        self.assertFalse(at.exception)
+        text = "\n".join(m.value for m in at.markdown)
+        self.assertIn("ask the department", text)
+        self.assertNotIn("cover this minor", text)
+        self.assertNotIn("This minor is in your plan.", text)
 
     def test_how_close_lists_minors(self):
         at = self.open("plan")

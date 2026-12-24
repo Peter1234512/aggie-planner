@@ -67,7 +67,8 @@ def _line(row, new=None):
     else:
         text += f" · {status}"
     if row["counted"]:
-        text += ": " + words.codes(row["counted"])
+        some = row["status"] == "remaining" and row["kind"] == "prep"  # Then it would read as still needed.
+        text += (". You have " if some else ": ") + words.codes(row["counted"])
     if row["status"] == "review":
         text += f"  \n:gray[{row['detail']}]"
     elif row["status"] == "remaining":
