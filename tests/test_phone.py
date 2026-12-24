@@ -112,6 +112,14 @@ class ClassTimesTest(PhoneTest):
         self.assertEqual(name().value, "")
 
 
+class GradesTest(PhoneTest):
+    def test_the_grade_is_in_the_first_columns(self):
+        at = sample("grades")
+        history, guesses = (list(d.proto.column_order) for d in at.dataframe)
+        self.assertIn("Grade", history[:3])
+        self.assertIn("My guess", guesses[:2])
+
+
 class PageTest(PhoneTest):
     def test_every_page_loads_the_phone_styles(self):
         for page in PAGES:

@@ -4,3 +4,19 @@
 body .st-key-messages {
   margin-bottom: 1.5rem;
 }
+
+/* ---- Fingers, on any screen size */
+@media (pointer: coarse) {
+  /* A table's own buttons always show on a touch screen, above its right end. Give them room, so they don't
+     cover the button or heading there. */
+  body [data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] > [data-testid="stDataFrame"]) {
+    margin-top: 42px;
+  }
+  body [data-testid="stDataFrame"] > [data-testid="stElementToolbar"] {
+    top: -54px;
+  }
+  body [data-testid="stDataFrame"] [data-testid="stBaseButton-elementToolbar"] {
+    width: 40px;
+    height: 40px;
+  }
+}
