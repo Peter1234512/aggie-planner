@@ -49,7 +49,7 @@ roles = progress.roles(evaluation)
 reasons = st.session_state.meta.get("reasons", {})
 slots = st.session_state.meta.get("slots") or {}
 locked = set(state.locks())
-retakes = {h["course"] for h in plan["history"] if h.get("grade") in LOW}
+retakes = progress.retakes(plan)
 problems = progress.problems(evaluation)
 
 if not modeled:
@@ -62,24 +62,7 @@ if not modeled:
 
 def kind(code, roles=roles, reasons=reasons):
     """(role, words): Major, Minor, GE, Writing, Retake or Free choice. Reads the current plan unless given another's."""
-    found = roles.get(code, [])
-    reason = reasons.get(code, "")
-    if code in retakes:
-        return "retake", "Retake"
-    if "Major" in found:
-        return "major", "Major · Minor" if "Minor" in found else "Major · GE" if "GE" in found else "Major"
-    if "Minor" in found:
-        return "minor", "Minor · GE" if "GE" in found else "Minor"
-    if code.startswith("UWP") or "composition" in reason.lower():
-        return "writing", "Writing"
-    if "GE" in found:
-        return "ge", "GE"
-    if reason.startswith("Preparation for "):
-        goal = reason.removeprefix("Preparation for ").split(" · ")[0]
-        return "minor" if kind(goal, roles, reasons)[0] == "minor" else "major", "Prep for " + goal
-    if reason.startswith("Elective") or not found:
-        return "free", "Free choice"
-    return "major", "Required"
+    return progress.kind(code, roles, reasons, retakes)
 
 
 def short_problem(row):
@@ -214,9 +197,8 @@ def move_body(code, here):
     term = st.selectbox("Move it to", choices, key=f"w_move_to_{code}")
     moved = {t: [c for c in codes if c != code] for t, codes in plan["quarters"].items()}
     moved[term] = moved[term] + [code]
-    before_here, before_there = units_of(plan["quarters"][here]), units_of(plan["quarters"][term])
-    st.caption(f"{here} goes from {before_here:g} to {units_of(moved[here]):g} units. "
-               f"{term} goes from {before_there:g} to {units_of(moved[term]):g} units.")
+    st.caption(f"{here} goes from {units_of(plan['quarters'][here]):g} to {units_of(moved[here]):g} units.")
+    ui.unit_change(term, plan["quarters"][term], moved[term])
     added, fixed = preview(moved)
     show_effects(added, fixed)
     if st.button("Move anyway" if added else f"Move to {term}", type="secondary" if added else "primary",
@@ -291,7 +273,7 @@ def add_dialog(term=None):
     if code:
         added = {t: list(codes) for t, codes in plan["quarters"].items()}
         added[term] = added[term] + [code]
-        st.caption(f"{term} goes from {units_of(plan['quarters'][term]):g} to {units_of(added[term]):g} units.")
+        ui.unit_change(term, plan["quarters"][term], added[term])
         show_effects(*preview(added))
     if st.button("Add it", type="primary", icon=":material/add:", disabled=code is None):
         ui.show_message(state.add_class(code, term), f"Added {code} to {term}.")
@@ -453,21 +435,17 @@ def options_view(locked):
 if not done["quarters"] and modeled:
     st.header("Here's a plan that gets you there", anchor=False)
     st.caption("Pick a style you like, then press Use this plan. You can change any class after.")
-    options_view(st.session_state.kept + state.locks())
+    options_view(state.own_picks())
     st.stop()
 
 if st.session_state.get("choosing") and modeled:
     mode = st.session_state["choosing"]
     if mode == "fill":
         st.header("Fill the gaps", anchor=False)
-        mine = set(st.session_state.kept + state.locks())
-        locked = [c for codes in plan["quarters"].values() for c in codes]
-        if any(r["area"] == "minor" for r in done["missing"]):
-            # A minor needs room, often early: only pin what stays put in the plan that fits it best.
-            fit = engine.minor_plan(plan, profile, profile["minor"], [c for c in locked if c in mine])
-            new = fit["route"]["quarters"] if fit and fit["route"] else {}
-            locked = [c for t, codes in plan["quarters"].items() for c in codes
-                      if c in mine or (c in new.get(t, []) if new else kind(c)[0] != "free")]
+        mine = state.own_picks()
+        free = [c for codes in plan["quarters"].values() for c in codes if kind(c)[0] == "free"]
+        locked, for_minor = engine.fill_locks(plan, profile, mine, free)
+        if for_minor:
             st.caption("Adds what's still missing. Classes you added, moved or locked stay where they are. Others can "
                        "move or make room for your minor.")
         else:
@@ -475,7 +453,7 @@ if st.session_state.get("choosing") and modeled:
     else:
         st.header("Remake my plan", anchor=False)
         st.caption("Classes you added, moved or swapped yourself stay where they are.")
-        locked = st.session_state.kept + state.locks()
+        locked = state.own_picks()
     options_view(locked)
     st.stop()
 

@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import (breadth, choices, find, fouryear, ge_picker, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
+from backend import (breadth, choices, find, fouryear, ge_picker, ge_swap, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
                      year as year_tools)
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
@@ -228,6 +228,129 @@ def make_routes(plan, profile, kept=()):
     comparison = next((c for c in result["comparisons"] if c["id"] == profile["major"]), None)
     return dict(routes=mine, comparison=comparison, messages=result["messages"], start=goals["start"],
                 graduation=goals["graduation"])
+
+
+def _when(term):
+    """Sort value for a finish quarter. An unknown one comes last."""
+    return term_rank(term) if term else routes.LATER
+
+
+def fill_locks(plan, profile, mine, free=()):
+    """The planned classes that stay put when the planner fills gaps, and True when the minor needs room.
+
+    mine: classes the student added, moved or locked. free: classes that only fill units.
+    """
+    everything = [c for codes in plan["quarters"].values() for c in codes]
+    if not any(r["area"] == "minor" and r["status"] == "remaining" for r in evaluate(plan, profile)["requirements"]):
+        return everything, False
+    # A minor needs room, often early: only pin what stays put in the plan that fits it best.
+    fit = minor_plan(plan, profile, profile["minor"], [c for c in everything if c in mine])
+    new = fit["route"]["quarters"] if fit and fit["route"] else {}
+    return [c for t, codes in plan["quarters"].items() for c in codes
+            if c in mine or (c in new.get(t, []) if new else c not in free)], True
+
+
+def _best(plan, profile, kept):
+    found = make_routes(plan, profile, kept)
+    return (found["routes"][0] if found["routes"] else None), found
+
+
+def _add_ges(plan, profile, mine, free):
+    """(route, planner result). It adds what's missing around the plan, unless a new plan finishes sooner."""
+    start = start_term(plan, profile["summers"])
+    ahead = [t for t in TERMS[TERMS.index(start):] if plan["quarters"].get(t)]
+    first, found = None, None
+    if ahead:
+        first, found = _best(plan, profile, fill_locks(plan, profile, mine, free)[0])
+        if first and first["finishTerm"] and first["meetsTarget"] and _when(first["finishTerm"]) <= _when(ahead[-1]):
+            return first, found  # On time and no longer than the plan already was.
+    second, again = _best(plan, profile, mine)
+    if second and (not first or _when(second["finishTerm"]) < _when(first["finishTerm"])):
+        return second, again
+    return (first, found) if first else (second, again)
+
+
+def add_ges(plan, profile, mine=(), free=(), week=None):
+    """A plan with every GE the student still needs in it, from the same planner as "Fill the gaps for me".
+
+    mine: classes that stay in their quarters. free: classes that only fill units. route is None when nothing fits.
+    """
+    route, found = _add_ges(plan, profile, mine, free)
+    if route:
+        route = _with_times(route, plan, profile, week or {})
+    return dict(route=route, start=found["start"], messages=found["messages"],
+                on_time=bool(route and route["finishTerm"] and route["meetsTarget"]),
+                full=[(t, n) for t, q in plan["quarters"].items()
+                      if (n := sum(course(c).get("units") or 0 for c in q if c in mine)) > profile["load"]])
+
+
+def ge_fixes(plan, profile, mine=(), free=()):
+    """[(what to say, profile changes, finish)]: only the changes that make everything fit when the planner tries them."""
+    found = []
+
+    def works(**change):
+        route, _ = _add_ges(plan, {**profile, **change}, mine, free)
+        return route["finishTerm"] if route and route["finishTerm"] and route["meetsTarget"] else None
+
+    def attempt(what, **change):
+        finish = works(**change)
+        if finish:
+            found.append((what, change, finish))
+        return finish
+
+    load = next((n for n in range(profile["load"] + 1, 18) if attempt(f"Allow {n} units a quarter", load=n)), None)
+    summers = not profile["summers"] and attempt("Allow summer classes", summers=True)
+    if not load and not summers and not profile["summers"] and profile["load"] < 17:
+        attempt("Allow 17 units a quarter and summer classes", load=17, summers=True)
+    route, _ = _add_ges(plan, profile, mine, free)
+    if route and route["finishTerm"] and not route["meetsTarget"]:
+        attempt(f"Graduate in {route['finishTerm']} instead", graduation=route["finishTerm"])
+    return found
+
+
+def times_fit(term, codes, code, week):
+    """True only when this class has posted times and they fit with the quarter's other classes and busy times."""
+    row = year_tools.quarter(term, codes, REAL_OFFERINGS, week.get("custom") or {}, week.get("blocked") or [],
+                             preferences(week.get("likes") or []), (week.get("pins") or {}).get(term))
+    return code in row["timed"] and row["status"] == "complete"
+
+
+def has_times(term, code, week):
+    """True when this class's meeting times are posted, or typed in by the student."""
+    return bool(year_tools.quarter(term, [code], REAL_OFFERINGS, week.get("custom") or {}, [], preferences([]), None)["timed"])
+
+
+def _with_times(route, plan, profile, week):
+    """The route with a GE whose times are unknown or clash traded for an equally good one with posted times that fit."""
+    spots = [(t, c) for t in REAL_OFFERINGS for c in route["quarters"].get(t, []) if c in route["slots"]
+             and not times_fit(t, route["quarters"][t], c, week)]
+    if not spots:
+        return route
+    new = {**with_minor(plan, profile), "tracks": profile_tracks(profile),
+           "quarters": {**plan["quarters"], **{t: list(q) for t, q in route["quarters"].items()}}}
+
+    def equal(now, term, code):
+        """Same units, and at least the same GE types, division and history rule as the class it replaces."""
+        old, needs = course(code), set(route["slots"][code])
+        for other in ge_swap.open_classes(CATALOG, now):
+            if (other in REAL_OFFERINGS[term] and course(other)["units"] == old["units"]
+                    and needs <= set(breadth.designations(other, term)) and breadth._upper(other) >= breadth._upper(code)
+                    and (other in breadth.HISTORY) >= (code in breadth.HISTORY)
+                    and times_fit(term, [other if c == code else c for c in now["quarters"][term]], other, week)):
+                yield other
+
+    new, traded = ge_swap.trade(CATALOG, {"currentMajor": profile["major"], **new}, profile["major"], spots, equal)
+    return retitle(route, new["quarters"], traded)
+
+
+def retitle(route, quarters, traded):
+    """A route after trades: the new class takes the old one's place, GE spot and reason."""
+    name = lambda c: traded.get(c, c)  # noqa: E731
+    return dict(route, quarters={t: list(quarters[t]) for t in route["quarters"]},
+                units={t: sum(course(c).get("units") or 0 for c in quarters[t]) for t in route["units"]},
+                slots={name(c): areas for c, areas in route["slots"].items()},
+                reasons={name(c): why for c, why in route["reasons"].items()},
+                swaps={c: [o for o in options if o not in traded.values()] for c, options in route["swaps"].items() if c not in traded})
 
 
 @st.cache_data(max_entries=128, show_spinner=False)

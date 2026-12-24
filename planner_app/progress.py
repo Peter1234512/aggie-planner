@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from backend.degree import term_rank
+from backend.ge_picker import AREAS
 
 from . import engine
 from .engine import TERMS
@@ -45,6 +46,48 @@ def roles(evaluation):
         for code in row.get("counted", []):
             found.setdefault(code, set()).add(kind or "Degree rule")
     return {code: sorted(k for k in kinds if k) for code, kinds in found.items()}
+
+
+def counts_for(evaluation):
+    """{class: [what it fills, in plain words]}, from the rows that really counted it."""
+    names = {"ge-" + code.lower(): name for code, (name, _) in AREAS.items()}
+    names.update({"writing-lower": "English Composition", "writing-upper": "English Composition",
+                  "ahi": "American History & Institutions"})
+    found = {}
+    for row in evaluation["requirements"]:
+        name = {"major": "Major", "minor": "Minor"}.get(row["area"]) or names.get(row["id"])
+        for code in row.get("counted", []) if name else ():
+            if name not in found.setdefault(code, []):
+                found[code].append(name)
+    first = ["Major", "Minor"]
+    return {code: sorted(said, key=lambda n: first.index(n) if n in first else 2) for code, said in found.items()}
+
+
+def kind(code, roles, reasons, retakes=()):
+    """(role, words) for one planned class: Major, Minor, GE, Writing, Retake or Free choice."""
+    found = roles.get(code, [])
+    reason = reasons.get(code, "")
+    if code in retakes:
+        return "retake", "Retake"
+    if "Major" in found:
+        return "major", "Major · Minor" if "Minor" in found else "Major · GE" if "GE" in found else "Major"
+    if "Minor" in found:
+        return "minor", "Minor · GE" if "GE" in found else "Minor"
+    if code.startswith("UWP") or "composition" in reason.lower():
+        return "writing", "Writing"
+    if "GE" in found:
+        return "ge", "GE"
+    if reason.startswith("Preparation for "):
+        goal = reason.removeprefix("Preparation for ").split(" · ")[0]
+        return "minor" if kind(goal, roles, reasons, retakes)[0] == "minor" else "major", "Prep for " + goal
+    if reason.startswith("Elective") or not found:
+        return "free", "Free choice"
+    return "major", "Required"
+
+
+def retakes(plan):
+    """Classes with a grade low enough to plan a retake."""
+    return {h["course"] for h in plan["history"] if h.get("grade") in ("F", "NP", "D+", "D", "D-")}
 
 
 def to_fix(gpa):
