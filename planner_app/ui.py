@@ -94,11 +94,12 @@ def goals_form(where, submit=None):
     state.bind(keys["minor"], p.get("minor") if p.get("minor") in allowed else None)
     st.selectbox("Do you want a minor?", allowed, key=keys["minor"], format_func=lambda m: minors.name(m) if m else "No minor",
                  on_change=lambda: save(minor=st.session_state[keys["minor"]]),
-                 help="A minor is a smaller set of classes in another subject. You can compare them on the Switch major "
-                      "page. These are the minors in the app so far.")
-    out = [minors.name(m) for m in minors.ids() if m not in allowed]
+                 help="A minor is a smaller set of classes in another subject. Type to search. You can compare them on the Switch "
+                      "major page.")
+    out = list(dict.fromkeys(minors.name(m).split(" (")[0].removesuffix(" minor") for m in minors.ids() if m not in allowed))
     if out:
-        st.caption(f"Not listed: the {words.join_and(out)}, because its department runs your major too.")
+        st.caption(f"Not listed: {words.join_and(out)}. Students in your major can't add {'it' if len(out) == 1 else 'them'}. "
+                   "Switch major says why.")
     st.selectbox("When do you want to graduate?", graduation_options(), key=keys["graduation"],
                  on_change=lambda: save(graduation=st.session_state[keys["graduation"]]),
                  help="Most students finish in the Spring of their fourth year.")

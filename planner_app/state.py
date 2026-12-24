@@ -355,7 +355,7 @@ def set_profile(**changes):
         return error
     st.session_state.profile = new
     if lost:
-        _tell(f"We took the {minors.name(lost)} off your plan, because the same department runs your new major. "
+        _tell(f"We took the {minors.name(lost)} off your plan, because students in your new major can't have it. "
               "Confirm with an advisor.")
     _bump()
     return None
@@ -388,7 +388,8 @@ def check_profile(p):
             not isinstance(c, str) or c not in CATALOG["courses"] for c in skipped):
         return "That saved plan has a skipped class this app doesn't know."
     if _no_minor(p):
-        return f"The {minors.name(p['minor'])} is run by your major's department, so you can't add it. Pick another minor."
+        why = minors.blocked(CATALOG, p["minor"], p["major"])["text"]
+        return f"Students in your major can't add the {minors.name(p['minor'])}. {why} Pick another minor."
     return None
 
 

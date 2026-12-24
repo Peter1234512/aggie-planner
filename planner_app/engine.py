@@ -127,6 +127,22 @@ def minor_ids(major):
     return [m for m in minors.ids() if not minors.blocked(CATALOG, m, major)]
 
 
+@st.cache_data(max_entries=32, show_spinner=False)
+def _closest(key):
+    plan, major, tracks = json.loads(key)
+    found = []
+    for minor, info, rows in routes.closeness(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major):
+        prep = sum(len(r["remaining"]) > 0 for r in rows if r["kind"] == "prep")
+        found.append(dict(id=minor, name=info["name"], have=info["done"] + info["planned"], slots=info["slots"], prep=prep,
+                          manual=bool(info["manual"])))
+    return sorted(found, key=lambda m: (m["slots"] + m["prep"] - m["have"], m["manual"], m["name"]))
+
+
+def closest_minors(plan, profile):
+    """The minors this major can add, the ones with the fewest classes to go first."""
+    return _closest(_key(plan, profile["major"], profile_tracks(profile)))
+
+
 def profile_tracks(profile):
     major = profile["major"]
     track = (profile.get("tracks") or {}).get(major)

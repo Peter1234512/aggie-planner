@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from backend import minors
+from backend import minors, prereqs
 
 from . import engine, state, switching, ui, words
 
@@ -12,10 +12,22 @@ ICONS = {"completed": (":green[:material/check_circle:]", "done"), "planned": ("
          "review": (":gray[:material/help:]", "ask an advisor")}
 
 
+CLOSEST = 8  # How many minors "How close are you?" lists.
+
+
 def _rule(text, status, source):
     """One rule, with a plain label when this app couldn't check it."""
     mark = " :orange-badge[needs review]" if status == minors.REVIEW else ""
     return f"- {text}{mark} [Source ↗]({source})"
+
+
+def _signup(info, codes):
+    """Which of these classes let some students sign up first."""
+    first = [c for c in codes if c in prereqs.first()]
+    if not first:
+        return ""
+    return (f"{words.codes(first)} {'lets' if len(first) == 1 else 'let'} some students sign up first, often majors, so "
+            "have a backup in mind. ")
 
 
 def _look(minor):
@@ -25,6 +37,8 @@ def _look(minor):
 
 
 def _covered(info):
+    if not info["slots"]:
+        return "The app can't count classes for this minor"
     return f"**{info['done'] + info['planned']} of {info['slots']}** classes covered"
 
 
@@ -33,7 +47,11 @@ def _line(row, added=()):
     icon, status = ICONS[row["status"]]
     label = words.first_upper(row["label"].split(": ", 1)[1])
     text = f"{icon} **{label}**"
-    if row["kind"] == "pick" and row["target"] > 1:
+    if row["kind"] == "manual":
+        return text + f" · ask the department  \n:gray[{row['detail'].removesuffix(' Ask the department.')}]"
+    if row.get("inUnits"):
+        text += f" · {row['completed'] + row['planned']:g} of {row['target']:g} units"
+    elif row["kind"] == "pick" and row["target"] > 1:
         text += f" · {row['completed'] + row['planned']} of {row['target']}"
     else:
         text += f" · {status}"
@@ -43,20 +61,23 @@ def _line(row, added=()):
         text += f"  \n:gray[{row['detail']}]"
     elif row["status"] == "remaining":
         ours, some = [c for c in row["remaining"] if c in added], [c for c in row["remaining"] if c != label][:4]
-        if ours or some:
+        if len(row["remaining"]) == 1 and row["remaining"][0].replace(" 0", " ").replace(" 0", " ") == label:
+            some = []  # The label already names the only class.
+            text += "  \n:gray[We would add it]" if ours else ""
+        elif ours or some:
             text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
     return text
 
 
 def not_offered(major):
     """The minors this major can't have, in one line each, with the reason and its source."""
-    lines = []
+    lines = {}
     for minor in minors.ids():
         why = minors.blocked(engine.CATALOG, minor, major)
-        if why:
-            lines.append(_rule(f"**{minors.name(minor)}:** not for {words.major_name(major)} majors. {why['text']}",
-                               why["status"], why["source"]))
-    return "\n".join(lines)
+        if why:  # Tracks of one minor share a line.
+            name = minors.name(minor).split(" (")[0].removesuffix(" minor") + " minor"
+            lines[name] = _rule(f"**{name}:** not for {words.major_name(major)} majors. {why['text']}", why["status"], why["source"])
+    return "\n".join(lines.values())
 
 
 @st.dialog("Add this minor", width="large")
@@ -111,16 +132,17 @@ def page():
                         index=options.index(mine) if mine in options else None, placeholder="Pick a minor", width=520)
     if not pick:
         with st.container(border=True, key="card_minors"):
-            st.subheader("How close are you?", anchor=False)
-            lines = []
-            for minor in options:
-                info, rows = _look(minor)
-                prep = sum(len(r["remaining"]) > 0 for r in rows if r["kind"] == "prep")
-                extra = f", plus {words.plural(prep, 'prep class', 'prep classes')} to add" if prep else ""
-                lines.append(f"- **{info['name']}:** {_covered(info)}{extra}")
+            st.header("How close are you?", anchor=False)
+            lines, close = [], [m for m in engine.closest_minors(plan, profile) if m["slots"]]
+            for m in close[:CLOSEST]:
+                extra = f", plus {words.plural(m['prep'], 'prep class', 'prep classes')} to add" if m["prep"] else ""
+                extra += ", plus a part to ask the department about" if m["manual"] else ""
+                lines.append(f"- **{m['name']}:** **{m['have']} of {m['slots']}** classes covered{extra}")
             st.markdown("\n".join(lines))
-            st.caption("Counts classes you've finished, are taking or have planned. Pick one above to see the details. "
-                       "These are the minors in the app so far.")
+            more = f"These {CLOSEST} need the fewest new classes. " if len(close) > CLOSEST else ""
+            st.caption(f"{more}Counts classes you've finished, are taking or have planned. Pick any minor above to see the "
+                       f"details. The app has {len({minors.name(m).split(' (')[0].removesuffix(' minor') for m in minors.ids()})} "
+                       "minors so far.")
         blocked = not_offered(major)
         if blocked:
             st.markdown(blocked)
@@ -135,22 +157,30 @@ def page():
             found = engine.minor_plan(plan, profile, pick, keep)
     complete = not any(r["status"] == "remaining" for r in rows)
     with st.container(border=True, key="card_minor"):
-        st.subheader(info["name"], anchor=False)
+        st.header(info["name"], anchor=False)
         summary = _covered(info)
         if info["shared"]:
             summary += f". {words.codes(info['shared'])} would count for both your major and this minor"
         st.markdown(summary + ".")
         if found and found["route"] and not complete:
             st.markdown(_finish(found, profile))
-        elif complete and pick != mine:
+        elif complete and pick != mine and not any(r["kind"] in ("pick", "manual", "units") and r["status"] == "review" for r in rows):
             st.markdown("The classes already in your plan cover this minor.")
         added = found["added"] if found and found["route"] else ()
-        st.markdown("\n\n".join(_line(r, added) for r in rows if r["kind"] in ("pick", "prep")))
+        st.markdown("\n\n".join(_line(r, added) for r in rows if r["kind"] in ("pick", "prep", "manual")
+                                or r["kind"] == "units" and r["status"] == "review"))
+        if info["low"]:
+            st.caption(f"{words.codes(info['low'])} {'isn' if len(info['low']) == 1 else 'aren'}'t counted, because of the grade. "
+                       "See the rules below.")
         for code in info["ask"]:
             st.caption(f"{code} isn't counted. {info['askText']}")
         for item in info["conflicts"]:
             st.caption(f":material/warning: {item['why']} [Source ↗]({item['source']})")
-        if pick == mine and complete:
+        ask = [r for r in rows if r["status"] == "review" and r["kind"] in ("pick", "manual", "units")]
+        if pick == mine and complete and ask:
+            st.markdown(":blue[:material/event:] This minor is in your plan, but the app can't check all of it. "
+                        "Ask the department about the parts marked above.")
+        elif pick == mine and complete:
             st.markdown(":green[:material/check_circle:] This minor is in your plan.")
         elif not planned:
             if st.button("Add this minor", type="primary", icon=":material/add:"):
@@ -179,8 +209,7 @@ def page():
     st.markdown("**Rules to know**\n" + "\n".join(
         [_rule(r["text"], r["status"], r["source"]) for r in info["rules"]]
         + [f"- {note} [Source ↗]({info['source']})" for note in info["notes"]]))
-    st.caption(f"[Read the official minor page]({info['source']}). Many of these classes let students in that major sign "
-               "up first. Confirm with an advisor.")
+    st.caption(f"[Read the official minor page]({info['source']}). {_signup(info, [*info['counted'], *added])}Confirm with an advisor.")
 
 
 def with_major(target, name):

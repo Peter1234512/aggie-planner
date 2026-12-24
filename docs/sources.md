@@ -67,18 +67,20 @@ Among 86 instructor labels, 46 have hand-checked RateMyProfessors profile links,
 
 ## Minors
 
-[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover four minors. Classes, counts, prep and unit totals come from each minor's 2026–27 General Catalog page, read on 2026-12-23: [Computer Science](https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/), [Economics](https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/), [Mathematics](https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/) and [Statistics](https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/).
+[`data/minors.v1.json`](../data/minors.v1.json) and [`backend/minors.py`](../backend/minors.py) cover five minors. Classes, counts, prep and unit totals come from each minor's 2026–27 General Catalog page, read on 2026-12-23 and 24: [Business](https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-minor/), [Computer Science](https://catalog.ucdavis.edu/departments-programs-degrees/computer-science-engineering/computer-science-minor/), [Economics](https://catalog.ucdavis.edu/departments-programs-degrees/economics/economics-minor/), [Mathematics](https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/mathematics-minor/) and [Statistics](https://catalog.ucdavis.edu/departments-programs-degrees/statistics/statistics-minor/).
 
 | Rule | Status | Source |
 | --- | --- | --- |
-| Which classes count, prep and units | Verified | The four catalog pages above |
+| Which classes count, prep and units | Verified | The catalog pages above |
 | Adding a minor takes a Change of Program petition before the Graduation Application | Verified | [Completing your degree](https://catalog.ucdavis.edu/academic-information-policies-regulations/completing-your-degree/) |
 | At most one class counts for both the major and the minor; the minor is outside the major's department; 2.0 GPA in the minor | Verified for Mathematics only | [Math department](https://www.math.ucdavis.edu/undergrad/majors_minor/minor) |
-| The same three rules for Computer Science, Economics and Statistics | **Needs review** | The student's college: [Letters & Science](https://lettersandscience.ucdavis.edu/major-and-minor-advising/minor-declaration), [Engineering](https://engineering.ucdavis.edu/undergraduates/majors-and-minors), [Agricultural & Environmental Sciences](https://caes.ucdavis.edu/students/academics/minors), [Biological Sciences](https://basc.biology.ucdavis.edu/undergraduate/majors-minors) |
+| Business: at most one class shared with the major, a 2.0 GPA, at most two P/NP classes, no substitutions, not shared with another minor | Verified | Its catalog page above |
+| Some students sign up first (Pass One is limited) | Read from each class's catalog entry | `first` in [`data/prereqs.v1.json.gz`](../data/prereqs.v1.json.gz) |
+| The three shared rules for every minor whose own page doesn't give them | **Needs review** | The student's college: [Letters & Science](https://lettersandscience.ucdavis.edu/major-and-minor-advising/minor-declaration), [Engineering](https://engineering.ucdavis.edu/undergraduates/majors-and-minors), [Agricultural & Environmental Sciences](https://caes.ucdavis.edu/students/academics/minors), [Biological Sciences](https://basc.biology.ucdavis.edu/undergraduate/majors-minors) |
 
 The college and department pages refuse automated requests. Web search summaries of them agree with these rules, but a summary isn't enough to call a rule verified. Until a person reads the pages, the app plans with the Math department's stricter limits and labels them. "Same department" means the major and the minor share a department in their catalog links, which is why Data Science B.S. (listed under Statistics) can't have the Statistics minor here. After checking a rule, change its status in the data file.
 
-The app never guesses a stand-in. STA 035A and 035B, for example, aren't on the catalog's list of intro statistics prep for the Economics and Statistics minors, so they show as "ask the department". Special study, seminars and variable-unit classes aren't counted either. Second minors aren't supported.
+The app never guesses a stand-in. STA 035A and 035B, for example, aren't on the catalog's list of intro statistics prep for the Economics and Statistics minors, so they show as "ask the department". Special study, seminars and classes whose units change aren't counted either: the page says to ask how many count. A class the page lists that has ended, or isn't in the app's class list, is shown but never planned, and a minor with a part only a person can check never shows as complete. Second minors aren't supported.
 
 ## Plan B
 

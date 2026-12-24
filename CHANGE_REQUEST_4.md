@@ -58,6 +58,8 @@ Three traps:
 - **Classes need their prerequisites.** In a quick test with Business added, the planner put MGT 150 and 151 in the same quarter, and planned MGT 140 without ECN 1A or statistics. It doesn't know those rules yet.
 - **STA 35A isn't on the statistics list** for MGT 140, 116 or 180. Don't assume it counts. Prefer choices that don't need it, and otherwise say to ask the department.
 
+**Status: built.** What turned out differently. Once the app knew the statistics rules, it never picks MGT 116, 140 or 180 for someone with STA 35A, because STA 13 and 32 earn no credit after it. It picks the five choices that don't need them: MGT 120, 114, 150, 151 and 170. The rule format now also covers unit totals, limits like "at most two from", P/NP limits, lowest grades and parts only a person can check, ready for the other minors. [`scripts/check_minors.py`](scripts/check_minors.py) checks every minor with every major.
+
 ### Then: the other 115
 
 Work in batches of about 10 to 15, grouped by department. Each batch is one step: ship it and check it live. Start with minors that list exact classes and leave the ones written in sentences for last.
