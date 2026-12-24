@@ -379,6 +379,26 @@ class PageTest(unittest.TestCase):
                 self.assertIn(f"You could be in {name}", text)
                 self.assertEqual("couldn't check this department's rules" in text, major != PSC)
 
+    def test_switch_with_a_track(self):
+        """The track picked on the page sets the plan's classes, and the plan keeps it."""
+        for major, track, needed in ((MAT, "teaching", {"MAT 111", "MAT 115A", "MAT 141"}), (ECN, "data", {"ECN 140"})):
+            with self.subTest(major=major):
+                at = AppTest.from_file(APP, default_timeout=60).run()
+                next(b for b in at.button if b.label == "Try a sample student").click().run()
+                at.switch_page("app_pages/switch.py").run()
+                at.selectbox(key="w_switch_target").select(major).run()
+                picker = at.segmented_control(key=f"w_switch_track_{major}")
+                self.assertEqual(picker.options, list(routes.tracks()[major].values()))
+                picker.set_value(track).run()
+                next(b for b in at.button if b.label == "Switch my plan to this major").click().run()
+                next(b for b in at.button if b.label == "Switch my plan").click().run()
+                self.assertFalse(at.exception)
+                self.assertEqual(at.session_state.profile["tracks"][major], track)
+                self.assertLessEqual(needed, {c for codes in at.session_state.plan["quarters"].values() for c in codes})
+                at.switch_page("app_pages/advisor.py").run()
+                self.assertFalse(at.exception)
+                self.assertIn(routes.tracks()[major][track], " ".join(str(e.value) for kind in (at.markdown, at.caption) for e in kind))
+
 
 if __name__ == "__main__":
     unittest.main()
