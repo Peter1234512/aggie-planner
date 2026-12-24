@@ -41,6 +41,11 @@ EXAM_NAMES.update({"ushistory": "United States History", "worldhistory": "World 
                    "calculusabsubscore": "Calculus AB"})
 
 
+def _title(course):
+    """A title to compare: "Mythology" and "Mythology–Hybrid" are the same class."""
+    return re.sub(r"(hybrid|online|virtual)$", "", re.sub(r"[^a-z]", "", (course.get("title") or "").lower().replace("&", "and")))
+
+
 def _ap_rule(name, year):
     base = RULES["exams"].get(name)
     if not base or type(year) is not int or year not in EXAM_YEARS or year < base.get("first", 0):
@@ -129,6 +134,13 @@ class _Ledger:
 
     def equivalents(self, code):
         return VARIANTS.get(code, {code}) | set(self.courses.get(code, {}).get("aliases", ()))
+
+    def online_twin(self, code, other):
+        """True for a class and its online or hybrid version: CGS 001 and CGS 001V, with the same title and units."""
+        a, b = self.courses.get(code) or {}, self.courses.get(other) or {}
+        plain = re.compile(r"(?<=[0-9A-Z])[VY]$")
+        return (code != other and plain.sub("", code) == plain.sub("", other) and a.get("units") == b.get("units")
+                and _title(a) == _title(b))
 
     def ap_exams(self):
         valid = []
@@ -265,6 +277,10 @@ class _Ledger:
         if matches:
             other = sorted(matches)[0]
             return 0, f"Already counted overlapping credit for {other}.", source
+        twin = next((c for c in sorted(self.applied) if self.online_twin(code, c)), None)
+        if twin:
+            return 0, (f"Same class as {twin}, in person or online, so its units count once here. "
+                       "The catalog doesn't say so for this class: ask an advisor."), source
         # A chart's permission to duplicate applies to the exact course, not a
         # different advanced course with its own restrictions on prior study.
         prior = self.applied | self.awards.keys()
