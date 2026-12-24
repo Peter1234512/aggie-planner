@@ -72,6 +72,12 @@ def problem(courses, code, term):
     return None
 
 
+def misplaced(courses, plan, terms):
+    """What to check for each planned class that sits outside its department's quarters."""
+    found = [(c, t, problem(courses, c, t)) for t in terms for c in plan["quarters"].get(t, ()) if c in courses]
+    return [f"{c} is in {t}. {said}" for c, t, said in found if said]
+
+
 def note(courses, codes):
     """One sentence for a plan with classes that are kept to their department's quarters, or None."""
     specs = {s["department"]: s for s in (_spec(courses, c) for c in codes if quarters(courses, c))}

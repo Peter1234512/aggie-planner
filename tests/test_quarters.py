@@ -1,5 +1,8 @@
 """Classes a department teaches in some quarters only: plans keep to its list, and say so."""
+from pathlib import Path
 import unittest
+
+from streamlit.testing.v1 import AppTest
 
 from backend import fouryear, minors, routes
 from backend.routes import CE, CS, DS, EE
@@ -127,6 +130,48 @@ class WordingTest(unittest.TestCase):
         # A plan that's late for another reason doesn't blame the list.
         _, out = outlook(MAT, [], "Spring 2028")
         self.assertFalse([r for r in out["reasons"] if "can't end sooner" in r])
+
+
+class PageTest(unittest.TestCase):
+    """Graduation plan, for a student who put MAT 150B in a Fall."""
+
+    def setUp(self):
+        self.at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=120).run()
+        self.at.session_state["profile"] = {**self.at.session_state["profile"], "major": MAT, "ready": True, "decided": True,
+                                            "graduation": "Spring 2030", "start": "Winter 2027"}
+        plan = self.at.session_state["plan"]
+        self.at.session_state["plan"] = {**plan, "history": done("MAT 021A", "MAT 021B", "MAT 021C", "MAT 022A", "MAT 108"),
+                                         "quarters": {**plan["quarters"], "Fall 2027": ["MAT 150A"], "Fall 2028": ["MAT 150B"]}}
+        self.show()
+
+    def show(self, dialog=None):
+        if dialog:
+            self.at.session_state["dialog"] = dialog
+        self.at.switch_page("app_pages/plan.py").run()
+        self.assertFalse(self.at.exception)
+
+    def said(self, kind):
+        return "\n".join(x.value for x in getattr(self.at, kind))
+
+    def test_the_page_says_a_class_is_outside_its_quarters(self):
+        self.assertIn("MAT 150B is in Fall 2028. The Math department lists MAT 150B in Winter only.", self.said("caption"))
+        self.assertNotIn("MAT 150A is in", self.said("caption"))
+        self.assertIn("Unless its department says otherwise, the plan assumes a class runs every Fall, Winter and Spring.", self.said("caption"))
+
+    def test_the_class_says_so_and_a_move_warns_first(self):
+        self.show(("class", "MAT 150B"))
+        self.assertIn("The Math department lists MAT 150B in Winter only.", self.said("markdown"))
+        for term, label in (("Fall 2029", "Move anyway"), ("Winter 2029", "Move to Winter 2029")):
+            with self.subTest(term):
+                self.at.selectbox(key="w_move_to_MAT 150B").set_value(term).run()
+                self.assertEqual(self.at.button(key="move_MAT 150B").label, label)
+                self.assertEqual("ask the department about Fall 2029" in self.said("markdown"), term == "Fall 2029")
+
+    def test_dragging_a_class_to_a_quarter_it_isnt_taught_asks_first(self):
+        self.show(("drop", "MAT 150B|Fall 2029"))
+        self.assertIn("MAT 150B", self.at.session_state["plan"]["quarters"]["Fall 2028"])
+        self.assertEqual(self.at.button(key="move_MAT 150B").label, "Move anyway")
+        self.assertIn("ask the department about Fall 2029", self.said("markdown"))
 
 
 class ListTest(unittest.TestCase):

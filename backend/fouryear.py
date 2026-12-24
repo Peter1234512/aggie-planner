@@ -247,6 +247,7 @@ def outlook(catalog, plan, settings, evaluation):
     if unsure:
         notes.append(f"Not in the posted sections for the quarter you picked: {', '.join(unsure)}. "
                      "Check Schedule Builder.")
+    notes += offerings.misplaced(catalog["courses"], plan, terms)
     assumed = offerings.note(catalog["courses"], [c for t in terms for c in plan["quarters"][t] if c in catalog["courses"]])
     if assumed:
         notes.append(assumed)

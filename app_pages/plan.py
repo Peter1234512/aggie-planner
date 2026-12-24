@@ -2,7 +2,7 @@ import copy
 
 import streamlit as st
 
-from backend import minors
+from backend import minors, offerings
 from planner_app import engine, ge_replace, likes, pictures, progress, state, switchdate, ui, units, words
 from planner_app.engine import TERMS
 
@@ -191,7 +191,9 @@ def move_body(code, here):
     ui.unit_change(term, plan["quarters"][term], moved[term])
     added, fixed = preview(moved)
     show_effects(added, fixed)
-    if st.button("Move anyway" if added else f"Move to {term}", type="secondary" if added else "primary",
+    if away := offerings.problem(engine.CATALOG["courses"], code, term):
+        st.markdown(f":orange[:material/event_busy:] {away}")
+    if st.button("Move anyway" if added or away else f"Move to {term}", type="secondary" if added or away else "primary",
                  icon=":material/check:", key=f"move_{code}"):
         ui.show_message(state.move_class(code, term), f"Moved {code} to {term}.")
         st.rerun()
@@ -241,6 +243,8 @@ def class_dialog(code):
     issue = next((p for p in problems if p["course"] == code), None)
     if issue:
         st.markdown(f":red[:material/error:] {issue['message']}")
+    elif away := offerings.problem(engine.CATALOG["courses"], code, here):
+        st.markdown(f":orange[:material/event_busy:] {away}")
     lock_key = f"w_lock_{code}"
     state.bind(lock_key, code in state.locks())
     st.toggle(f"Lock it in {here}", key=lock_key,
@@ -304,7 +308,7 @@ def drop(code, term):
     moved_plan = {t: [c for c in codes if c != code] for t, codes in plan["quarters"].items()}
     moved_plan[term] = moved_plan[term] + [code]
     added, fixed = preview(moved_plan)
-    if added:
+    if added or offerings.problem(engine.CATALOG["courses"], code, term):
         st.session_state[f"w_move_to_{code}"] = term
         class_dialog(code)
         return
@@ -468,8 +472,8 @@ if any(c.get("unsure") for y in years for q in y["quarters"].values() for c in q
     st.caption(":red[**?**] Not in that quarter's posted sections, so it may not be offered then. Check Schedule Builder.")
 unposted = [t for t in view["running"] if t not in view["posted"] and plan["quarters"].get(t)]
 if unposted:
-    st.caption(f"Classes aren't posted yet for {unposted[0]} and later. The plan assumes each class runs every "
-               "Fall, Winter and Spring until UC Davis posts the schedule.")
+    st.caption(f"Classes aren't posted yet for {unposted[0]} and later. Unless its department says otherwise, the "
+               "plan assumes a class runs every Fall, Winter and Spring.")
 
 if not done["complete"]:
     st.header("Still missing", anchor=False)

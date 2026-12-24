@@ -1052,8 +1052,8 @@ function PlanBoard({
       )}
       {!!unposted && (
         <p className="dp-small">
-          Classes aren&apos;t posted yet for {unposted} and later. The plan assumes each class runs every Fall,
-          Winter and Spring until UC Davis posts the schedule.
+          Classes aren&apos;t posted yet for {unposted} and later. Unless its department says otherwise, the plan
+          assumes a class runs every Fall, Winter and Spring.
         </p>
       )}
       <p className="disclaimer">
