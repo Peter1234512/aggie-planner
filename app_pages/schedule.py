@@ -250,8 +250,7 @@ def pin_picker(code):
     st.selectbox(f"Professor you want for {code}", ["Any", *names], key=key, on_change=save_pin)
 
 
-if row["untimed"]:
-    paste.card(term, row["untimed"], week, save_week)
+paste.card(term, row["courses"], row["untimed"], week, save_week)
 
 # ---- Pick a schedule and see it, with the classes pinned beside the week
 if row["options"]:
@@ -424,7 +423,7 @@ with st.expander("Add class times yourself", icon=":material/edit_calendar:"):
         if pasted:  # One line, not one for each of dozens of sections.
             with st.container(horizontal=True, vertical_alignment="center"):
                 st.markdown(f"**{code}** · {words.plural(len(pasted), 'section')}  \n:gray[Copied from Class Search {words.day_year(pasted[0]['copied'])}. "
-                            "Remove it to paste newer times.]", width="stretch")
+                            "Paste again any time for newer ones.]", width="stretch")
                 if st.button("Remove", key=f"pasted_remove_{term}_{code}", type="tertiary", icon=":material/delete:"):
                     save_week(without(code), "Removed.")
                     st.rerun()

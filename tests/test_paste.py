@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from backend import class_search, year
-from backend.sections import CLASS_SEARCH, NO_ROOM
+from backend.sections import CLASS_SEARCH, NO_ROOM, REAL_OFFERINGS
 from planner_app import engine, paste, state
 
 try:
@@ -101,6 +101,22 @@ class Adding(unittest.TestCase):
         option = year.quarter(TERM, ["ECS 036A"], {}, week["custom"], [], engine.preferences([]), None)["options"][0]
         self.assertTrue(option["bundles"][0]["gap"])
 
+    def test_a_known_section_keeps_its_room_and_full_name(self):
+        known = {"ECS 036A": [dict(id="A01", crn="10001", instructor="Jane Roe", meetings=[
+            dict(kind="Lecture", days=[0, 2, 4], start=540, end=590, location="YOUNG 198"),
+            dict(kind="Discussion", days=[1], start=600, end=650, location=NO_ROOM)])]}
+        found = self.found(row("10001", LECTURE), row("10001", FRIDAY), row("10002", LECTURE, section="A02"))
+        first, second = paste.entries(found, ["ECS 036A"], dt.date(2026, 12, 24), known)["ECS 036A"]
+        self.assertEqual((first["instructor"], second["instructor"]), ("Jane Roe", "J. Roe"))
+        self.assertEqual([m.get("location") for m in first["meetings"] + second["meetings"]], ["YOUNG 198", None, None])
+
+    def test_newer_sections_keep_the_ones_the_student_typed_in(self):
+        typed = dict(id="Mine 1", meetings=[dict(kind="Lecture", days=[0], start=540, end=590)])
+        old = {"ECS 036A": [typed, dict(typed, id="A01"), dict(typed, id="A09", copied="2026-12-01", crn="10009")], "UWP 001": [typed]}
+        new = paste.together(old, {"ECS 036A": [dict(typed, id="A01", copied="2026-12-24", crn="10001")]})
+        self.assertEqual([(s["id"], s.get("crn")) for s in new["ECS 036A"]], [("A01", "10001"), ("Mine 1", None)])
+        self.assertEqual(new["UWP 001"], [typed])
+
     def test_a_class_with_very_many_sections_fits(self):
         rows = [row(str(20000 + n), FRIDAY, section=f"A{n:02}") for n in range(120)]
         week = {**copy.deepcopy(state.DEFAULT_WEEK), "custom": {TERM: self.found(*rows)["courses"]}}
@@ -121,8 +137,13 @@ class OnThePage(PhoneTest):
         department_times.use(self)
         super().setUp()
         self.at = sample("schedule")
-        self.box = next(e for e in self.at.expander if e.label.startswith("Get class times for "))
-        self.course = self.box.code[0].value.split(", ")[0]
+        self.planned = self.at.session_state.plan["quarters"][TERM]
+        self.box = self.find()
+        self.course = next(c for c in self.planned if c not in REAL_OFFERINGS[TERM])
+        self.timed = next(c for c in self.planned if c in REAL_OFFERINGS[TERM])
+
+    def find(self):
+        return next(e for e in self.at.expander if e.label.startswith("Get class times for "))
 
     def paste(self, text):
         next(t for t in self.at.text_area if t.label == "The copied page").input(text)
@@ -131,6 +152,27 @@ class OnThePage(PhoneTest):
 
     def saved(self):
         return self.at.session_state.week["custom"].get(TERM, {})
+
+    def test_the_list_has_every_class_in_the_quarter(self):
+        self.assertEqual(self.box.code[0].value.split(", "), list(self.planned))
+        for code in self.planned:
+            self.assertIn(code, self.box.label)
+        self.assertIn(f"We already have times for {self.timed}", self.box.caption[0].value)
+        self.assertTrue(self.box.proto.expanded)
+
+    def test_newer_times_replace_the_ones_we_had(self):
+        self.paste(page(row("10001", LECTURE, self.course), row("10002", LECTURE, self.timed)))
+        self.assertEqual(set(self.saved()), {self.course, self.timed})
+        self.paste(page(row("10003", FRIDAY, self.timed)))
+        self.assertEqual([s["crn"] for s in self.saved()[self.timed]], ["10003"])
+        self.assertIn(f"{self.course} keeps the times we already had.", messages(self.at.success)[0].replace(" keep ", " keeps "))
+
+    def test_the_box_stays_closed_once_every_class_has_times(self):
+        self.paste(page(*(row(str(10001 + n), when, c) for n, (c, when) in enumerate(
+            zip(self.planned, ("8:00 - 8:50 AM, MWF", LECTURE, "10:00 - 10:50 AM, MWF", "11:00 - 11:50 AM, MWF", "12:10 - 1:00 PM, MWF"))))))
+        self.assertEqual(set(self.saved()), set(self.planned))
+        self.assertFalse(self.find().proto.expanded)
+        self.assertEqual(self.find().code[0].value.split(", "), list(self.planned))
 
     def test_paste_then_remove(self):
         self.paste(page(row("10001", LECTURE, self.course), row("10002", LECTURE, "MUS 010")))
@@ -146,7 +188,7 @@ class OnThePage(PhoneTest):
                            ("nothing useful", "couldn't find any classes"), (page(row("10001", LECTURE, "MUS 010")), "on that page")):
             with self.subTest(said=said):
                 self.paste(text)
-                box = next(e for e in self.at.expander if e.label.startswith("Get class times for "))
+                box = self.find()
                 self.assertIn(said, messages(box.error)[0])
                 self.assertEqual(self.saved(), {})
 

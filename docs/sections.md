@@ -12,10 +12,11 @@ The snapshot has 494 CRNs across 81 distinct courses. Of those, 481 bundles cove
 
 ## Paste class times into your own plan
 
-When a class in the plan has no times, **Weekly schedule** shows **Get class times**. The student searches the listed classes on Class Search, copies the whole results page and pastes it. `backend/class_search.py` reads the text; nothing contacts the site.
+**Weekly schedule** has **Get class times** for each quarter. It's open while a class has no times, and closed after that. It lists every class planned for the quarter, with or without times. The student searches them on Class Search, copies the whole results page and pastes it. `backend/class_search.py` reads the text; nothing contacts the site.
 
 - Only classes in that quarter of the plan are kept, in the student's own plan. The shared snapshot below doesn't change.
 - Each section keeps its CRN, its teacher and the day it was copied. Its source is Class Search.
+- Pasted sections take the place of the ones we had for that class. When the CRN is one we know from a department's page, the teacher's full name stays, and so do the room and meeting type if the time is the same. Sections the student typed in stay too.
 - The meeting type follows the same rules as the importer below. The weekly hours are in [activities.v1.json.gz](../data/activities.v1.json.gz), from the General Catalog's subject pages (4,659 undergraduate classes, read December 24, 2026). Classes with a choice or a range of hours are left out. To rebuild it: `.venv/bin/python -m scripts.import_activities --cache FOLDER`, which needs `requirements-import.txt`.
 - The app says so when the copied page is for another quarter, when a class wasn't on it, when it has no weekday time or no CRN, and when only part of the page was copied. Chrome copies the quarter that was picked. If a browser doesn't, the app asks the student to check it.
 - Tried with the text Chrome copies from a saved results page: all 181 rows were read, and the Statistics sections were identical to the imported ones. Other browsers and the **multi course search** list haven't been checked on the live site, so they need review.
