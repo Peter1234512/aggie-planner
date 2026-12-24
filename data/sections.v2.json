@@ -12310,6 +12310,2430 @@
             }
           ]
         }
+      ],
+      "STA 013": [
+        {
+          "id": "A01",
+          "crn": "37705",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37706",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A03",
+          "crn": "37707",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A03",
+              "days": [
+                1
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A04",
+          "crn": "37708",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A04",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A04",
+              "days": [
+                1
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A05",
+          "crn": "37709",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A05",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A05",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A08",
+          "crn": "37712",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A08",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A08",
+              "days": [
+                1
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37713",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B01",
+              "days": [
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37714",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B02",
+              "days": [
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B03",
+          "crn": "37715",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B03",
+              "days": [
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B04",
+          "crn": "37716",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B04",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B04",
+              "days": [
+                4
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B05",
+          "crn": "37717",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B05",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B05",
+              "days": [
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B06",
+          "crn": "37718",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B06",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B06",
+              "days": [
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B07",
+          "crn": "37719",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B07",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B07",
+              "days": [
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B08",
+          "crn": "37720",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B08",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B08",
+              "days": [
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 032": [
+        {
+          "id": "A01",
+          "crn": "37721",
+          "instructor": "A. Kim",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37722",
+          "instructor": "A. Kim",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 035A": [
+        {
+          "id": "001",
+          "crn": "37723",
+          "instructor": "X. Tai",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "001",
+              "days": [
+                1,
+                3
+              ],
+              "start": 730,
+              "end": 810,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "001",
+              "days": [
+                3
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 035B": [
+        {
+          "id": "A01",
+          "crn": "37724",
+          "instructor": "A. Kim",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37725",
+          "instructor": "A. Kim",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 100": [
+        {
+          "id": "A01",
+          "crn": "37733",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37734",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A03",
+          "crn": "37735",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A03",
+              "days": [
+                1
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A04",
+          "crn": "37736",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A04",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A04",
+              "days": [
+                1
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A05",
+          "crn": "37737",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A05",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A05",
+              "days": [
+                1
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A06",
+          "crn": "37738",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A06",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A06",
+              "days": [
+                1
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A07",
+          "crn": "37739",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A07",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A07",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37740",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B01",
+              "days": [
+                3
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37741",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B02",
+              "days": [
+                3
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B03",
+          "crn": "37742",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B03",
+              "days": [
+                3
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B04",
+          "crn": "37743",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B04",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B04",
+              "days": [
+                3
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B05",
+          "crn": "37744",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B05",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B05",
+              "days": [
+                3
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B06",
+          "crn": "37745",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B06",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B06",
+              "days": [
+                3
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B07",
+          "crn": "37746",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B07",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "B07",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A08",
+          "crn": "41492",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A08",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A08",
+              "days": [
+                1
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A09",
+          "crn": "41493",
+          "instructor": "M. Bissell",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A09",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A09",
+              "days": [
+                1
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 103": [
+        {
+          "id": "A01",
+          "crn": "37747",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37748",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A03",
+          "crn": "37749",
+          "instructor": "J. Whitener",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A03",
+              "days": [
+                1
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37750",
+          "instructor": "O. Rivera",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B01",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37751",
+          "instructor": "O. Rivera",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B02",
+              "days": [
+                3
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B03",
+          "crn": "37752",
+          "instructor": "O. Rivera",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B03",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B03",
+              "days": [
+                3
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 104": [
+        {
+          "id": "A01",
+          "crn": "37753",
+          "instructor": "M. Pouokam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37754",
+          "instructor": "M. Pouokam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 106": [
+        {
+          "id": "A01",
+          "crn": "37755",
+          "instructor": "M. Pouokam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37756",
+          "instructor": "M. Pouokam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37757",
+          "instructor": "Z. Quan",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "B01",
+              "days": [
+                3
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37758",
+          "instructor": "Z. Quan",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "B02",
+              "days": [
+                3
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 108": [
+        {
+          "id": "A01",
+          "crn": "37759",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37760",
+          "instructor": "A. Farris",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 660,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37761",
+          "instructor": "J. Fuquene Patino",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B01",
+              "days": [
+                3
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37762",
+          "instructor": "J. Fuquene Patino",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B02",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 130A": [
+        {
+          "id": "A01",
+          "crn": "37763",
+          "instructor": "X. Li",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37764",
+          "instructor": "X. Li",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 130B": [
+        {
+          "id": "A01",
+          "crn": "37765",
+          "instructor": "B. Rajaratnam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                2
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37766",
+          "instructor": "B. Rajaratnam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                2
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B01",
+          "crn": "37767",
+          "instructor": "B. Rajaratnam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B01",
+              "days": [
+                3
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "B02",
+          "crn": "37768",
+          "instructor": "B. Rajaratnam",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "B02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "B02",
+              "days": [
+                3
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 131A": [
+        {
+          "id": "A01",
+          "crn": "37769",
+          "instructor": "X. Li",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37770",
+          "instructor": "X. Li",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 131B": [
+        {
+          "id": "A01",
+          "crn": "37771",
+          "instructor": "W. Polonik",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37772",
+          "instructor": "W. Polonik",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 135": [
+        {
+          "id": "A01",
+          "crn": "37773",
+          "instructor": "R. Masini",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                1,
+                3
+              ],
+              "start": 730,
+              "end": 810,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                2
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 137": [
+        {
+          "id": "A01",
+          "crn": "37775",
+          "instructor": "A. Aue",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37776",
+          "instructor": "A. Aue",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 138": [
+        {
+          "id": "A01",
+          "crn": "37777",
+          "instructor": "L. Cui",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                1
+              ],
+              "start": 480,
+              "end": 530,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37778",
+          "instructor": "L. Cui",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 790,
+              "end": 840,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                1
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 141A": [
+        {
+          "id": "A01",
+          "crn": "37779",
+          "instructor": "S. Chen",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37780",
+          "instructor": "S. Chen",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 141B": [
+        {
+          "id": "A01",
+          "crn": "37781",
+          "instructor": "S. Gupta",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                1,
+                3
+              ],
+              "start": 820,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                0
+              ],
+              "start": 970,
+              "end": 1020,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37782",
+          "instructor": "S. Gupta",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                1,
+                3
+              ],
+              "start": 820,
+              "end": 900,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                0
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 141C": [
+        {
+          "id": "A01",
+          "crn": "37783",
+          "instructor": "Q. Jiang",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                1,
+                3
+              ],
+              "start": 540,
+              "end": 620,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37784",
+          "instructor": "Q. Jiang",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                1,
+                3
+              ],
+              "start": 540,
+              "end": 620,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 1090,
+              "end": 1140,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 142A": [
+        {
+          "id": "A01",
+          "crn": "37785",
+          "instructor": "L. Cui",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A01",
+              "days": [
+                2
+              ],
+              "start": 1030,
+              "end": 1080,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37786",
+          "instructor": "L. Cui",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 600,
+              "end": 650,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion",
+              "section": "A02",
+              "days": [
+                2
+              ],
+              "start": 1090,
+              "end": 1140,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 145": [
+        {
+          "id": "A01",
+          "crn": "37787",
+          "instructor": "J. Fuquene Patino",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A01",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A01",
+              "days": [
+                3
+              ],
+              "start": 850,
+              "end": 900,
+              "location": "Room not listed"
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "crn": "37788",
+          "instructor": "J. Fuquene Patino",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "A02",
+              "days": [
+                0,
+                2,
+                4
+              ],
+              "start": 730,
+              "end": 780,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Lab",
+              "section": "A02",
+              "days": [
+                3
+              ],
+              "start": 910,
+              "end": 960,
+              "location": "Room not listed"
+            }
+          ]
+        }
+      ],
+      "STA 160": [
+        {
+          "id": "001",
+          "crn": "37789",
+          "instructor": "X. Tai",
+          "source": "https://registrar-apps.ucdavis.edu/courses/search/index.cfm",
+          "status": "published",
+          "meetings": [
+            {
+              "kind": "Lecture",
+              "section": "001",
+              "days": [
+                1,
+                3
+              ],
+              "start": 630,
+              "end": 710,
+              "location": "Room not listed"
+            },
+            {
+              "kind": "Discussion/lab",
+              "section": "001",
+              "days": [
+                2
+              ],
+              "start": 540,
+              "end": 590,
+              "location": "Room not listed"
+            }
+          ]
+        }
       ]
     },
     "Spring 2027": {
@@ -12698,5 +15122,23 @@
         }
       ]
     }
+  },
+  "classSearch": {
+    "Winter 2027": {
+      "STA": "2026-12-24"
+    }
+  },
+  "subjects": {
+    "STA": "Statistics"
+  },
+  "arranged": {
+    "Winter 2027": [
+      "STA 098",
+      "STA 192",
+      "STA 194HA",
+      "STA 194HB",
+      "STA 198",
+      "STA 199"
+    ]
   }
 }

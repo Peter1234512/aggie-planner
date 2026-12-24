@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 from backend import professors
 from backend.sections import REAL_OFFERINGS
+from tests import department_times
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 
@@ -68,6 +69,7 @@ class RosterTest(unittest.TestCase):
 
 class PageTest(unittest.TestCase):
     def setUp(self):
+        department_times.use(self)
         patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)

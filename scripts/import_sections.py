@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+CLASS_SEARCH = "https://registrar-apps.ucdavis.edu/courses/search/index.cfm"
 MATH = "https://www.math.ucdavis.edu/undergrad/courses/current-course-offerings?term="
 TERMS = {"Fall 2026": "202610", "Winter 2027": "202701"}
 EDU = "https://education.ucdavis.edu/sites/main/files/file-attachments/undergrad_"
@@ -183,6 +184,18 @@ def incomplete_engineering(terms):
     ]
 
 
+def keep_class_search(old, snapshot):
+    """Carry over what scripts/import_class_search.py added, so a rebuild from the departments doesn't lose it."""
+    for term, courses in old["terms"].items():
+        for course, bundles in courses.items():
+            if any(b["source"] == CLASS_SEARCH for b in bundles):
+                snapshot["terms"].setdefault(term, {})[course] = bundles
+    for key in ("classSearch", "subjects", "arranged"):
+        if key in old:
+            snapshot[key] = old[key]
+    return snapshot
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", type=Path, help="Directory with 202610.html and 202701.html")
@@ -200,12 +213,15 @@ def main():
     terms["Winter 2027"].update(startup())
     terms["Spring 2027"] = education(SPRING_EDU, "202703_schedule_0.pdf")
     incomplete_engineering(terms)
+    snapshot = dict(version=2, year="2026–27", terms=terms)
+    current = ROOT / "data/sections.v2.json"
+    if current.is_file():
+        snapshot = keep_class_search(json.loads(current.read_text(encoding="utf-8")), snapshot)
     for term, courses in terms.items():
         crns = [b["crn"] for bundles in courses.values() for b in bundles]
         if len(crns) != len(set(crns)):
             raise ValueError(f"Duplicate CRN in {term}")
         print(term, len(courses), "courses,", len(crns), "bundles")
-    snapshot = dict(version=2, year="2026–27", terms=terms)
     args.output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

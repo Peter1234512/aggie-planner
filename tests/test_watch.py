@@ -15,6 +15,7 @@ from streamlit.testing.v1 import AppTest
 from backend import ics, watch
 from backend.sections import REAL_OFFERINGS
 from planner_app.engine import CATALOG, TERMS
+from tests import department_times
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 WINTER = "Winter 2027"
@@ -128,6 +129,7 @@ class PageTest(unittest.TestCase):
     """The card on Weekly schedule, on a fixed day so the reminder dates never run out."""
 
     def setUp(self):
+        department_times.use(self)
         self.at = AppTest.from_file(APP, default_timeout=60).run()
         self.on(dt.datetime(2026, 12, 28, 9, 0))  # A Monday.
         self.press("Try a sample student")

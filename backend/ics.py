@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from .sections import NO_ROOM
+
 _DATA = json.loads((Path(__file__).resolve().parent.parent / "data" / "calendar.v1.json").read_text(encoding="utf-8"))
 SOURCE = _DATA["source"]
 STATUS = _DATA["status"]
@@ -119,7 +121,7 @@ def events(term, bundles):
             found.append({"course": bundle.get("course", ""), "section": bundle.get("id", ""),
                           "about": bundle.get("about", ""),
                           "crn": bundle.get("crn") or "", "instructor": bundle.get("instructor") or "",
-                          "kind": meeting.get("kind", ""), "location": meeting.get("location", ""),
+                          "kind": meeting.get("kind", ""), "location": "" if meeting.get("location") == NO_ROOM else meeting.get("location", ""),
                           "days": days, "start": start, "end": end, "first": first,
                           "last": quarter["ends"], "skipped": skipped})
     return found

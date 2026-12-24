@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from backend import minors
+from backend.sections import CLASS_SEARCH, SAVED
 
 from . import device, engine, sharing, state, words
 from .engine import TERMS
@@ -296,6 +297,16 @@ def undo_bar():
         if st.button("Keep it", type="tertiary"):
             state.forget_undo()
             st.rerun()
+
+
+def class_search_note(sections):
+    """Say where Class Search times came from and when. `sections` is {quarter: [section]}."""
+    days = sorted({SAVED[term][subject] for term, rows in sections.items() for b in rows
+                   if b.get("source") == CLASS_SEARCH and b.get("crn")
+                   for subject in [b["course"].split()[0]] if subject in SAVED.get(term, {})})
+    if days:
+        st.caption(f"Some of these times are from UC Davis [Class Search]({CLASS_SEARCH}), saved {words.day_year(days[0])}. "
+                   "Its list leaves out rooms, and times and teachers can change: check there before you register.")
 
 
 def need_setup():

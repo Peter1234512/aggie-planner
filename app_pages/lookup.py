@@ -70,8 +70,10 @@ if kind == "Classes":
             # A long list starts closed, so the next quarter isn't screens away.
             with st.expander(f"{term}: {words.plural(len(lines), 'section')}", expanded=len(lines) <= FEW, icon=":material/groups:"):
                 st.markdown("\n".join(lines))
-        st.caption("A profile link means we checked it's the same person. Other links search RateMyProfessors "
-                   "for the name at UC Davis. We don't copy ratings into this app.")
+        st.caption("A profile link means we checked it's the same person. A link with a full name is a likely match "
+                   "for a class list that only gives an initial: check it's them. Other links search "
+                   "RateMyProfessors for the name at UC Davis. We don't copy ratings into this app.")
+        ui.class_search_note({t: [{**b, "course": code} for b in x] for t, x in offered.items()})
     else:
         st.caption("We don't have section times for this class yet. Check Schedule Builder.")
 else:

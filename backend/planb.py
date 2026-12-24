@@ -21,6 +21,7 @@ page. A class missing from a posted department probably isn't offered that
 quarter; for any other department the app doesn't know. This rule is the
 app's own choice.
 """
+from .sections import ARRANGED
 from .solver import MAX_RESULTS, Slot, overlaps, solve
 
 LIMIT = 3
@@ -32,6 +33,8 @@ def offered(available, code, term):
     posted = available.get(term) or []
     if code in posted:
         return "posted"
+    if code in ARRANGED.get(term, ()):  # Offered, but you ask the department for the CRN.
+        return "unknown"
     subject = code.split()[0]
     return "missing" if sum(c.split()[0] == subject for c in posted) >= FULL else "unknown"
 

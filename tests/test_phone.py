@@ -9,6 +9,7 @@ from unittest import mock
 from streamlit.testing.v1 import AppTest
 
 from planner_app import calendar
+from tests import department_times
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "streamlit_app.py")
@@ -55,6 +56,7 @@ class ClassTimesTest(PhoneTest):
     """"Add class times yourself" is at the very bottom of Weekly schedule."""
 
     def setUp(self):
+        department_times.use(self)
         super().setUp()
         self.at = sample("schedule")
         self.term = "Winter 2027"

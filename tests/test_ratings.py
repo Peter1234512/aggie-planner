@@ -120,10 +120,10 @@ class LinkOutOnly(unittest.TestCase):
                 self.assertEqual(link["status"] == "profile", prof["match"] == "matched")
                 if prof["match"] == "matched":
                     self.assertEqual(prof["rmp"], link["url"])
-        # The documented counts: 46 checked profiles, 29 uncertain, 11 without a verified match.
+        # The documented counts: 46 checked profiles, 47 uncertain, 11 without a verified match.
         counts = {m: sum(p["match"] == m for p in sections.PROFESSORS.values())
                   for m in ("matched", "uncertain", "unverified")}
-        self.assertEqual(counts, {"matched": 46, "uncertain": 29, "unverified": 11})
+        self.assertEqual(counts, {"matched": 46, "uncertain": 47, "unverified": 11})
 
     def test_api_returns_links(self):
         from fastapi.testclient import TestClient

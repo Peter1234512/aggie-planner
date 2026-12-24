@@ -298,9 +298,9 @@ class SnapshotCoverageTest(unittest.TestCase):
         self.assertIn("Applied Statistics", catalog["modelLabels"]["statistics-bs"])
         timed = {code for courses in catalog["published"].values() for code, rows in courses.items()
                  if any(row["status"] == "published" for row in rows)}
-        self.assertEqual(len(timed), 51)
+        self.assertEqual(len(timed), 73)
         review = {code for code in timed if "review" in (catalog["courses"][code]["prereq"] or {})}
-        self.assertEqual(review, {"MAT 017A", "MAT 019A", "MAT 021A", "ECI 189C"})
+        self.assertEqual(review, {"MAT 017A", "MAT 019A", "MAT 021A", "ECI 189C", "STA 013"})
         for code in timed:
             row = catalog["courses"][code]
             if row["prerequisiteText"]:

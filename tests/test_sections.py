@@ -29,10 +29,10 @@ class SectionImportTests(unittest.TestCase):
                     usable += expected
                     for row in bundles:
                         self.assertRegex(row["crn"], r"^\d{5}$")
-                        self.assertRegex(row["source"], r"^https://[\w.]+\.ucdavis\.edu/")
+                        self.assertRegex(row["source"], r"^https://[\w.-]+\.ucdavis\.edu/")
                         if row["instructor"] != "TBA":
                             self.assertIn(row["instructor"], PROFESSORS)
-        self.assertEqual((count, usable), (417, 404))
+        self.assertEqual((count, usable), (494, 481))
 
     def test_noon_evening_and_spelling_variations(self):
         self.assertEqual(math_time("MWF 1210-0100 PM"), ("MWF", 730, 780))

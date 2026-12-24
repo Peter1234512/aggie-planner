@@ -10,6 +10,7 @@ from dateutil import rrule
 from streamlit.testing.v1 import AppTest
 
 from backend import ics, review
+from tests import department_times
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 MAT = {"course": "MAT 021B", "meetings": [{"kind": "Lecture", "days": [0, 2, 4], "start": 600, "end": 650},
@@ -104,6 +105,7 @@ class CalendarFileTest(unittest.TestCase):
 
 class ReviewPageTest(unittest.TestCase):
     def setUp(self):
+        department_times.use(self)
         patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)

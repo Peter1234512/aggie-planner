@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from backend import ics, review
-from backend.sections import REAL_OFFERINGS
+from backend.sections import NO_ROOM, REAL_OFFERINGS
 from backend.year import merged, year_of
 from planner_app import calendar, engine, planb, professors, state, ui, watching, words
 from planner_app.engine import TERMS
@@ -284,7 +284,8 @@ if row["options"]:
             for day in meeting["days"]:
                 meetings.append(dict(course=bundle["course"], slot=slot, day=day, start=meeting["start"],
                                      end=meeting["end"], kind=meeting.get("kind", ""),
-                                     room=meeting.get("location", ""), when=f"{words.DAY_NAMES[day]} {when}"))
+                                     room="" if meeting.get("location") == NO_ROOM else meeting.get("location", ""),
+                                     when=f"{words.DAY_NAMES[day]} {when}"))
             table.append({"Class": bundle["course"], "Type": meeting.get("kind", ""),
                           "Days": words.days_text(meeting["days"]), "Time": when,
                           "Room": meeting.get("location", ""), "Section": bundle["id"], "Professor": who})
@@ -327,8 +328,10 @@ if row["options"]:
         if row["untimed"]:
             st.markdown(":orange[:material/schedule:] **No times yet:** " + ", ".join(row["untimed"]))
             st.caption("We don't have their times. Add them under **Add class times yourself** below.")
-        st.caption("RateMyProfessors links open their site. A profile link means we checked it's the same "
-                   "person; otherwise the link searches UC Davis for the name. We don't copy ratings into this app.")
+        ui.class_search_note({term: option["bundles"]})
+        st.caption("RateMyProfessors links open their site. A profile link means we checked it's the same person. "
+                   "A link with a full name is a likely match for a class list that only gives an initial: check "
+                   "it's them. Other links search UC Davis for the name. We don't copy ratings into this app.")
 elif row["status"] == "infeasible":
     head(f"Your **{term}** classes overlap no matter which sections you pick.")
     st.error("Try removing a busy time or moving a class to another quarter.", icon=":material/error:")

@@ -5,7 +5,7 @@ from httpx import ASGITransport, AsyncClient
 
 from backend import api, switch, year
 from backend.seed import CATALOG
-from backend.sections import REAL_OFFERINGS
+from tests import department_times
 
 DS, STA, CS, PSY = "data-science-bs", "statistics-bs", "computer-science-bs", "psychology-bs"
 
@@ -97,6 +97,9 @@ class Summary(unittest.TestCase):
 
 
 class Year(unittest.TestCase):
+    def setUp(self):
+        self.offerings = department_times.only()
+
     def test_academic_year(self):
         self.assertEqual(year.academic_year("Fall 2026"), ["Fall 2026", "Winter 2027", "Spring 2027"])
         self.assertEqual(year.academic_year("Fall 2026", True)[-1], "Summer 2027")
@@ -106,7 +109,7 @@ class Year(unittest.TestCase):
             year.academic_year("Winter 2027")
 
     def test_untimed_courses_do_not_block_the_quarter(self):
-        result = year.build({"Winter 2027": ["MAT 021B", "STA 035A"]}, REAL_OFFERINGS, {}, [],
+        result = year.build({"Winter 2027": ["MAT 021B", "STA 035A"]}, self.offerings, {}, [],
                             dict(later=3, gaps=3, days=3), {}, "Fall 2026")
         winter = result["terms"][1]
         self.assertEqual(winter["timed"], ["MAT 021B"])
@@ -118,7 +121,7 @@ class Year(unittest.TestCase):
     def test_typed_in_sections_are_scheduled(self):
         custom = {"Winter 2027": {"STA 035A": [dict(id="A01", instructor="Pat Lee", meetings=[
             dict(kind="Lecture", days=[0, 2, 4], start=600, end=650, location="")])]}}
-        result = year.build({"Winter 2027": ["MAT 021B", "STA 035A"]}, REAL_OFFERINGS, custom, [],
+        result = year.build({"Winter 2027": ["MAT 021B", "STA 035A"]}, self.offerings, custom, [],
                             dict(later=3, gaps=3, days=3), {}, "Fall 2026")
         winter = result["terms"][1]
         self.assertEqual(winter["custom"], ["STA 035A"])
@@ -131,7 +134,7 @@ class Year(unittest.TestCase):
         custom = {"Winter 2027": {"STA 035A": [dict(id="A01", meetings=[
             dict(kind="Lecture", days=[0], start=600, end=650)])]}}
         block = [dict(days=[0], start=540, end=720, label="Work")]
-        result = year.build({"Winter 2027": ["STA 035A"]}, REAL_OFFERINGS, custom, block,
+        result = year.build({"Winter 2027": ["STA 035A"]}, self.offerings, custom, block,
                             dict(later=3, gaps=3, days=3), {}, "Fall 2026")
         self.assertEqual(result["terms"][1]["status"], "infeasible")
 

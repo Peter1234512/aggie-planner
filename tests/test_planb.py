@@ -7,6 +7,7 @@ from unittest import mock
 from streamlit.testing.v1 import AppTest
 
 from backend import planb
+from tests import department_times
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 
@@ -63,6 +64,7 @@ class BackupsTest(unittest.TestCase):
 
 class SampleStudentTest(unittest.TestCase):
     def setUp(self):
+        department_times.use(self)
         patch = mock.patch.dict(os.environ, {"APP_PASSWORD": ""})
         patch.start()
         self.addCleanup(patch.stop)
