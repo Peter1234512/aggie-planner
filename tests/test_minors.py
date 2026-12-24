@@ -1,4 +1,5 @@
 """Minors: the data, which classes count, the sharing limit, adding one to a plan, saving and the pages."""
+import importlib.util
 import json
 import os
 import unittest
@@ -361,6 +362,14 @@ class SavingTest(unittest.TestCase):
         self.assertEqual(out["major"][:2], (None, None))
         self.assertIn("We took the Mathematics minor off your plan", out["major"][2])
         self.assertEqual(out["back"], (None, "mathematics"))
+
+
+class UpdateTest(unittest.TestCase):
+    def test_loading_the_engine_again_drops_saved_answers(self):
+        spec = importlib.util.spec_from_file_location("engine_again", engine.__file__)
+        with mock.patch("streamlit.cache_data.clear") as clear:
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        clear.assert_called_once()
 
 
 class PageTest(unittest.TestCase):

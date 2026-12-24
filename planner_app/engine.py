@@ -27,6 +27,10 @@ TOTAL_UNITS = 180
 STARTS = {"Fall": (9, 22), "Winter": (1, 5), "Spring": (3, 29), "Summer": (6, 22)}
 
 
+# An update to the live app loads this file again but keeps the saved answers, so old ones would still show.
+st.cache_data.clear()
+
+
 def _key(*parts):
     return json.dumps(parts, sort_keys=True, separators=(",", ":"))
 
