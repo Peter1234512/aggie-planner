@@ -14,8 +14,12 @@ body .st-key-messages {
   }
   /* Big enough to press. */
   body :is([data-testid^="stBaseButton-"]:not([kind="headerNoPadding"], [kind="elementToolbar"]), [data-testid="stPopoverButton"], [data-testid="stButtonGroup"] button,
-      [data-testid="stPageLink-NavLink"], [data-testid="stSidebarNavLink"], [data-testid="stExpander"] summary) {
+      [data-testid="stPageLink-NavLink"], [data-testid="stSidebarNavLink"], [data-testid="stExpander"] summary,
+      [data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"] button) {
     min-height: 44px;
+  }
+  body [data-testid="stSidebarCollapseButton"] button {
+    min-width: 44px;
   }
   body [data-testid="stSidebarNavLink"] {
     font-size: 16px;

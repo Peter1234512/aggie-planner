@@ -227,7 +227,8 @@ class PhoneStylesTest(unittest.TestCase):
     def test_things_to_press_are_44_pixels(self):
         rule = re.search(r"/\* Big enough to press\. \*/([^{]+)\{([^}]+)\}", CSS)
         self.assertIn("min-height: 44px", rule[2])
-        for name in ("stBaseButton-", "stPopoverButton", "stButtonGroup", "stPageLink-NavLink", "stSidebarNavLink", "stExpander"):
+        for name in ("stBaseButton-", "stPopoverButton", "stButtonGroup", "stPageLink-NavLink", "stSidebarNavLink", "stExpander",
+                     "stExpandSidebarButton", "stSidebarCollapseButton"):
             self.assertIn(name, rule[1])
 
 
