@@ -17,6 +17,7 @@ from pathlib import Path
 import json
 import re
 
+from .credits import no_credit
 from .degree import GRADES, NO_CREDIT, term_rank
 
 DATA = json.loads((Path(__file__).resolve().parents[1] / "data/minors.v1.json").read_text(encoding="utf-8"))
@@ -332,7 +333,7 @@ class _Needs:
             code = expr["course"]
             if self._met(code, expr.get("min_grade")):
                 return (), False
-            if code not in self.courses or code in path:
+            if code not in self.courses or code in path or no_credit(code, self.have):
                 return None
             found = self.before(self.expression(code), (*path, code))
             return None if found is None else ((*found[0], code), found[1])
@@ -403,7 +404,7 @@ def goals(catalog, minor, major, used, have, grades, history, expressions, skipp
 def _clash(code, have, pairs):
     """True when credit rules make this class and one in the plan a bad pair."""
     from .routes import OVERLAPS
-    return any(code in pair and pair & (have - {code}) for pair in pairs + OVERLAPS)
+    return no_credit(code, have - {code}) or any(code in pair and pair & (have - {code}) for pair in pairs + OVERLAPS)
 
 
 def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted, pairs):

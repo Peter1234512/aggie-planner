@@ -282,7 +282,7 @@ class RouteTests(TestCase):
         extra = structured_prereqs()
         expressions = {c: extra.get(c, CATALOG["courses"][c].get("prereq")) for c in timed}
         manual = {c for c, expr in expressions.items() if expr and "review" in expr}
-        self.assertEqual(manual, {"ECI 189C", "MAT 012", "MAT 017A", "MAT 019A", "MAT 021A", "MAT 127A"})
+        self.assertEqual(manual, {"ECI 189C", "MAT 017A", "MAT 019A", "MAT 021A"})
         self.assertEqual(sum(expr is None for expr in expressions.values()), 13)
         for c in timed:
             e = evaluate_selected(CATALOG, {"history": [], "quarters": {"Winter 2027": [c]}}, CS)

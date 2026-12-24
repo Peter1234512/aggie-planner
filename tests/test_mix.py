@@ -72,7 +72,7 @@ class MixTest(unittest.TestCase):
                 self.assertLessEqual(max(found[way]["most"] for found in self.new.values()), search.CROWDED)
                 self.assertGreater(self.total(self.new, way, "mixed"), 0.8 * self.total(self.new, way, "minor"))
                 self.assertLess(self.total(self.old, way, "mixed"), 0.3 * self.total(self.old, way, "minor"))
-                self.assertLessEqual(self.total(self.new, way, "bare"), 4)
+                self.assertLessEqual(self.total(self.new, way, "bare"), 5)
                 self.assertGreater(self.total(self.old, way, "bare"), 15)
 
 

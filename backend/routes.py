@@ -7,7 +7,7 @@ Catalog heading matches are evidence for review, never executable degree rules.
 from collections import Counter
 from pathlib import Path
 import json
-from . import breadth, eligibility, milestones, minors, search
+from . import breadth, choices, eligibility, milestones, minors, prereqs, search
 
 from .degree import GRADES, NO_CREDIT, _check, credit_units, evaluate, term_rank
 
@@ -92,7 +92,11 @@ def _rule(key, label, source, kind="review", codes=(), area="major", note="", ta
     return row
 
 
-def _rules(catalog, major, series, known=(), plan=None):
+def _rules(catalog, major, series, known=(), plan=None, everything=False):
+    """The degree's rules. A "choose" row lists the classes in `known` that fill it, then what the app suggests.
+
+    everything: list every class the catalog allows instead, whatever the student has.
+    """
     plan = plan or {}
     p = _program(major, plan)
     raw = catalog.get("majors", {}).get(major, {})
@@ -106,16 +110,29 @@ def _rules(catalog, major, series, known=(), plan=None):
                                     "EEC 116"]]
             else:
                 groups = groups + [["First-year introduction", "EEC 001"]]
-        for i, (label, *ids) in enumerate(groups):
-            rows.append(_rule(f"required-{i}", label, source, "required", ids))
-        for i, (label, target, *ids) in enumerate(p["choices"]):
-            elective_source = {"Quantitative economics domain": "domainApplied" if major == STA_BS else "domainAb",
-                               "Statistics domain electives": "domainDs", "Related elective": "domainGeneral"}.get(label)
+        groups = [[label, *next((pair for pair in p.get("instead", {}).get(label, ()) if set(pair) & set(known)
+                                 and not set(ids) & set(known)), ids)] for label, *ids in groups]
+        picks = []
+        for label, target, *ids in p["choices"]:
             if major == EE and label == "Design laboratory electives" and (
                     plan.get("pathway") == "transfer" or plan.get("currentMajor", major) != major):
                 ids = [c for c in ids if c != "EEC 116"]
+            spec = p.get("accept", {}).get(label, {})
+            pool = choices.full(catalog["courses"], p, label, ids)
+            picks.append(dict(target=target, suggested=ids, pool=pool, needs=spec.get("needs", {}), one=spec.get("one", ()),
+                              more=spec.get("more", "")))
+        needed = {c for group in groups for c in group[1:]}
+        lists = ([r["pool"] for r in picks] if everything else
+                 choices.narrow(catalog["courses"], picks, list(known), needed))
+        for i, (label, *ids) in enumerate(groups):
+            rows.append(_rule(f"required-{i}", label, source, "required", ids))
+        for i, ((label, target, *_), pick, ids) in enumerate(zip(p["choices"], picks, lists)):
+            elective_source = {"Quantitative economics domain": "domainApplied" if major == STA_BS else "domainAb",
+                               "Statistics domain electives": "domainDs", "Related elective": "domainGeneral"}.get(label)
             rows.append(_rule(f"choice-{i}", label, SOURCES.get(elective_source, source), "any" if target == 1 else "pick",
-                              ids, target=target, note="Choose " + str(target) + " from " + ", ".join(ids) + "."))
+                              ids, target=target, note=f"Choose {target} from " + ", ".join(pick["suggested"]) + "."
+                              + (" " + pick["more"] if pick["more"] else "")))
+            rows[-1].update(suggested=pick["suggested"], pool=pick["pool"], one=pick["one"], lab=pick["needs"])
         if major in STATS:
             intro = ["STA 032", "STA 100", "STA 013", "STA 013V", "STA 013Y"]
             pair = ["STA 035A", "STA 035B"]
@@ -163,7 +180,7 @@ def _scope(catalog, plan, rules):
         if c in extra:
             row["prereq"] = extra[c]
         elif "prereq" not in row and row.get("prerequisiteText"):
-            row["prereq"] = {"review": "Check the catalog prerequisite. " + row["prerequisiteText"]}
+            row["prereq"] = prereqs.latest(c) or {"review": "Check the catalog prerequisite. " + row["prerequisiteText"]}
         row["offered"] = [t for t in catalog["terms"] if c in catalog.get("available", {}).get(t, ())]
         courses[c] = row
         stack.extend(_refs(row.get("prereq")))
@@ -199,8 +216,16 @@ def _distinct(plan, terms, courses):
     return {**plan, "history": history, "quarters": quarters}, conflicts
 
 
+def _recorded(plan):
+    """Every class that gives credit: finished first, then taking now, then planned."""
+    done = [h["course"] for h in plan["history"] if h["status"] == "completed" and h.get("grade") not in NO_CREDIT]
+    now = [h["course"] for h in plan["history"] if h["status"] == "in_progress"]
+    ahead = [c for t in sorted(plan["quarters"], key=term_rank) for c in plan["quarters"][t]]
+    return list(dict.fromkeys(done + now + ahead))
+
+
 def _evaluation(catalog, plan, major, series):
-    recorded = {h["course"] for h in plan["history"]} | {c for q in plan["quarters"].values() for c in q}
+    recorded = _recorded(plan)
     rules = _rules(catalog, major, series, recorded, plan)
     scoped = _scope(catalog, plan, rules)
     distinct, conflicts = _distinct(plan, catalog["terms"], catalog["courses"])
@@ -232,6 +257,13 @@ def _evaluation(catalog, plan, major, series):
     history = {h["course"]: h for h in distinct["history"] if h["status"] == "completed"}
     for row, rule in zip(result["requirements"], rules):
         row.update(source=rule["source"], effective=RULES["year"], ruleVersion=RULES["version"])
+        stuck = _no_credit(rule, recorded) if row["status"] == "remaining" and row["area"] == "major" and major in PROGRAMS else {}
+        if stuck:
+            result["coverage"]["major"]["remaining"] -= 1
+            result["coverage"]["major"]["review"] += 1
+            row["status"] = "review"
+            row["detail"] += " " + " ".join(f"{c} gives no credit after {other}." for c, other in stuck.items()) + (
+                " Ask the department what counts here instead.")
         if major not in PROGRAMS and row["area"] == "major":
             row["counted"] = [c for c in rule["courses"] if c in history and history[c].get("grade") not in NO_CREDIT]
         if major in PROGRAMS and major not in LETTERS and row["area"] == "major":
@@ -259,7 +291,8 @@ def major_rules(catalog, plan, major):
     """The major's own requirement rules, each with every class that can count for it."""
     normalized, _ = _normalized(catalog, plan, major)
     series = _series(normalized, normalized.get("currentMajor") or major)
-    return [r for r in _rules(catalog, major, series, plan=normalized) if r["area"] == "major" and r.get("courses")]
+    return [r for r in _rules(catalog, major, series, plan=normalized, everything=True)
+            if r["area"] == "major" and r.get("courses")]
 
 
 def _normalized(catalog, plan, major):
@@ -363,7 +396,7 @@ def _audit(catalog, plan, ledger, major, series, raw):
             counted=sorted(major_codes), remaining=[], detail=detail, source=program["source"], effective=RULES["year"]))
     result["requirements"].extend(extras["rows"])
     if plan.get("minor") in minors.MINORS:
-        pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan) if r["kind"] in ("any", "pick")}
+        pools = {r["id"]: r["courses"] for r in _rules(catalog, major, series, plan=plan, everything=True) if r["kind"] in ("any", "pick")}
         uses = [dict(counted=r["counted"], pool=pools.get(r["id"], ())) for r in result["requirements"]
                 if r["area"] == "major" and r["id"] != "major-units"]
         rows, result["minor"] = minors.evaluate(catalog, plan, ledger, plan["minor"], major, uses, bool(program))
@@ -576,33 +609,114 @@ def _petition(catalog, plan, major, current, degree, series, start):
     return rows
 
 
-def _goals(catalog, rules, known, overlap, strategy, major, skipped=()):
-    """Choose one representative combination, honoring previously earned alternatives.
+def _repeats(code, known):
+    """The class in `known` that leaves this one with no credit, or that overlaps it. None when there isn't one."""
+    return choices.worthless(code, known) or next(
+        (c for group in OVERLAPS if code in group for c in sorted(group - {code}) if c in known), None)
+
+
+def _no_credit(rule, known):
+    """{class: the one before it} when every open class in this rule would earn nothing after `known`."""
+    left = [c for c in rule["courses"] if c not in known]
+    found = {c: _repeats(c, known) for c in left}
+    return found if left and all(found.values()) else {}
+
+
+def _goals(catalog, rules, known, overlap, strategy, major, skipped=(), follow=True, grades=None):
+    """Choose one representative combination: finished classes, then the next one in a series, then new ones.
 
     A skipped class comes last, so it's only chosen when the rule can't be met without it.
+    follow: continue a series the student started, when its next class needs nothing the plan doesn't have.
     """
+    courses, needs = catalog["courses"], structured_prereqs()
     reasons = {}
+    required = {c for r in rules if r["kind"] == "required" for c in r["courses"]}
+    started = set(known)  # Finished classes, and each class picked because it came next.
+
+    def usable(c):
+        have = known | reasons.keys()
+        return not (any(c in group and (group - {c}) & have for group in OVERLAPS) or
+                    c in reasons or c not in known and choices.worthless(c, have))
+
+    def unreachable(c):
+        """True when every way to this class needs one that would earn no credit now."""
+        return minors._Needs(courses, needs, grades or {}, known).before(prereqs.latest(c) or needs.get(c) or courses[c].get("prereq")) is None
+
+    def reachable(c):
+        """False when a list has one class the student can go straight to and this one needs something else first."""
+        have = known | reasons.keys() | required
+        def ready(d):
+            return d in known or (minors._Needs(courses, needs, grades or {}, have)
+                                  .before(needs.get(d) or courses[d].get("prereq")) or (1,))[0] == ()
+        return ready(c) or not started - known  # Only matters once the student is in another series.
+
+    def upcoming(rule):
+        """Classes that come right after one the student started, in the catalog's order."""
+        for c in others(rule):
+            if not choices.follows(c, started):
+                continue
+            yield c
+
+    def others(rule):
+        """The catalog's other classes for a rule, when everything they need first is already in the plan."""
+        have = known | reasons.keys() | required
+        for c in rule.get("pool", ()):
+            if (c in have or c in skipped or not usable(c) or c in rule["lab"]
+                    or any(c in g and have & set(g) for g in rule["one"])):
+                continue
+            before = minors._Needs(courses, needs, {}, have).before(needs.get(c) or courses[c].get("prereq"))
+            if before == ((), False):
+                yield c
+
     for rule in rules:
         if rule["kind"] in {"units", "review"}:
             continue
         pool = rule["courses"]
-        candidates = sorted(pool, key=lambda c: (
-            c not in known, c in skipped, -overlap[c] if strategy == "shared" and major not in LETTERS else 0,
-            c not in catalog["courses"], pool.index(c)))
         needed = 1 if rule["kind"] == "any" else rule.get("target", len(pool))
+        if follow and "pool" in rule:
+            for c in pool:  # Finished, in progress or kept: these fill the rule first.
+                if c in known and needed > 0 and usable(c):
+                    reasons[c] = rule["label"]
+                    needed -= 1
+            while needed > 0:
+                c = next(upcoming(rule), None)
+                if not c:
+                    break
+                reasons[c] = rule["label"]
+                started.add(c)
+                needed -= 1
+        candidates = sorted(pool, key=lambda c: (
+            c not in known, c in skipped, rule["kind"] == "any" and not reachable(c), -overlap[c] if strategy == "shared" and major not in LETTERS else 0,
+            c not in catalog["courses"], pool.index(c)))
         for c in candidates:
             if needed <= 0:
                 break
+            if rule["kind"] != "required" and (not usable(c) or c not in known and unreachable(c)):
+                continue
+            if rule["kind"] == "required" and c not in known and _repeats(c, known):
+                reasons[c] = rule["label"]
+                needed -= 1
+                continue
             if any(c in group and (group - {c}) & (known | reasons.keys()) for group in OVERLAPS):
                 continue
             if c not in known and (c == "CHE 002A" and {"CHE 004A", "CHE 004B"} & known):
                 continue
-            if c not in known and c == "ECS 111" and "ECS 171" in known:
-                continue
             reasons[c] = rule["label"]
             needed -= 1
-        if needed:
+        while needed > 0 and (c := next(others(rule), None)):  # The suggested classes ran out.
+            reasons[c] = rule["label"]
+            needed -= 1
+        if needed and not _no_credit(rule, known):
             return {}, "Confirm credit exclusions or an alternative for " + rule["label"] + "."
+    # A required class that would earn nothing now is left out, unless a class in the plan can't be reached without it.
+    for c in [c for r in rules if r["kind"] == "required" for c in r["courses"] if c in reasons and c not in known]:
+        if _repeats(c, known):
+            finder = minors._Needs(courses, needs, grades or {}, (known | reasons.keys()) - {c})
+            later = [d for d in reasons if d not in known and c in _refs(needs.get(d) or courses[d].get("prereq"))]
+            if all((finder.before(needs.get(d) or courses[d].get("prereq")) or (1,))[0] == () for d in later):
+                del reasons[c]
+            elif any(c in group and known & (group - {c}) for group in OVERLAPS):
+                return {}, f"Confirm credit exclusions or an alternative for {reasons[c]}."
     if "PHY 009C" in reasons and "MAT 021D" not in reasons:
         reasons["MAT 021D"] = "Preparation for PHY 009C"
     if "EEC 100" in reasons and "EEC 100" not in known:
@@ -731,7 +845,7 @@ def _open(check):
     return sum(r["status"] == "remaining" for r in check["requirements"])
 
 
-def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None):
+def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None, follow=True):
     terms = catalog["terms"]
     start = terms.index(settings["start"])
     active = terms[start:]
@@ -761,8 +875,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     wanted = {c for c in settings.get("keepCourses", ()) if c in catalog["courses"]} - set(grades) - set(progress) - fixed
     skipped = set(raw.get("skipped", ())) - wanted - fixed
     known = set(grades) | set(progress) | fixed | wanted
-    rules = _rules(catalog, major, series, known, plan)
-    reasons, error = _goals(catalog, rules, known, overlap, strategy, major, skipped)
+    rules = _rules(catalog, major, series, [*grades, *progress, *sorted(fixed | wanted)], plan)
+    reasons, error = _goals(catalog, rules, known, overlap, strategy, major, skipped, follow, grades)
+    following = follow and list(reasons) != list(_goals(catalog, rules, known, overlap, strategy, major, skipped, False, grades)[0])
     if error:
         return fail(error)
     program = _program(major, plan)
@@ -776,6 +891,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                     and all(grades[c] in POINTS and term_rank(history[c].get("gradePostedTerm") or
                             history[c].get("term")) < term_rank("Spring 2027") for c in candidate)):
                 prep = candidate
+    dropped = {c: _repeats(c, known) for r in rules if r["kind"] == "required" and r["area"] == "major"
+               for c in r["courses"] if c not in reasons and c not in known}
+    prep -= dropped.keys()
     core = set(reasons)
     extra, minor_swaps, unfilled = {}, {}, []
     if plan.get("minor") in minors.MINORS:
@@ -803,8 +921,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     swaps = dict(minor_swaps)
     for rule in rules:
         if rule["kind"] in ("pick", "any"):
-            for c in set(rule["courses"]) & reasons.keys():
-                swaps[c] = [d for d in rule["courses"] if d not in reasons and d not in known]
+            for c in set(rule["pool"] if "pool" in rule else rule["courses"]) & reasons.keys():
+                if reasons[c] == rule["label"]:
+                    swaps[c] = [d for d in rule.get("suggested", rule["courses"]) if d not in reasons and d not in known]
     cache_key = (tuple(sorted((cuts or {}).items())), *sorted(reasons))
     slots = {}
     if cache_key not in cache:
@@ -815,6 +934,8 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         base_reasons, swaps, minimum, slots, credit = cache[cache_key]
         reasons = dict(base_reasons)
     for c in reasons:
+        if c not in minimum or c in extra:
+            minimum[c] = max(minimum.get(c, 0), prereqs.standing(c, settings["graduation"]))
         if c.startswith(("UWP 101", "UWP 102", "UWP 104")):
             minimum[c] = max(minimum.get(c, 0), 90)
     pending = (set(reasons) - set(grades) - set(progress)) | fixed | repeats
@@ -935,7 +1056,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         cuts = {c: units for c, units in scheduled["projectedCredit"].items()
                 if units < credit.get(c, catalog["courses"][c]["units"])}
         if cuts:
-            route, _ = _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts)
+            route, _ = _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts, follow)
             if route and (errors or route["tally"]["remaining"] < short):
                 return route, None
     if errors:
@@ -945,6 +1066,8 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     if placed.keys() != pending or len(check["checks"]) != len(pending):
         return fail("Confirm repeat, duplicate-credit and equivalency decisions before using this path.")
     messages = [f"We couldn't pick a class for your minor's rule: {label}. Ask the department." for label in unfilled]
+    messages += [f"{c} gives no credit after {other}, so we left it out. Ask the department what counts instead."
+                 for c, other in dropped.items()]
     unresolved = [i["course"] for i in check["checks"] if i["status"] == "review"]
     if unresolved:
         messages.append("Check prerequisite, placement or permission evidence for " + ", ".join(unresolved) + ".")
@@ -966,8 +1089,12 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         messages.append(f'{tally["remaining"]:g} additional units are still needed for 180.')
     dates = milestones.estimate(catalog, scheduled, settings, major, prep, quarters, tally, SOURCES,
                                 not outstanding, info["status"] != "optimal")
+    taken = set(grades) | set(progress)
     for c in placed:
         detail = [reasons[c]]
+        came = choices.follows(c, taken)
+        if came:
+            detail.append(f"Next after {came}")
         if c in prep and major != settings["current"]:
             detail.append("petition preparation")
         if overlap[c] > 1:
@@ -994,12 +1121,12 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 dependents.setdefault(prereq, set()).add(c)
     used = known | pending
     hours = _registration(catalog, quarters)
-    for c, choices in swaps.items():
+    for c, others in swaps.items():
         if c not in placed or c in fixed or c in repeats:
             continue
         t = placed[c]
         valid = []
-        for alt in choices:
+        for alt in others:
             if alt in used or alt in history or alt in skipped or alt not in catalog["courses"]:
                 continue
             other = used - {c}
@@ -1028,7 +1155,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
             alternatives[c] = valid
     label, summary = STRATEGIES[strategy]
     first = [c for t in terms for c in quarters[t] if c in prep]
-    return dict(id=major+"-"+strategy, major=major, label=label, summary=summary, quarters=quarters,
+    return dict(id=major+"-"+strategy, major=major, following=following, label=label, summary=summary, quarters=quarters,
                 prep=first, plannedUnits=sum(hours.values()),
                 kept=sorted(c for c in fixed if c not in core and c not in prep),
                 units=hours, reasons={c: reasons[c] for c in sorted(pending)}, swaps=alternatives,
@@ -1167,7 +1294,7 @@ def generate(catalog, plan, settings):
     records = {}
     for major in majors:
         normalized, ledger = _normalized(catalog, raw, major)
-        series = _series({**normalized, "quarters": kept}, current)
+        series = SERIES_36 if settings.get("ask36") else _series({**normalized, "quarters": kept}, current)
         records[major] = (normalized, ledger, series)
         if major in PROGRAMS:
             rules = _rules(catalog, major, series, plan=normalized)
@@ -1218,7 +1345,14 @@ def generate(catalog, plan, settings):
             for strategy in STRATEGIES:
                 if strategy == "shared" and not any(n > 1 for n in overlap.values()):
                     continue
-                route, error = _suggest(catalog, normalized, raw, settings, major, series, strategy, overlap, cache)
+                def attempt(follow):
+                    return _suggest(catalog, normalized, raw, settings, major, series, strategy, overlap, cache, None, follow)
+                route, error = attempt(True)
+                if error or route["following"]:
+                    # Going on with a series never makes the switch or graduation later.
+                    other, _ = attempt(False)
+                    if other and (not route or speed(other)[:2] < speed(route)[:2]):
+                        route, error = other, None
                 if error:
                     errors.append(error)
                     continue

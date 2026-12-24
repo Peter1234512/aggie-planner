@@ -78,8 +78,10 @@ if info["modeled"]:
     mine = engine.switch_dates(plan, profile) if planned_switch and any(plan["quarters"].values()) else None
     dates, chain = (mine["dates"], mine["chain"]) if mine else (info["milestones"], info["chain"])
     with st.spinner("Looking for a faster way..."):
-        sooner = engine.sooner(plan, profile, target, track, (dates.get("apply") or {}).get("term"), kept)
-    switchdate.card(target, dates, chain, sooner)
+        apply = (dates.get("apply") or {}).get("term")
+        sooner = engine.sooner(plan, profile, target, track, apply, kept)
+        ask36 = engine.ask_36(plan, profile, target, track, apply)
+    switchdate.card(target, dates, chain, sooner, ask36)
 elif planned_switch:
     switchdate.in_new_major(target, "switch")
 

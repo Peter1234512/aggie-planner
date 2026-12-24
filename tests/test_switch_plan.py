@@ -35,9 +35,8 @@ class SwitchPlanTest(unittest.TestCase):
         self.assertIn("STA 108", rows)
         self.assertEqual(rows["STA 108"]["was"], ["Methods and computing"])
         self.assertEqual(rows["STA 035A"]["retake"], "F")
-        self.assertEqual(rows["MAT 167"]["option"], "Mathematics elective")
         # Still count for Computer Science, a GE or writing, or were only free units before.
-        for code in ("MAT 021B", "ECS 032B", "MAT 108", "STA 131A", "AAS 010", "UWP 101", "UWP 007", "EDU 185"):
+        for code in ("MAT 021B", "ECS 032B", "MAT 108", "MAT 167", "STA 131A", "AAS 010", "UWP 101", "UWP 007", "EDU 185"):
             self.assertNotIn(code, rows)
         self.assertEqual([r["course"] for r in found["only_ge"]], ["ECS 017", "STA 035C", "ECS 111"])
         order = [result.terms.index(r["term"]) for r in found["unneeded"]]

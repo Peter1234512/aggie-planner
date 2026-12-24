@@ -77,13 +77,23 @@ def faster(found, asked=True):
     return "Summer classes or 17 units a quarter wouldn't make it sooner." if asked else ""
 
 
-def card(major, dates, chain, sooner):
+def ask_first(major, apply, soonest):
+    """The 36 series, as a question for the department. It's never the plan: those seats are for computing majors."""
+    if not soonest:
+        return ""
+    n = engine.quarters_between(soonest, apply)
+    return (f"**Worth asking:** you've finished ECS 36A. If the Computer Science department lets you take ECS 36B and 36C, "
+            f"you could apply in **{soonest}**, {n} quarter{'' if n == 1 else 's'} sooner. A student in your major may not get a seat, so "
+            f"your plan uses ECS 32B, 32C and 34. {REVIEW} [Ask the department ↗]({routes.SOURCES['department']})")
+
+
+def card(major, dates, chain, sooner, ask36=None):
     """The first thing on Switch major: the date, how you get there and how sure it is."""
     with st.container(border=True, key="card_switch_date"):
         st.header(headline(major, dates).replace("**", ""), anchor=False)
         lines = [steps(major, dates)]
         if lines[0]:
-            lines += [holding(chain), faster(sooner)]
+            lines += [holding(chain), faster(sooner), ask_first(major, dates["apply"]["term"], ask36)]
         st.markdown("\n\n".join(x for x in lines if x))
         st.caption(caveat(major))
         in_new_major(major, "switch")

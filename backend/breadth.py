@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 from typing import NamedTuple
 
+from .choices import LANGUAGES
 from .credits import POINTS
 
 with gzip.open(Path(__file__).resolve().parents[1] / "data" / "ge.v3.json.gz", "rt") as f:
@@ -566,7 +567,7 @@ def _college(plan, major, records, cert, messages):
             exams = plan.get("apCredit", {})
             exam = next((name for name, score in exams.items() if "Language" in name and
                          not name.startswith(("English", "Latin")) and score >= 3), None)
-            languages = ("SPA", "FRE", "GER", "ITA", "JPN", "CHN", "RUS", "KOR", "ARA", "POR", "LAT", "GRK")
+            languages = LANGUAGES
             series = max(([r for r in records if r.code.split(" ")[0] == prefix and r.code.split(" ")[-1] in ("001", "002", "003")]
                           for prefix in languages), key=lambda ids: sum(r.units for r in ids))
             certificate = cert == "IGETC" or (cert == "Cal-GETC" and plan.get("certificationLote"))
@@ -707,13 +708,14 @@ def suggestions(catalog, plan, major_id):
             add(options[0], f"Upper composition after approved lower writing and {minimum} prior units. Confirm upper standing and earn C- or higher.",
                 options[1:3], minUnitsBefore=minimum)
     language = rows.get("ls-language")
-    if language and language["status"] == "remaining" and not any(
-            c.split()[0] != "SPA" for c in language["counted"]):
+    if language and language["status"] == "remaining":
+        # Keep going in the language the student started. Otherwise it's Spanish.
+        subject = next((c.split()[0] for c in language["counted"]), "SPA")
         for i in range(1, 4):
-            code = f"SPA 00{i}"
-            if code in courses and code not in used:
-                why = ("Confirm beginning Spanish placement and prior high-school credit." if i == 1 else
-                       f"Complete SPA 00{i-1} or verify equivalent placement first.")
+            code = f"{subject} 00{i}"
+            if code in courses and not any(c.startswith(code) for c in used):
+                why = ("Confirm your placement and prior high-school credit." if i == 1 else
+                       f"Complete {subject} 00{i-1} or verify equivalent placement first.")
                 add(code, "Three-quarter Letters & Science A.B. language sequence. " + why, [])
     need_ahi = rows["ahi"]["status"] == "remaining"
     topical = {s: rows["ge-" + s.lower()]["completed"] + rows["ge-" + s.lower()]["planned"]

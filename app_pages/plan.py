@@ -75,7 +75,7 @@ def kind(code, roles=roles, reasons=reasons):
     if "GE" in found:
         return "ge", "GE"
     if reason.startswith("Preparation for "):
-        goal = reason.removeprefix("Preparation for ")
+        goal = reason.removeprefix("Preparation for ").split(" · ")[0]
         return "minor" if kind(goal, roles, reasons)[0] == "minor" else "major", "Prep for " + goal
     if reason.startswith("Elective") or not found:
         return "free", "Free choice"
@@ -143,7 +143,8 @@ def board_years(rows, start_term, issues=(), interactive=True, grid=None, holds=
             for code in row["codes"]:
                 role, tag = kind(code)
                 issue = trouble.get((code, term), "")
-                item = dict(code=code, title=words.course_title(code), kind=role, tag=tag,
+                came = engine.next_after(plan, code)
+                item = dict(code=code, title=f"Next after {came}. " * bool(came) + words.course_title(code), kind=role, tag=tag,
                             color=pictures.role_color(role), problem=issue)
                 if code in holds:
                     item.update(slot=slot_name(holds[code]) + " GE", tag="Pick one", kind="ge",
@@ -263,6 +264,8 @@ def class_dialog(code):
         return
     role, tag = kind(code)
     st.markdown(f"**{code}** {words.course_title(code)}  \n:gray[{here} · {words.units(code):g} units · {tag}]")
+    if came := engine.next_after(plan, code):
+        st.markdown(f":material/arrow_forward: Next after {came}.")
     issue = next((p for p in problems if p["course"] == code), None)
     if issue:
         st.markdown(f":red[:material/error:] {issue['message']}")

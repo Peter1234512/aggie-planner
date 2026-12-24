@@ -14,7 +14,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import (breadth, find, fouryear, ge_picker, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
+from backend import (breadth, choices, find, fouryear, ge_picker, gpa as gpa_tools, ics, minors, ratings as rmp, routes, switch,
                      year as year_tools)
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
@@ -292,6 +292,33 @@ def sooner(plan, profile, target, track, apply, kept=()):
         if term and term_rank(term) < term_rank(best if name == "both" else apply):
             found.append((name, term))
     return found
+
+
+def next_after(plan, code):
+    """The finished or current class this one continues, like ECS 032A for ECS 032B. Else None."""
+    have = {h["course"] for h in plan["history"] if h["status"] == "in_progress"
+            or h["status"] == "completed" and h.get("grade") not in routes.NO_CREDIT}
+    return None if code in have else choices.follows(code, have)
+
+
+def ask_36(plan, profile, target, track, apply):
+    """The sooner quarter to apply if the CS department let this student take ECS 36B and 36C, or None.
+
+    Only for a student outside the computing majors who finished ECS 36A and no later class in
+    either series. The plan itself stays on ECS 32B, 32C and 34, which don't need permission.
+    """
+    now = major_now(profile)
+    have = {h["course"] for h in plan["history"] if h["status"] == "completed" and h.get("grade") not in routes.NO_CREDIT}
+    if (not apply or target not in routes.CS_MAJORS or now in routes.CS_MAJORS | {routes.CE} or "ECS 036A" not in have
+            or have.intersection(routes.SERIES_36[1:] + routes.SERIES_32[1:])):
+        return None
+    goals = dict(settings(plan, profile), targets=[target], only=[target], ask36=True)
+    if track in tracks_for(target):
+        goals["tracks"] = {**goals["tracks"], target: track}
+    result = _routes(_key(with_minor(plan, profile), goals))
+    found = next((c for c in result["comparisons"] if c["id"] == target), {})
+    term = ((found.get("milestones") or {}).get("apply") or {}).get("term")
+    return term if term and term_rank(term) < term_rank(apply) else None
 
 
 @st.cache_data(max_entries=64, show_spinner=False)
