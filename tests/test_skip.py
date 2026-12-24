@@ -231,7 +231,7 @@ class PageTest(unittest.TestCase):
         self.assertTrue(self.box(at, "Skip **STA 035B**").value)
         self.assertTrue(self.box(at, "Skip **STA 108**").disabled)  # It needs STA 035B, so it comes out too.
         text = self.text(at)
-        self.assertIn("**Taken out:** 9 classes, 36 units", text)
+        self.assertIn("**Taken out:** 8 classes, 32 units", text)
         self.assertIn("**Still needed to reach 180:** 0 units", text)
         self.assertIn("**Graduation:** **Spring 2030**, on time", text)
         self.assertIn("the F stays in your GPA", text)
@@ -244,7 +244,7 @@ class PageTest(unittest.TestCase):
         self.press(at, "Remake my plan")
         self.press(at, "Use this plan")
         self.assertFalse(set(SERIES) & codes(at.session_state.plan["quarters"]))
-        self.assertTrue(any(e.label == "Classes you skipped (9)" for e in at.expander))
+        self.assertTrue(any(e.label == "Classes you skipped (8)" for e in at.expander))
         at.button(key="put_back_STA 035A").click().run()
         self.assertFalse(at.exception)
         self.assertIn("STA 035A", codes(at.session_state.plan["quarters"]))

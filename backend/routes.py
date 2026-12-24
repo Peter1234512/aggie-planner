@@ -7,7 +7,7 @@ Catalog heading matches are evidence for review, never executable degree rules.
 from collections import Counter
 from pathlib import Path
 import json
-from . import breadth, choices, eligibility, milestones, minors, prereqs, search
+from . import breadth, choices, eligibility, milestones, minors, offerings, prereqs, search
 
 from .degree import GRADES, NO_CREDIT, _check, credit_units, evaluate, term_rank
 
@@ -22,7 +22,6 @@ CHANGE = milestones.CHANGE  # Majors whose change-of-major rules are data in rul
 CS_MAJORS = {CS, CSE}
 SERIES_36 = ["ECS 036A", "ECS 036B", "ECS 036C"]
 SERIES_32 = ["ECS 032A", "ECS 032B", "ECS 032C", "ECS 034"]
-SEASON_ONLY = {"ECS 032C": "Fall", "ECS 034": "Winter"}  # Classes planned in just one season.
 ENGINEERING = set("BIM BPT EAE EAD EBS ECH ECI ECS EEC EME EMS ENG MAE MDD STE WRE".split())
 POINTS = dict(zip(GRADES, [0, .7, 1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 4]))
 OVERLAPS = [
@@ -411,6 +410,11 @@ def _audit(catalog, plan, ledger, major, series, raw):
                                           "detail": "Excluded from projected credit. " + r["message"]})
                 ledger["plannedByTerm"].setdefault(r["term"], 0)
         ledger["messages"].append("Blocked courses excluded from projected credit: " + ", ".join(sorted(blocked)) + ".")
+    for check in result["checks"]:
+        problem = offerings.problem(catalog["courses"], check["course"], check["term"]) if check["course"] in catalog["courses"] else None
+        if problem:
+            check.update(message=f"{check['message']} {problem}".strip(),
+                         status="review" if check["status"] in ("met", "conditional") else check["status"])
     result["excludedCourses"] = sorted(blocked)
     result["ledger"] = ledger
     result["units"].update(completed=ledger["earned"], in_progress=ledger["inProgress"], planned=ledger["planned"])
@@ -755,7 +759,7 @@ def _goals(catalog, rules, known, overlap, strategy, major, skipped=(), follow=T
         """The catalog's other classes for a rule, when everything they need first is already in the plan."""
         have = known | reasons.keys() | required
         for c in rule.get("pool", ()):
-            if (c in have or c in skipped or not usable(c) or c in rule["lab"]
+            if (c in have or c in skipped or offerings.unlisted(courses, c) or not usable(c) or c in rule["lab"]
                     or any(c in g and have & set(g) for g in rule["one"])):
                 continue
             before = minors._Needs(courses, needs, {}, have).before(needs.get(c) or courses[c].get("prereq"))
@@ -957,7 +961,11 @@ def _open(check):
     return sum(r["status"] == "remaining" for r in check["requirements"])
 
 
-def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None, follow=True):
+def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts=None, follow=True, by_quarter=False):
+    """One plan for a strategy: (route, None), or (None, why not).
+
+    by_quarter: keep each class in a quarter its department lists. Without it, only the lists of a few classes count.
+    """
     terms = catalog["terms"]
     start = terms.index(settings["start"])
     active = terms[start:]
@@ -1081,8 +1089,14 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         in_progress = {c: v for c, v in progress.items() if grade_terms[c] < now}
         allowed[t] = (graded, in_progress)
 
+    held = fixed - set(settings.get("movable", ()))  # The student put these in their quarters, so they stay.
+    whole = {c for c in pending if offerings.whole(catalog["courses"], c)}
+    # Classes taught in some quarters only, and the ones they wait on: a missed quarter costs a year.
+    seasonal = {c for c in whole if offerings.quarters(catalog["courses"], c)} if by_quarter else set()
+    seasonal = seasonal.union(*(deps[c] for c in seasonal))
+
     def ready(c, term, earlier, present):
-        if not term.startswith(SEASON_ONLY.get(c, "")):
+        if c not in held and (by_quarter or c not in whole) and not offerings.fits(catalog["courses"], c, term):
             return False
         cutoff = courses[c].get("unavailableFrom")
         if cutoff and term_rank(term) >= term_rank(cutoff):
@@ -1125,7 +1139,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         upper = c.split()[-1].startswith("1")
         # A published section is a tie-breaker, never a reason to fill a
         # first-year quarter with unrelated upper-division electives.
-        return (c not in urgent, not priority, upper, c not in core and c != "UWP 001",
+        return (c not in urgent, not priority, c not in seasonal, upper, c not in core and c != "UWP 001",
                 shared, c != "UWP 001", -unlocks[c], not offered, -loads[c], c)
 
     crowd = program.get("perQuarter")
@@ -1146,6 +1160,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                                  priority=prep, rank=rank, limit=limit, apply_after=apply_after, room_for=room,
                                  balance_until=goal-start if strategy == "balanced" else None)
     if rows is None:
+        limited = [c for c in sorted(pending) if c in info["detail"] and offerings.quarters(catalog["courses"], c)]
+        if limited:
+            info = {**info, "detail": f"{info['detail']} {offerings.said(catalog['courses'], *limited)}"}
         return fail(info["detail"], search_info=info)
 
     def audited(rows):
@@ -1177,7 +1194,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
         cuts = {c: units for c, units in scheduled["projectedCredit"].items()
                 if units < credit.get(c, catalog["courses"][c]["units"])}
         if cuts:
-            route, _ = _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts, follow)
+            route, _ = _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cache, cuts, follow, by_quarter)
             if route and (errors or route["tally"]["remaining"] < short):
                 return route, None
     if errors:
@@ -1195,6 +1212,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     unknown = [t for t, q in quarters.items() if any(c not in catalog.get("available", {}).get(t, ()) for c in q)]
     if unknown:
         messages.append("Some offerings are unverified. Confirm projected quarters in Schedule Builder, including any summer classes.")
+    messages += filter(None, [offerings.note(catalog["courses"], placed)])
     if repeats:
         messages.append("Conditional on a successful repeat with C- or higher in " + ", ".join(sorted(repeats)) + ".")
     if "STA 013" in grades and {"STA 035A", "STA 032"} & pending:
@@ -1218,6 +1236,9 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
             detail.append(f"Next after {came}")
         if c in prep and major != settings["current"]:
             detail.append("petition preparation")
+        taught = offerings.quarters(catalog["courses"], c)
+        if taught:
+            detail.append(f"listed in {' and '.join(taught)} only")
         if overlap[c] > 1:
             detail.append(f"shared by {overlap[c]} selected majors")
         if c in fixed and not reasons[c].startswith("Kept"):
@@ -1259,7 +1280,7 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
                 continue
             courses.setdefault(alt, candidate)
             same = (set(quarters[t]) - {c}) | {alt}
-            if not ready(alt, t, before[t], same) or not room(alt, same):
+            if not ready(alt, t, before[t], same) or not offerings.fits(catalog["courses"], alt, t) or not room(alt, same):
                 continue
             disrupted = False
             for child in dependents.get(c, ()):
@@ -1330,10 +1351,10 @@ def held_by(catalog, prep, quarters):
     last = max(when.values(), key=term_rank)
     # Among the classes in the last quarter, one with a season or a class before it says the most.
     code = max((c for c in when if when[c] == last),
-               key=lambda c: (c in SEASON_ONLY, any(d in when for d in refs(c)), c))
+               key=lambda c: (bool(offerings.only(catalog["courses"], c)), any(d in when for d in refs(c)), c))
     chain = []
     while code:
-        chain.append(dict(course=code, term=when[code], only=SEASON_ONLY.get(code)))
+        chain.append(dict(course=code, term=when[code], only=offerings.only(catalog["courses"], code)))
         before = [d for d in refs(code) if d in when and term_rank(when[d]) < term_rank(when[code])]
         code = max(before, key=lambda c: (term_rank(when[c]), c), default=None)
     return chain[::-1]
@@ -1410,6 +1431,8 @@ def generate(catalog, plan, settings):
     majors = list(dict.fromkeys([current, *settings["targets"]]))
     kept = {t: [c for c in q if t in settings.get("lockedTerms", ()) or c in settings.get("lockedCourses", ())]
             for t, q in plan["quarters"].items()}
+    # The student put these in their quarters, so they stay.
+    held = {c for q in kept.values() for c in q} - set(settings.get("movable", ()))
     dated = [h["course"] for h in raw["history"] if term_rank(h.get("term")) >= term_rank(settings["start"])]
     overlap = Counter()
     records = {}
@@ -1466,14 +1489,20 @@ def generate(catalog, plan, settings):
             for strategy in STRATEGIES:
                 if strategy == "shared" and not any(n > 1 for n in overlap.values()):
                     continue
-                def attempt(follow):
-                    return _suggest(catalog, normalized, raw, settings, major, series, strategy, overlap, cache, None, follow)
-                route, error = attempt(True)
-                if error or route["following"]:
-                    # Going on with a series never makes the switch or graduation later.
-                    other, _ = attempt(False)
-                    if other and (not route or speed(other)[:2] < speed(route)[:2]):
-                        route, error = other, None
+                def attempt(by_quarter):
+                    tries = catalog, normalized, raw, settings, major, series, strategy, overlap, cache, None
+                    route, error = _suggest(*tries, True, by_quarter)
+                    if error or route["following"]:
+                        # Going on with a series never makes the switch or graduation later.
+                        other, _ = _suggest(*tries, False, by_quarter)
+                        if other and (not route or speed(other)[:2] < speed(route)[:2]):
+                            route, error = other, None
+                    return route, error
+                route, error = attempt(False)
+                # A plan that fits the departments' quarters anyway stays as it is. Otherwise it's made again around them.
+                if route and any(not offerings.fits(catalog["courses"], c, t) and c not in held
+                                 for t, q in route["quarters"].items() for c in q):
+                    route, error = attempt(True)
                 if error:
                     errors.append(error)
                     continue

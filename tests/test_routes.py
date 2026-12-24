@@ -254,20 +254,20 @@ class RouteTests(TestCase):
         self.assertIn("Discontinued", audit["checks"][0]["message"])
 
     def test_published_math_prerequisites_preserve_alternatives_and_grade_floors(self):
-        def check(code, records):
-            plan = {"history": records, "quarters": {"Winter 2027": [code]}}
+        def check(code, records, term="Winter 2027"):
+            plan = {"history": records, "quarters": {term: [code]}}
             return evaluate_selected(CATALOG, plan, CS)["checks"][0]["status"]
 
         self.assertEqual(check("MAT 017C", [done("MAT 017B", "C-")]), "met")
         self.assertEqual(check("MAT 017C", [done("MAT 017B", "D+")]), "missing")
         self.assertEqual(check("MAT 019B", [done("MAT 021AH", None)]), "review")
         self.assertEqual(check("MAT 017B", []), "review")  # Legacy MAT 016A.
-        for course in ("MAT 118A", "MAT 119A"):
+        for course, term in (("MAT 118A", "Fall 2027"), ("MAT 119A", "Winter 2027")):  # Quarters the department lists.
             evidence = [done("MAT 021D"), done("BIS 027A"), done("BIS 027B")]
-            self.assertEqual(check(course, evidence), "met")
+            self.assertEqual(check(course, evidence, term), "met")
             for i in range(3):
-                self.assertEqual(check(course, evidence[:i] + evidence[i + 1:]), "missing")
-        self.assertEqual(check("MAT 128C", [done("ENG 006"), done("MAT 067"), done("MAT 022B")]), "met")
+                self.assertEqual(check(course, evidence[:i] + evidence[i + 1:], term), "missing")
+        self.assertEqual(check("MAT 128C", [done("ENG 006"), done("MAT 067"), done("MAT 022B")], "Spring 2027"), "met")
         self.assertEqual(check("MAT 150A", [done("MAT 067")]), "met")
         self.assertEqual(check("MAT 150A", [done("MAT 022A")]), "missing")
         self.assertEqual(check("MAT 150A", [done("MAT 022A"), done("MAT 108V")]), "met")

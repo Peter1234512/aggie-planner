@@ -31,6 +31,7 @@ from pathlib import Path
 import json
 import re
 
+from . import offerings
 from .credits import less_credit, no_credit
 from .degree import GRADES, NO_CREDIT, term_rank
 
@@ -719,10 +720,11 @@ def _fill(catalog, preps, slots, match, have, grades, taken, expressions, posted
                 else:
                     cost += 4 + max(0, size - short) - min(size, 4) / 10  # Few classes, and little past the total.
                 small = short is None and size < slot.get("each", 0)  # Then the units would fall short.
+                away = offerings.unlisted(courses, code)  # Its department doesn't teach it this year.
                 choice = len(slots[number][1]) > 3  # Classes there's little choice about come first.
                 # "The rest of the units" waits for the other slots, so it doesn't plan more than is left.
-                options.append((bool(slot.get("rest")), choice, small, found[1], cost, _honors(code), code not in posted, place, code))
-        for _, _, _, doubt, *_, code in sorted(options):
+                options.append((bool(slot.get("rest")), choice, small, away, found[1], cost, _honors(code), code not in posted, place, code))
+        for _, _, _, _, doubt, *_, code in sorted(options):
             if match.copy().add(code) and (found := before(finder.expression(code), code)):
                 first = found[0]
                 break

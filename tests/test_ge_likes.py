@@ -202,11 +202,12 @@ class CheckTest(SampleCase):
 
     def test_every_check_is_said(self):
         found = likes.check(self.plan, SAMPLE, "NAS 010", "STA 141C")
-        self.assertIn("STA 141C** in Winter 2028: needs STA 141B", " ".join(found["problems"]))
+        term = next(t for t, codes in self.plan["quarters"].items() if "NAS 010" in codes)
+        self.assertIn(f"STA 141C** in {term}: needs STA 141B", " ".join(found["problems"]))
         self.assertEqual((found["was_complete"], found["complete"]), (True, False))
         big = next(c for c in ge_likes.pool(CATALOG, self.plan, {}) if engine.course(c)["units"] == 5)
         self.assertEqual(likes.check(self.plan, SAMPLE, "NAS 010", big)["limits"],
-                         [dict(term="Winter 2028", before=16, after=17, over=True)])
+                         [dict(term=term, before=16, after=17, over=True)])
         fine = likes.check(self.plan, SAMPLE, "NAS 010", "AHI 001A")
         self.assertEqual((fine["problems"], fine["complete"], fine["last"], fine["on_time"]), ([], True, "Spring 2030", True))
         self.assertIn("MUS 003A", " ".join(likes.check(self.plan, SAMPLE, "NAS 010", "MUS 003B")["ask"]))

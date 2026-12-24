@@ -136,8 +136,8 @@ class PlanPageTest(unittest.TestCase):
         press = lambda label: next(b for b in at.button if b.label == label).click().run()  # noqa: E731
         press("Try a sample student")
         ss = at.session_state
-        full = {**ss.plan["quarters"], "Fall 2029": [*ss.plan["quarters"]["Fall 2029"], "EDU 154"]}
-        full["Winter 2029"] = [c for c in full["Winter 2029"] if c not in ("EDU 154", "STA 137")]
+        full = {t: [c for c in q if c not in ("EDU 154", "STA 137")] for t, q in ss.plan["quarters"].items()}
+        full["Fall 2029"] = [*full["Fall 2029"], "EDU 154"]
         ss["plan"] = dict(ss.plan, quarters=full)
         at.switch_page("app_pages/plan.py").run()
         press("Fill the gaps for me")

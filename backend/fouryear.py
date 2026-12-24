@@ -10,7 +10,8 @@ counts before the first quarter.
 Offerings: the data only knows posted sections. A quarter with no posted
 sections is "not posted yet"; a class missing from a quarter that has posted
 sections is marked, because it may not run then. The plan never assumes an
-offering pattern the catalog does not state.
+offering pattern no one states: `backend/offerings.py` holds the quarters a
+department lists its classes in.
 
 GE slots: a generated plan holds a place for each GE area with a real class
 (so units and areas add up), and the apps show it as "pick a GE" until the
@@ -18,7 +19,7 @@ student chooses. See backend/breadth.py `suggestions` and routes `slots`.
 """
 from __future__ import annotations
 
-from . import eligibility
+from . import eligibility, offerings
 from .degree import term_rank
 
 DEGREE_UNITS = 180
@@ -168,6 +169,37 @@ def limits(catalog, plan, settings, evaluation):
     return out
 
 
+def seasonal_wait(catalog, plan, settings):
+    """The classes whose listed quarters set when the plan ends, first to last. [] when something else does.
+
+    It starts at the last quarter and follows each class back to the one it waits on. That chain sets the finish
+    only when each class is in the first listed quarter it could be in, and the first one can't start sooner.
+    """
+    courses, start = catalog["courses"], settings["start"]
+    terms = planned_terms(plan, start)
+    if not terms:
+        return []
+    placed = {c: t for t in terms for c in plan["quarters"][t] if c in courses}
+    settings = {**settings, "summers": settings.get("summers") or any(t.startswith("Summer") for t in terms)}
+
+    def back(code):
+        """(the chain that ends with this class, whether its quarters made it wait), or None when it could be sooner."""
+        term = placed[code]
+        first = [c for c in dict.fromkeys(_refs(eligibility.expression(code, courses[code], term)))
+                 if c in placed and term_rank(placed[c]) < term_rank(term)]
+        after = max((placed[c] for c in first), key=term_rank, default=None)
+        between = [t for t in regular_terms(settings, start, term) if t != term and (not after or term_rank(t) > term_rank(after))]
+        if any(offerings.fits(courses, code, t) for t in between):
+            return None
+        chains = [back(c) for c in first if placed[c] == after] if after else [([], False)]
+        chain = max((c for c in chains if c), key=lambda c: c[1], default=None)
+        return chain and ([*chain[0], code], chain[1] or bool(between))
+
+    found = [back(c) for c in plan["quarters"][terms[-1]] if c in courses]
+    chain = next((c[0] for c in found if c and c[1]), [])
+    return [c for c in chain if offerings.quarters(courses, c)]
+
+
 def outlook(catalog, plan, settings, evaluation):
     """On track, or "Not on time" with the reasons, plus notes that don't change the date."""
     start, goal, load = settings["start"], settings["graduation"], settings["load"]
@@ -194,6 +226,9 @@ def outlook(catalog, plan, settings, evaluation):
     if len(problems) > 3:
         reasons.append(f"{len(problems) - 3} more classes come before a class they need.")
     reasons += [r for r in limits(catalog, plan, settings, evaluation) if r not in reasons]
+    waits = seasonal_wait(catalog, plan, settings) if last and term_rank(last) > term_rank(goal) else []
+    if waits:
+        reasons.append(f"{offerings.said(catalog['courses'], *waits)} In this order, the plan can't end sooner.")
     if (last and term_rank(last) > term_rank(goal) and load % 4 and
             not any(r.startswith(("You still need", "Prerequisites put")) for r in reasons)):
         units = [catalog["courses"][c]["units"] for t in terms for c in plan["quarters"][t] if c in catalog["courses"]]
@@ -212,6 +247,9 @@ def outlook(catalog, plan, settings, evaluation):
     if unsure:
         notes.append(f"Not in the posted sections for the quarter you picked: {', '.join(unsure)}. "
                      "Check Schedule Builder.")
+    assumed = offerings.note(catalog["courses"], [c for t in terms for c in plan["quarters"][t] if c in catalog["courses"]])
+    if assumed:
+        notes.append(assumed)
     on_time = bool(terms) and not reasons
     if not terms and not reasons:
         title, reasons = "No plan yet.", ["Make a plan to see when you finish."]
