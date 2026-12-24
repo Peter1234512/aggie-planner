@@ -246,7 +246,7 @@ def page_head(title, line=None, tools=None):
 
 def plan_menu():
     """Save, open, sample and start over, kept out of the way until needed."""
-    with st.popover("Your plan", icon=":material/folder_open:"):
+    with st.popover("Your plan", icon=":material/folder_open:", key="plan_menu"):
         st.caption(device.status())
         save_controls("menu")
         try_sample("menu")
