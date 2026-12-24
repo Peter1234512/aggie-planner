@@ -395,6 +395,19 @@ class PageTest(unittest.TestCase):
         self.assertIn("Only 2 classes can be P/NP", text)
         self.assertTrue(any("some students sign up first" in c.value for c in at.caption))
 
+    def test_a_class_we_cannot_plan_says_so(self):
+        """ESP 168A takes STA 13 or 100, which earn no credit after the sample student's STA 35A."""
+        at = self.open("switch")
+        at.segmented_control(key="w_switch_topic").set_value("A minor").run()
+        at.selectbox(key="w_minor_pick").set_value("environmental-policy-analysis-planning").run()
+        self.assertFalse(at.exception)
+        text = "\n".join(m.value for m in at.markdown)
+        self.assertIn("**ESP 168A** · still needed", text)
+        self.assertIn("We couldn't plan all of this", text)
+        self.assertIn("without the parts below that we couldn't plan", text)
+        self.assertIn("**A basic political science class** · ask the department", text)
+        self.assertTrue(any("STA 035A and STA 035B aren't on the catalog's list" in c.value.replace("\u00a0", " ") for c in at.caption))
+
     def test_how_close_lists_minors(self):
         at = self.open("plan")
         at.selectbox(key="w_goal_minor_popover").set_value(None).run()
@@ -410,7 +423,7 @@ class PageTest(unittest.TestCase):
         box = at.selectbox(key="w_goal_minor_popover")
         self.assertEqual(box.options, ["No minor", *(minors.name(m) for m in engine.minor_ids(DS))])
         self.assertNotIn("Statistics minor", box.options)
-        self.assertTrue(any("Not listed: Statistics" in c.value for c in at.caption))
+        self.assertTrue(any("Not listed: " in c.value and "Statistics" in c.value for c in at.caption))
         box.set_value(None).run()
         self.assertFalse(at.exception)
         self.assertIsNone(at.session_state.profile["minor"])

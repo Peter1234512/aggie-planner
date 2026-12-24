@@ -34,7 +34,9 @@ def statistics_note(codes, minor=None):
     needs, takes = found
     shown = needs if len(needs) <= 6 else needs[:5]
     more = f" and {len(needs) - len(shown)} more" if len(needs) > len(shown) else ""
-    return (f"Some classes on the {minors.name(minor)}'s list need statistics first: {words.codes(shown)}{more}. They take "
+    one = len(needs) == 1
+    return (f"{'One class' if one else 'Some classes'} on the {minors.name(minor)}'s list {'needs' if one else 'need'} statistics first: "
+            f"{words.codes(shown)}{more}. {'It takes' if one else 'They take'} "
             f"{words.join_or(takes)}. {words.join_and(mine)} {'isn' if len(mine) == 1 else 'aren'}'t on the catalog's list for "
             f"{'it' if len(needs) == 1 else 'them'}, so don't count on {'it' if len(mine) == 1 else 'them'} unless the department says so.")
 

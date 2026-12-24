@@ -42,7 +42,18 @@ def _covered(info):
     return f"**{info['done'] + info['planned']} of {info['slots']}** classes covered"
 
 
-def _line(row, added=()):
+def _planned_rows(found, plan, profile, minor):
+    """{row: the classes the new plan would fill it with}, or None when there's no new plan."""
+    if not found or not found["route"]:
+        return None
+    new = dict(plan, quarters={**plan["quarters"], **{t: found["route"]["quarters"].get(t, []) for t in engine.TERMS
+                                                      if engine.TERMS.index(t) >= engine.TERMS.index(found["start"])}})
+    rows = engine.evaluate(new, dict(profile, minor=minor))["requirements"]
+    return {r["id"]: [c for c in r["counted"] if c in found["added"]] for r in rows if r["area"] == "minor"} | {
+        "left": {r["id"] for r in rows if r["area"] == "minor" and r["status"] == "remaining"}}
+
+
+def _line(row, new=None):
     """One requirement: what covers it, or what the app would add."""
     icon, status = ICONS[row["status"]]
     label = words.first_upper(row["label"].split(": ", 1)[1])
@@ -60,12 +71,17 @@ def _line(row, added=()):
     if row["status"] == "review":
         text += f"  \n:gray[{row['detail']}]"
     elif row["status"] == "remaining":
-        ours, some = [c for c in row["remaining"] if c in added], [c for c in row["remaining"] if c != label][:4]
+        ours, some = (new or {}).get(row["id"], []), [c for c in row["remaining"] if c != label][:4]
         if len(row["remaining"]) == 1 and row["remaining"][0].replace(" 0", " ").replace(" 0", " ") == label:
             some = []  # The label already names the only class.
             text += "  \n:gray[We would add it]" if ours else ""
+        elif new and not ours and row["id"] in new["left"]:
+            pass
         elif ours or some:
             text += f"  \n:gray[{'We would add' if ours else 'Like'} {words.codes(ours or some)}]"
+        if new and row["id"] in new["left"]:
+            text += ("  \n:orange[:material/warning:] :gray[We couldn't plan all of this. A class here has a prerequisite that "
+                     "doesn't fit with your other classes, so ask the department.]")
     return text
 
 
@@ -120,6 +136,8 @@ def _finish(found, profile):
     text = f"**Graduation with this minor:** {switching.finish_words(found, profile['graduation'])}"
     if before["onTime"] and found["finish"] == before["finish"]:
         text += ", the same as your plan now"
+    if found["missing"]:
+        text += ". That's without the parts below that we couldn't plan"
     return text + "."
 
 
@@ -167,7 +185,8 @@ def page():
         elif complete and pick != mine and not any(r["kind"] in ("pick", "manual", "units") and r["status"] == "review" for r in rows):
             st.markdown("The classes already in your plan cover this minor.")
         added = found["added"] if found and found["route"] else ()
-        st.markdown("\n\n".join(_line(r, added) for r in rows if r["kind"] in ("pick", "prep", "manual")
+        new = _planned_rows(found, plan, profile, pick) if not complete else None
+        st.markdown("\n\n".join(_line(r, new) for r in rows if r["kind"] in ("pick", "prep", "manual")
                                 or r["kind"] == "units" and r["status"] == "review"))
         if info["low"]:
             st.caption(f"{words.codes(info['low'])} {'isn' if len(info['low']) == 1 else 'aren'}'t counted, because of the grade. "
