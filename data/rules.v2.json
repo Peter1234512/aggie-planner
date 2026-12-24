@@ -887,6 +887,89 @@
         "note": "The Mathematics department's page on changing majors doesn't list classes or a GPA. These are the lower-division math classes the catalog lists as preparation for the major. The department may ask for fewer classes, or for a minimum GPA."
       }
     },
+    "applied-mathematics-bs": {
+      "label": "Applied Mathematics B.S.",
+      "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/applied-mathematics-bs/",
+      "checked": "2026-12-24",
+      "college": "letters",
+      "petition": [],
+      "groups": [
+        ["Calculus", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D"],
+        ["Linear algebra and proofs", "MAT 022A", "MAT 108"],
+        ["Programming and MATLAB", "ECS 032A", "ENG 006"],
+        ["Two-quarter sequence", "ECN 001A", "ECN 001B"],
+        ["Core courses", "MAT 119A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 150A", "MAT 185A"]
+      ],
+      "instead": {
+        "Linear algebra and proofs": [
+          ["MAT 067"],
+          ["MAT 022A", "MAT 108V"],
+          ["BIS 027A", "MAT 108"],
+          ["BIS 027A", "MAT 108V"],
+          ["MAT 027A", "MAT 108"],
+          ["MAT 027A", "MAT 108V"]
+        ],
+        "Programming and MATLAB": [
+          ["ECS 032AV", "ENG 006"]
+        ],
+        "Two-quarter sequence": [
+          ["ECN 001AV", "ECN 001B"],
+          ["ECN 001AY", "ECN 001B"],
+          ["ECN 001A", "ECN 001BV"],
+          ["ECN 001AV", "ECN 001BV"],
+          ["ECN 001AY", "ECN 001BV"],
+          ["PHY 009A", "PHY 009B"],
+          ["CHE 002A", "CHE 002B"],
+          ["BIS 002A", "BIS 002B"],
+          ["BIO 001", "BIO 002"],
+          ["STA 032", "STA 100"]
+        ]
+      },
+      "choices": [
+        ["Differential equations", 1, "MAT 022B", "BIS 027B", "MAT 027B"],
+        ["Numerical analysis", 2, "MAT 128A", "MAT 128B", "MAT 128C"],
+        ["Class outside Mathematics", 1, "ECN 122", "ECN 140", "ARE 106", "STA 141A", "ECS 120", "ECS 122A"],
+        ["Capstone", 1, "MAT 135B", "MAT 119B", "MAT 146", "MAT 115B", "MAT 185B", "MAT 118B"],
+        ["Enrichment courses", 2, "MAT 145", "MAT 167", "MAT 168", "MAT 115A", "MAT 141", "MAT 147"]
+      ],
+      "accept": {
+        "Class outside Mathematics": {
+          "classes": ["ATM 120", "ATM 121A", "ATM 121B", "ATM 128", "CHE 110A", "CHE 110B", "CHE 110C", "EEC 130A", "EEC 130B", "ECH 140", "ECI 114", "ECI 153", "ECS 127", "EME 115", "ESP 150A", "EPS 150A", "EVE 102", "GEL 150A", "LIN 177", "PHY 104A", "PHY 104B", "PHY 104C", "PHY 105A", "PHY 105B", "PHY 108", "PHY 110A", "PHY 110B", "PHY 110C", "PHY 112", "PHY 115A", "PHY 115B", "PHY 116A", "PHY 116B", "PSC 103A", "PSC 103B", "STA 131B", "STA 131C", "STA 141B", "STA 141C"],
+          "more": "The catalog lists 45 classes and says to talk to a math advisor before you pick one."
+        },
+        "Capstone": {
+          "classes": ["MAT 150B", "MAT 150C", "MAT 180", "MAT 189", "MAT 194"],
+          "more": "MAT 150B, 150C, 180, 189 and 194 count too, and MAT 192 when taken for 3 units: ask the department."
+        },
+        "Enrichment courses": {
+          "range": ["MAT 111-185"],
+          "except": ["MAT 119A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 128A", "MAT 128B", "MAT 128C", "MAT 135A", "MAT 150A", "MAT 180", "MAT 185A"],
+          "one": [
+            ["MAT 167", "MAT 167V"],
+            ["MAT 168", "MAT 168V"]
+          ],
+          "more": "Any other MAT class from 111 to 185B counts, except MAT 180, the core courses and your capstone. Ask the department whether a third MAT 128 class counts here."
+        }
+      },
+      "review": "ENG 006 also covers the catalog's MATLAB row (MAT 022AL, or knowing MATLAB). The catalog asks for basic MATLAB before MAT 022A or MAT 067. The department's June 2024 worksheet (https://www.math.ucdavis.edu/application/files/5817/1805/5379/Applied_Math.pdf) also takes ECS 032B, 034, 036A, 036B or 036C for ECS 032A, and PHY 154 as the class outside Mathematics. That needs review: ask an advisor, because the 2026–27 catalog lists neither. Confirm the class outside Mathematics, another two-quarter sequence, the capstone and 2.0 GPAs in all major and upper-division major work.",
+      "minimum": 91,
+      "change": {
+        "status": "needs review",
+        "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mathematics/applied-mathematics-bs/",
+        "ask": "https://www.math.ucdavis.edu/undergrad/majors_minor/forms",
+        "prep": [
+          ["MAT 021A"],
+          ["MAT 021B"],
+          ["MAT 021C"],
+          ["MAT 021D"],
+          ["MAT 022A", "MAT 067", "MAT 027A", "BIS 027A"],
+          ["MAT 022B", "MAT 027B", "BIS 027B"]
+        ],
+        "gpa": null,
+        "steps": "Meet a peer or staff advisor in Mathematics and make an academic plan with them. The department asks for both before it approves a change of major. Then submit the Change of Major form in OASIS.",
+        "note": "The Mathematics department's page on changing majors doesn't list classes or a GPA. These are the lower-division math classes the catalog lists as preparation for the major. The department may ask for fewer classes, or for a minimum GPA."
+      }
+    },
     "psychology-ab": {
       "label": "Psychology A.B.",
       "source": "https://catalog.ucdavis.edu/departments-programs-degrees/psychology/psychology-ab/",

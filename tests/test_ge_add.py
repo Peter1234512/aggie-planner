@@ -77,7 +77,7 @@ class PlannerTest(unittest.TestCase):
                     self.assertLessEqual(TERMS.index(route["finishTerm"]), TERMS.index(new["finishTerm"]))
                     self.assertEqual(uncovered(after, profile), [])
                     self.assertLessEqual(max(units(after).values()), profile["load"])
-        self.assertEqual(tried, 38)
+        self.assertEqual(tried, 41)
 
     def test_missing_major_classes_are_planned_too(self):
         bare = without(self.plan, [*self.scratch["slots"], *self.plan["quarters"]["Fall 2028"]])

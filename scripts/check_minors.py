@@ -19,9 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend import minors, routes  # noqa: E402
 from backend.seed import CATALOG  # noqa: E402
 
-MAJORS = ("computer-science-bs", "computer-science-engineering-bs", "computer-engineering-bs",
-          "electrical-engineering-bs", "statistics-ab", "statistics-bs", "data-science-bs",
-          "economics-ab", "mathematics-bs", "psychology-ab")
+MAJORS = tuple(routes.covered())
 SETTINGS = dict(start="Winter 2027", graduation="Summer 2032", load=20, summers=False, breaks=[], locks=[],
                 tracks={"statistics-bs": "applied"}, searchLimit=300, cap=20)
 

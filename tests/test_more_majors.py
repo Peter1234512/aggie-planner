@@ -1,4 +1,4 @@
-"""Economics A.B., Mathematics B.S. and Psychology A.B.: their catalog rules, plans and steps to switch."""
+"""Economics A.B., Mathematics B.S., Applied Mathematics B.S. and Psychology A.B.: their catalog rules, plans and steps to switch."""
 import os
 import unittest
 from pathlib import Path
@@ -12,8 +12,8 @@ from backend.seed import CATALOG, empty_draft
 from tests.test_next_class import done, planned, route
 
 APP = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
-ECN, MAT, PSC = "economics-ab", "mathematics-bs", "psychology-ab"
-NEW = (ECN, MAT, PSC)
+ECN, MAT, APPLIED, PSC = "economics-ab", "mathematics-bs", "applied-mathematics-bs", "psychology-ab"
+NEW = (ECN, MAT, APPLIED, PSC)
 SETTINGS = dict(summers=False, breaks=[], searchLimit=2000, tracks={}, current=DS, targets=[], lockedTerms=[], lockedCourses=[],
                 start="Winter 2027", graduation="Spring 2030", load=16, year=CATALOG["year"])
 
@@ -51,8 +51,8 @@ class PlanTest(unittest.TestCase):
     def test_the_classes_are_on_the_catalog_page(self):
         """Every class a rule names is in the catalog snapshot of that major's page."""
         extra = {"ECN 107", "HDE 117", "ENT 117", "CGS 107", "NPB 150", "NPB 152", "NPB 124", "ESP 175", "MAT 027A", "MAT 027B", "BIS 027A", "BIS 027B", "CMN 012Y",
-                 "POL 012Y"}  # Cross-listed names of a class on the page.
-        any_upper = {ECN: "More upper-division economics", MAT: "Enrichment courses", PSC: "Major electives"}
+                 "POL 012Y", "EPS 150A"}  # Cross-listed names of a class on the page.
+        any_upper = {ECN: "More upper-division economics", MAT: "Enrichment courses", APPLIED: "Enrichment courses", PSC: "Major electives"}
         for major in NEW:
             program = routes.PROGRAMS[major]
             listed = {c for g in CATALOG["majors"][major]["groups"] for c in g["courses"]} | extra
@@ -65,7 +65,7 @@ class PlanTest(unittest.TestCase):
             self.assertLessEqual({c for pool in program["change"]["prep"] for c in pool}, listed, major)
 
     def test_program_minimums(self):
-        self.assertEqual([routes.PROGRAMS[m]["minimum"] for m in NEW], [64, 82, 56])
+        self.assertEqual([routes.PROGRAMS[m]["minimum"] for m in NEW], [64, 82, 91, 56])
 
 
 class EconomicsTest(unittest.TestCase):
@@ -142,6 +142,39 @@ class MathematicsTest(unittest.TestCase):
         self.assertEqual(rows["Enrichment courses"]["completed"], 1)
 
 
+class AppliedMathematicsTest(unittest.TestCase):
+    def test_the_core_and_both_programming_classes_are_required(self):
+        needs = {r["label"]: r["courses"] for r in routes.major_rules(CATALOG, empty_draft()["plan"], APPLIED) if r["kind"] == "required"}
+        self.assertEqual(needs["Core courses"], ["MAT 119A", "MAT 127A", "MAT 127B", "MAT 127C", "MAT 135A", "MAT 150A", "MAT 185A"])
+        self.assertEqual(needs["Programming and MATLAB"], ["ECS 032A", "ENG 006"])  # The catalog asks for both.
+        self.assertLessEqual({*needs["Core courses"], "ECS 032A", "ENG 006"}, set(planned(route(APPLIED, []))))
+
+    def test_a_two_quarter_sequence_goes_on(self):
+        label = "Two-quarter sequence"
+        for finished, left in (([], ["ECN 001A", "ECN 001B"]), (["PHY 009A"], ["PHY 009B"]), (["CHE 002A"], ["CHE 002B"]), (["BIS 002A"], ["BIS 002B"]),
+                               (["BIO 001"], ["BIO 002"]), (["STA 032"], ["STA 100"]), (["ECN 001AV"], ["ECN 001B"]), (["ECN 001A", "ECN 001BV"], [])):
+            with self.subTest(finished=finished):
+                self.assertEqual(audit(APPLIED, finished)[label].get("remaining", []), left)
+        # STA 032 gives no credit after STA 100, so that pair can't be finished.
+        self.assertEqual(audit(APPLIED, ["STA 100"])[label]["remaining"], ["ECN 001A", "ECN 001B"])
+
+    def test_choices(self):
+        rows = audit(APPLIED, ["MAT 128A", "MAT 128B", "MAT 128C", "MAT 119B", "MAT 135B", "MAT 180", "MAT 119A", "STA 141A"])
+        self.assertEqual({k: rows[k]["completed"] for k in ("Numerical analysis", "Capstone", "Enrichment courses", "Class outside Mathematics")},
+                         {"Numerical analysis": 2, "Capstone": 1, "Enrichment courses": 2, "Class outside Mathematics": 1})  # MAT 180 is the capstone.
+        pool = next(r for r in routes.major_rules(CATALOG, empty_draft()["plan"], APPLIED) if r["label"] == "Class outside Mathematics")
+        listed = next(g["courses"] for g in CATALOG["majors"][APPLIED]["groups"] if "PHY 104A" in g["courses"])
+        self.assertEqual(len(pool["courses"]), 46)  # The catalog's 45, and EPS 150A, the same class as ESP 150A.
+        self.assertLessEqual(set(pool["courses"]) - {"EPS 150A"}, set(listed))
+
+    def test_the_older_worksheet_needs_review(self):
+        row = audit(APPLIED, ["ECS 036A"])["Programming and MATLAB"]
+        self.assertEqual(row["remaining"], ["ECS 032A", "ENG 006"])  # Never counted without an advisor.
+        note = audit(APPLIED, [])["Other major requirements"]
+        self.assertEqual(note["status"], "review")
+        self.assertIn("Applied_Math.pdf", note["detail"])
+
+
 class PsychologyTest(unittest.TestCase):
     GROUPS = {k[11]: k for k in (c[0] for c in routes.PROGRAMS[PSC]["choices"]) if k.startswith("Core group")}
 
@@ -197,7 +230,7 @@ class SwitchTest(unittest.TestCase):
         self.assertTrue(petition(PSC, mixed)["milestones"]["apply"]["term"])
 
     def test_unchecked_rules_say_needs_review(self):
-        for major in (ECN, MAT):
+        for major in (ECN, MAT, APPLIED):
             self.assertEqual(milestones.CHANGE[major]["status"], "needs review")
             comparison = routes.generate(CATALOG, {**empty_draft()["plan"], "history": done("MAT 021A")},
                                          {**SETTINGS, "targets": [major]})["comparisons"][1]
@@ -239,12 +272,12 @@ class PageTest(unittest.TestCase):
         text = next(c.value for c in at.caption if "We know every rule" in c.value)
         known, unsure = text.split("We can plan")
         self.assertIn("Psychology A.B.", known)
-        for name in ("Economics A.B.", "Mathematics B.S."):
+        for name in ("Economics A.B.", "Applied Mathematics B.S.", "Mathematics B.S."):
             self.assertNotIn(name, known)
             self.assertIn(name, unsure)
 
     def test_switch_major(self):
-        for major, name in ((ECN, "Economics"), (MAT, "Mathematics"), (PSC, "Psychology")):
+        for major, name in ((ECN, "Economics"), (MAT, "Mathematics"), (APPLIED, "Applied Mathematics"), (PSC, "Psychology")):
             with self.subTest(major):
                 text = self.open(major)
                 self.assertIn(f"You could be in {name}", text)

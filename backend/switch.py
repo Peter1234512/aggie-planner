@@ -1,6 +1,6 @@
 """'What if I switch to ___?' in plain terms, for every catalog major.
 
-Ten majors have full petition rules in the route engine. For those, this
+Eleven majors have full petition rules in the route engine. For those, this
 reuses the engine's comparison: the preparation courses, GPA minimums with
 your actual GPA, when you could apply, and when you could graduate.
 

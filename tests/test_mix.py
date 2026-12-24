@@ -58,7 +58,7 @@ class MixTest(unittest.TestCase):
         return sum(int(found[way][key]) for found in store.values())
 
     def test_every_pair_is_complete_and_never_later(self):
-        self.assertEqual(len(MAJORS), 43)
+        self.assertEqual(len(MAJORS), 47)
         for pair, found in self.new.items():
             for way, result in found.items():
                 self.assertEqual((result["left"], result["broken"]), ([], []), (pair, way))
@@ -76,7 +76,7 @@ class MixTest(unittest.TestCase):
                 self.assertLess(self.total(self.old, way, "mixed"), 0.3 * self.total(self.old, way, "minor"))
                 # Economics and Psychology ask for about 15 classes over 11 quarters, so some quarters have none to give.
                 long = {pair: found for pair, found in self.new.items() if routes.PROGRAMS[pair[0]]["minimum"] > 64}
-                self.assertEqual(len({major for major, _ in long}), 8)
+                self.assertEqual(len({major for major, _ in long}), 9)
                 self.assertLessEqual(self.total(long, way, "bare"), len(long) // 4)
                 self.assertGreater(self.total(self.old, way, "bare"), 15)
 

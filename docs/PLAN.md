@@ -11,7 +11,7 @@ The backend engine is solid. All 142 tests passed before any changes.
 
 | Piece | What it already did |
 | --- | --- |
-| Degree rules | Ten majors with real rules: Data Science B.S. (Foundations), Statistics A.B. and B.S., CS, CSE, CE, EE, Economics A.B., Mathematics B.S. and Psychology A.B. The other 115 majors have their preparatory course lists from the catalog. |
+| Degree rules | Eleven majors with real rules: Data Science B.S. (Foundations), Statistics A.B. and B.S., CS, CSE, CE, EE, Economics A.B., Mathematics B.S., Applied Mathematics B.S. and Psychology A.B. The other 114 majors have their preparatory course lists from the catalog. |
 | Credit ledger | UC Davis units, AP/IB/transfer credit, repeats (the 16-unit grade-replacement rule), P/NP and withdrawals. |
 | GE check | Every GE area, writing, American History, residence and college rules, using dated GE designations for 5,602 courses. |
 | Route search | Builds a quarter-by-quarter plan to graduation around locks, breaks, unit caps and prerequisites. It schedules a retake after an F. |
@@ -129,4 +129,4 @@ Dockerfile, compose.yaml                                                     (ne
 - **Future quarters assume you pass** and that classes are offered when expected.
 - **RateMyProfessors is crowd-sourced** and lives on their site. A profile link means we checked the identity; a search link means we didn't, so check the department.
 - **Section times** exist only for classes in the bundled Fall 2026 to Spring 2027 snapshot (mostly MAT and EDU), plus any you type in.
-- **Ten majors have full rules** (including Data Science B.S. Foundations). The other 115 show their catalog prep classes only.
+- **Eleven majors have full rules** (including Data Science B.S. Foundations). The other 114 show their catalog prep classes only.
