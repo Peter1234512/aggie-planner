@@ -129,7 +129,7 @@ class RetakesTest(unittest.TestCase):
     def test_a_late_finish_does_not_count_the_summer_between(self):
         """Fall 2030 is one regular quarter after Spring 2030: "Summers don't count" (engine.quarters_between), as on Switch major."""
         profile = dict(major="data-science-bs", tracks={}, graduation="Spring 2030", load=16, summers=False, now=None, minor=None, skipped=[])
-        route = engine.make_routes(dict(history=[], quarters={}), profile)["routes"][0]["quarters"]
+        route = engine.make_routes(dict(history=[], quarters={}), profile, exact=True)["routes"][0]["quarters"]  # Never over 16 units.
         self.assertEqual(max((t for t, codes in route.items() if codes), key=engine.TERMS.index), "Fall 2030")
         self.assertEqual(engine.quarters_between("Spring 2030", "Fall 2030"), 1)
         for page in ("home", "advisor"):

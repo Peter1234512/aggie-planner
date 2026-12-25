@@ -152,7 +152,7 @@ class Pieces(unittest.TestCase):
         plan["quarters"]["Winter 2027"] = ["MAT 021B"]
         evaluation = routes.evaluate_selected(CATALOG, dict(plan, currentMajor=CS), CS)
         out = fouryear.outlook(CATALOG, plan, settings(), evaluation)
-        self.assertIn("Fall 2026 has 20 units, over your 16-unit limit.", out["notes"])
+        self.assertIn("Fall 2026 has 20 units, more than the 16 you'd like. Going over can help you graduate on time.", out["notes"])
         self.assertTrue(any(n.startswith("Winter 2027 has 4 units. Full time is 12 or more.") for n in out["notes"]))
 
     def test_running_total_counts_dated_history_in_its_quarter(self):

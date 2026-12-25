@@ -412,3 +412,65 @@ def mix(terms, rows, loads, cap, ready, kinds, *, fixed=None, closed=(), priorit
         else:
             break
     return {t: list(q) for t, q in zip(terms, plan)}
+
+
+def ease(terms, rows, loads, caps, ready, *, last, fixed=None, closed=(), priority=(), first_by=None, allowed=None,
+         room_for=None, full=12, tries=400):
+    """Take the extra units back out of a schedule that went over the student's units to end by quarter `last`.
+
+    It moves one class, or trades two, as long as that lowers the units over `caps` ({quarter: the units the student
+    wants}). Every class stays ready, `fixed` classes and `closed` quarters stay as they are, nothing goes after
+    `last`, and the `priority` classes don't end after `first_by`. Units over are squared, so two quarters with a
+    little extra beat one heavy quarter. A quarter under `full` units costs a little too.
+    """
+    plan = [list(rows.get(t, ())) for t in terms]
+    room_for = room_for or (lambda c, chosen: True)
+    pinned = {c for q in (fixed or {}).values() for c in q}
+    open_terms = [i for i, t in enumerate(terms[:last + 1]) if t not in closed]
+    prep = max((i for i, q in enumerate(plan) if set(priority).intersection(q)), default=-1)
+    first_by = max(prep, -1 if first_by is None else first_by)
+    # An upper-division class doesn't move ahead of the first quarter that has one now.
+    high = next((i for i, q in enumerate(plan) if any(c.split()[-1].startswith("1") for c in q)), 0)
+
+    def may(c, i):
+        return not (c in priority and i > first_by or c.split()[-1].startswith("1") and i < high
+                    or allowed and not allowed(c, terms[i]))
+
+    def cost(i, units):
+        return 100 * max(0, units - caps[terms[i]]) ** 2 + (max(0, full - units) ** 2 if units else 0)
+
+    def works(trial, low, top):
+        earlier = {c for q in trial[:low] for c in q}
+        for i in range(low, top + 1):
+            if not all(ready(c, terms[i], earlier, trial[i]) for c in trial[i]):
+                return False
+            earlier.update(trial[i])
+        return True
+
+    def changes():
+        """Every move or trade that lowers the cost, the biggest drop first."""
+        units, found = [sum(loads[c] for c in q) for q in plan], []
+        for n, i in enumerate(open_terms):
+            for j in open_terms[n + 1:]:
+                was = cost(i, units[i]) + cost(j, units[j])
+                here, there = [[c for c in plan[k] if c not in pinned] for k in (i, j)]
+                for a in [None, *here]:
+                    for b in [None, *there]:
+                        shift = (loads[b] if b else 0) - (loads[a] if a else 0)
+                        if not shift:
+                            continue
+                        gain = was - cost(i, units[i] + shift) - cost(j, units[j] - shift)
+                        if gain > 0 and (not a or may(a, j)) and (not b or may(b, i)):
+                            found.append((-gain, bool(a and b), j - i, i, j, a or "", b or ""))
+        return sorted(found)
+
+    for _ in range(tries):
+        for *_rest, i, j, a, b in changes():
+            trial = list(plan)
+            trial[i], trial[j] = [c for c in plan[i] if c != a] + [b] * bool(b), [c for c in plan[j] if c != b] + [a] * bool(a)
+            if (not a or room_for(a, trial[j])) and (not b or room_for(b, trial[i])) and works(trial, i, j):
+                plan = trial
+                break
+        else:
+            break
+    return {t: list(q) for t, q in zip(terms, plan)}

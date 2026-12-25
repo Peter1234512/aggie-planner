@@ -17,7 +17,7 @@ def run(script, **kwargs):
     return at.session_state
 
 
-def switched(history, major, target, minor=None, load=16):
+def switched(history, major, target, minor=None, load=16, graduation="Spring 2030"):
     """A made-up student whose plan is for `target` while they're still in `major`."""
     import streamlit as st
 
@@ -26,7 +26,7 @@ def switched(history, major, target, minor=None, load=16):
     state.init()
     ss = st.session_state
     ss.plan = dict(state.empty_plan(), history=[dict(course=c, status="completed", grade="A", term="Fall 2026") for c in history])
-    state.set_profile(major=major, minor=minor, load=load, ready=True)
+    state.set_profile(major=major, minor=minor, load=load, graduation=graduation, ready=True)
 
     def use(found):
         best = next(r for r in found["routes"] if r["id"] == found["comparison"]["recommended"])
@@ -68,7 +68,7 @@ class PlanTest(unittest.TestCase):
 
     def test_soonest_switch_and_soonest_graduation_can_differ(self):
         ss = run(switched, history=("MAT 021A", "MAT 021B", "MAT 021C", "PHY 009A"), major="computer-engineering-bs",
-                 target="statistics-ab", load=15)
+                 target="statistics-ab", load=15, graduation="Spring 2031")
         from backend.degree import term_rank
         first, second = ss.found, ss.other_way
         self.assertLess(term_rank(first["apply"]), term_rank(second["apply"]))

@@ -20,9 +20,9 @@ SWITCHING = dict(state.DEFAULT_PROFILE, major=CS, now=DS, minor="business", read
 
 
 def built(profile, history=TAKEN):
-    """The plan the app makes for these goals, saved as it is."""
+    """A plan that never goes over the units the student would like, saved as it is. The app's own plans can go over."""
     empty = {**state.empty_plan(), "history": copy.deepcopy(history)}
-    route = engine.make_routes(empty, profile)["routes"][0]
+    route = engine.make_routes(empty, profile, exact=True)["routes"][0]
     return dict(empty, quarters={t: list(route["quarters"].get(t, [])) for t in TERMS})
 
 
@@ -56,7 +56,7 @@ class Options(unittest.TestCase):
                 after = dict(self.plan, quarters=option["quarters"])
                 now = look(after, {**SWITCHING, **option["change"]})
                 self.assertTrue(now["onTime"], now["reasons"])
-                self.assertFalse([n for n in now["notes"] if "over your" in n])
+                self.assertFalse([n for n in now["notes"] if "Going over" in n])
 
     def test_a_move_only_moves_what_it_says_and_only_earlier(self):
         old = where(self.plan)
@@ -153,6 +153,50 @@ class Remade(unittest.TestCase):
         self.assertTrue(look(dict(plan, quarters=first["quarters"]), profile)["onTime"])
 
 
+class Preferred(unittest.TestCase):
+    """The units a quarter are what the student would like. A new plan goes over them only to graduate on time."""
+
+    def made(self, **goals):
+        empty = {**state.empty_plan(), "history": copy.deepcopy(TAKEN[:1])}
+        profile = dict(state.DEFAULT_PROFILE, ready=True, decided=True, **goals)
+        return profile, engine.make_routes(empty, profile)["routes"][0]
+
+    def test_a_plan_goes_over_only_when_it_has_to(self):
+        for major in (CS, "electrical-engineering-bs", "economics-ab"):
+            for load in (12, 14, 16):
+                with self.subTest(major=major, load=load):
+                    profile, route = self.made(major=major, load=load)
+                    late = engine.make_routes({**state.empty_plan(), "history": TAKEN[:1]}, profile, exact=True)["routes"][0]
+                    self.assertTrue(route["meetsTarget"])
+                    self.assertEqual(bool(route["over"]), not late["meetsTarget"])
+                    self.assertEqual(route["over"], {t: n for t, n in route["units"].items() if n > load})
+                    self.assertLessEqual(max(route["units"].values()), ontime.PASS_TWO)  # It can sign up for all of it in Pass Two.
+
+    def test_enough_time_means_no_extra_units(self):
+        _, route = self.made(major=CS, load=14, graduation="Winter 2032")
+        self.assertEqual((route["over"], route["meetsTarget"]), ({}, True))
+        self.assertLessEqual(max(route["units"].values()), 14)
+
+    def test_a_goal_that_is_too_soon_keeps_the_units(self):
+        """Going over doesn't help here, so the plan stays at what the student would like and says it's late."""
+        _, route = self.made(major=CS, graduation="Spring 2028")
+        self.assertFalse(route["meetsTarget"] or route["over"])
+        self.assertLessEqual(max(route["units"].values()), 16)
+
+    def test_every_class_still_comes_after_what_it_needs(self):
+        profile, route = self.made(major="electrical-engineering-bs", load=13)
+        plan = dict(state.empty_plan(), history=TAKEN[:1], quarters={**state.empty_plan()["quarters"], **route["quarters"]})
+        now = look(plan, profile)
+        self.assertTrue(now["onTime"], now["reasons"])
+        self.assertIn("more than the 13 you'd like. Going over can help you graduate on time.", " ".join(now["notes"]))
+
+    def test_the_extra_units_are_spread_out(self):
+        loads = {c: 4 for c in "abcdefgh"}
+        rows = search.ease(["1", "2", "3"], {"1": list("abcde"), "2": list("fgh"), "3": []}, loads, dict.fromkeys("123", 12),
+                           lambda c, t, earlier, present: True, last=1)
+        self.assertEqual(sorted(len(q) for q in rows.values()), [0, 4, 4])
+
+
 class Limits(unittest.TestCase):
     def test_one_quarter_can_hold_more(self):
         loads = {c: 4 for c in "abcdefghi"}
@@ -176,8 +220,8 @@ class Limits(unittest.TestCase):
         plan = built(dict(SWITCHING, minor=None))
         term = next(t for t, n in units(plan).items() if n == 16)
         notes = lambda heavier: " ".join(look(plan, dict(SWITCHING, minor=None, load=15, heavier=heavier))["notes"])  # noqa: E731
-        self.assertIn(f"{term} has 16 units, over your 15-unit limit", notes({}))
-        self.assertIn(f"{term} has 16 units, more than your usual 15. You picked that to graduate on time.", notes({term: 16}))
+        self.assertIn(f"{term} has 16", notes({}))
+        self.assertIn(f"{term} has 16 units, more than the 15 you'd like. You picked that to graduate on time.", notes({term: 16}))
 
     def test_no_advice_the_app_cannot_follow(self):
         plan = built(SWITCHING)
@@ -246,18 +290,27 @@ class OnThePage(PhoneTest):
         at = late_page(page="home")
         self.assertTrue(any("Get back on time for Winter 2030" in m.value for m in at.markdown))
 
-    def test_the_first_plan_can_be_put_on_time_too(self):
+    def test_the_first_plan_goes_over_to_be_on_time(self):
         at = start()
         at.session_state.profile = {**state.DEFAULT_PROFILE, "major": CS, "minor": "business", "now": DS, "ready": True, "decided": True}
         at.session_state.plan = {**state.empty_plan(), "history": copy.deepcopy(TAKEN)}
         at.switch_page("app_pages/plan.py").run()
         self.assertFalse(at.exception)
-        self.assertTrue(options(at))
-        options(at)[0].click().run()
+        self.assertFalse(options(at))
+        said = next(m for m in messages(at.info) if "goes over" in m)
+        self.assertTrue(said.startswith("To graduate by Spring 2030, this plan goes over the 16 units you'd like in "), said)
+        self.assertIn("Pick a later graduation quarter", said)
+        button(at, "Use this plan").click().run()
         self.assertFalse(at.exception)
         self.assertTrue(any(m.startswith("On track") for m in messages(at.success)), messages(at.success))
-        self.assertTrue(at.session_state.meta["reasons"])
-        # The goals show the heavier quarters, and taking one out is saved.
+        heavy = {t: n for t, n in units(at.session_state.plan).items() if n > 16}
+        self.assertTrue(heavy)
+        self.assertTrue(all(f"{t} has" in " ".join(c.value for c in [*at.caption, *at.markdown]) for t in heavy))
+        self.assertEqual(at.session_state.profile["heavier"], {})  # The student didn't pick these, so the next plan tries 16 again.
+
+    def test_the_goals_show_the_heavier_quarters_the_student_picked(self):
+        at = late_page()
+        next(b for b in options(at) if b.label.startswith("Take") and "units in" in b.label).click().run()
         heavier = at.session_state.profile["heavier"]
         self.assertTrue(heavier)
         picker = next(m for m in at.multiselect if m.label == "Quarters with more units")

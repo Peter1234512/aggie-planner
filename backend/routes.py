@@ -1163,6 +1163,29 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     rows, info = search.schedule(active, loads, cap, ready, fixed=locked, frozen=frozen, breaks=breaks,
                                  priority=prep, rank=rank, limit=limit, apply_after=apply_after, room_for=room,
                                  balance_until=goal-start if strategy == "balanced" else None, caps=caps)
+    over = settings.get("over", 0)  # The most units a quarter can go to when the plan would end after the goal.
+    last = max((i for i, t in enumerate(active) if (rows or {}).get(t)), default=len(active))
+    if over and last > goal - start >= 0:
+        # The units the student picked are what they'd like. Find a plan that ends in time, then take back every extra unit it can.
+        wants, posted = {t: max(cap, caps.get(t, 0)) for t in active}, catalog.get("available", {})
+        late = active[goal - start + 1:]
+
+        def in_time(most):
+            found, _ = search.schedule(active, loads, cap, ready, fixed=locked, frozen=frozen, breaks=breaks, priority=prep, rank=rank,
+                                       limit=limit, apply_after=apply_after, room_for=room,
+                                       balance_until=goal-start if strategy == "balanced" else None,
+                                       caps={t: max(most if t not in late else 0, wants[t]) for t in active})
+            return found if found and not any(found[t] for t in late) else None
+
+        fast = in_time(over)
+        if not fast:
+            return fail(f"Even {over} units a quarter doesn't end this plan by {settings['graduation']}.", "infeasible")
+        fast = next(filter(None, map(in_time, range(cap + 1, over))), fast)
+        rows = search.ease(active, fast, loads, wants, ready, last=goal - start, fixed=locked, closed=frozen | breaks, priority=prep,
+                           first_by=max((i for i, t in enumerate(active) if prep.intersection((rows or {}).get(t, ()))), default=None),
+                           room_for=room, allowed=lambda c, t: not posted.get(t) or c in posted[t] or c in fast[t])
+        caps = {t: sum(loads[c] for c in rows[t]) for t in active if sum(loads[c] for c in rows[t]) > cap}
+        info = dict(info, status="best_found", detail="Best route found. It goes over your units in as few places as we could find.")
     if rows is None:
         limited = [c for c in sorted(pending) if c in info["detail"] and offerings.quarters(catalog["courses"], c)]
         if limited:
@@ -1304,7 +1327,8 @@ def _suggest(catalog, plan, raw, settings, major, series, strategy, overlap, cac
     return dict(id=major+"-"+strategy, major=major, following=following, label=label, summary=summary, quarters=quarters,
                 prep=first, plannedUnits=sum(hours.values()),
                 kept=sorted(c for c in fixed if c not in core and c not in prep),
-                units=hours, reasons={c: reasons[c] for c in sorted(pending)}, swaps=alternatives,
+                units=hours, over={t: n for t, n in hours.items() if over and n > max(cap, (settings.get("caps") or {}).get(t, 0))},
+                reasons={c: reasons[c] for c in sorted(pending)}, swaps=alternatives,
                 slots={c: slots[c] for c in sorted(slots) if c in placed and c not in fixed},
                 milestones=dates, search=info, tally=tally, coreTerm=core_term, checks=check["checks"],
                 petitionTerm="Already in major" if major == settings["current"] else dates["prep"]["term"],
@@ -1478,7 +1502,7 @@ def generate(catalog, plan, settings):
         comparison = dict(id=major, label=label, current=major == current, supported=supported, degree=degree,
                           petition=petition, carry=carry, messages=messages, tally=_tally(ledger))
         result["comparisons"].append(comparison)
-        seen, errors, cache, local = set(), [], {}, []
+        errors, cache, local = [], {}, []
 
         def failure(reason, status="insufficient_information"):
             errors.append(dict(detail=reason, status=status, visited=0, limit=settings.get("searchLimit", 2000)))
@@ -1490,30 +1514,41 @@ def generate(catalog, plan, settings):
         elif fixed_conflicts:
             failure("Resolve overlapping credit in your history or unlock conflicting courses before regenerating routes.")
         else:
-            for strategy in STRATEGIES:
-                if strategy == "shared" and not any(n > 1 for n in overlap.values()):
-                    continue
-                def attempt(by_quarter):
-                    tries = catalog, normalized, raw, settings, major, series, strategy, overlap, cache, None
-                    route, error = _suggest(*tries, True, by_quarter)
-                    if error or route["following"]:
-                        # Going on with a series never makes the switch or graduation later.
-                        other, _ = _suggest(*tries, False, by_quarter)
-                        if other and (not route or speed(other)[:2] < speed(route)[:2]):
-                            route, error = other, None
-                    return route, error
-                route, error = attempt(False)
-                # A plan that fits the departments' quarters anyway stays as it is. Otherwise it's made again around them.
-                if route and any(not offerings.fits(catalog["courses"], c, t) and c not in held
-                                 for t, q in route["quarters"].items() for c in q):
-                    route, error = attempt(True)
-                if error:
-                    errors.append(error)
-                    continue
-                key = tuple(tuple(sorted(ids)) for ids in route["quarters"].values())
-                if key not in seen:
-                    local.append(route)
-                    seen.add(key)
+            def attempt(strategy, goals, by_quarter):
+                tries = catalog, normalized, raw, goals, major, series, strategy, overlap, cache, None
+                route, error = _suggest(*tries, True, by_quarter)
+                if error or route["following"]:
+                    # Going on with a series never makes the switch or graduation later.
+                    other, _ = _suggest(*tries, False, by_quarter)
+                    if other and (not route or speed(other)[:2] < speed(route)[:2]):
+                        route, error = other, None
+                return route, error
+
+            def every(goals):
+                """[a plan for each style], without repeats, and why the others didn't work."""
+                seen, made, wrong = set(), [], []
+                for strategy in STRATEGIES:
+                    if strategy == "shared" and not any(n > 1 for n in overlap.values()):
+                        continue
+                    route, error = attempt(strategy, goals, False)
+                    # A plan that fits the departments' quarters anyway stays as it is. Otherwise it's made again around them.
+                    if route and any(not offerings.fits(catalog["courses"], c, t) and c not in held
+                                     for t, q in route["quarters"].items() for c in q):
+                        route, error = attempt(strategy, goals, True)
+                    if error:
+                        wrong.append(error)
+                        continue
+                    key = tuple(tuple(sorted(ids)) for ids in route["quarters"].values())
+                    if key not in seen:
+                        made.append(route)
+                        seen.add(key)
+                return made, wrong
+
+            local, errors = every(settings)
+            if settings.get("upTo") and not any(r["meetsTarget"] for r in local):
+                # The units a quarter are what the student would like. When no plan is on time that way, a quarter can take more.
+                more = [r for r in every(dict(settings, over=settings["upTo"]))[0] if r["meetsTarget"]]
+                local = more or local
         taken = list(dict.fromkeys(h["course"] for h in distinct["history"] if h["status"] == "in_progress"
                                    or h["status"] == "completed" and h.get("grade") not in NO_CREDIT))
         ge_codes = {c for row in degree if row["area"] == "ge" for c in row["counted"]}

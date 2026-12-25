@@ -76,7 +76,9 @@ class PlannerTest(unittest.TestCase):
                     after = planned(bare, route)
                     self.assertLessEqual(TERMS.index(route["finishTerm"]), TERMS.index(new["finishTerm"]))
                     self.assertEqual(uncovered(after, profile), [])
-                    self.assertLessEqual(max(units(after).values()), profile["load"])
+                    heavy = {t: n for t, n in units(after).items() if n > profile["load"]}
+                    self.assertEqual(heavy, route["over"])
+                    self.assertTrue(route["meetsTarget"] or not heavy)  # It goes over only to graduate on time.
         self.assertEqual(tried, 41)
 
     def test_missing_major_classes_are_planned_too(self):
@@ -102,7 +104,7 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual([t for t, _ in found["full"]], ["Winter 2027"])
 
     def test_only_fixes_that_work_are_shown(self):
-        late = {**SAMPLE, "load": 12}
+        late = {**SAMPLE, "graduation": "Spring 2029"}
         found = engine.add_ges(self.empty, late)
         self.assertFalse(found["on_time"])
         fixes = engine.ge_fixes(self.empty, late)
@@ -231,10 +233,10 @@ class PageTest(unittest.TestCase):
     def test_a_fix_changes_the_goal(self):
         self.take_out()
         self.at.session_state["plan"] = {**state.empty_plan(), "history": self.at.session_state["plan"]["history"]}
-        self.at.session_state["profile"] = {**self.at.session_state["profile"], "load": 12}
+        self.at.session_state["profile"] = {**self.at.session_state["profile"], "graduation": "Spring 2029"}
         self.at.run()
         self.press("Add my GEs to my plan")
-        self.assertIn("it doesn't all fit by Spring 2030", self.said())
+        self.assertIn("it doesn't all fit by Spring 2029", self.said())
         fix = next(b for b in self.at.button if (b.key or "").startswith("ge_fix_"))
         self.press(fix.label)
         self.assertTrue(any("on time" in s.value for s in self.at.success))
@@ -249,7 +251,7 @@ class PageTest(unittest.TestCase):
 
         at = AppTest.from_function(script).run()
         self.assertEqual([c.value for c in at.caption], ["Winter 2027 goes from 4 to 9 units.", "Fall 2027 goes from 16 to 21 units."])
-        self.assertEqual([w.value for w in at.warning], ["That's over your limit of 16 units a quarter."])
+        self.assertEqual([w.value for w in at.warning], ["That's more than the 16 units a quarter you'd like."])
 
 
 if __name__ == "__main__":

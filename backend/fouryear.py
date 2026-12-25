@@ -156,8 +156,8 @@ def limits(catalog, plan, settings, evaluation):
     ledger = evaluation["ledger"]
     left = regular_terms(settings, start, goal)
     need = max(0, DEGREE_UNITS - ledger["earned"] - ledger["inProgress"])
-    caps = settings.get("caps") or {}
-    room = sum(max(load, caps.get(t, 0)) for t in left)
+    caps, courses = settings.get("caps") or {}, catalog["courses"]
+    room = sum(max(load, caps.get(t, 0), sum(courses[c]["units"] for c in plan.get("quarters", {}).get(t, ()) if c in courses)) for t in left)
     out = []
     if need > room:
         out.append(f"You still need {need:g} units, but {_plural(len(left), 'quarter')} at up to {load} "
@@ -237,16 +237,20 @@ def outlook(catalog, plan, settings, evaluation):
             more = load // 4 * 4 + 4
             reasons.append(f"Most classes are 4 units, so a {load}-unit limit often fits only {load // 4 * 4}."
                            + (f" Try {more} units a quarter." if more in LOADS else ""))
-    notes = []
+    notes, over = [], []  # over: quarters with more units than the student would like.
     for term in terms:
         units = sum(catalog["courses"][c]["units"] for c in plan["quarters"][term] if c in catalog["courses"])
         if units > max(load, (settings.get("caps") or {}).get(term, 0)):
-            notes.append(f"{term} has {units:g} units, over your {load}-unit limit.")
+            over.append((term, units))
         elif units > load:
-            notes.append(f"{term} has {units:g} units, more than your usual {load}. You picked that to graduate on time.")
+            notes.append(f"{term} has {units:g} units, more than the {load} you'd like. You picked that to graduate on time.")
         elif units < FULL_TIME and not term.startswith("Summer"):
             notes.append(f"{term} has {units:g} units. Full time is {FULL_TIME} or more. "
                          "Add a class, or check with an advisor if you plan a lighter quarter.")
+    if over:
+        said = [f"{t} has {n:g} units" if not i else f"{t} has {n:g}" for i, (t, n) in enumerate(over)]
+        said = " and ".join(filter(None, [", ".join(said[:-1]), said[-1]]))
+        notes.insert(0, f"{said}, more than the {load} you'd like. Going over can help you graduate on time.")
     unsure = sorted({c for t in terms for c in plan["quarters"][t] if offering(catalog, c, t) == "missing"})
     if unsure:
         notes.append(f"Not in the posted sections for the quarter you picked: {', '.join(unsure)}. "

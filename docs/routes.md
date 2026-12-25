@@ -119,6 +119,15 @@ For a reproducible example, enter a Fall 2026 C- in MAT 021A and a posted 2026 A
 
 Run the regressions from the project root with `.venv/bin/python -m unittest -v tests.test_routes tests.test_degree`.
 
+## Units per quarter are a preference
+
+`load` in the route settings is what the student would like. `routes.generate` first makes every plan within it. When none ends by the goal and the settings have `upTo` (the app sends 21, `ontime.MOST`), it makes them again:
+
+1. `search.schedule` runs with a higher limit in every quarter up to the goal, one unit more at a time, until a plan ends in time. If 21 isn't enough, the first plan stays, at the units the student would like, and the page offers summer classes or a later goal.
+2. `search.ease` takes the extra units back out. It moves or trades classes while every prerequisite, lock, department limit and offering still holds, and nothing goes past the goal. Units over are squared, so two quarters with a little extra beat one heavy quarter.
+
+The route's `over` lists the quarters that still go over, and every page that shows a new plan says which ones and why. A plan is never over when one within the student's units is on time.
+
 ## Graduating on time
 
 When a plan misses its goal, `engine.on_time` looks for changes that fix it, and the page shows each as a button.

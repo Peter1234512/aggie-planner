@@ -82,7 +82,7 @@ def view(plan, profile):
         found = engine.add_ges(plan, profile, mine, free, week)
     route = found["route"]
     if not route:
-        full = [f"**{t}** already has {n:g} units of classes you added, over your limit of {engine.limit(profile, t)}" for t, n in found["full"]]
+        full = [f"**{t}** already has {n:g} units of classes you added, more than the {engine.limit(profile, t)} you'd like" for t, n in found["full"]]
         st.warning("We couldn't fit your GEs in. " + (words.join_and(full) + ". Move or remove some first." if full else
                                                       " ".join(found["messages"][:2])), icon=":material/warning:")
         _fixes(plan, profile, mine, free)
@@ -111,6 +111,7 @@ def view(plan, profile):
         st.warning(f"{said}, but it doesn't all fit by {profile['graduation']}. You'd finish in **{finish}**.",
                    icon=":material/schedule:")
         _fixes(plan, profile, mine, free)
+    ui.over_note(route)
     if done["missing"]:
         st.caption("Still missing after this: " + ", ".join(r["label"] for r in done["missing"][:6]) + ".")
     with st.container(horizontal=True):

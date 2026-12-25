@@ -208,7 +208,10 @@ def underway(plan, profile):
 
 
 def settings(plan, profile, kept=(), targets=()):
-    """Route settings. `kept` classes stay in their quarters."""
+    """Route settings. `kept` classes stay in their quarters.
+
+    load is what the student would like. A plan goes over it, up to upTo, only when it can't end by the goal without that.
+    """
     planned = {c for codes in plan.get("quarters", {}).values() for c in codes}
     start = start_term(plan, profile["summers"])
     graduation = profile["graduation"]
@@ -220,11 +223,12 @@ def settings(plan, profile, kept=(), targets=()):
     return dict(summers=profile["summers"], breaks=[], searchLimit=2000, tracks=profile_tracks(profile),
                 current=major_now(profile), targets=list(targets), year=CATALOG["year"], start=start,
                 graduation=graduation, load=min(max(int(profile["load"]), 12), 17),
-                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=summer, caps=profile.get("heavier") or {})
+                lockedCourses=sorted({c for c in kept if c in planned}), lockedTerms=summer, caps=profile.get("heavier") or {},
+                upTo=ontime.MOST)
 
 
 def limit(profile, term):
-    """The most units the student wants in this quarter: their usual limit, or more where they allowed it to graduate on time."""
+    """The units the student would like in this quarter: their usual number, or more where they allowed it to graduate on time."""
     return max(profile["load"], (profile.get("heavier") or {}).get(term, 0))
 
 
@@ -240,11 +244,17 @@ def _needed_first(key):
     return sorted(switch.needed_first(CATALOG, {"currentMajor": major, **plan, "tracks": tracks}, major, start, kept))
 
 
-def make_routes(plan, profile, kept=()):
-    """Route options for the plan's major. Kept classes stay where they are."""
+def make_routes(plan, profile, kept=(), exact=False):
+    """Route options for the plan's major. Kept classes stay where they are.
+
+    A route's `over` is {quarter: units} where it goes over what the student would like, to end by their goal.
+    exact: never go over.
+    """
     plan = underway(plan, profile)
     goals = settings(plan, profile, kept, [profile["major"]] if major_now(profile) != profile["major"] else ())
     goals["only"] = [profile["major"]]
+    if exact:
+        del goals["upTo"]
     result = _routes(_key(with_minor(plan, profile), goals))
     mine = [r for r in result["routes"] if r["major"] == profile["major"]]
     if not mine and goals["lockedCourses"] and modeled(profile["major"]):
@@ -330,10 +340,8 @@ def ge_fixes(plan, profile, mine=(), free=()):
             found.append((what, change, finish))
         return finish
 
-    load = next((n for n in range(profile["load"] + 1, 18) if attempt(f"Allow {n} units a quarter", load=n)), None)
-    summers = not profile["summers"] and attempt("Allow summer classes", summers=True)
-    if not load and not summers and not profile["summers"] and profile["load"] < 17:
-        attempt("Allow 17 units a quarter and summer classes", load=17, summers=True)
+    if not profile["summers"]:  # More units a quarter is tried already, in every plan.
+        attempt("Allow summer classes", summers=True)
     route, _ = _add_ges(plan, profile, mine, free)
     if route and route["finishTerm"] and not route["meetsTarget"]:
         attempt(f"Graduate in {route['finishTerm']} instead", graduation=route["finishTerm"])
@@ -387,7 +395,7 @@ def _on_time(key):
     def remake(how, **change):
         """A new plan with these goals, or None when it isn't on time."""
         trial = {**profile, **change}
-        found = make_routes(plan, trial, kept)
+        found = make_routes(plan, trial, kept, exact=True)
         for route in found["routes"]:
             new = dict(plan, quarters={**plan["quarters"], **{t: list(route["quarters"].get(t, [])) for t in ahead}})
             if four_year(new, trial)["outlook"]["onTime"]:
@@ -422,7 +430,7 @@ def _on_time(key):
         first = dict(profile, graduation=look["finish"]) if look["finish"] and term_rank(look["finish"]) > term_rank(profile["graduation"]) else None
         if first and four_year(plan, first)["outlook"]["onTime"]:
             return dict(kind="goal", change=dict(graduation=look["finish"]), route=None, start=start)
-        route = next((r for r in make_routes(plan, profile, [*kept, *stuck])["routes"] if r["finishTerm"]), None)
+        route = next((r for r in make_routes(plan, profile, [*kept, *stuck], exact=True)["routes"] if r["finishTerm"]), None)
         if route and term_rank(route["finishTerm"]) > term_rank(profile["graduation"]):
             return dict(kind="goal", change=dict(graduation=route["finishTerm"]), route=route, start=start)
         return None
