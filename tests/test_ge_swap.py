@@ -104,17 +104,19 @@ class TagTest(Rules):
         plan, profile = state.plan(), state.profile()
         ge, free, _ = ge_change.classes(plan, profile)
         rows = [r for r in ge + free if r["tag"] == ge_change.ANYTHING]
+        earned = {e["course"]: e["units"] for e in engine.evaluate(plan, profile)["ledger"]["entries"] if e.get("course")}
         for row in rows:
             tried = 0
-            for new in self.random.sample(EVERY, 400):
+            for new in self.random.sample(EVERY, len(EVERY)):
                 if tried == 10:
                     break
                 if words.units(new) < row["least"] or new in self.planned():
                     continue
                 evaluation = engine.evaluate(likes.swapped(plan, row["course"], new), profile)
-                # Big enough means units that count: a class that repeats one the student has earns fewer.
-                counted = next((e["units"] for e in evaluation["ledger"]["entries"] if e.get("course") == new), 0)
-                if counted < row["least"] or any(c["course"] == new for c in progress.problems(evaluation)):
+                # Big enough means units that count: a class that repeats one the student has earns fewer, or takes that one's units.
+                credit = {e["course"]: e["units"] for e in evaluation["ledger"]["entries"] if e.get("course")}
+                lost = any(units > credit.get(c, 0) for c, units in earned.items() if c != row["course"])
+                if credit.get(new, 0) < row["least"] or lost or any(c["course"] == new for c in progress.problems(evaluation)):
                     continue
                 self.assertEqual(likes.check(plan, profile, row["course"], new)["problems"], [], (row["course"], new))
                 tried += 1

@@ -6,6 +6,8 @@ only turns it into plain words. No page is drawn here: see ge_replace.py for tha
 from __future__ import annotations
 
 import json
+import math
+import re
 
 import streamlit as st
 
@@ -134,15 +136,21 @@ def _apart(key):
     plan, profile, code = json.loads(key)
     before, after = engine.evaluate(plan, profile), engine.evaluate(swapped(plan, code, None), profile)
     short, was = (max(0, e["ledger"].get("remaining", 0)) for e in (after, before))
-    return dict(covers=[(i, name) for i, name, *_ in _opened(before, after)], short=short - was,
-                first=[c["course"] for c in ge_swap.out_of_order(before, after)])
+    first, standing = [], 0
+    for late in ge_swap.out_of_order(before, after):
+        units = re.search(r"Requires (\d+) prior units\. Only ([\d.]+) projected", late.get("message", ""))
+        if units:  # It waits for a number of units, like senior standing, and not for this class.
+            standing = max(standing, math.ceil(int(units[1]) - float(units[2])))
+        else:
+            first.append(late["course"])
+    return dict(covers=[(i, name) for i, name, *_ in _opened(before, after)], short=max(short - was, standing), first=first)
 
 
 def apart(plan, profile, code):
     """What depends on this class, found by taking it out.
 
-    covers: [(id, name)] of the rules that open up. short: the units the plan would be missing.
-    first: the classes that need it first.
+    covers: [(id, name)] of the rules that open up. short: the units the plan would be missing, for the degree or for a
+    class that waits for a number of units. first: the classes that need it first.
     """
     return _apart(engine._key(plan, _slim(profile), code))
 
