@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from httpx import ASGITransport, AsyncClient
 
-from backend import api
+from backend import api, majors
 from backend.routes import CS, CSE, covered
 from backend.seed import CATALOG, DEMO, OFFERINGS, SECTIONS
 from backend.solver import solve
@@ -159,7 +159,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         draft["plan"]["history"] = [history()]
         first = await self.save(draft, 0)
         self.assertIsNone(first["recommendations"])
-        draft.update(settings=goals(targets=[CSE, "psychology-bs"]), screen="degree")
+        draft.update(settings=goals(targets=[CSE, "individual-ls-bs"]), screen="degree")
         options = await self.save(draft, 1)
         result = options["recommendations"]
         direct = await self.client.post("/api/routes", json={k: draft[k] for k in ("settings", "plan", "confirmed")})
@@ -308,7 +308,8 @@ class SnapshotCoverageTest(unittest.TestCase):
 
     def test_every_major_exposes_comparison_and_only_modeled_ones_offer_routes(self):
         plan = api.empty_draft()["plan"]
-        for major in CATALOG["majors"]:
+        # tests/test_all_majors.py plans the rest.
+        for major in (*(m for m in CATALOG["majors"] if m not in api.routes.covered()), *majors.REVIEWED, "history-ab", "business-bs"):
             result = api.routes.generate(CATALOG, plan, goals(current=major, targets=[]))
             item = result["comparisons"][0]
             self.assertTrue(item["petition"], major)

@@ -1,0 +1,614 @@
+{
+"checked": "2026-12-25",
+"change": {"status": "needs review", "gpa": null, "note": "The catalog doesn't say which classes or grades the department asks for before you change majors. These are the lower-division classes everyone in the major takes, so the department may ask for fewer."},
+"programs": {
+  "biochemistry-molecular-biology-bs": {
+    "label": "Biochemistry & Molecular Biology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/molecular-cellular-biology/biochemistry-molecular-biology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Biological science core", "BIS 101", "BIS 102", "BIS 103", "BIS 104"],
+      ["Organic chemistry", "CHE 118A", "CHE 118B", "CHE 118C"],
+      ["Physical chemistry", "CHE 107A", "CHE 107B"],
+      ["Molecular and cellular biology", "MCB 120", "MCB 120L", "MCB 121", "MCB 123", "MCB 124"],
+      ["Statistics", "STA 100"]
+    ],
+    "choices": [
+      ["Restricted electives", 2, "STA 103", "STA 104", "STA 106", "STA 108", "ANT 151", "ANT 152", "ANT 158", "BIS 027A"]
+    ],
+    "accept": {
+      "Restricted electives": {"total": 6, "classes": ["ANS 137", "BIS 027B", "BIM 162", "EXB 106", "EXB 106L", "ECH 140", "ECH 142", "ECH 143", "ECH 152A", "ECH 152B", "ENT 100", "ENT 102", "ENT 153", "ENT 158", "EXB 101", "EXB 117", "EXB 124", "ETX 101", "ETX 104", "ETX 110", "ETX 120", "ETX 128", "ETX 130", "FST 100A", "FST 100B", "FST 102A", "FST 102B", "FST 104", "FST 123", "FST 128", "GDB 101", "GDB 103", "GEL 107", "IDI 141", "MCB 126", "MCB 140L", "MCB 142", "MCB 143", "MCB 144", "MCB 145", "MCB 160L", "MCB 162", "MCB 163", "MCB 182", "MMI 188A", "MMI 188B", "NUT 104", "NUT 105", "NUT 111AY", "NUT 112", "PHY 140B", "PLS 147", "PSC 101", "STA 101", "VMB 101V", "VMB 101Y"], "range": ["BIS 100-100", "BIS 106-189", "BIT 100-189", "CHE 100-106", "CHE 111-189", "EVE 100-189", "MIC 100-189", "MMG 100-189", "NPB 100-189", "PLB 100-189", "PMI 100-189"], "except": ["NPB 102"], "one": [["MMI 188A", "MMI 188B"], ["VMB 101V", "VMB 101Y"]], "more": "Other upper-division classes can count if a faculty advisor approves."}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+      "Organic chemistry": [["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+      "Physical chemistry": [["CHE 110A", "CHE 110B", "CHE 110C"]],
+      "Statistics": [["STA 130A", "STA 130B"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"], "BIS 102": ["BIS 102V"], "MCB 124": ["MCB 143"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 3 units of restricted electives can be classes numbered 192, 193 or 199.",
+    "minimum": 109,
+    "confirm": {}
+  },
+  "biological-sciences-ab": {
+    "label": "Biological Sciences A.B.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/biological-sciences-ab/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B"],
+      ["Physics", "PHY 001A", "PHY 001B"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Statistics", "STA 100"],
+      ["Evolution", "EVE 100"],
+      ["Ecology", "ESP 100"]
+    ],
+    "choices": [
+      ["Microbiology", 1, "MMG 102", "MMG 162", "MMG 170"],
+      ["Animal physiology, behavior or development", 1, "BIS 104", "MCB 150", "NPB 100", "NPB 101", "NPB 102", "NPB 107"],
+      ["Plant physiology or development", 1, "PLB 105", "PLB 112", "PLB 113", "PLB 116", "PLB 126", "PLB 111"],
+      ["Laboratory requirement", 1, "MCB 160L", "PLB 105", "PLB 127", "PLB 148", "MMG 107L", "MCB 140L", "EVE 112L"]
+    ],
+    "accept": {
+      "Animal physiology, behavior or development": {"classes": ["NPB 101V"], "one": [["NPB 101", "NPB 101V"]]},
+      "Laboratory requirement": {"classes": ["BIS 180L", "EVE 114", "EXB 106L", "MMG 181L", "MCB 120L"]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B"]],
+      "Physics": [["PHY 007A", "PHY 007B", "PHY 007C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "confirm": {
+      "Laboratory requirement": "One class with six hours of lab or field work a week, or two classes with three hours each. The catalog lists both kinds. One that also covers a depth topic counts for both."
+    },
+    "same": {"BIS 101": ["BIS 101V"], "STA 100": ["STA 013", "STA 013V", "STA 013Y"], "EVE 100": ["EVE 100V"], "ESP 100": ["EVE 101"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. The catalog also recommends CHE 002C or 004C and MAT 017C or 021C.",
+    "minimum": 75
+  },
+  "biological-sciences-bs": {
+    "label": "Biological Sciences B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-sciences/biological-sciences-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Core curriculum", "BIS 101", "BIS 104"],
+      ["Biochemistry", "BIS 105"],
+      ["Statistics", "STA 100"],
+      ["Evolution", "EVE 100"]
+    ],
+    "choices": [
+      ["Ecology", 1, "EVE 101", "ESP 100"],
+      ["Microbiology", 1, "MMG 102", "MMG 162", "MMG 170"],
+      ["Plant physiology or development", 1, "PLB 105", "PLB 111", "PLB 112", "PLB 113", "PLB 116", "PLB 126"],
+      ["Animal physiology, behavior or development", 1, "NPB 100", "NPB 101", "NPB 102", "NPB 107", "MCB 150"],
+      ["Restricted electives and laboratory", 3, "MCB 140L", "MCB 160L", "PLB 105", "PLB 127", "PLB 148", "MMG 107L", "EVE 112L", "EXB 106L", "BIS 180L"]
+    ],
+    "accept": {
+      "Animal physiology, behavior or development": {"classes": ["NPB 101V"], "one": [["NPB 101", "NPB 101V"]]},
+      "Restricted electives and laboratory": {"total": 11, "classes": ["EVE 114", "MMG 181L", "MCB 120L", "ANG 105", "ANG 107", "ANS 104", "ANS 123", "ANS 170", "ANT 151", "ANT 152", "ANT 153", "ANT 154A", "ANT 155", "ANT 157", "ANT 157L", "AVS 100", "AVS 103", "AVS 115", "BIM 140", "BIM 143", "BIT 150", "BIT 160", "BIT 161A", "BIT 161B", "CHE 107A", "CHE 107B", "CHE 108", "CHE 130A", "CHE 130B", "CHE 150", "ECS 124", "EDU 110", "EDU 181", "EDU 183", "ESP 106", "ESP 110", "ESP 116N", "EPS 116", "ESP 121", "ESP 123", "ESP 124", "ESP 151", "ESP 151L", "FST 102A", "FST 104", "GDB 101", "GDB 103", "GEL 107", "EPS 107", "GEL 107L", "EPS 107L", "GEL 108", "EPS 108", "GEL 116N", "GEL 141", "EPS 141", "GEL 144", "EPS 144", "GEL 150A", "GEL 150B", "ESP 150B", "GEL 150C", "EPS 150C", "HDE 100A", "HDE 100AV", "HDE 100C", "HDE 117", "MMI 188A", "MMI 188B", "NEM 100", "NEM 110", "NUT 104", "PHI 108", "PLP 120", "PLP 130", "PLS 100A", "PLS 100B", "PLS 101", "PLS 144", "PLS 147", "PLS 150", "PLS 152", "PLS 154", "PLS 162", "PLS 172", "PMI 126", "PMI 127", "PMI 128", "SAS 109", "SAS 110", "SOC 163", "SSC 111", "STA 101", "STS 129", "STS 164", "UWP 111C", "UWP 120", "UWP 121", "VEN 110", "VME 158"], "range": ["BIS 100-189", "ENT 100-189", "ETX 100-189", "EVE 100-189", "EXB 100-189", "MCB 100-189", "MIC 100-189", "MMG 100-189", "NPB 100-189", "PLB 100-189", "WFC 100-189"], "one": [["ESP 116N", "EPS 116"], ["GEL 107", "EPS 107"], ["GEL 107L", "EPS 107L"], ["GEL 108", "EPS 108"], ["GEL 116N", "EPS 116"], ["GEL 141", "EPS 141"], ["GEL 144", "EPS 144"], ["GEL 150B", "ESP 150B"], ["GEL 150C", "EPS 150C"], ["HDE 100A", "HDE 100AV"], ["MMI 188A", "MMI 188B"]]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "confirm": {
+      "Restricted electives and laboratory": "Take at least three classes. They have to include six hours a week of lab or field work: one class with six hours, or two with three hours each. The catalog lists both kinds."
+    },
+    "same": {"BIS 101": ["BIS 101V"], "EVE 100": ["EVE 100V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 3 of the 11 elective units can be approved seminar or research classes.",
+    "minimum": 97
+  },
+  "cell-biology-bs": {
+    "label": "Cell Biology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/molecular-cellular-biology/cell-biology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Biological science core", "BIS 101", "BIS 102", "BIS 103", "BIS 104"],
+      ["Statistics", "STA 100"],
+      ["Molecular and cellular biology", "MCB 121", "MCB 140L"]
+    ],
+    "choices": [
+      ["Molecular and cellular biology electives", 2, "MCB 143", "MCB 144", "MCB 145"],
+      ["Developmental or human genetics", 1, "MCB 150"],
+      ["Restricted electives", 3, "BIS 027A", "CHE 107A", "EVE 100", "MCB 120", "MCB 123", "MCB 124", "MCB 126", "MCB 143", "MCB 144"]
+    ],
+    "accept": {
+      "Developmental or human genetics": {"classes": ["MCB 163"], "one": [["MCB 150", "MCB 163"]]},
+      "Restricted electives": {"total": 10, "classes": ["BIS 027B", "CHE 107B", "EVE 100V", "MCB 120L", "MCB 138", "MCB 139", "MCB 145", "MCB 148", "MCB 150", "MCB 160L", "MCB 162", "MCB 163", "MCB 178", "MCB 182", "MCB 191", "MIC 103L", "MMG 102", "MMG 103L", "MMG 170", "MMG 172", "MMG 175", "NPB 100", "NPB 101", "NPB 101V", "PMI 126", "PMI 126L", "PMI 128", "PLB 111", "PLB 111D", "PLB 113", "PLB 113D", "MMI 188A", "MMI 188B"], "one": [["BIS 027A", "BIS 027B"], ["EVE 100", "EVE 100V"], ["MMG 103L", "MIC 103L"], ["NPB 101", "NPB 101V"], ["MMI 188A", "MMI 188B"]], "more": "Other upper-division classes can count if a faculty advisor approves."}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+      "Statistics": [["STA 130A", "STA 130B"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"], "BIS 102": ["BIS 102V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 4 units of restricted electives can be classes numbered 192, 193, 194H or 199.",
+    "minimum": 99,
+    "confirm": {}
+  },
+  "evolution-ecology-biodiversity-ab": {
+    "label": "Evolution, Ecology & Biodiversity A.B.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/evolution-ecology/evolution-ecology-biodiversity-ab/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003", "BIS 070"],
+      ["General chemistry", "CHE 002A", "CHE 002B"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Mathematics or statistics", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 001A", "PHY 001B"],
+      ["Genetics", "BIS 101"]
+    ],
+    "choices": [
+      ["Evolution", 1, "EVE 100", "EPS 107", "ANT 151"],
+      ["Ecology", 1, "EVE 101", "ESP 100", "WFC 151"],
+      ["Biodiversity", 1, "ENT 107", "EVE 112", "PLB 116", "PLB 148", "PLS 147", "WFC 110", "WFC 111"],
+      ["Advanced evolution and ecology", 1, "EVE 107", "EVE 109", "EVE 113", "EVE 115", "EVE 117", "EVE 119", "EVE 125"],
+      ["Upper-division electives", 4, "ENT 107", "EVE 112", "PLB 116", "PLB 148", "PLS 147", "WFC 110", "WFC 111", "WFC 120", "WFC 134", "EVE 107"]
+    ],
+    "accept": {
+      "Evolution": {"classes": ["EVE 100V", "GEL 107"], "one": [["EVE 100", "EVE 100V"], ["GEL 107", "EPS 107"]]},
+      "Biodiversity": {"classes": ["EVE 114", "MMG 180", "NEM 110", "WFC 120", "WFC 134"]},
+      "Advanced evolution and ecology": {"classes": ["EVE 102", "EVE 103", "EVE 104", "EVE 111", "EVE 114", "EVE 120", "EVE 127", "EVE 131", "EVE 147", "EVE 161", "EVE 175", "EVE 180A", "EVE 180B", "EVE 181"]},
+      "Upper-division electives": {"reach": 35, "classes": ["EVE 114", "MMG 180", "NEM 110", "EVE 102", "EVE 103", "EVE 104", "EVE 109", "EVE 111", "EVE 113", "EVE 115", "EVE 117", "EVE 119", "EVE 120", "EVE 125", "EVE 127", "EVE 131", "EVE 147", "EVE 161", "EVE 175", "EVE 180A", "EVE 180B", "EVE 181"], "range": ["BIS 100-189", "EVE 100-189", "ENT 100-189", "PLB 100-189", "MCB 100-189", "MMG 100-189", "NPB 100-189"]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B"]],
+      "Mathematics or statistics": [["MAT 021A", "MAT 021B", "MAT 021C"], ["STA 100"]]
+    },
+    "confirm": {
+      "Upper-division electives": "You choose these with an advisor, to reach 35 upper-division units in the major."
+    },
+    "same": {"BIS 101": ["BIS 101V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement.",
+    "minimum": 78
+  },
+  "evolution-ecology-biodiversity-bs": {
+    "label": "Evolution, Ecology & Biodiversity B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/evolution-ecology/evolution-ecology-biodiversity-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003", "BIS 070"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Evolution and ecology", "EVE 100", "EVE 101"],
+      ["Statistics", "STA 100"]
+    ],
+    "choices": [
+      ["Biodiversity", 1, "ENT 107", "EVE 112", "PLB 116", "PLB 148", "PLS 147", "WFC 110", "WFC 111"],
+      ["Advanced evolution and ecology", 2, "EVE 102", "EVE 103", "EVE 104", "EVE 107", "EVE 109", "EVE 113", "EVE 115", "EVE 117"],
+      ["Upper-division electives", 2, "ENT 107", "EVE 112", "PLB 116", "PLB 148", "PLS 147", "WFC 110", "WFC 111", "WFC 120"]
+    ],
+    "accept": {
+      "Biodiversity": {"classes": ["EVE 114", "MMG 180", "NEM 110", "WFC 120", "WFC 134"]},
+      "Advanced evolution and ecology": {"classes": ["EVE 111", "EVE 114", "EVE 119", "EVE 120", "EVE 125", "EVE 127", "EVE 131", "EVE 147", "EVE 161", "EVE 175", "EVE 180A", "EVE 180B", "EVE 181"]},
+      "Upper-division electives": {"reach": 39, "classes": ["EVE 114", "MMG 180", "NEM 110", "WFC 134", "EVE 102", "EVE 103", "EVE 104", "EVE 107", "EVE 109", "EVE 111", "EVE 113", "EVE 115", "EVE 117", "EVE 119", "EVE 120", "EVE 125", "EVE 127", "EVE 131", "EVE 147", "EVE 161", "EVE 175", "EVE 180A", "EVE 180B", "EVE 181"], "range": ["BIS 100-189", "EVE 100-189", "ENT 100-189", "PLB 100-189", "MCB 100-189", "MMG 100-189", "NPB 100-189"]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]],
+      "Statistics": [["STA 130A", "STA 130B"]]
+    },
+    "confirm": {
+      "Upper-division electives": "You choose these with an advisor, to reach 39 upper-division units in the major. Your electives need at least six hours a week of lab or field work."
+    },
+    "same": {"BIS 101": ["BIS 101V"], "EVE 100": ["EVE 100V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 4 elective units can be classes numbered 192, 198 or 199.",
+    "minimum": 97
+  },
+  "genetics-genomics-bs": {
+    "label": "Genetics & Genomics B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/molecular-cellular-biology/genetics-genomics-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Biological science core", "BIS 101", "BIS 104"],
+      ["Biochemistry", "BIS 105"],
+      ["Molecular and cellular biology", "MCB 121", "MCB 182"],
+      ["Genetics laboratory", "MCB 160L"],
+      ["Statistics", "STA 100"]
+    ],
+    "choices": [
+      ["Evolution", 1, "EVE 100", "BIS 181"],
+      ["Genomics or human genetics", 1, "BIS 183", "MCB 162", "MCB 163"],
+      ["Restricted electives", 3, "BIS 027A", "BIS 181", "BIS 183", "EVE 100", "EVE 131", "EVE 161", "MCB 150", "MCB 162", "MCB 163"]
+    ],
+    "accept": {
+      "Evolution": {"classes": ["EVE 100V"], "one": [["EVE 100", "EVE 100V"]]},
+      "Restricted electives": {"total": 9, "classes": ["BIS 027B", "BIT 150", "ECS 124", "EVE 100V", "EVE 102", "EVE 103", "MIC 105", "MMG 170", "MMG 172", "MMG 175", "MMG 180", "PLB 112", "PLB 113", "PLS 154"], "one": [["BIS 027A", "BIS 027B"], ["EVE 100", "EVE 100V"]], "more": "Other upper-division classes can count if a faculty advisor approves."}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]],
+      "Statistics": [["STA 130A", "STA 130B"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"], "MCB 160L": ["BIS 180L"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 4 units of restricted electives can be classes numbered 192, 193 or 199.",
+    "minimum": 95,
+    "confirm": {}
+  },
+  "human-biology-bs": {
+    "label": "Human Biology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/human-biology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Biological science core", "BIS 101", "BIS 104"],
+      ["Biochemistry", "BIS 105"],
+      ["Statistics", "STA 100"],
+      ["Microbiology", "MMG 102"],
+      ["Physiology", "NPB 101"]
+    ],
+    "choices": [
+      ["Evolution or human genetics", 1, "EVE 100", "EVE 131", "MCB 162"],
+      ["Restricted electives", 5, "NPB 101L", "ANT 153", "BIS 181", "BIS 183", "EVE 131", "MCB 121", "MCB 150", "MCB 162", "MCB 182", "NPB 132", "MCB 160L"]
+    ],
+    "accept": {
+      "Evolution or human genetics": {"classes": ["EVE 100V"], "one": [["EVE 100", "EVE 100V"]]},
+      "Restricted electives": {"total": 15, "classes": ["EVE 102", "MCB 144", "MCB 163", "NPB 133", "MMG 103L", "EXB 101", "EXB 106", "EXB 106L", "EXB 110", "EXB 124", "NPB 100", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 130", "NPB 134", "NPB 140", "NPB 143", "NPB 152", "NPB 154", "NPB 157", "NPB 163", "NPB 165", "NPB 167", "NPB 168", "NPB 171", "NPB 173", "NPB 100L", "EVE 161", "MMG 111", "MMG 162", "MMG 172", "MMG 175", "MCB 120L"]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "confirm": {
+      "Restricted electives": "Choose from at least two of the catalog’s three lists, with at least one approved lab class: MCB 120L, MCB 160L, MMG 103L, NPB 100L or NPB 101L."
+    },
+    "same": {"BIS 101": ["BIS 101V"], "NPB 101": ["NPB 101V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement.",
+    "minimum": 95
+  },
+  "molecular-medical-microbiology-ab": {
+    "label": "Molecular & Medical Microbiology A.B.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/microbiology-molecular-genetics/molecular-medical-microbiology-ab/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B"],
+      ["Physics", "PHY 001A", "PHY 001B"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Microbiology core", "MMG 102", "MMG 107L", "MMG 111", "MMG 180", "MMG 181L"]
+    ],
+    "choices": [
+      ["Microbial genetics", 1, "MMG 115", "MMG 170"],
+      ["Virology or immunology", 1, "MMG 162", "MMI 188A", "MMI 188B", "PMI 126", "PMI 128"],
+      ["More upper-division classes", 2, "BIS 104", "BIS 181", "BIS 183", "FST 102A", "FST 104", "FST 114", "GDB 103", "MCB 121"]
+    ],
+    "accept": {
+      "More upper-division classes": {"total": 6, "classes": ["FST 104L", "GDB 101", "MCB 182", "MMG 172", "MMG 175", "MMI 130", "MMI 177", "NPB 134", "PLP 100", "PLP 120", "PLB 123", "PLP 130", "PLB 148", "PLS 174", "PMI 126", "PMI 126L", "PMI 127", "SSC 111", "VEN 114", "MMG 115", "MMG 170", "MMG 162", "MMI 188A", "MMI 188B", "PMI 128"], "range": ["MMG 100-189", "MIC 100-189"]}
+    },
+    "instead": {
+      "Biology": [["BIS 002B", "BIS 002A", "BIS 002C"]],
+      "General chemistry": [["CHE 004A", "CHE 004B"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B"]],
+      "Physics": [["PHY 007A", "PHY 007B", "PHY 007C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"], "MMG 107L": ["MIC 104L"], "MMG 180": ["MIC 105"], "MMG 181L": ["MIC 105L"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 3 units of the last list can be classes numbered 192, 198 or 199.",
+    "minimum": 77,
+    "confirm": {}
+  },
+  "molecular-medical-microbiology-bs": {
+    "label": "Molecular & Medical Microbiology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/microbiology-molecular-genetics/molecular-medical-microbiology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Introduction to microbiology", "MMG 091"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Statistics", "STA 100"],
+      ["Microbiology core", "MMG 102", "MMG 107L", "MMG 180", "MMG 181L", "MMG 111"]
+    ],
+    "choices": [
+      ["Molecular microbiology", 1, "MMG 115", "MMG 170"],
+      ["Virology", 1, "MMG 162", "PMI 128"],
+      ["Immunology", 1, "MMI 188A", "PMI 126"],
+      ["More upper-division classes", 3, "BIS 104", "BIS 181", "BIS 183", "FST 102A", "FST 104", "FST 114", "GDB 103", "MCB 121", "MCB 182"]
+    ],
+    "accept": {
+      "Immunology": {"classes": ["MMI 188B"], "one": [["MMI 188A", "MMI 188B"]]},
+      "More upper-division classes": {"total": 8, "classes": ["FST 104L", "GDB 101", "MMI 130", "MMI 177", "NPB 134", "PLP 100", "PLP 120", "PLP 123", "PLP 130", "PLP 148", "PLS 174", "PMI 126L", "PMI 127", "SSC 111", "VEN 114", "MMG 115", "MMG 170", "MMG 162", "PMI 128", "MMI 188A", "MMI 188B", "PMI 126"], "range": ["MMG 100-189", "MIC 100-189"], "one": [["MMI 188A", "MMI 188B"]]}
+    },
+    "instead": {
+      "Biology": [["BIS 002B", "BIS 002A", "BIS 002C"]],
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "same": {"MMG 091": ["MIC 091", "MIC 191"], "BIS 101": ["BIS 101V"], "MMG 107L": ["MIC 104L"], "MMG 180": ["MIC 105"], "MMG 181L": ["MIC 105L"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At most 3 units of the last list can be classes numbered 192, 198 or 199.",
+    "minimum": 98,
+    "confirm": {}
+  },
+  "neurobiology-bs": {
+    "label": "Neurobiology, Physiology, & Behavior B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/neurobiology-physiology-behavior/neurobiology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Neurobiology, physiology and behavior core", "NPB 110A", "NPB 110B", "NPB 110C"],
+      ["Statistics", "STA 100"],
+      ["Laboratory", "NPB 100L"]
+    ],
+    "choices": [
+      ["Track electives", 3, "NPB 101L", "NPB 107", "NPB 124", "NPB 136", "NPB 143", "NPB 162", "NPB 163", "NPB 165", "NPB 168"],
+      ["Additional depth elective", 1, "ANT 151", "BIS 027A", "ENT 104", "ENT 153", "EVE 100", "EXB 101", "EXB 106"]
+    ],
+    "accept": {
+      "Track electives": {"classes": ["NPB 106", "NPB 169", "NPB 171", "NPB 173", "PSC 130", "PSC 135", "PSC 137"]},
+      "Additional depth elective": {"classes": ["BIS 027B", "EVE 100V", "EXB 106L", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "HPH 157", "MCB 120", "MMG 102", "NPB 100L", "NPB 101L", "NPB 102", "NPB 106", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 117", "NPB 118", "NPB 121", "NPB 123", "NPB 124", "NPB 128", "NPB 130", "NPB 132", "NPB 133", "NPB 134", "NPB 139", "NPB 140", "NPB 143", "NPB 150", "NPB 152", "NPB 154", "NPB 157", "NPB 159", "NPB 162", "NPB 163", "NPB 165", "NPB 168", "NPB 169", "NPB 171", "NPB 173"], "one": [["EVE 100", "EVE 100V"]]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement. At least two of your four depth electives have to be upper-division NPB or EXB classes.",
+    "minimum": 97,
+    "confirm": {},
+    "tracks": {
+      "neurobiology": {"name": "Neurobiology"},
+      "physiology": {
+        "name": "Physiology",
+        "label": "Neurobiology, Physiology, & Behavior B.S. · Physiology",
+        "groups": [
+          ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+          ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+          ["Organic chemistry", "CHE 008A", "CHE 008B"],
+          ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+          ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+          ["Genetics", "BIS 101"],
+          ["Biochemistry", "BIS 105"],
+          ["Neurobiology, physiology and behavior core", "NPB 110A", "NPB 110B", "NPB 110C"],
+          ["Statistics", "STA 100"],
+          ["Laboratory", "NPB 101L"]
+        ],
+        "choices": [
+          ["Track electives", 3, "EXB 101", "EXB 106", "EXB 110", "EXB 112", "EXB 117", "HPH 157", "MMI 188A", "PMI 126", "MCB 150"],
+          ["Additional depth elective", 1, "ANT 151", "BIS 027A", "ENT 104", "ENT 153", "EVE 100", "EXB 101", "EXB 106"]
+        ],
+        "accept": {
+          "Track electives": {"classes": ["ANS 123", "CHA 103", "EXB 106L", "EXB 124", "EXB 125", "MMI 188B", "NPB 106", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 118", "NPB 119", "NPB 121", "NPB 123", "NPB 128", "NPB 130", "NPB 132", "NPB 134", "NPB 139", "NPB 140", "NPB 143", "NPB 152", "NPB 154", "NPB 157", "NPB 168"], "one": [["MMI 188A", "MMI 188B"]]},
+          "Additional depth elective": {"classes": ["BIS 027B", "EVE 100V", "EXB 106L", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "HPH 157", "MCB 120", "MMG 102", "NPB 100L", "NPB 101L", "NPB 102", "NPB 106", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 117", "NPB 118", "NPB 121", "NPB 123", "NPB 124", "NPB 128", "NPB 130", "NPB 132", "NPB 133", "NPB 134", "NPB 139", "NPB 140", "NPB 143", "NPB 150", "NPB 152", "NPB 154", "NPB 157", "NPB 159", "NPB 162", "NPB 163", "NPB 165", "NPB 168", "NPB 169", "NPB 171", "NPB 173"], "one": [["EVE 100", "EVE 100V"]]}
+        },
+        "instead": {
+          "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+          "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+          "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+          "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+          "Biochemistry": [["BIS 102", "BIS 103"]]
+        },
+        "same": {"BIS 101": ["BIS 101V"]}
+      },
+      "environment": {
+        "name": "Organism-Environmental Interactions",
+        "label": "Neurobiology, Physiology, & Behavior B.S. · Organism-Environmental Interactions",
+        "groups": [
+          ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+          ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+          ["Organic chemistry", "CHE 008A", "CHE 008B"],
+          ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+          ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+          ["Genetics", "BIS 101"],
+          ["Biochemistry", "BIS 105"],
+          ["Neurobiology, physiology and behavior core", "NPB 110A", "NPB 110B", "NPB 110C"],
+          ["Statistics", "STA 100"],
+          ["Laboratory", "NPB 101L"]
+        ],
+        "choices": [
+          ["Track electives", 3, "ANS 104", "EVE 107", "EVE 147", "NPB 100L", "NPB 102", "NPB 113", "NPB 117", "NPB 123", "NPB 132"],
+          ["Additional depth elective", 1, "ANT 151", "BIS 027A", "ENT 104", "ENT 153", "EVE 100", "EXB 101", "EXB 106"]
+        ],
+        "accept": {
+          "Track electives": {"classes": ["ANS 123", "NPB 106", "NPB 118", "NPB 128", "NPB 140", "NPB 150", "NPB 152", "NPB 159", "NPB 162", "PMI 126", "WFC 130", "WFC 141"]},
+          "Additional depth elective": {"classes": ["BIS 027B", "EVE 100V", "EXB 106L", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "HPH 157", "MCB 120", "MMG 102", "NPB 100L", "NPB 101L", "NPB 102", "NPB 106", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 117", "NPB 118", "NPB 121", "NPB 123", "NPB 124", "NPB 128", "NPB 130", "NPB 132", "NPB 133", "NPB 134", "NPB 139", "NPB 140", "NPB 143", "NPB 150", "NPB 152", "NPB 154", "NPB 157", "NPB 159", "NPB 162", "NPB 163", "NPB 165", "NPB 168", "NPB 169", "NPB 171", "NPB 173"], "one": [["EVE 100", "EVE 100V"]]}
+        },
+        "instead": {
+          "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+          "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+          "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+          "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+          "Biochemistry": [["BIS 102", "BIS 103"]]
+        },
+        "same": {"BIS 101": ["BIS 101V"]}
+      },
+      "integrative": {
+        "name": "Integrative Principles",
+        "label": "Neurobiology, Physiology, & Behavior B.S. · Integrative Principles",
+        "groups": [
+          ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+          ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+          ["Organic chemistry", "CHE 008A", "CHE 008B"],
+          ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+          ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+          ["Genetics", "BIS 101"],
+          ["Biochemistry", "BIS 105"],
+          ["Neurobiology, physiology and behavior core", "NPB 110A", "NPB 110B", "NPB 110C"],
+          ["Statistics", "STA 100"],
+          ["Laboratory", "NPB 100L"]
+        ],
+        "choices": [
+          ["Track electives", 3, "NPB 101L", "NPB 107", "NPB 124", "NPB 136", "NPB 143", "NPB 162", "NPB 163", "NPB 165", "NPB 168"],
+          ["Additional depth elective", 1, "ANT 151", "BIS 027A", "ENT 104", "ENT 153", "EVE 100", "EXB 101", "EXB 106"]
+        ],
+        "accept": {
+          "Track electives": {"classes": ["NPB 106", "NPB 169", "NPB 171", "NPB 173", "PSC 130", "PSC 135", "PSC 137", "ANS 123", "CHA 103", "EXB 101", "EXB 106", "EXB 106L", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "HPH 157", "MMI 188A", "MMI 188B", "PMI 126", "MCB 150", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 118", "NPB 119", "NPB 121", "NPB 123", "NPB 128", "NPB 130", "NPB 132", "NPB 134", "NPB 139", "NPB 140", "NPB 152", "NPB 154", "NPB 157", "ANS 104", "EVE 107", "EVE 147", "NPB 100L", "NPB 102", "NPB 117", "NPB 150", "NPB 159", "WFC 130", "WFC 141"], "one": [["MMI 188A", "MMI 188B"]]},
+          "Additional depth elective": {"classes": ["BIS 027B", "EVE 100V", "EXB 106L", "EXB 110", "EXB 112", "EXB 117", "EXB 124", "EXB 125", "HPH 157", "MCB 120", "MMG 102", "NPB 100L", "NPB 101L", "NPB 102", "NPB 106", "NPB 107", "NPB 109", "NPB 113", "NPB 114", "NPB 116", "NPB 117", "NPB 118", "NPB 121", "NPB 123", "NPB 124", "NPB 128", "NPB 130", "NPB 132", "NPB 133", "NPB 134", "NPB 139", "NPB 140", "NPB 143", "NPB 150", "NPB 152", "NPB 154", "NPB 157", "NPB 159", "NPB 162", "NPB 163", "NPB 165", "NPB 168", "NPB 169", "NPB 171", "NPB 173"], "one": [["EVE 100", "EVE 100V"]]}
+        },
+        "instead": {
+          "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+          "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"], ["CHE 128A", "CHE 128B", "CHE 128C", "CHE 129A", "CHE 129B"]],
+          "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+          "Physics": [["PHY 009A", "PHY 009B", "PHY 009C"]],
+          "Biochemistry": [["BIS 102", "BIS 103"]]
+        },
+        "confirm": {
+          "Track electives": "A BASC advisor has to approve this track."
+        },
+        "same": {"BIS 101": ["BIS 101V"], "NPB 100L": ["NPB 101L"]}
+      }
+    }
+  },
+  "plant-biology-ab": {
+    "label": "Plant Biology A.B.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/plant-biology-ab/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Genetics", "BIS 101"],
+      ["Plant biology core", "PLB 105", "PLB 111", "PLB 112", "PLB 117", "PLB 127", "PLB 116"]
+    ],
+    "choices": [
+      ["Statistics", 1, "STA 013", "PLS 120", "STA 100"],
+      ["Restricted electives", 4, "PLB 148", "ESP 151", "EVE 131", "PLB 119", "PLS 112", "PLS 130", "PLS 144", "BIS 070", "BIS 181", "PLS 127"]
+    ],
+    "accept": {
+      "Statistics": {"classes": ["STA 013V", "STA 013Y"], "one": [["STA 013", "STA 013V", "STA 013Y"]]},
+      "Restricted electives": {"total": 13, "classes": ["EVE 100", "EVE 100V", "ESP 121", "ESP 123", "ESP 151L", "EVE 101", "HYD 124", "PLB 117", "PLP 150", "BIS 180L", "EVE 102", "PLB 116", "PLB 127", "EVE 127", "PLB 143", "BIS 183", "PLB 113", "PLP 123", "PLS 152", "BIT 160", "BIT 161A", "BIT 161B", "MCB 126", "PLB 126", "PLP 130", "PLS 157", "PLS 158"], "range": ["PLB 100-189"], "one": [["EVE 100", "EVE 100V"]], "more": "Other upper-division classes can count if a plant biology advisor approves."}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B"]]
+    },
+    "same": {"BIS 101": ["BIS 101V"]},
+    "review": "The catalog also recommends CHE 002C or 004C. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement.",
+    "minimum": 75,
+    "confirm": {}
+  },
+  "plant-biology-bs": {
+    "label": "Plant Biology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/plant-biology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Biological science core", "BIS 101", "BIS 104"],
+      ["Biochemistry", "BIS 105"],
+      ["Statistics", "STA 100"],
+      ["Plant biology core", "PLB 105", "PLB 111", "PLB 112"]
+    ],
+    "choices": [
+      ["Research internship", 1, "PLB 092", "PLB 099", "PLB 192", "PLB 199"],
+      ["Restricted electives", 4, "ESP 121", "ESP 151", "EVE 101", "EVE 131", "PLB 117", "PLB 119", "PLS 112", "PLS 130", "PLS 144", "BIS 070"]
+    ],
+    "accept": {
+      "Restricted electives": {"total": 15, "classes": ["ESP 123", "ESP 151L", "HYD 124", "PLP 150", "BIS 180L", "BIS 181", "EVE 100", "EVE 100V", "EVE 102", "PLB 116", "PLB 127", "PLS 127", "EVE 127", "PLB 143", "PLB 148", "BIS 183", "PLB 113", "PLP 123", "PLS 152", "BIT 160", "BIT 161A", "BIT 161B", "MCB 126", "PLB 126", "PLP 130", "PLS 157", "PLS 158"], "one": [["EVE 100", "EVE 100V"], ["PLB 127", "PLS 127", "EVE 127"], ["EVE 100", "EVE 100V"]], "more": "Other upper-division classes can count if a plant biology advisor approves."}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "confirm": {
+      "Research internship": "You need 3 units in all. You pick how many units when you sign up. "
+    },
+    "same": {"BIS 101": ["BIS 101V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement.",
+    "minimum": 98
+  },
+  "systems-synthetic-biology-bs": {
+    "label": "Systems & Synthetic Biology B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/plant-biology/systems-synthetic-biology-bs/",
+    "college": "biology",
+    "groups": [
+      ["Biology", "BIO 001", "BIO 001L", "BIO 002", "BIO 002L", "BIO 003"],
+      ["Biology laboratory", "BIS 015L"],
+      ["General chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Organic chemistry", "CHE 008A", "CHE 008B"],
+      ["Calculus", "MAT 017A", "MAT 017B", "MAT 017C"],
+      ["Physics", "PHY 007A", "PHY 007B", "PHY 007C"],
+      ["Statistics", "STA 100", "STA 101"],
+      ["Genetics", "BIS 101"],
+      ["Biochemistry", "BIS 105"],
+      ["Cell biology", "BIS 104"],
+      ["Systems biology", "SSB 134"],
+      ["Biomolecular systems engineering", "BIM 143"],
+      ["Systems and synthetic biology laboratory", "BIS 185L"],
+      ["Molecular biology", "MCB 121"]
+    ],
+    "choices": [
+      ["Restricted electives", 2, "BIM 140", "BIS 183", "BIT 160", "BIT 161B", "MCB 126", "MCB 160L", "MCB 182", "MMG 102"]
+    ],
+    "accept": {
+      "Restricted electives": {"total": 6, "classes": ["BIM 105", "BIM 117", "BIM 140L", "BIM 152", "BIS 107", "BIS 180L", "BIT 150", "EBS 161", "MCB 120", "MCB 120L", "MCB 123", "MCB 124", "MMG 103L", "MIC 103L", "MMG 115", "MMG 170"], "one": [["MMG 103L", "MIC 103L"]]}
+    },
+    "instead": {
+      "General chemistry": [["CHE 004A", "CHE 004B", "CHE 004C"]],
+      "Organic chemistry": [["CHE 118A", "CHE 118B", "CHE 118C"]],
+      "Calculus": [["MAT 021A", "MAT 021B", "MAT 021C"]],
+      "Biochemistry": [["BIS 102", "BIS 103"]]
+    },
+    "same": {"BIS 015L": ["BIS 015LV"], "STA 101": ["STA 106", "STA 108"], "BIS 101": ["BIS 101V"]},
+    "review": "With an advisor’s approval you can mix two series: CHE 002 and 004, CHE 008, 118 and 128, MAT 017 and 021, or PHY 007 and 009. If you started the BIS 002 series, which has ended, ask an advisor which classes finish your biology requirement.",
+    "minimum": 96,
+    "confirm": {}
+  }
+}
+}

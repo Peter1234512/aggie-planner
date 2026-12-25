@@ -1,0 +1,123 @@
+{
+"checked": "2026-12-25",
+"change": {"status": "needs review", "gpa": null, "note": "The catalog doesn't say which classes or grades the department asks for before you change majors. These are the lower-division classes everyone in the major takes, so the department may ask for fewer."},
+"programs": {
+  "business-bs": {
+    "label": "Business B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/graduate-school-management/business-bs/",
+    "college": "management",
+    "groups": [
+      ["Calculus", "MAT 019A", "MAT 019B", "MAT 019C"],
+      ["Accounting", "MGT 011A", "MGT 011B"],
+      ["Statistics", "STA 013", "STA 103"],
+      ["Business law", "ARE 018"],
+      ["Psychology or sociology", "PSC 001"],
+      ["Writing", "ENL 003", "UWP 104A"],
+      ["Core", "ARE 100A", "ARE 100B", "ARE 106", "ECN 101", "MGT 101", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 180"],
+      ["Accounting classes", "MGT 103", "MGT 105", "MGT 107", "MGT 170"]
+    ],
+    "choices": [
+      ["Economics", 2, "ECN 001A", "ECN 001B"]
+    ],
+    "accept": {
+      "Economics": {"classes": ["ECN 001AV", "ECN 001AY", "ECN 001BV"], "one": [["ECN 001A", "ECN 001AV", "ECN 001AY"], ["ECN 001B", "ECN 001BV"]]}
+    },
+    "instead": {
+      "Calculus": [["MAT 017A", "MAT 017B", "MAT 017C"], ["MAT 021A", "MAT 021B", "MAT 021C"]]
+    },
+    "confirm": {
+      "Calculus": "The catalog strongly recommends the MAT 019 series."
+    },
+    "same": {"MGT 011A": ["MGT 011AV", "MGT 011AY"], "STA 013": ["STA 013V", "STA 013Y", "STA 032"], "PSC 001": ["PSC 001V", "PSC 001Y", "SOC 001", "SOC 001V"], "ENL 003": ["ENL 003V", "UWP 001", "UWP 001V", "UWP 001Y"], "UWP 104A": ["UWP 104AV", "UWP 104AY"], "ARE 100A": ["ECN 100A", "ECN 100AV"], "ARE 100B": ["ECN 100B"], "MGT 160": ["ARE 171"]},
+    "review": "You need a letter grade of C- or better in every preparatory and core class. Core classes have to be taken at UC Davis. You can’t double major in Economics or Managerial Economics, and some minors aren’t open to you. You can pick a second specialization.",
+    "minimum": 108,
+    "tracks": {
+      "accounting": {"name": "Accounting"},
+      "finance": {
+        "name": "Finance",
+        "label": "Business B.S. · Finance",
+        "groups": [
+          ["Calculus", "MAT 019A", "MAT 019B", "MAT 019C"],
+          ["Accounting", "MGT 011A", "MGT 011B"],
+          ["Statistics", "STA 013", "STA 103"],
+          ["Business law", "ARE 018"],
+          ["Psychology or sociology", "PSC 001"],
+          ["Writing", "ENL 003", "UWP 104A"],
+          ["Core", "ARE 100A", "ARE 100B", "ARE 106", "ECN 101", "MGT 101", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 180"]
+        ],
+        "choices": [
+          ["Economics", 2, "ECN 001A", "ECN 001B"],
+          ["Finance classes", 4, "MGT 161", "MGT 163", "MGT 165", "ARE 172", "ARE 173", "ARE 139", "ECN 135", "ECN 164"]
+        ],
+        "accept": {
+          "Economics": {"classes": ["ECN 001AV", "ECN 001AY", "ECN 001BV"], "one": [["ECN 001A", "ECN 001AV", "ECN 001AY"], ["ECN 001B", "ECN 001BV"]]},
+          "Finance classes": {"classes": ["ECN 135Y"], "one": [["ECN 135", "ECN 135Y"]]}
+        },
+        "instead": {
+          "Calculus": [["MAT 017A", "MAT 017B", "MAT 017C"], ["MAT 021A", "MAT 021B", "MAT 021C"]]
+        },
+        "confirm": {
+          "Calculus": "The catalog strongly recommends the MAT 019 series."
+        },
+        "same": {"MGT 011A": ["MGT 011AV", "MGT 011AY"], "STA 013": ["STA 013V", "STA 013Y", "STA 032"], "PSC 001": ["PSC 001V", "PSC 001Y", "SOC 001", "SOC 001V"], "ENL 003": ["ENL 003V", "UWP 001", "UWP 001V", "UWP 001Y"], "UWP 104A": ["UWP 104AV", "UWP 104AY"], "ARE 100A": ["ECN 100A", "ECN 100AV"], "ARE 100B": ["ECN 100B"], "MGT 160": ["ARE 171"]}
+      },
+      "marketing": {
+        "name": "Marketing & Business Analytics",
+        "label": "Business B.S. · Marketing & Business Analytics",
+        "groups": [
+          ["Calculus", "MAT 019A", "MAT 019B", "MAT 019C"],
+          ["Accounting", "MGT 011A", "MGT 011B"],
+          ["Statistics", "STA 013", "STA 103"],
+          ["Business law", "ARE 018"],
+          ["Psychology or sociology", "PSC 001"],
+          ["Writing", "ENL 003", "UWP 104A"],
+          ["Core", "ARE 100A", "ARE 100B", "ARE 106", "ECN 101", "MGT 101", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 180"]
+        ],
+        "choices": [
+          ["Economics", 2, "ECN 001A", "ECN 001B"],
+          ["Marketing classes", 4, "MGT 141", "MGT 143", "MGT 145", "ARE 107", "ARE 136", "ECN 142"]
+        ],
+        "accept": {
+          "Economics": {"classes": ["ECN 001AV", "ECN 001AY", "ECN 001BV"], "one": [["ECN 001A", "ECN 001AV", "ECN 001AY"], ["ECN 001B", "ECN 001BV"]]},
+          "Marketing classes": {"classes": ["ECN 142Y"], "one": [["ECN 142", "ECN 142Y"]]}
+        },
+        "instead": {
+          "Calculus": [["MAT 017A", "MAT 017B", "MAT 017C"], ["MAT 021A", "MAT 021B", "MAT 021C"]]
+        },
+        "confirm": {
+          "Calculus": "The catalog strongly recommends the MAT 019 series."
+        },
+        "same": {"MGT 011A": ["MGT 011AV", "MGT 011AY"], "STA 013": ["STA 013V", "STA 013Y", "STA 032"], "PSC 001": ["PSC 001V", "PSC 001Y", "SOC 001", "SOC 001V"], "ENL 003": ["ENL 003V", "UWP 001", "UWP 001V", "UWP 001Y"], "UWP 104A": ["UWP 104AV", "UWP 104AY"], "ARE 100A": ["ECN 100A", "ECN 100AV"], "ARE 100B": ["ECN 100B"], "MGT 160": ["ARE 171"]}
+      },
+      "strategy": {
+        "name": "Strategy & Management",
+        "label": "Business B.S. · Strategy & Management",
+        "groups": [
+          ["Calculus", "MAT 019A", "MAT 019B", "MAT 019C"],
+          ["Accounting", "MGT 011A", "MGT 011B"],
+          ["Statistics", "STA 013", "STA 103"],
+          ["Business law", "ARE 018"],
+          ["Psychology or sociology", "PSC 001"],
+          ["Writing", "ENL 003", "UWP 104A"],
+          ["Core", "ARE 100A", "ARE 100B", "ARE 106", "ECN 101", "MGT 101", "MGT 120", "MGT 140", "MGT 150", "MGT 160", "MGT 180"]
+        ],
+        "choices": [
+          ["Economics", 2, "ECN 001A", "ECN 001B"],
+          ["Strategy classes", 4, "MGT 151", "MGT 153", "MGT 155", "MGT 159", "ECN 106", "ECN 121B", "ECN 122"]
+        ],
+        "accept": {
+          "Economics": {"classes": ["ECN 001AV", "ECN 001AY", "ECN 001BV"], "one": [["ECN 001A", "ECN 001AV", "ECN 001AY"], ["ECN 001B", "ECN 001BV"]]},
+          "Strategy classes": {"classes": ["ECN 106Y"], "one": [["ECN 106", "ECN 106Y"]]}
+        },
+        "instead": {
+          "Calculus": [["MAT 017A", "MAT 017B", "MAT 017C"], ["MAT 021A", "MAT 021B", "MAT 021C"]]
+        },
+        "confirm": {
+          "Calculus": "The catalog strongly recommends the MAT 019 series."
+        },
+        "same": {"MGT 011A": ["MGT 011AV", "MGT 011AY"], "STA 013": ["STA 013V", "STA 013Y", "STA 032"], "PSC 001": ["PSC 001V", "PSC 001Y", "SOC 001", "SOC 001V"], "ENL 003": ["ENL 003V", "UWP 001", "UWP 001V", "UWP 001Y"], "UWP 104A": ["UWP 104AV", "UWP 104AY"], "ARE 100A": ["ECN 100A", "ECN 100AV"], "ARE 100B": ["ECN 100B"], "MGT 160": ["ARE 171"]}
+      }
+    }
+  }
+}
+}

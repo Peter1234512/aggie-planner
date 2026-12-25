@@ -6,7 +6,7 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
-from backend import choices, routes
+from backend import choices, majors, routes
 from backend.routes import CE, CS, CSE, DS, EE, STA_AB, STA_BS, covered
 from backend.seed import CATALOG, empty_draft
 
@@ -93,7 +93,7 @@ class SeriesTest(unittest.TestCase):
 
     def test_never_later_than_without_the_series(self):
         for finished in (["CHE 002A"], ["BIS 002A"], ["PHY 009A"], ["MAT 022A", "ECS 122A"]):
-            for major in covered():
+            for major in majors.REVIEWED:
                 plan = empty_draft()["plan"]
                 plan["history"] = done(*finished)
                 normalized, _ = routes._normalized(CATALOG, plan, major)
@@ -131,7 +131,7 @@ class CountingTest(unittest.TestCase):
     def test_no_credit_classes_are_never_planned(self):
         for finished in (["ECS 032B"], ["ECS 036B"], ["MAT 021B"], ["CHE 002B"], ["ECS 122A"], ["ECS 165A"], ["MAT 067"],
                          ["MAT 017A", "MAT 017B"]):
-            for major in covered():
+            for major in majors.REVIEWED:
                 with self.subTest(major=major, finished=finished):
                     if major in (CE, EE) and finished in (["ECS 032B"], ["MAT 067"]):
                         continue  # These majors require the exact class the student can't get credit for. The app says to ask.

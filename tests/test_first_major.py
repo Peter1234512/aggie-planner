@@ -134,9 +134,9 @@ class FirstMajorTest(unittest.TestCase):
         self.assertEqual((profile["major"], profile["now"], profile["decided"]), (DS, None, True))
 
     def test_a_major_without_every_rule_still_has_a_way_forward(self):
-        self.set_up(False, "sociology-ab")
+        self.set_up(False, "individual-ls-ab")
         self.assertIn("Then go on to your plan.", self.text())
-        self.press("I'm staying in Sociology")
+        self.press("I'm staying in Individual Major in Letters & Science A.B.")
         self.assertTrue(self.at.session_state.profile["decided"])
         self.go("plan")
 

@@ -1,0 +1,309 @@
+{
+"checked": "2026-12-25",
+"change": {"status": "needs review", "gpa": null, "note": "The catalog doesn't say which classes or grades the department asks for before you change majors. These are the lower-division classes everyone in the major takes, so the department may ask for fewer."},
+"programs": {
+  "aerospace-science-engineering-bs": {
+    "label": "Aerospace Science & Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mechanical-aerospace-engineering/aerospace-science-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemistry", "CHE 002A", "CHE 002B"],
+      ["Engineering preparation", "ENG 004", "ENG 006", "ENG 017", "ENG 035", "ENG 045"],
+      ["Aerospace engineering", "EAE 127", "EAE 129", "EAE 133", "EAE 135", "EAE 138"],
+      ["Senior design", "EAE 130A", "EAE 130B"],
+      ["Engineering core", "ENG 100", "ENG 102", "ENG 103", "ENG 104", "ENG 105", "ENG 190"],
+      ["Mechanical engineering", "EME 106", "EME 108", "EME 109", "EME 165", "EME 172"]
+    ],
+    "choices": [
+      ["Communication", 1, "CMN 001", "ENG 003"],
+      ["Applied mathematics elective", 1, "MAT 128A"],
+      ["Astronautics elective", 1, "EAE 140", "EAE 142", "EAE 143A", "EAE 143B"],
+      ["Aeronautics elective", 1, "EME 139", "EAE 126"],
+      ["Technical elective", 1, "EAE 140", "EAE 142", "EME 139", "BIM 105", "BIM 108", "BIM 118", "BIM 120"]
+    ],
+    "accept": {
+      "Communication": {"classes": ["CMN 001V", "ENG 003Y"], "one": [["CMN 001", "CMN 001V"], ["ENG 003", "ENG 003Y"]]},
+      "Applied mathematics elective": {"classes": ["ENG 180", "EME 115", "MAT 128C", "ECS 130"], "one": [["ENG 180", "EME 115", "MAT 128A", "MAT 128C", "ECS 130"]]},
+      "Technical elective": {"classes": ["EAE 143A", "EAE 143B", "EAE 126"], "range": ["BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-187", "ECS 189-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189"], "units": 4, "more": "One 192 or 199 class of up to 4 units can count too."}
+    },
+    "instead": {
+      "Senior design": [["EAE 143A", "EAE 143B"]]
+    },
+    "same": {"CHE 002A": ["CHE 002AH"], "CHE 002B": ["CHE 002BH"], "ENG 017": ["ENG 017V"], "ENG 045": ["ENG 045Y"], "ENG 104": ["ENG 104V"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. Senior design runs in Winter and Spring of your last year. A senior design class can’t also be your astronautics elective.",
+    "minimum": 160,
+    "confirm": {}
+  },
+  "biochemical-engineering-bs": {
+    "label": "Biochemical Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/chemical-engineering/biochemical-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Biology", "BIO 002"],
+      ["Chemical engineering preparation", "ECH 005", "ECH 051", "ECH 060", "ECH 080"],
+      ["Biochemical engineering core", "ECH 140", "ECH 141", "ECH 142", "ECH 143", "ECH 145A", "ECH 145B", "ECH 148A", "ECH 152A", "ECH 152B", "ECH 157", "ECH 158BN", "ECH 158C", "ECH 161AN", "ECH 161BN", "ECH 161C", "ECH 161L"],
+      ["Biochemistry", "BIS 102"],
+      ["Microbiology", "MMG 102", "MMG 103L"],
+      ["Organic chemistry", "CHE 128A", "CHE 128B", "CHE 129A"]
+    ],
+    "choices": [
+      ["General chemistry A", 1, "CHE 002A", "CHE 002AH", "CHE 004A"],
+      ["General chemistry B", 1, "CHE 002B", "CHE 002BH", "CHE 004B"],
+      ["General chemistry C", 1, "CHE 002C", "CHE 002CH", "CHE 004C"],
+      ["Engineering preparation", 1, "ENG 017", "ENG 035", "ENG 045"],
+      ["Technical electives", 2, "MAT 108", "MAT 115A", "MAT 118A", "MAT 119A", "MAT 127A", "MAT 145", "MAT 150A", "MAT 167"]
+    ],
+    "accept": {
+      "Engineering preparation": {"classes": ["ENG 017V", "ENG 045Y"], "one": [["ENG 017", "ENG 017V"], ["ENG 045", "ENG 045Y"]]},
+      "Technical electives": {"total": 8, "range": ["BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-187", "ECS 189-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189", "ATM 100-189", "BIS 100-189", "BIT 100-189", "CHE 100-189", "FST 100-189", "MAT 100-189", "MCB 100-189", "MMG 100-189", "PHY 100-189", "STA 100-189", "VEN 100-189"]}
+    },
+    "confirm": {
+      "Technical electives": "At least 3 of these 8 units have to be an engineering class."
+    },
+    "same": {"MAT 022A": ["MAT 027A", "BIS 027A"], "MAT 022B": ["MAT 027B", "BIS 027B"], "BIO 002": ["BIS 002A"], "ECH 060": ["ECH 060V", "ECS 032A", "ECS 032AV"], "ECH 080": ["ECH 080V"], "BIS 102": ["BIS 102V"], "MMG 103L": ["MIC 103L"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. At most 4 technical elective units can be ECH 192, 198 and 199. Take all three quarters of general chemistry in one series.",
+    "minimum": 160
+  },
+  "biological-systems-engineering-bs": {
+    "label": "Biological Systems Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biological-agricultural-engineering/biological-systems-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemistry", "CHE 002A", "CHE 002B", "CHE 008A", "CHE 008B"],
+      ["Biology", "BIO 002"],
+      ["Engineering preparation", "ENG 017", "ENG 035", "ECS 032A"],
+      ["Biological systems introduction", "EBS 001", "EBS 075"],
+      ["Engineering core", "ENG 100", "ENG 102", "ENG 104", "ENG 105", "ENG 106"],
+      ["Biological systems core", "EBS 103", "EBS 125", "EBS 127", "EBS 130", "EBS 165", "EBS 170A", "EBS 170B", "EBS 170BL", "EBS 170C", "EBS 170CL"],
+      ["Statistics", "STA 100"]
+    ],
+    "choices": [
+      ["Communication", 1, "CMN 001", "ENG 003"],
+      ["Biological systems electives", 1, "EBS 128", "EBS 135", "EBS 144", "EBS 161", "EBS 147", "EBS 148"],
+      ["Engineering electives", 2, "BIM 102", "BIM 117", "BIM 118", "BIM 120", "BIM 125", "BIM 140", "BIM 142", "BIM 143"],
+      ["Biological science electives", 3, "ABT 161", "ATM 133", "BIS 002B", "CHA 101", "ESM 120", "ETX 101", "ETX 131", "SSC 100", "WFC 121"]
+    ],
+    "accept": {
+      "Communication": {"classes": ["CMN 001V", "ENG 003Y"], "one": [["CMN 001", "CMN 001V"], ["ENG 003", "ENG 003Y"]]},
+      "Biological systems electives": {"total": 4, "range": ["EBS 100-188"]},
+      "Engineering electives": {"total": 8, "range": ["BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-187", "ECS 189-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189"], "except": ["ECI 123", "ECS 188", "ENG 103"]},
+      "Biological science electives": {"total": 9, "classes": ["ANS 118", "ANS 143", "ANS 144", "ANS 146", "AVS 100", "BIS 002C", "CHA 101L", "ENT 100", "ESP 100", "ESP 110", "FST 102A", "FST 104L", "FST 119", "FST 128", "FST 159", "IDI 141"], "range": ["BIS 100-189", "EVE 100-189", "EXB 100-189", "MCB 100-189", "MIC 100-189", "MMG 100-189", "NPB 100-189", "PLB 100-189"], "except": ["EVE 175", "EXB 112", "EXB 124", "EXB 125"], "more": "Other upper-division classes with a lot of biology can count if an advisor approves."}
+    },
+    "same": {"CHE 008A": ["CHE 118A"], "CHE 008B": ["CHE 118B"], "BIO 002": ["BIS 002A"], "ENG 017": ["ENG 017V"], "ECS 032A": ["ECS 032AV", "ENG 006"], "ENG 104": ["ENG 104V"], "EBS 103": ["ENG 103"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. ENG 190 can count for 2 engineering elective units. With approval, up to 4 units of EBS 192 and 199 can count too.",
+    "minimum": 162,
+    "confirm": {}
+  },
+  "biomedical-engineering-bs": {
+    "label": "Biomedical Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/biomedical-engineering/biomedical-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemistry", "CHE 002A", "CHE 002B", "CHE 002C", "CHE 008A", "CHE 008B"],
+      ["Engineering preparation", "ENG 006", "ENG 017"],
+      ["Biology", "BIO 002"],
+      ["Biomedical engineering preparation", "BIM 001", "BIM 020", "BIM 020L"],
+      ["Engineering core", "ENG 100", "ENG 105", "ENG 190"],
+      ["Biomedical engineering core", "BIM 105", "BIM 106", "BIM 107", "BIM 108", "BIM 109", "BIM 110A", "BIM 110B", "BIM 110C", "BIM 111", "BIM 116"]
+    ],
+    "choices": [
+      ["Science electives", 2, "BIS 002B", "BIM 102", "BIM 161A", "ECS 032A", "PHY 009D", "BIS 102", "BIS 103", "BIS 105"],
+      ["Engineering electives", 5, "EBS 165", "EEC 130A", "ENG 035", "ENG 045", "ENG 106", "BIM 117", "BIM 118", "BIM 120", "BIM 125", "BIM 140", "BIM 142"]
+    ],
+    "accept": {
+      "Science electives": {"total": 7, "classes": ["BIS 002C", "BIM 161L", "ECS 032AV", "ECS 032B"], "range": ["BIS 100-189", "EVE 100-189", "MCB 100-189", "MIC 100-189", "MMG 100-189", "NPB 100-189", "PLB 100-189", "CHE 100-189", "PHY 100-189"], "one": [["ECS 032A", "ECS 032AV"]], "more": "The class has to be marked Science & Engineering in the catalog."},
+      "Engineering electives": {"total": 20, "classes": ["EBS 128", "EBS 130", "EBS 175", "ECH 141", "ECH 144", "ECH 145A", "ECH 145B", "ECH 155", "ECH 161L", "ECH 170", "ECS 124", "EEC 110A", "EEC 110B", "EEC 118", "EEC 130B", "EEC 140A", "EEC 140AV", "EEC 140B", "EEC 151", "EEC 157A", "EEC 157AV", "EEC 157B", "EEC 157BY", "EEC 160", "EME 150A", "EME 150B", "EME 151", "EME 152", "EME 154", "EME 165", "EME 171", "EME 172", "EMS 147", "EMS 160", "EMS 162", "EMS 162L", "EMS 164", "EMS 172", "EMS 172L", "EMS 174", "EMS 174L", "EMS 180", "EMS 181", "EMS 182", "ENG 045Y", "ENG 102", "ENG 103", "ENG 104", "ENG 104V", "ENG 104L"], "range": ["BIM 100-188"], "except": ["BIM 102", "BIM 161A", "BIM 161L"], "one": [["EEC 140A", "EEC 140AV"], ["EEC 157A", "EEC 157AV"], ["EEC 157B", "EEC 157BY"], ["ENG 045", "ENG 045Y"], ["ENG 104", "ENG 104V"]]}
+    },
+    "confirm": {
+      "Engineering electives": "At most 4 of these 20 units can be lower-division classes. Choose them with an advisor for your specialization."
+    },
+    "same": {"MAT 022A": ["MAT 027A", "BIS 027A"], "MAT 022B": ["MAT 027B", "BIS 027B"], "PHY 009A": ["PHY 009HA"], "CHE 008A": ["CHE 118A"], "CHE 008B": ["CHE 118B"], "ENG 017": ["ENG 017V"], "BIO 002": ["BIS 002A"], "ENG 100": ["EEC 100"], "BIM 116": ["NPB 101", "NPB 101V"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. Some extra units from CHE 118A, EEC 100, MAT 027A and MAT 027B can count as electives. Ask your advisor.",
+    "minimum": 157
+  },
+  "chemical-engineering-bs": {
+    "label": "Chemical Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/chemical-engineering/chemical-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemical engineering preparation", "ECH 005", "ECH 051", "ECH 060", "ECH 080"],
+      ["Chemical engineering core", "ECH 140", "ECH 141", "ECH 142", "ECH 143", "ECH 145A", "ECH 145B", "ECH 148A", "ECH 148B", "ECH 152A", "ECH 152B", "ECH 155", "ECH 157", "ECH 158AN", "ECH 158BN", "ECH 158C"],
+      ["Organic chemistry", "CHE 128A", "CHE 128B", "CHE 129A"]
+    ],
+    "choices": [
+      ["General chemistry A", 1, "CHE 002A", "CHE 002AH", "CHE 004A"],
+      ["General chemistry B", 1, "CHE 002B", "CHE 002BH", "CHE 004B"],
+      ["General chemistry C", 1, "CHE 002C", "CHE 002CH", "CHE 004C"],
+      ["Engineering preparation", 1, "ENG 017", "ENG 035", "ENG 045"],
+      ["Engineering technical elective", 1, "BIM 142", "BIM 144", "BIM 162", "BIM 180", "BIM 181", "BIM 182", "EBS 103"],
+      ["Technical electives", 2, "MAT 108", "MAT 115A", "MAT 118A", "MAT 119A", "MAT 127A", "MAT 145", "MAT 150A", "MAT 167"]
+    ],
+    "accept": {
+      "Engineering preparation": {"classes": ["ENG 017V", "ENG 045Y"], "one": [["ENG 017", "ENG 017V"], ["ENG 045", "ENG 045Y"]]},
+      "Engineering technical elective": {"range": ["BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-187", "ECS 189-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189"], "units": 3},
+      "Technical electives": {"total": 6, "range": ["BIM 100-189", "EAE 100-189", "EBS 100-189", "ECH 100-189", "ECI 100-189", "ECS 100-187", "ECS 189-189", "EEC 100-189", "EME 100-189", "EMS 100-189", "ENG 100-189", "ARE 100-189", "ATM 100-189", "BIS 100-189", "BIT 100-189", "CHE 100-189", "ECN 100-189", "FST 100-189", "MAT 100-189", "MCB 100-189", "MMG 100-189", "MGT 100-189", "PHY 100-189", "STA 100-189", "VEN 100-189"]}
+    },
+    "same": {"MAT 022A": ["MAT 027A", "BIS 027A"], "MAT 022B": ["MAT 027B", "BIS 027B"], "ECH 060": ["ECH 060V", "ECS 032A", "ECS 032AV"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. At most 4 technical elective units can be ECH 173, 192, 198 and 199. Take all three quarters of general chemistry in one series.",
+    "minimum": 145,
+    "confirm": {}
+  },
+  "civil-engineering-bs": {
+    "label": "Civil Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/civil-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemistry", "CHE 002A", "CHE 002B"],
+      ["Spatial data", "ECI 016"],
+      ["Civil engineering introduction", "ECI 003"],
+      ["Engineering preparation", "ENG 003", "ENG 006", "ENG 035"],
+      ["Engineering core", "ECI 100", "ENG 102", "ENG 104", "ENG 104L", "ENG 106"],
+      ["Civil engineering core", "ECI 114", "ECI 193A", "ECI 193B"]
+    ],
+    "choices": [
+      ["Physical, biological or data science", 1, "ATM 060", "ATM 133", "BIO 001", "BIS 002A", "BIS 002B", "BIO 002", "ECS 115"],
+      ["Numerical methods", 1, "ECI 115", "ECI 131", "ECI 153", "ECI 146"],
+      ["Breadth · Construction", 1, "ECI 137", "ECI 153"],
+      ["Breadth · Environment", 1, "ECI 149N", "ECI 140A", "ECI 140B"],
+      ["Breadth · Geotechnical", 1, "ECI 171"],
+      ["Breadth · Structures", 1, "ECI 130"],
+      ["Breadth · Transportation", 1, "ECI 161", "ECI 162", "ECI 163", "ECI 165"],
+      ["Breadth · Water resources", 1, "ECI 141"],
+      ["Depth · Construction", 2, "ECI 133", "ECI 137", "ECI 153", "ECI 178", "ECI 179", "ECI 181", "ECI 182", "ECI 183"],
+      ["Depth · Environment", 2, "ECI 149N", "ECI 140B", "ECI 140CN"],
+      ["Depth · Geotechnical", 2, "ECI 178", "ECI 179", "ECI 173", "ECI 175"],
+      ["Depth · Structures", 2, "ECI 131", "ECI 132", "ECI 133", "ECI 134", "ECI 135", "ECI 138"],
+      ["Depth · Transportation", 2, "ECI 153", "ECI 161", "ECI 162", "ECI 164", "ECI 178", "ECI 179"],
+      ["Depth · Water resources", 2, "ECI 155", "ECI 142", "ECI 144", "ECI 145", "ECI 146"],
+      ["Civil and environmental engineering electives", 3, "ECI 115", "ECI 122", "ECI 123", "ECI 130", "ECI 131", "ECI 132", "ECI 133", "ECI 134", "ECI 135"]
+    ],
+    "accept": {
+      "Physical, biological or data science": {"classes": ["EPS 050", "GEL 050", "GEL 050L", "ECS 111", "ECS 116", "ECS 117", "ECS 171"], "one": [["GEL 050", "GEL 050L"]], "needs": {"EPS 050": "EPS 050L"}},
+      "Civil and environmental engineering electives": {"total": 12, "range": ["ECI 100-189"]}
+    },
+    "instead": {
+      "Civil engineering introduction": [["ECI 101"]]
+    },
+    "fields": [{"labels": ["Breadth · Construction", "Breadth · Environment", "Breadth · Geotechnical", "Breadth · Structures", "Breadth · Transportation", "Breadth · Water resources"], "sizes": [1, 1, 1, 1, 1], "note": "One class from five of these six groups. Geotechnical and Water resources each need the class and its lab."}, {"labels": ["Depth · Construction", "Depth · Environment", "Depth · Geotechnical", "Depth · Structures", "Depth · Transportation", "Depth · Water resources"], "sizes": [2, 2], "note": "Two classes from each of two groups."}],
+    "confirm": {
+      "Civil engineering introduction": "First- and second-year students take ECI 003. Transfer students and juniors take ECI 101 if they haven’t taken ECI 003."
+    },
+    "same": {"CHE 002A": ["CHE 002AH"], "CHE 002B": ["CHE 002BH"], "ENG 003": ["ENG 003Y"], "ENG 006": ["ECS 032A", "ECS 032AV"], "ECI 100": ["ENG 103"], "ENG 102": ["ENG 105"], "ENG 104": ["ENG 104V"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. You also need three competencies that your other classes can cover: materials (ECI 133, or two of ECI 132, 135, 171, 173 and 178), design (one of ECI 140CN, 145, 149L, 162, 173 and 178) and career development (an internship, research, a design team, or ECI 191A, 191B or 191C). Up to 6 elective units can be ECI 198 and 199.",
+    "minimum": 150
+  },
+  "environmental-engineering-bs": {
+    "label": "Environmental Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/civil-environmental-engineering/environmental-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Chemistry", "CHE 002A", "CHE 002B", "CHE 008A"],
+      ["Physics", "PHY 009A", "PHY 009B"],
+      ["Earth or atmospheric science", "EPS 050", "EPS 050L"],
+      ["Engineering preparation", "ENG 003", "ENG 006", "ENG 035"],
+      ["Civil engineering introduction", "ECI 003"],
+      ["Environmental engineering preparation", "ECI 016", "ECI 040"],
+      ["Microbiology", "MMG 102"],
+      ["Engineering economics", "ENG 106"],
+      ["Environmental engineering core", "ECI 100", "ECI 114", "ECI 115", "ECI 123", "ECI 140A", "ECI 140B", "ECI 140CN", "ECI 141", "ECI 141L", "ECI 144", "ECI 149N", "ECI 149L", "ECI 193A", "ECI 193B"]
+    ],
+    "choices": [
+      ["Biology", 1, "BIS 002A", "BIO 002"],
+      ["Systems elective", 1, "ECI 153", "ECI 155"],
+      ["Environmental engineering elective", 1, "ECI 142", "ECI 145", "ECI 146", "ECI 153", "ECI 155"]
+    ],
+    "accept": {
+      "Environmental engineering elective": {"classes": ["ECI 189A", "ECI 189B", "ECI 189I", "ECI 189J", "ECI 198", "ECI 199"]}
+    },
+    "instead": {
+      "Earth or atmospheric science": [["ATM 060"]],
+      "Civil engineering introduction": [["ECI 101"]]
+    },
+    "confirm": {
+      "Civil engineering introduction": "First- and second-year students take ECI 003. Transfer students and juniors take ECI 101 if they haven’t taken ECI 003."
+    },
+    "same": {"ENG 003": ["ENG 003Y"], "ENG 006": ["ECS 032A", "ECS 032AV"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. You also need a career development competency: an internship, research, a design team, or ECI 191A, 191B or 191C. At most 4 units of ECI 198 and 199 count.",
+    "minimum": 142
+  },
+  "materials-science-engineering-bs": {
+    "label": "Materials Science & Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/materials-science-engineering/materials-science-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C", "PHY 009D"],
+      ["Chemistry", "CHE 002A", "CHE 002B", "CHE 002C"],
+      ["Engineering design", "ENG 003"],
+      ["Introduction to materials", "EMS 002"],
+      ["Programming", "ECH 060"],
+      ["Engineering ethics", "ENG 190"],
+      ["Materials science core", "EMS 160", "EMS 162", "EMS 162L", "EMS 164", "EMS 170", "EMS 170L", "EMS 172", "EMS 172L", "EMS 174", "EMS 174L", "EMS 180", "EMS 182", "EMS 181", "EMS 186A", "EMS 186B", "EMS 186C"]
+    ],
+    "choices": [
+      ["Engineering preparation", 1, "ENG 017", "ENG 035", "ENG 045"],
+      ["Applied mathematics elective", 1, "MAT 118A", "MAT 167", "STA 131A", "ECH 140", "ECI 114", "EME 115", "MAT 107"],
+      ["Physics or chemistry elective", 1, "CHE 124A", "CHE 128A", "PHY 151", "CHE 110A", "PHY 110A", "PHY 122A", "PHY 108"],
+      ["Focused electives", 3, "BIS 002A", "ENG 017", "ENG 035", "EMS 188AH", "EMS 188BH", "EEC 140A", "ENG 100", "ENG 102", "ENG 103"]
+    ],
+    "accept": {
+      "Engineering preparation": {"classes": ["ENG 017V", "ENG 045Y"], "one": [["ENG 017", "ENG 017V"], ["ENG 045", "ENG 045Y"]]},
+      "Applied mathematics elective": {"classes": ["ENG 180", "MAT 128A", "MAT 128B", "MAT 128C", "MAT 135A", "MAT 167V", "MAT 168", "MAT 168V", "PHY 104A"], "one": [["MAT 167", "MAT 167V"], ["MAT 168", "MAT 168V"]]},
+      "Physics or chemistry elective": {"needs": {"PHY 108": "PHY 108L"}},
+      "Focused electives": {"total": 12, "classes": ["BIM 106", "BIM 109", "ECI 130", "ECI 132", "EEC 140AV", "EEC 140B", "EEC 146A", "ENG 104", "ENG 104V", "BIM 020", "BIO 002", "EBS 075", "ENG 017V"], "range": ["EMS 100-189"], "one": [["EEC 140A", "EEC 140AV"], ["ENG 104", "ENG 104V"], ["BIO 002", "BIS 002A"], ["ENG 017", "ENG 017V"]]}
+    },
+    "confirm": {
+      "Focused electives": "At most 5 of these 12 units can be lower-division classes."
+    },
+    "same": {"CHE 002A": ["CHE 002AH"], "CHE 002B": ["CHE 002BH"], "CHE 002C": ["CHE 002CH"], "ENG 003": ["ENG 003Y"], "ECH 060": ["ECH 060V", "ECS 032A", "ECS 032AV"], "EMS 181": ["EMS 183"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. At most 4 focused elective units can be EMS classes numbered 190 to 199.",
+    "minimum": 157
+  },
+  "mechanical-engineering-bs": {
+    "label": "Mechanical Engineering B.S.",
+    "source": "https://catalog.ucdavis.edu/departments-programs-degrees/mechanical-aerospace-engineering/mechanical-engineering-bs/",
+    "college": "engineering",
+    "groups": [
+      ["Mathematics", "MAT 021A", "MAT 021B", "MAT 021C", "MAT 021D", "MAT 022A", "MAT 022B"],
+      ["Physics", "PHY 009A", "PHY 009B", "PHY 009C"],
+      ["Chemistry", "CHE 002A", "CHE 002B"],
+      ["Engineering preparation", "ENG 004", "ENG 006", "ENG 017", "ENG 035", "ENG 045"],
+      ["Manufacturing", "EME 050"],
+      ["Engineering core", "ENG 100", "ENG 102", "ENG 103", "ENG 104", "ENG 105", "ENG 190"],
+      ["Mechanical engineering", "EME 106", "EME 108", "EME 109", "EME 150A", "EME 165", "EME 172"],
+      ["Senior design", "EME 185A", "EME 185B"]
+    ],
+    "choices": [
+      ["Communication", 1, "CMN 001"],
+      ["Applied mathematics elective", 1, "MAT 118A", "MAT 128A", "MAT 128B", "STA 131A", "ECH 140", "ECI 114", "ECS 130"],
+      ["System dynamics or mechanical design elective", 1, "ENG 122", "EME 121", "EME 139", "EME 150B", "EME 154", "EME 171"],
+      ["Restricted electives", 2, "ENG 188", "EMS 180", "EMS 182", "EME 134", "EME 152", "EME 161", "EME 163", "EME 164"]
+    ],
+    "accept": {
+      "Communication": {"classes": ["CMN 001V", "ENG 003", "ENG 003Y"], "one": [["CMN 001", "CMN 001V", "ENG 003", "ENG 003Y"]]},
+      "Applied mathematics elective": {"classes": ["ENG 180", "EME 115", "EME 151", "STA 130A"]},
+      "Restricted electives": {"classes": ["EME 121", "EME 139", "EME 150B", "EME 151", "EME 154", "EME 171", "ENG 122"]}
+    },
+    "instead": {
+      "Senior design": [["EAE 130A", "EAE 130B"], ["EAE 143A", "EAE 143B"]]
+    },
+    "same": {"CHE 002A": ["CHE 002AH"], "CHE 002B": ["CHE 002BH"], "ENG 017": ["ENG 017V"], "ENG 045": ["ENG 045Y"], "ENG 104": ["ENG 104V"]},
+    "review": "You also need a lower-division and an upper-division writing class with a C- or better. They show under your writing rules. Senior design runs in Winter and Spring of your last year.",
+    "minimum": 148,
+    "confirm": {}
+  }
+}
+}

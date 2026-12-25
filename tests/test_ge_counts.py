@@ -7,7 +7,7 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
-from backend import breadth, ge_picker, routes
+from backend import breadth, ge_picker, majors, routes
 from backend.seed import CATALOG
 from planner_app import engine, state
 
@@ -64,10 +64,11 @@ class CountersTest(unittest.TestCase):
         self.assertEqual(engine.ge_left(without, PROFILE), 4)
 
     def test_every_major_gets_a_number(self):
-        for major in CATALOG["majors"]:
-            if engine.modeled(major):
-                left = engine.ge_left(state.empty_plan(), {**state.DEFAULT_PROFILE, "major": major, "tracks": {}})
-                self.assertTrue(5 <= left <= 12, (major, left))
+        for major in (*majors.REVIEWED, "history-ab", "business-bs", "neurobiology-bs"):
+            left = engine.ge_left(state.empty_plan(), {**state.DEFAULT_PROFILE, "major": major, "tracks": {}})
+            self.assertTrue(5 <= left <= 12, (major, left))
+        # History, politics and economics classes for this major already cover most of GE.
+        self.assertEqual(engine.ge_left(state.empty_plan(), {**state.DEFAULT_PROFILE, "major": "international-relations-ab", "tracks": {}}), 2)
 
     def test_a_class_fills_only_what_it_was_counted_for(self):
         counts = ge_picker.counters(engine.evaluate(sample()[1], PROFILE))

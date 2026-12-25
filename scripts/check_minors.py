@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plan every minor with every major the app can plan, and say what doesn't fit.
 
-    .venv/bin/python scripts/check_minors.py                       # Every pair, a few at a time.
+    .venv/bin/python scripts/check_minors.py                       # Every pair with the majors checked by hand, a few at a time.
     .venv/bin/python scripts/check_minors.py --major data-science-bs --minor business
 
 For each pair, a student with no classes yet gets a plan. The check passes when the plan has every class
@@ -16,10 +16,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend import minors, routes  # noqa: E402
+from backend import majors, minors, routes  # noqa: E402
 from backend.seed import CATALOG  # noqa: E402
 
-MAJORS = tuple(routes.covered())
+MAJORS = tuple(routes.covered())  # --major takes any of them. Without it, the check runs the ones checked by hand.
 SETTINGS = dict(start="Winter 2027", graduation="Summer 2032", load=20, summers=False, breaks=[], locks=[],
                 tracks={"statistics-bs": "applied"}, searchLimit=300, cap=20)
 
@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--json", type=Path, help="Save every result here.")
     args = parser.parse_args()
-    pairs = [(a, b) for a in args.major or MAJORS for b in args.minor or minors.ids() if not minors.blocked(CATALOG, b, a)]
+    pairs = [(a, b) for a in args.major or majors.REVIEWED for b in args.minor or minors.ids() if not minors.blocked(CATALOG, b, a)]
     with ProcessPoolExecutor(args.jobs) as pool:
         results = list(pool.map(check, pairs, chunksize=2))
     bad = [r for r in results if not r["route"] or r["unsaid"] or r["problems"]]

@@ -7,7 +7,7 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
-from backend import breadth, ge_picker, ge_swap
+from backend import breadth, ge_picker, ge_swap, majors
 from backend.sections import REAL_OFFERINGS
 from planner_app import engine, progress, state
 from planner_app.engine import CATALOG, TERMS
@@ -63,7 +63,7 @@ class PlannerTest(unittest.TestCase):
 
     def test_never_later_than_a_plan_from_scratch(self):
         tried = 0
-        for major in filter(engine.modeled, CATALOG["majors"]):
+        for major in majors.REVIEWED:
             for minor in (None, "mathematics", "business", "economics"):
                 if minor and minor not in engine.minor_ids(major):
                     continue

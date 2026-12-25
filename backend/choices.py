@@ -29,6 +29,11 @@ def full(courses, program, label, suggested):
     return list(dict.fromkeys([*suggested, *_FULL[key][1]]))
 
 
+def upper(code):
+    """True for an upper-division class, 100 to 199."""
+    return code.split()[1][0] == "1"
+
+
 @lru_cache(maxsize=None)
 def before(code):
     """The classes this one comes right after in its series: CHE 002C -> CHE 002B. Any version of it."""

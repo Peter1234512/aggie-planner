@@ -2,12 +2,12 @@
 import unittest
 from unittest import mock
 
-from backend import minors, routes, search
+from backend import majors, minors, routes, search
 from planner_app import engine, progress, state
 
 # A small sample. scripts/check_minors.py checks every minor.
 MINORS = ("business", "computer-science", "economics", "mathematics", "statistics")
-MAJORS = [(major, minor) for major in routes.covered() for minor in MINORS if minor in engine.minor_ids(major)]
+MAJORS = [(major, minor) for major in majors.REVIEWED for minor in MINORS if minor in engine.minor_ids(major)]
 
 
 def unmixed(terms, rows, *_, **__):

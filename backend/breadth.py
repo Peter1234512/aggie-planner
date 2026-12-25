@@ -695,7 +695,9 @@ def suggestions(catalog, plan, major_id):
             plan.get("pathway") != "transfer" and "UWP 007" not in used and "UWP 007" in courses):
         options = [c for c in ("UWP 007Y", "UWP 007V") if c in courses and c not in used]
         add("UWP 007", "Conditional ELWR option. Confirm PATH 3 placement or qualifying UWP 022 and earn C or higher. Remove if already cleared.", options)
-    if not lower["counted"] and lower["status"] != "completed" and not result["certification"]:
+    # In Agricultural & Environmental Sciences either class can be the first, so a major's own UWP 104A leaves the second one open.
+    second = college == AG and not upper["counted"] and any(c.startswith(("UWP 101", "UWP 102", "UWP 104")) for c in used)
+    if (not lower["counted"] or second) and lower["status"] != "completed" and not result["certification"]:
         options = [c for c in ("UWP 001", "ENL 003", "UWP 001Y", "UWP 001V") if c in courses and c not in used]
         if options:
             add(options[0], "Lower composition. Clear ELWR first and earn C- or higher.", options[1:3], requiresElwr=True)

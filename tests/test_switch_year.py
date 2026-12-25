@@ -7,7 +7,7 @@ from backend import api, switch, year
 from backend.seed import CATALOG
 from tests import department_times
 
-DS, STA, CS, PSY = "data-science-bs", "statistics-bs", "computer-science-bs", "psychology-bs"
+DS, STA, CS, PSY = "data-science-bs", "statistics-bs", "computer-science-bs", "ecological-management-restoration-bs"
 
 
 def attempt(course, grade, term="Fall 2026", status="completed"):

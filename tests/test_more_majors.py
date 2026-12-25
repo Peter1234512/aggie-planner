@@ -1,5 +1,6 @@
 """Economics A.B., Mathematics B.S., Applied Mathematics B.S. and Psychology A.B.: their catalog rules, plans and steps to switch."""
 import os
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -366,11 +367,13 @@ class PageTest(unittest.TestCase):
         next(b for b in at.button if b.label == "Try a sample student").click().run()
         at.switch_page("app_pages/switch.py").run()
         text = next(c.value for c in at.caption if "We know every rule" in c.value)
-        known, unsure = text.split("We can plan")
+        planned, known, unsure = re.match(r"(.*)We know every rule(.*)For the rest(.*)", text).groups()
         self.assertIn("Psychology A.B.", known)
-        for name in ("Economics A.B.", "Applied Mathematics B.S.", "Mathematics B.S."):
+        for name in ("Economics A.B.", "Applied Mathematics B.S.", "Mathematics B.S.", "Neurobiology"):
             self.assertNotIn(name, known)
-            self.assertIn(name, unsure)
+        self.assertIn("We can plan 115 of these 124 majors", planned)
+        self.assertIn("couldn't check the GPA", unsure)
+        self.assertIn("The last 9", unsure)
 
     def test_switch_major(self):
         for major, name in ((ECN, "Economics"), (MAT, "Mathematics"), (APPLIED, "Applied Mathematics"), (PSC, "Psychology")):

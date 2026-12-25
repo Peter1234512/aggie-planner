@@ -247,15 +247,15 @@ class RealCatalog(TestCase):
     def test_compared_majors_are_sorted_by_speed(self):
         result = generate(CATALOG, DEMO["draft"]["plan"],
                           {**self.goals, "current": DS, "targets": ["computer-engineering-bs", STA_BS, CS,
-                                                                    "mathematics-ab"]})
+                                                                    "individual-ls-ab"]})
         ids = [c["id"] for c in result["comparisons"]]
         self.assertEqual(ids[0], DS)
-        self.assertEqual(ids[-1], "mathematics-ab", "majors without a modeled route go last")
+        self.assertEqual(ids[-1], "individual-ls-ab", "majors without a modeled route go last")
         speeds = [c["speed"] for c in result["comparisons"][1:] if "speed" in c]
         self.assertEqual(len(speeds), 3)
         self.assertEqual(speeds, sorted(speeds))
 
     def test_unknown_apply_date_says_ask_an_advisor(self):
-        result = generate(CATALOG, empty_draft()["plan"], {**self.goals, "targets": ["mathematics-ab"]})
-        math = next(c for c in result["comparisons"] if c["id"] == "mathematics-ab")
+        result = generate(CATALOG, empty_draft()["plan"], {**self.goals, "targets": ["individual-ls-ab"]})
+        math = next(c for c in result["comparisons"] if c["id"] == "individual-ls-ab")
         self.assertTrue(re.match(r"Earliest you can apply: not known yet\. Ask an advisor\.", math["fastest"]["text"]))

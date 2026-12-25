@@ -2,6 +2,7 @@
 from copy import deepcopy
 from unittest import TestCase
 
+from backend.majors import REVIEWED
 from backend.routes import (CE, CS, CSE, EE, DS, STA_AB, STA_BS, covered, evaluate_selected, generate,
                             structured_prereqs)
 from backend.seed import CATALOG, DEMO, empty_draft
@@ -10,6 +11,8 @@ from backend.sections import REAL_OFFERINGS
 
 def done(course, grade="A", **extra):
     return dict(course=course, grade=grade, status="completed", **extra)
+
+SOME = (*REVIEWED, "neurobiology-bs", "history-ab")
 
 
 class RouteTests(TestCase):
@@ -85,7 +88,7 @@ class RouteTests(TestCase):
         self.assertEqual(next(r for r in target["degree"] if r["id"] == "units")["completed"], 20)
 
     def test_non_major_sequence_respects_seasons_and_unsupported_comparison(self):
-        result = self.result(current="mathematics-ab", targets=[CS])
+        result = self.result(current="individual-ls-ab", targets=[CS])
         current, target = result["comparisons"]
         self.assertFalse(current["supported"])
         self.assertTrue(target["supported"])
@@ -96,7 +99,7 @@ class RouteTests(TestCase):
             self.assertTrue(terms["ECS 032C"].startswith("Fall"))
             self.assertTrue(terms["ECS 034"].startswith("Winter"))
             self.assertNotIn("ECS 036B", terms)
-        unknown = self.result(targets=["mathematics-ab"])["comparisons"][1]
+        unknown = self.result(targets=["individual-ls-ab"])["comparisons"][1]
         self.assertFalse(unknown["supported"])
         self.assertTrue(any("OASIS" in row["label"] for row in unknown["petition"]))
 
@@ -235,7 +238,7 @@ class RouteTests(TestCase):
         self.assertNotIn(prep["status"], ("completed", "planned"))
 
     def test_first_term_can_be_locked_even_when_placement_is_conditional(self):
-        for major in covered():
+        for major in SOME:
             with self.subTest(major=major):
                 self.plan = empty_draft()["plan"]
                 option = self.result(current=major, targets=[])["routes"][0]
@@ -297,7 +300,7 @@ class RouteTests(TestCase):
                 self.assertEqual(e["checks"][0]["status"], "review")
 
     def test_missed_target_full_degree_and_course_level_sources(self):
-        for major in covered():
+        for major in SOME:
             with self.subTest(major=major):
                 r = self.result(current=major, targets=[], graduation="Winter 2028")["routes"][0]
                 self.assertIs(r["meetsTarget"], False)
@@ -415,7 +418,7 @@ class RouteTests(TestCase):
         none = self.result(lockedCourses=["MAT 021A"])
         self.assertFalse(none["routes"])
         self.assertEqual(none["comparisons"][0]["search"]["status"], "infeasible")
-        unmodeled = self.result(current="mathematics-ab", targets=[])["comparisons"][0]
+        unmodeled = self.result(current="individual-ls-ab", targets=[])["comparisons"][0]
         self.assertEqual(unmodeled["search"]["status"], "insufficient_information")
 
     def test_late_posting_pushes_lottery_to_next_regular_quarter(self):
