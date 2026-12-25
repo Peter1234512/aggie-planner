@@ -367,7 +367,7 @@ class EveryoneTest(AppCase):
 
     def heads(self):
         """The page's own headings, without the one inside the bell."""
-        return [h.value for h in self.at.header if h.value != "Save your plan and get reminders"]
+        return [h.value for h in self.at.header if h.value != "Save your plan"]
 
     def test_every_rating_shows_from_the_first_one(self):
         self.add("MAT 021A", 4)

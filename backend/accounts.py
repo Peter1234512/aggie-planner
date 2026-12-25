@@ -20,7 +20,8 @@ TABLES = (
     reminders BOOLEAN NOT NULL DEFAULT TRUE,
     stop_code TEXT NOT NULL UNIQUE
 )""",
-    # The reminder emails waiting at Resend, so a change to the plan can cancel the old one.
+    # The last schedule email each student got: day is "schedule", said is a short code for what it said. The names, and any
+    # row with a date, are from the reminders this app used to send. accounts.reminders says whether we may email them.
     """CREATE TABLE IF NOT EXISTS reminder_emails (
     email TEXT NOT NULL,
     day TEXT NOT NULL,
@@ -82,7 +83,8 @@ def save(con, email, version, plan, share):
     return version + 1 if done else None
 
 
-def set_reminders(con, email, on):
+def set_emails(con, email, on):
+    """May we email this student?"""
     con.execute("UPDATE accounts SET reminders = %s WHERE email = %s", (bool(on), email))
     con.commit()
 
@@ -93,20 +95,15 @@ def delete(con, email):
     con.commit()
 
 
-# ---- The reminder emails already waiting at Resend
+# ---- The schedule email
 
-def waiting(con, email):
-    """{day: (what it says, Resend's ID)}. What it says is "" once that email is canceled."""
-    rows = con.execute("SELECT day, said, resend_id FROM reminder_emails WHERE email = %s", (email,)).fetchall()
-    return {day: (said, sent) for day, said, sent in rows}
-
-
-def note_waiting(con, email, day, said, resend_id):
-    con.execute("INSERT INTO reminder_emails (email, day, said, resend_id) VALUES (%s, %s, %s, %s) "
-                "ON CONFLICT (email, day) DO UPDATE SET said = excluded.said, resend_id = excluded.resend_id", (email, day, said, resend_id))
-    con.commit()
+def last_sent(con, email):
+    """Resend's ID for the last schedule email this student got, or None."""
+    found = con.execute("SELECT resend_id FROM reminder_emails WHERE email = %s AND day = 'schedule'", (email,)).fetchone()
+    return found and found[0]
 
 
-def forget_waiting(con, email, day):
-    con.execute("DELETE FROM reminder_emails WHERE email = %s AND day = %s", (email, day))
+def note_sent(con, email, said, resend_id):
+    con.execute("INSERT INTO reminder_emails (email, day, said, resend_id) VALUES (%s, 'schedule', %s, %s) "
+                "ON CONFLICT (email, day) DO UPDATE SET said = excluded.said, resend_id = excluded.resend_id", (email, said, resend_id))
     con.commit()

@@ -25,22 +25,15 @@ class Mail:
     def __exit__(self, *_):
         self.client.close()
 
-    def schedule(self, to, message, at, once):
-        """Hand Resend an email to send at a later time. Its ID. `once` keeps a retry from making a second email."""
-        body = {"from": self.sender, "to": [to], "scheduled_at": at.isoformat(), **message}
-        answer = self._post(API, body, {"Idempotency-Key": once})
+    def send(self, to, message, once):
+        """Send an email now. Resend's ID for it. `once` keeps a retry from sending a second one."""
+        answer = self._post({"from": self.sender, "to": [to], **message}, {"Idempotency-Key": once})
         answer.raise_for_status()
         return answer.json()["id"]
 
-    def cancel(self, resend_id):
-        """Stop an email that's waiting. One that was already sent or canceled is fine too."""
-        answer = self._post(f"{API}/{resend_id}/cancel")
-        if answer.status_code in (401, 403) or answer.status_code >= 500 or answer.status_code == 429:
-            answer.raise_for_status()
-
-    def _post(self, url, body=None, headers=None):
+    def _post(self, body, headers):
         for left in reversed(range(TRIES)):
-            answer = self.client.post(url, json=body, headers=headers)
+            answer = self.client.post(API, json=body, headers=headers)
             if answer.status_code == 429 and "quota" in answer.text:
                 raise Full(answer.text[:200])
             if answer.status_code != 429 and answer.status_code < 500 or not left:

@@ -1,4 +1,4 @@
-"""The bell at the top right: sign in with just an email, keep your plan in your account, and get reminder emails.
+"""The bell at the top right: sign in with just an email, keep your plan in your account, and get your schedule by email.
 
 Accounts turn on when the app has a database (RATINGS_DATABASE_URL, the same one shared ratings use). Emails turn on
 when it also has RESEND_API_KEY and REMINDERS_FROM. Without them everything else works the same. docs/self-hosting.md
@@ -9,6 +9,7 @@ and the account hold different plans, the student picks: nothing is ever replace
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import threading
@@ -16,26 +17,32 @@ import time
 
 import streamlit as st
 
-from backend import accounts, mail, minors, reminders, shared_ratings, watch
+from backend import accounts, mail, minors, shared_ratings
 
-from . import sharing, state, words
+from . import schedule_email, sharing, state, words
 
 APP_URL = "https://aggie-course-planner.streamlit.app"
-WAIT = 20  # Seconds without a change before Resend hears about it, so moving ten classes is one update.
+WAIT = 20  # Seconds without a change before a new student's schedule is sent, so it isn't sent after the first class they add.
+MOST, DAY = 10, 86400  # The most emails one address gets, and in how many seconds. The free plan sends 100 a day to everyone.
 TRIES, WINDOW = 10, 600  # The most times one tab can sign in, and in how many seconds.
 WIDE = 380  # pixels. On a phone it's as wide as the screen allows.
 DOWN = "We couldn't reach your account just now. Your changes are safe in this browser, and we'll keep trying."
-FULL = "Today's email limit is used up, so some reminders aren't set yet. Open the app tomorrow and we'll finish."
+FULL = "Today's email limit is used up, so your schedule wasn't sent. Try again tomorrow."
+UNSENT = "We couldn't email your schedule just now. Try again in a minute."
+ENOUGH = f"That's {MOST} emails in a day. Try again tomorrow."
+OFF = "Emails to this address are off. The link at the bottom of the last one turns them back on."
+NOTHING = "There are no classes to send yet. Add some on your graduation plan first."
 SAMPLE = "This is the sample student, so it isn't saved to your account."
 log = logging.getLogger(__name__)
 
 
 class _Box:
-    """Reminder updates waiting to run, for everyone using the app."""
+    """Emails about to be sent, for everyone using the app."""
 
     def __init__(self):
         self.lock, self.sending = threading.Lock(), threading.Lock()
-        self.timers, self.trouble = {}, {}
+        self.timers, self.trouble, self.times = {}, {}, {}
+        self.done = set()  # Students whose first email was sent, or who don't want any.
 
 
 BOX = _Box()
@@ -46,7 +53,7 @@ def ready():
 
 
 def me():
-    """The signed-in account, or None: dict(email, version, content, share, reminders, note).
+    """The signed-in account, or None: dict(email, version, content, share, reminders, note). reminders: may we email them?
 
     content and share are what the account holds, as far as we know. None means it needs saving.
     """
@@ -118,7 +125,7 @@ def _open(row):
     st.session_state.unopened = row["plan"] if error else None
     _adopt_share(row)
     _hold(row, _content())
-    soon(row["email"])
+    soon(row["email"], 0)
     return error
 
 
@@ -143,8 +150,8 @@ def _sign_in():
         if state.is_sample():
             state.reset()  # The made-up student never becomes someone's plan.
         _hold(row)
-        ss.device_note = (f"You're signed in as {_plain(email)}. This is a new account, so check the spelling." if made else
-                          f"You're signed in as {_plain(email)}.")
+        ss.device_note = (f"We're emailing your schedule to {_plain(email)}. Is that spelled right?" if made and sender() and _planned() else
+                          f"You're signed in as {_plain(email)}." + (" This is a new account, so check the spelling." if made else ""))
     elif _own_plan() and not is_shown(row["plan"]):
         ss.choose = dict(row=row, why="sign in")
     else:
@@ -177,8 +184,7 @@ def reopen():
 @st.dialog("Delete your account?")
 def _delete_dialog():
     email = me()["email"]
-    st.write(f"This deletes the plan saved to **{_plain(email)}** and stops your reminder emails. "
-             "The plan stays in this browser until you start over.")
+    st.write(f"This deletes the plan saved to **{_plain(email)}**. The plan stays in this browser until you start over.")
     with st.container(horizontal=True):
         if st.button("Yes, delete it", type="primary", icon=":material/delete:", key="account_delete_yes"):
             if _delete(email):
@@ -191,8 +197,8 @@ def _delete_dialog():
 
 
 def _delete(email):
-    """Waiting emails go first: once the row is gone, nothing here knows about them."""
-    return _stop(email) and sharing.run(sharing.url(), lambda con: accounts.delete(con, email) or True, again=True)
+    BOX.done.discard(email)
+    return sharing.run(sharing.url(), lambda con: accounts.delete(con, email) or True, again=True)
 
 
 # ---- Keeping the account up to date
@@ -225,11 +231,12 @@ def sync(again=False):
         a["note"] = DOWN
         return
     version, row = done
+    first = a["content"] is None
     if row and not is_shown(row["plan"]):
         ss.choose = dict(row=row, why="changed")
     elif row or version:
         a.update(version=version or row["version"], content=content, share=share if version else row["share"], note=None)
-        soon(a["email"])
+        soon(a["email"], 0 if first else None)
     else:
         ss.account = None
         ss.device_note = "That account was deleted, so you're signed out. Your plan is still in this browser."
@@ -271,7 +278,7 @@ def restore(raw):
     elif _own_plan() and is_shown(row["plan"]):
         _adopt_share(row)
         _hold(row, _content())
-        soon(email)
+        soon(email, 0)
     elif clean or not _own_plan():
         ss.device_note = "We couldn't open the plan in your account. Get a copy of it under Your plan." if _open(row) else \
             "Welcome back! We opened your saved plan."
@@ -282,7 +289,7 @@ def restore(raw):
         ss.choose = dict(row=row, why="changed")
 
 
-# ---- Reminder emails
+# ---- The schedule email
 
 def sender():
     """(key, from), or None while the owner hasn't set up email."""
@@ -294,12 +301,17 @@ def app_url():
     return (sharing.setting("APP_URL") or APP_URL).rstrip("/")
 
 
+def _planned():
+    """Is there a class to email about?"""
+    return any(state.plan()["quarters"].values())
+
+
 def soon(email, wait=None):
-    """Update this student's waiting emails, on the side, once they stop changing things."""
+    """Email a new student their schedule, on the side, once their plan has classes and they stop changing it."""
     who, where, app = sender(), sharing.url(), app_url()
-    if not who or not where:
+    if not who or not where or email in BOX.done:
         return
-    timer = threading.Timer(WAIT if wait is None else wait, _refresh, (email, who, where, app))
+    timer = threading.Timer(WAIT if wait is None else wait, _send, (email, who, where, app))
     timer.daemon = True
     with BOX.lock:
         if old := BOX.timers.pop(email, None):
@@ -308,45 +320,61 @@ def soon(email, wait=None):
         timer.start()
 
 
-def _refresh(email, who, where, app):
-    """True when the emails waiting at Resend match the plan."""
+def _send(email, who, where, app, again=False):
+    """Email the plan in the account: once after signing up, and `again` each time the student asks. None, or what went wrong."""
     trouble = None
     try:
-        with BOX.sending, mail.Mail(*who) as post:  # One at a time: two updates of the same plan would send twice.
+        with BOX.sending, mail.Mail(*who) as post:  # One at a time, so two tabs can't both send the first one.
             con = shared_ratings.connect(where)
             try:
                 accounts.set_up(con)
-                reminders.refresh(con, email, post, app)
+                row, last = accounts.get(con, email), accounts.last_sent(con, email)
+                con.commit()  # Don't hold a transaction open while Resend answers.
+                if last or row and not row["reminders"]:
+                    BOX.done.add(email)
+                message = row and row["reminders"] and (again or not last) and schedule_email.write(
+                    row["plan"], app, f"{app}/?stop={row['stop_code']}")
+                times = [t for t in BOX.times.get(email, ()) if t > time.monotonic() - DAY]
+                if message and len(times) >= MOST:
+                    trouble = ENOUGH
+                elif message:
+                    # Resend answers a repeated key with the email it already sent. So the key names what this one says and the
+                    # email before it: a retry can't send twice, and asking again does.
+                    said = hashlib.sha256(json.dumps(message, sort_keys=True).encode()).hexdigest()[:16]
+                    accounts.note_sent(con, email, said, post.send(email, message, f"schedule/{row['stop_code']}/{said}/{last or 'first'}"))
+                    BOX.done.add(email)
+                    BOX.times[email] = [*times, time.monotonic()]
+                elif again:
+                    trouble = NOTHING if row and row["reminders"] else OFF
             finally:
                 con.close()
     except mail.Full:
         trouble = FULL
     except Exception as error:  # Nothing here may stop the app. The next visit tries again.
-        trouble = "We couldn't set some of your reminder emails. We'll try again the next time you open the app."
-        log.warning("Reminders: %s: %s", type(error).__name__, str(error).split("\n")[0].replace(email, "someone"))
+        trouble = UNSENT
+        log.warning("Schedule email: %s: %s", type(error).__name__, str(error).split("\n")[0].replace(email, "someone"))
     BOX.trouble[email] = trouble
-    return trouble is None
+    return trouble
 
 
-def _stop(email):
-    """Turn reminders off and cancel the ones waiting. True when that worked."""
-    if not sharing.run(sharing.url(), lambda con: accounts.set_reminders(con, email, False) or True, again=True):
-        return False
-    who = sender()
-    return _refresh(email, who, sharing.url(), app_url()) if who else True
+def _send_again():
+    """The button. It sends what's on the screen, so the plan is saved first."""
+    ss, a = st.session_state, me()
+    sync(again=True)
+    if not me() or ss.get("choose"):
+        return
+    trouble = a["note"] or _send(a["email"], sender(), sharing.url(), app_url(), again=True)
+    ss.sent = dict(email=a["email"], revision=ss.revision, trouble=trouble)
 
 
-def _turn_reminders():
-    a, on = me(), st.session_state.w_reminders
-    if on:
-        done = sharing.run(sharing.url(), lambda con: accounts.set_reminders(con, a["email"], True) or True, again=True)
-        soon(a["email"], 0)
-    else:
-        done = _stop(a["email"])
+def _set_emails(email, on):
+    """True when that worked."""
+    done = sharing.run(sharing.url(), lambda con: accounts.set_emails(con, email, on) or True, again=True)
     if done:
-        a["reminders"] = on
-    else:
-        st.session_state.device_note = "We couldn't change that just now. Try again in a minute."
+        BOX.done.discard(email)
+        if me() and me()["email"] == email:
+            me()["reminders"] = on
+    return bool(done)
 
 
 # ---- The bell
@@ -361,15 +389,12 @@ def bar():
             with st.popover("Sign in", icon=":material/notifications:", key="bell"), st.container(key="bell_panel", width=WIDE, gap="small"):
                 _form()
             return
-        rows = reminders.coming(state.snapshot(), watch.now().date())
-        week = sum(1 for r in rows if (r["date"] - watch.now().date()).days < 7)
-        with (st.popover(f"Reminders ({week})" if week else "Reminders", icon=":material/notifications:", key="bell_in"),
-              st.container(key="bell_panel", width=WIDE, gap="small")):
-            _panel(a, rows)
+        with st.popover("My account", icon=":material/notifications:", key="bell_in"), st.container(key="bell_panel", width=WIDE, gap="small"):
+            _panel(a)
 
 
 def _form():
-    st.header("Save your plan and get reminders", anchor=False)
+    st.header("Get your schedule by email" if sender() else "Save your plan", anchor=False)
     st.write("Type your email. That's the whole sign-up.")
     with st.form("sign_in", border=False):
         st.text_input("Email", key="w_account_email", type="email", autocomplete="email", placeholder="you@ucdavis.edu")
@@ -377,28 +402,30 @@ def _form():
                               key="account_go")
     if error := st.session_state.get("sign_in_error"):
         st.error(error, icon=":material/error:")
-    st.caption(("We'll save your plan to this email and remind you before the last day to add a class." if sender() else
+    st.caption(("We'll email you your course schedule and save your plan, so you can open it on any device." if sender() else
                 "We'll save your plan to this email, so you can open it on any device.")
                + " There's no password, so anyone who types your email can open your plan.")
 
 
-def _panel(a, rows):
-    today = watch.now().date()
-    st.header("Coming up", anchor=False)
-    if rows:
-        st.markdown("\n".join(f"- **{words.date_text(r['date'], today)}:** {_plain(r['what'] + '. ' + r['more'])}" for r in rows))
-        st.page_link(reminders.CALENDAR, label="See the registrar's calendar", icon=":material/open_in_new:")
+def _panel(a):
+    email, sent = _plain(a["email"]), st.session_state.get("sent") or {}
+    if not sender():
+        st.header("Your account", anchor=False)
     else:
-        st.write("Nothing in the next four weeks. We'll remind you the day before the last day to add a class.")
-    if sender():
-        state.bind("w_reminders", a["reminders"])
-        st.toggle("Email me these", key="w_reminders", on_change=_turn_reminders)
-        st.caption(f"One email, the morning before the last day to add a class. We send it to {_plain(a['email'])}." if a["reminders"] else
-                   "Reminder emails are off.")
-        if a["reminders"] and (trouble := BOX.trouble.get(a["email"])):
-            st.warning(trouble, icon=":material/schedule_send:")
-    else:
-        st.caption("Reminder emails aren't switched on yet, so check here for now.")
+        st.header("Your schedule by email", anchor=False)
+        if not a["reminders"]:
+            st.write(f"Emails to {email} are off.")
+            st.button("Turn emails on", icon=":material/mail:", key="emails_on", on_click=_set_emails, args=(a["email"], True), width="stretch")
+        elif not _planned():
+            st.write(f"Add classes to your graduation plan and we'll email your schedule to {email}.")
+        else:
+            st.write(f"We send your schedule to {email} once, when you sign up. Changed your plan since then? Send yourself the new one.")
+            st.button("Email me my schedule", icon=":material/mail:", type="primary", key="email_me", on_click=_send_again, width="stretch")
+            fresh = (sent.get("email"), sent.get("revision")) == (a["email"], st.session_state.revision)
+            if trouble := sent["trouble"] if fresh else BOX.trouble.get(a["email"]):
+                st.warning(trouble, icon=":material/unsubscribe:")
+            elif fresh:
+                st.success("Sent! It can take a minute. If you don't see it, check your spam folder.", icon=":material/check:")
     st.divider()
     st.markdown(f"Signed in as **{_plain(a['email'])}**")
     if a["note"]:
@@ -436,22 +463,21 @@ def page():
 def _stop_page(code):
     found = sharing.run(sharing.url(), lambda con: (accounts.by_stop_code(con, code),), again=True)
     row = found and found[0]
-    st.title("Reminder emails", anchor=False)
+    st.title("Emails from the planner", anchor=False)
     if not found:
         st.warning("We couldn't reach the accounts just now. Try this link again in a minute.")
     elif not row:
         st.write("That account was deleted, so it doesn't get any emails.")
-    elif not row["reminders"]:
-        st.success(f"Reminder emails to {_plain(accounts.hint(row['email']))} are off.", icon=":material/check:")
-        st.caption("Change your mind? Sign in, press the bell and turn on Email me these.")
     else:
-        st.write(f"Stop sending reminders to **{_plain(accounts.hint(row['email']))}**?")
-        if st.button("Stop the emails", type="primary", key="stop_emails"):
-            if _stop(row["email"]):
-                if me() and me()["email"] == row["email"]:
-                    me()["reminders"] = False
+        on, who = row["reminders"], _plain(accounts.hint(row["email"]))
+        if on:
+            st.write(f"Stop sending emails to **{who}**?")
+        else:
+            st.success(f"Emails to {who} are off.", icon=":material/check:")
+        if st.button("Stop the emails" if on else "Turn them back on", type="primary" if on else "secondary", key="stop_emails" if on else "start_emails"):
+            if _set_emails(row["email"], not on):
                 st.rerun()
-            st.error("We couldn't stop all of them just now. Try again in a minute.")
+            st.error("We couldn't change that just now. Try again in a minute.")
     if st.button("Go to the planner", type="tertiary", key="stop_done"):
         st.query_params.clear()
         st.rerun()
