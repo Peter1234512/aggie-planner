@@ -204,9 +204,98 @@ def first():
     return frozenset(_file().get("first", ()))
 
 
+def refs(rule):
+    """Every class a prerequisite rule names."""
+    if isinstance(rule, dict):
+        if "course" in rule:
+            yield rule["course"]
+        for child in rule.get("any", rule.get("all", [])):
+            yield from refs(child)
+
+
+RENAMED = {}  # {ended class: the class it became}, like GEL 050 -> EPS 050. find_renamed fills it.
+
+
+def find_renamed(courses):
+    """A department that changed its letters keeps the number, title and units. Often the new class gives no credit after the old one.
+
+    Rules written before the change name only the old class, which nobody can take anymore. Seminars and
+    special study share numbers and titles across departments, so those say nothing.
+    """
+    numbers = {}
+    for code, row in courses.items():
+        if not row.get("unavailableFrom") and row.get("undergraduate") is not False:
+            numbers.setdefault((code.split()[1], row.get("title")), []).append(code)
+    for code, row in courses.items():
+        text = row.get("prerequisiteText") or ""
+        if "MAT 016" in text and "MAT 019" not in text:
+            OLD_CALCULUS.add(code)
+        if not row.get("unavailableFrom") or row.get("variableUnits"):
+            continue
+        number = code.split()[1]
+        same = numbers.get((number, row.get("title")), ())
+        for new in same:
+            if code in ((data().get(new) or {}).get("credit") or {}).get("0", ()):
+                RENAMED.setdefault(code, new)
+        if len(same) == 1 and number[:2] not in ("09", "19") and row["units"] == courses[same[0]]["units"]:
+            RENAMED.setdefault(code, same[0])
+
+
+# The catalog's majors say the BIS 002 series has ended, and list these BIO classes in its place. Many rules still name only the old ones.
+# Source: https://catalog.ucdavis.edu/departments-programs-degrees/molecular-cellular-biology/cell-biology-bs/
+REPLACED = {"BIS 002A": "BIO 002", "BIS 002B": "BIO 001", "BIS 002C": "BIO 003"}
+REPLACES = {new: (old,) for old, new in REPLACED.items()}
+# MAT 016 has ended too. Majors now list MAT 019 beside it, but these classes' rules still name only MAT 016, 017 and 021.
+# Source: https://catalog.ucdavis.edu/departments-programs-degrees/agricultural-resource-economics/managerial-economics-bs/
+OLD_CALCULUS = set()  # find_renamed fills it.
+
+
+def _with_new_calculus(rule):
+    """The same rule, where a choice of MAT 017 or MAT 021 also takes MAT 019 once the department agrees."""
+    if not isinstance(rule, dict):
+        return rule
+    for kind in ("any", "all"):
+        if kind in rule:
+            parts = [_with_new_calculus(r) for r in rule[kind]]
+            for r in rule[kind] if kind == "any" else ():
+                old = r.get("all", [r]) if isinstance(r, dict) else ()
+                if old and all((e.get("course") or "").startswith("MAT 017") for e in old):
+                    new = [{**e, "course": e["course"].replace("017", "019")} for e in old]
+                    parts.append({"all": [*new, {"review": "The catalog names MAT 016, which has ended. Majors now list MAT 019 in its place. Ask the department if it counts here."}]})
+            return {**rule, kind: parts}
+    return rule
+
+
+def _with_renamed(rule, beside=()):
+    if not isinstance(rule, dict):
+        return rule
+    for kind in ("any", "all"):
+        if kind in rule:
+            named = {r.get("course") for r in rule[kind] if isinstance(r, dict)} if kind == "any" else ()
+            parts = [_with_renamed(r, named) for r in rule[kind]]
+            if kind == "any":
+                parts = [x for r in parts for x in (r["any"] if set(r or ()) == {"any"} else [r])]
+                parts = [r for i, r in enumerate(parts) if r not in parts[:i]]
+            return {**rule, kind: parts}
+    code = rule.get("course")
+    if code in RENAMED:
+        return {"any": [rule, {**rule, "course": RENAMED[code]}]}
+    new = REPLACED.get(code)
+    if new and new not in beside:
+        note = f"The catalog names {code}, which has ended. Majors now list {new} in its place. Ask the department if it counts here."
+        return {"any": [rule, {"all": [{**rule, "course": new}, {"review": note}]}]}
+    old = next((c for c in REPLACES.get(code, ()) if c not in beside), None)
+    if old:
+        note = f"The catalog names {code}, which replaced {old}. Ask the department if {old} counts here."
+        return {"any": [rule, {"all": [{**rule, "course": old}, {"review": note}]}]}
+    return rule
+
+
+@lru_cache(maxsize=None)
 def versions(code):
     """[(first quarter or None, rule or None, units needed first)], oldest first."""
-    return [] if WRITING.match(code) else (data().get(code) or {}).get("needs", [])
+    rows = [] if WRITING.match(code) else (data().get(code) or {}).get("needs", [])
+    return [[since, _with_renamed(_with_new_calculus(rule) if code in OLD_CALCULUS else rule), units] for since, rule, units in rows]
 
 
 @lru_cache(maxsize=None)

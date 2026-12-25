@@ -123,8 +123,15 @@ def _catalog_errors(courses):
     return errors
 
 
-def _check(expr, grades, prior, current, uncertain):
-    """Return a proof state and the relevant branches of its explanation."""
+def _enough(grade, minimum):
+    return grade not in NO_CREDIT and (not minimum or grade not in GRADES or GRADES.index(grade) >= GRADES.index(minimum))
+
+
+def _check(expr, grades, prior, current, uncertain, beside=()):
+    """Return a proof state and the relevant branches of its explanation.
+
+    beside: every option of the choice this is part of, for credits.stands_in.
+    """
     if expr is None:
         return "met", "No prerequisite is modeled for this course."
     if "review" in expr:
@@ -144,6 +151,10 @@ def _check(expr, grades, prior, current, uncertain):
         if code in current and not expr.get("concurrent"):
             return "missing", f"Finish {needed} before this quarter. Concurrent enrollment does not count."
         if code not in prior and code not in current:
+            from .credits import stands_in
+            other = stands_in(code, prior, beside) or stands_in(code, grades, beside)
+            if other and (other in prior or _enough(grades[other], minimum)):
+                return "review", f"{needed} is asked for, and {other} covers it. Ask the department if {other} counts here."
             when = "before or alongside this course" if expr.get("concurrent") else "in an earlier quarter"
             return "missing", f"Take {needed} {when}."
         if code in uncertain:
@@ -152,7 +163,7 @@ def _check(expr, grades, prior, current, uncertain):
         return "conditional", f"Depends on completing {needed} {when}."
 
     key, children = next(iter(expr.items()))
-    results = [_check(child, grades, prior, current, uncertain) for child in children]
+    results = [_check(child, grades, prior, current, uncertain, children if key == "any" else beside) for child in children]
     if key == "any":
         best = min(results, key=lambda result: STATES.index(result[0]))
         if best[0] in ("met", "conditional"):

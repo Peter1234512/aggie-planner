@@ -31,8 +31,8 @@ from pathlib import Path
 import json
 import re
 
-from . import offerings
-from .credits import less_credit, no_credit
+from . import offerings, prereqs
+from .credits import SPOILED, less_credit, no_credit, stands_in
 from .degree import GRADES, NO_CREDIT, term_rank
 
 DATA = json.loads((Path(__file__).resolve().parents[1] / "data/minors.v1.json").read_text(encoding="utf-8"))
@@ -486,53 +486,83 @@ def statistics(catalog, minor, expressions):
 class _Needs:
     """The cheapest classes still needed before a class, from the prerequisites the app has."""
 
-    def __init__(self, courses, expressions, grades, have, avoid=()):
+    def __init__(self, courses, expressions, grades, have, avoid=(), finished=()):
         self.courses, self.expressions, self.grades, self.have = courses, expressions, grades, have
         self.avoid = avoid  # Classes to leave out, because they clash with others in the same answer.
+        self.finished = finished  # These can stand in for a class they cover, once the department agrees.
 
-    def _met(self, code, minimum):
+    def _met(self, code, minimum, beside=()):
         if code in self.grades:
             grade = self.grades[code]
             return not minimum or grade not in GRADES or GRADES.index(grade) >= GRADES.index(minimum)
-        return code in self.have
+        return code in self.have or bool(self.finished and stands_in(code, self.finished, beside))
 
     def expression(self, code):
         return self.expressions.get(code) or self.courses[code].get("prereq")
 
+    def _undoes(self, code):
+        """Whether this class covers one the student already has, like MAT 017B after MAT 019B.
+
+        The first class of a sequence gives no credit after the next one too, but that's the normal order to take them in.
+        """
+        return self.strict and any(c in self.have and c not in _leading(code) for c in SPOILED.get(code, ()))
+
     def before(self, expr, path=()):
-        """(classes, unsure): what to add for this rule, or None when no listed branch works."""
+        """(classes, unsure): what to add for this rule, or None when no listed branch works.
+
+        A class that covers one the student has is the last resort.
+        """
+        self.strict = True
+        found = self._before(expr, path)
+        if found is None:
+            self.strict = False
+            found = self._before(expr, path)
+        return found
+
+    def _before(self, expr, path, beside=()):
         if not expr:
             return (), False
         if "review" in expr:
             return (), True
         if "course" in expr:
             code = expr["course"]
-            if self._met(code, expr.get("min_grade")):
+            if self._met(code, expr.get("min_grade"), beside):
                 return (), False
             if code in path:
                 return ((), False) if expr.get("concurrent") else None  # A class and its lab, taken together.
-            if (code not in self.courses or code in self.avoid or no_credit(code, self.have)
-                    or _overlaps(code, self.have) or not _offered(self.courses, code)):
+            if (code not in self.courses or code in self.avoid or code in prereqs.REPLACED or no_credit(code, self.have)
+                    or _overlaps(code, self.have) or not _offered(self.courses, code) or self._undoes(code)):
                 return None
-            found = self.before(self.expression(code), (*path, code))
+            found = self._before(self.expression(code), (*path, code))
             return None if found is None else ((*found[0], code), found[1])
         if "all" in expr:
             codes, unsure, have = [], False, self.have
             for child in expr["all"]:
                 self.have = {*have, *codes}  # A class one part adds can cover the next part too.
-                found = self.before(child, path)
+                found = self._before(child, path, beside)
                 self.have = have
                 if found is None:
                     return None
                 codes += [c for c in found[0] if c not in codes]
                 unsure |= found[1]
             return tuple(codes), unsure
-        options = [self.before(child, path) for child in expr["any"] if "review" not in child]
+        options = [self._before(child, path, expr["any"]) for child in expr["any"] if "review" not in child]
         options = [o for o in options if o is not None]
         if not options:  # A placement exam is a way in. "Or get consent" isn't one to count on.
             notes = [child["review"] for child in expr["any"] if "review" in child]
             return ((), True) if len(notes) == len(expr["any"]) or any("plac" in note for note in notes) else None
         return min(options, key=lambda o: (o[1], sum(self.courses[c]["units"] for c in o[0]), sum(map(_honors, o[0]))))
+
+
+@lru_cache(maxsize=None)
+def _leading(code):
+    """Every class that can come before this one, however far back."""
+    found, left = set(), [code]
+    while left:
+        new = set(prereqs.refs(prereqs.latest(left.pop()))) - found
+        found |= new
+        left += new
+    return frozenset(found)
 
 
 def _honors(code):

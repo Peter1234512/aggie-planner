@@ -19,7 +19,7 @@ student chooses. See backend/breadth.py `suggestions` and routes `slots`.
 """
 from __future__ import annotations
 
-from . import eligibility, offerings
+from . import eligibility, offerings, prereqs
 from .degree import term_rank
 
 DEGREE_UNITS = 180
@@ -129,7 +129,7 @@ def chain(catalog, quarters):
         course = catalog["courses"].get(code)
         best = []
         if course:
-            for ref in set(_refs(eligibility.expression(code, course, term))):
+            for ref in set(prereqs.refs(eligibility.expression(code, course, term))):
                 if ref in placed and term_rank(placed[ref]) < term_rank(term):
                     run = longest(ref)
                     if len(run) > len(best):
@@ -138,14 +138,6 @@ def chain(catalog, quarters):
         return memo[code]
 
     return max((longest(c) for c in sorted(placed)), key=len, default=[])
-
-
-def _refs(expr):
-    if isinstance(expr, dict):
-        if "course" in expr:
-            yield expr["course"]
-        for child in expr.get("any", expr.get("all", [])):
-            yield from _refs(child)
 
 
 def limits(catalog, plan, settings, evaluation):
@@ -186,7 +178,7 @@ def seasonal_wait(catalog, plan, settings):
     def back(code):
         """(the chain that ends with this class, whether its quarters made it wait), or None when it could be sooner."""
         term = placed[code]
-        first = [c for c in dict.fromkeys(_refs(eligibility.expression(code, courses[code], term)))
+        first = [c for c in dict.fromkeys(prereqs.refs(eligibility.expression(code, courses[code], term)))
                  if c in placed and term_rank(placed[c]) < term_rank(term)]
         after = max((placed[c] for c in first), key=term_rank, default=None)
         between = [t for t in regular_terms(settings, start, term) if t != term and (not after or term_rank(t) > term_rank(after))]

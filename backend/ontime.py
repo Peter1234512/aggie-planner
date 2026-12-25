@@ -13,7 +13,7 @@ from __future__ import annotations
 import heapq
 from itertools import count
 
-from . import eligibility, fouryear, offerings, routes
+from . import eligibility, fouryear, offerings, prereqs, routes
 from .degree import term_rank
 from .watch import HOURS_SOURCE as SOURCE
 
@@ -101,7 +101,7 @@ def moves(catalog, plan, major, settings, stay=(), summers=False):
 
     def waits_on(quarters, code, term):
         """Planned classes it may need first that aren't before this quarter."""
-        refs = set(routes._refs(rule(code, term)))
+        refs = set(prereqs.refs(rule(code, term)))
         return [(t, c) for t, q in quarters.items() if term_rank(t) >= term_rank(term) for c in q
                 if c in refs and c != code and c not in stay]
 

@@ -56,6 +56,7 @@ def load_catalog():
     with gzip.open(path, "rt", encoding="utf-8") as f:
         imported = json.load(f)
     courses = imported["courses"]
+    prereqs.find_renamed(courses)
     for code, entry in courses.items():
         text = entry.get("prerequisiteText")
         entry["prereq"] = prereqs.latest(code) or ({"review": "Check the catalog prerequisite. " + text} if text else None)

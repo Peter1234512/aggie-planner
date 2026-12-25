@@ -556,6 +556,37 @@ class _Ledger:
         return normalized, ledger
 
 
+OVERLAPS = [
+    {"EEC 173A", "ECS 152A"}, {"BIS 027A", "MAT 027A"}, {"BIS 027B", "MAT 027B"},
+    {"ENG 017", "ENG 017V"}, {"ECS 032A", "ECS 032AV"}, {"MAT 022A", "MAT 067"},
+    {"ECS 032B", "ECS 036B"}, {"ECS 032C", "ECS 036C"},
+    {"STA 035A", "STA 032"}, {"STA 035A", "STA 100"},
+    {"ECS 117", "ECS 122A"}, {"ECS 116", "ECS 165A"}, {"ECS 116", "ECS 165B"},
+]
+CHEMISTRY = {"CHE 002A": ("CHE 004A", "CHE 004B"), "CHE 004A": ("CHE 002A",)}  # The other general chemistry series, for less credit.
+COVERING = {code: (*RULES["after"].get(code, {}).get("0", ()), *(c for group in OVERLAPS if code in group for c in sorted(group - {code})),
+                   *CHEMISTRY.get(code, ())) for code in {*RULES["after"], *CHEMISTRY, *(c for group in OVERLAPS for c in group)}}
+
+SPOILED = {}  # {class: the ones that give less credit after it}
+for _code, _caps in RULES["after"].items():
+    for _other in {c for cap in _caps.values() for c in cap}:
+        SPOILED.setdefault(_other, []).append(_code)
+
+
+def covers(code, have):
+    """A class in `have` that covers this one, so taking it too adds nothing or overlaps. None when there isn't one."""
+    return next((c for c in COVERING.get(code, ()) if c in have), None)
+
+
+def stands_in(code, have, beside=()):
+    """A class in `have` that covers this one, when the department could take it instead. None when it can't.
+
+    beside: every option of the choice this is part of. When one names that class's series, the catalog has said what it needs.
+    """
+    return next((c for c in COVERING.get(code, ()) if c in have and not any(
+        named[:7] == c[:7] for option in beside for named in prereqs.refs(option))), None)
+
+
 def no_credit(code, have):
     """A class in `have` that leaves this one with no credit when it's taken first, or None."""
     return next((c for c in RULES["after"].get(code, {}).get("0", ()) if c in have), None)

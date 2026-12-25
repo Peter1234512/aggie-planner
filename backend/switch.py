@@ -1,6 +1,6 @@
 """'What if I switch to ___?' in plain terms, for every catalog major.
 
-Eleven majors have full petition rules in the route engine. For those, this
+Most majors have full degree rules in the route engine. For those, this
 reuses the engine's comparison: the preparation courses, GPA minimums with
 your actual GPA, when you could apply, and when you could graduate.
 
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from . import routes
+from . import prereqs, routes
 from .breadth import ELWR
 from .credits import POINTS
 from .degree import term_rank
@@ -366,6 +366,6 @@ def dependents(catalog, plan, current, target, settings, codes, skip):
         gone |= new
     expressions, found = routes.structured_prereqs(), {}
     for code in sorted(gone - set(skip)):
-        refs = routes._refs(expressions.get(code) or catalog["courses"][code].get("prereq"))
+        refs = prereqs.refs(expressions.get(code) or catalog["courses"][code].get("prereq"))
         found[code] = [c for c in dict.fromkeys(refs) if c in gone]
     return found

@@ -15,7 +15,7 @@ import time
 import streamlit as st
 from pydantic import ValidationError
 
-from backend import (breadth, choices, find, fouryear, ge_picker, ge_swap, gpa as gpa_tools, ics, minors, ontime, ratings as rmp, routes, switch,
+from backend import (breadth, choices, find, fouryear, ge_picker, ge_swap, gpa as gpa_tools, ics, minors, ontime, prereqs, ratings as rmp, routes, switch,
                      year as year_tools)
 from backend.api import CATALOG, Plan, YearRequest
 from backend.degree import term_rank
@@ -708,7 +708,7 @@ def _with_first(plan, profile, code):
     for one in back:  # Grows while it runs: a class put back can need another one.
         last = dict(plan, quarters={**plan["quarters"], TERMS[-1]: plan["quarters"].get(TERMS[-1], []) + [one]})
         if any(c["course"] == one and c["status"] == "missing" for c in evaluate(last, profile)["checks"]):
-            refs = routes._refs(expressions.get(one) or CATALOG["courses"][one].get("prereq"))
+            refs = prereqs.refs(expressions.get(one) or CATALOG["courses"][one].get("prereq"))
             back += [c for c in dict.fromkeys(refs) if c in skipped and c not in back]
     return back
 
