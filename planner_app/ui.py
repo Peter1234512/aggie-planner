@@ -5,7 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from backend import minors
+from backend import minors, ontime
 from backend.sections import CLASS_SEARCH, SAVED
 
 from . import account, device, engine, sharing, state, words
@@ -142,9 +142,11 @@ def goals_form(where, submit=None):
     st.selectbox("When do you want to graduate?", graduation_options(), key=keys["graduation"],
                  on_change=lambda: save(graduation=st.session_state[keys["graduation"]]),
                  help="Most students finish in the Spring of their fourth year.")
-    st.select_slider("How many units do you want to take each quarter?", options=list(state.LOADS),
+    st.select_slider("How many units would you like each quarter?", options=list(state.LOADS),
                      key=keys["load"], on_change=lambda: save(load=int(st.session_state[keys["load"]])),
                      help="Full time is 12 or more. 15 units every quarter finishes 180 units in 4 years.")
+    st.caption("This is what you'd prefer, not a hard limit. If you need more to graduate on time, your plan goes over it in as few places "
+               "as it can and tells you where.")
     st.toggle("I'm okay taking summer classes", key=keys["summers"],
               on_change=lambda: save(summers=bool(st.session_state[keys["summers"]])))
     if not submit:
@@ -167,7 +169,7 @@ def _heavier(p, key, save):
     state.bind(key, list(heavier))
     st.multiselect("Quarters with more units", list(heavier), key=key, format_func=lambda t: f"{t}: up to {heavier[t]:g}",
                    on_change=lambda: save(heavier={t: n for t, n in heavier.items() if t in st.session_state[key]}),
-                   help="You picked these to graduate on time. Remove one and your next new plan goes back to your usual units there.")
+                   help="You picked these to graduate on time. Remove one and your next new plan tries to stay at your usual units there.")
 
 
 def goal_line():
@@ -344,7 +346,23 @@ def unit_line(term, now, then):
     limit = engine.limit(state.profile(), term)
     st.caption(f"{term} stays at {now:g} units." if now == then else f"{term} goes from {now:g} to {then:g} units.")
     if then > limit and then > now:
-        st.warning(f"That's over your limit of {limit} units a quarter.", icon=":material/warning:")
+        st.warning(f"That's more than the {limit} units a quarter you'd like.", icon=":material/warning:")
+
+
+def over_note(route):
+    """Say which quarters of a new plan have more units than the student would like, and why."""
+    p = state.profile()
+    note = words.over_note(route.get("over"), p["load"], p["graduation"])
+    if note:
+        most = max(route["over"].values())
+        st.info(note + (f" {pass_note(most)}" if most > ontime.PASS_ONE else ""), icon=":material/stacks:")
+
+
+def pass_note(most):
+    """How UC Davis sign-up works for a quarter with this many units."""
+    return (f"UC Davis lets you sign up for {ontime.PASS_ONE} units in Pass One and {ontime.PASS_TWO} in Pass Two"
+            + (f". To go over {ontime.PASS_TWO}, add the last class in Schedule Adjustment, if it still has room" if most > ontime.PASS_TWO else "")
+            + f" ([catalog ↗]({ontime.SOURCE})). Ask an advisor before a heavy quarter.")
 
 
 def times_words(term, codes, code, week):

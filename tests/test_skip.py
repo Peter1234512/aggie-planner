@@ -224,7 +224,7 @@ class PageTest(unittest.TestCase):
         at.selectbox(key="w_switch_target").select(CS).run()
         self.assertFalse([c.label for c in at.checkbox if c.value])  # Every box starts empty.
         self.assertIn("**Taken out:** nothing yet", self.text(at))
-        self.assertRegex(self.text(at), r"make your graduation \d quarters? later")
+        self.assertIn("**Graduation:** **Spring 2030**, on time", self.text(at))  # Some quarters go over 16 units for that.
 
         self.box(at, "Skip the **STA 35 series**").check().run()
         self.assertFalse(at.exception)

@@ -123,6 +123,16 @@ def join_and(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
 
 
+def over_note(over, load, goal):
+    """Why a new plan has more units than the student would like: {quarter: units}. None when it doesn't."""
+    if not over:
+        return None
+    most = max(over.values())
+    where = join_and([f"{t} ({n:g})" for t, n in over.items()]) if len(over) < 4 else f"{len(over)} quarters, up to {most:g} in one"
+    return (f"To graduate by {goal}, this plan goes over the {load} units you'd like in {where}. "
+            f"Want to stay at {load}? Pick a later graduation quarter under **Change my goals**.")
+
+
 def join_or(items):
     items = list(items)
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" or {items[-1]}"

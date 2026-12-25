@@ -137,7 +137,7 @@ class PlanPageTest(unittest.TestCase):
         press("Try a sample student")
         ss = at.session_state
         full = {t: [c for c in q if c not in ("EDU 154", "STA 137")] for t, q in ss.plan["quarters"].items()}
-        full["Fall 2029"] = [*full["Fall 2029"], "EDU 154"]
+        full["Fall 2029"] = [*full["Fall 2029"], "EDU 154", "HIS 010A"]  # 24 units, more than a plan goes to by itself.
         ss["plan"] = dict(ss.plan, quarters=full)
         at.switch_page("app_pages/plan.py").run()
         press("Fill the gaps for me")

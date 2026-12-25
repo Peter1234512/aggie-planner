@@ -361,6 +361,7 @@ def options_view(locked):
     elif finish:
         line += f" You'd finish in **{finish}**, after your goal of {profile['graduation']}."
     st.markdown(line)
+    ui.over_note(route)
     new, why = state.with_route(route, found["start"])
     if late and not on_time.card(new, profile, locked, state.locks(), base=dict(route, reasons=why)):
         st.caption("Try more units per quarter or summer classes.")

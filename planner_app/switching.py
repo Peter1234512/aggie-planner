@@ -5,7 +5,7 @@ import streamlit as st
 
 from backend import minors
 
-from . import engine, state, words
+from . import engine, state, ui, words
 
 
 def _units(codes):
@@ -86,6 +86,7 @@ def changes(found, profile, stay=(), why="Locked", target=None):
     if stay:
         lines.append(f"**{why}, so they stay:** " + words.codes(stay))
     st.markdown("\n\n".join(lines))
+    ui.over_note(route)
     for row in found["unneeded"]:
         if row["retake"] and row["course"] in found["removed"]:
             st.warning(f"**{row['course']}** is a retake. Without it, the {row['retake']} stays in your GPA. "

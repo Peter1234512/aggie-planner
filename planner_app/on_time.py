@@ -129,9 +129,7 @@ def card(plan, profile, mine, locked, base=None):
             st.rerun()
         most = max((n for o in real for n in _totals(o).values()), default=0)
         if most > ontime.PASS_ONE:
-            st.caption(f"UC Davis lets you sign up for {ontime.PASS_ONE} units in Pass One and {ontime.PASS_TWO} in Pass Two"
-                       + (f". To go over {ontime.PASS_TWO}, add the last class in Schedule Adjustment, if it still has room" if most > ontime.PASS_TWO else "")
-                       + f" ([catalog ↗]({ontime.SOURCE})). Ask an advisor before a heavy quarter.")
+            st.caption(ui.pass_note(most))
     return True
 
 
