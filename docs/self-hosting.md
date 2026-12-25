@@ -148,7 +148,7 @@ To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test da
 **What to know:**
 
 - **There's no password.** Anyone who types a student's email can open and change that student's plan. The app says so where you sign in. That was the owner's choice, to keep signing in simple.
-- **Limits.** Resend's free plan sends 100 emails a day and 3,000 a month (checked December 24, 2026). When that runs out, the soonest reminders are already set, and the rest are added the next time the student opens the app. We don't know if Resend counts an email on the day it's scheduled or the day it's sent.
+- **Limits.** Resend's free plan sends 100 emails a day and 3,000 a month (checked December 24, 2026). When that runs out, the soonest reminders are already set, and the rest are added the next time the student opens the app. An email counts on the day it's scheduled, not the day it's sent (checked December 25, 2026), so about 100 students a day can get their reminder set.
 - **Four weeks ahead.** The app sleeps when nobody uses it, so it can't send emails itself. It hands Resend the next four weeks each time a student opens the app or changes something. A student who stays away longer gets no emails until they come back.
 - **The last day to add a class** comes from our copy of the academic calendar, which is marked `needs review`. The email says to confirm it with the registrar.
 - If the database can't be reached, changes stay in the student's browser and are saved when it's back.
