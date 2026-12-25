@@ -163,7 +163,8 @@ class InTheApp(unittest.TestCase):
         text = "\n".join(e.value for e in [*at.markdown, *at.caption])
         self.assertIn("**STA 035A**", text)
         self.assertRegex(text, r"Section 001 · .*Lecture Tue, Thu 12:10pm–1:30pm")
-        self.assertIn("X. Tai · [Search RateMyProfessors ↗]", text)
+        self.assertEqual(at.button(key="expert_week_STA 035A_STA_X. Tai").label, "X. Tai")  # A name opens their research.
+        self.assertIn("[Search RateMyProfessors ↗](https://www.ratemyprofessors.com/search/professors/", text)
         self.assertIn(f"[Class Search]({CLASS_SEARCH}), saved Dec 24, 2026", text)
 
     def test_a_name_in_two_departments_may_be_two_people(self):

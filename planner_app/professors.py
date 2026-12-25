@@ -9,7 +9,7 @@ from backend import professors, ratings
 from backend.sections import REAL_OFFERINGS
 from backend.year import merged, year_of
 
-from . import engine, state, words
+from . import engine, experts, state, words
 
 
 def _times(bundle):
@@ -65,7 +65,11 @@ def _mine(row, term):
     department = engine.professors().get(name, {}).get("department")
     left, right = st.columns([3, 2], gap="medium")
     with left:
-        lines = [f"**{name}**" + (f" · {department}" if department else "")]
+        with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+            experts.button(name, courses[0].split()[0], "mine")
+            if department:
+                st.markdown(f":gray[{department}]")
+        lines = []
         for b in sections:
             crn = f" (CRN {b['crn']})" if b.get("crn") else ""
             source = f" · [Posted class list ↗]({b['source']})" if str(b.get("source") or "").startswith("https://") else ""
@@ -100,7 +104,11 @@ def _compare(course, chosen, bundles, blocked, term):
                 if chosen:
                     sections += (f", {row['fit'] if row['fit'] < row['sections'] else 'all'} fit your week" if row["fit"] else
                                  ", none fit your week")
-                st.markdown("\n".join([f"**{row['name']}** · {sections}", "", *_notes(row["name"], [course], term)]))
+                with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+                    experts.button(row["name"], course.split()[0], f"else_{course}")
+                    st.markdown(f":gray[{sections}]")
+                if found := _notes(row["name"], [course], term):
+                    st.markdown("\n".join(found))
             with right:
                 _rating_button(row["name"], course, course)
                 difficulty(row["name"], course)
@@ -116,7 +124,7 @@ def card(term, courses, chosen, sections, blocked, start):
     with st.container(border=True, key="card_professors"):
         st.subheader("Your professors", anchor=False)
         st.caption(f"Who teaches the {term} classes you're signing up for. Ratings live on RateMyProfessors' own site: "
-                   "open it, then type the difficulty here to compare.")
+                   "open it, then type the difficulty here to compare. Press a name for their papers and grants.")
         found, unlisted = professors.roster(chosen)
         for row in found:
             _mine(row, term)

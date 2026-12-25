@@ -179,7 +179,7 @@ class OnThePage(PhoneTest):
         self.assertEqual(list(self.saved()), [self.course])  # Only classes in the plan.
         self.assertIn(f"Added {self.course} (1 section).", messages(self.at.success)[0])
         self.assertTrue(any("copied" in c.value and "Class Search" in c.value for c in self.at.caption))
-        self.assertTrue(any("J. Roe" in m.value for m in self.at.markdown))
+        self.assertIn("J. Roe", [b.label for b in self.at.button])  # A name opens their research.
         self.at.button(key=f"pasted_remove_{TERM}_{self.course}").click().run()
         self.assertEqual(self.saved(), {})
 

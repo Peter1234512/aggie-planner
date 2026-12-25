@@ -86,7 +86,9 @@ class PageTest(unittest.TestCase):
         self.assertEqual(at.session_state.week["difficulty"], {})  # No made-up ratings of real people.
         text = "\n".join(m.value for m in at.markdown)
         everyone = {b["instructor"] for b in REAL_OFFERINGS["Winter 2027"]["MAT 021B"]}
-        mine = next(n for n in everyone if f"**{n}** · Mathematics" in text)
+        keys = {b.key for b in at.button}
+        mine = next(n for n in everyone if f"expert_mine_MAT_{n}" in keys)  # The name is a button.
+        self.assertIn(":gray[Mathematics]", text)
         self.assertIn("section A01 (CRN 27944)", text)
         self.assertIn("**We don't know who teaches STA 035A, ECS 032B and UWP 007.**", text)
         links = {b.proto.label: b.proto.url for b in at.get("link_button")}

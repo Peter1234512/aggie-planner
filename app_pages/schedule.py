@@ -7,7 +7,7 @@ import streamlit as st
 from backend import ics, review
 from backend.sections import NO_ROOM, REAL_OFFERINGS
 from backend.year import merged, year_of
-from planner_app import calendar, engine, paste, planb, professors, state, ui, watching, words
+from planner_app import calendar, engine, experts, paste, planb, professors, state, ui, watching, words
 from planner_app.engine import TERMS
 
 LIKES = {"later": "Later mornings", "gaps": "Fewer gaps between classes", "days": "Fewer days on campus"}
@@ -323,16 +323,21 @@ if row["options"]:
                               f"{words.minutes_text(mt['start'])}–{words.minutes_text(mt['end'])}"
                               for mt in bundle["meetings"])
             lines = [f"**{code}** {words.course_title(code)}", f":gray[Section {bundle['id']} · {times}]"]
-            if who != "TBA":
-                lines.append(f"{who} · {rmp_text(who, code)}")
             if bundle.get("gap"):
                 lines.append(":orange[It also has a meeting with no posted weekday time, so that one isn't on your calendar.]")
-            st.markdown("  \n".join(lines))
+            with st.container(gap="xsmall"):
+                st.markdown("  \n".join(lines))
+                if who != "TBA":
+                    with st.container(horizontal=True, gap="xsmall", vertical_alignment="center"):
+                        experts.button(who, code.split()[0], f"week_{code}")
+                        st.markdown(rmp_text(who, code))
             pin_picker(code)
         if row["untimed"]:
             st.markdown(":orange[:material/schedule:] **No times yet:** " + ", ".join(row["untimed"]))
             st.caption("We don't have their times yet. Get them in three steps under **Get class times** above.")
         ui.class_search_note({term: option["bundles"]})
+        if any((b.get("instructor") or "TBA") != "TBA" for b in option["bundles"]):
+            st.caption("Press a professor's name to see their papers and grants from Aggie Experts.")
         st.caption("RateMyProfessors links open their site. A profile link means we checked it's the same person. "
                    "A link with a full name is a likely match for a class list that only gives an initial: check "
                    "it's them. Other links search UC Davis for the name. We don't copy ratings into this app.")

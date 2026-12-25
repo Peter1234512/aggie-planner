@@ -1,7 +1,7 @@
 import streamlit as st
 
 from backend import breadth, course_ratings
-from planner_app import engine, professors, sharing, state, ui, words
+from planner_app import engine, experts, professors, sharing, state, ui, words
 
 FEW = 6  # A quarter with more sections than this starts closed.
 
@@ -74,6 +74,11 @@ if kind == "Classes":
             # A long list starts closed, so the next quarter isn't screens away.
             with st.expander(f"{term}: {words.plural(len(lines), 'section')}", expanded=len(lines) <= FEW, icon=":material/groups:"):
                 st.markdown("\n".join(lines))
+                if names := sorted({who for b in bundles if (who := b.get("instructor") or "TBA") != "TBA"}):
+                    st.markdown("**Their research.** Press a name to see their papers and grants.")
+                    with st.container(horizontal=True, gap="small"):
+                        for who in names:
+                            experts.button(who, code.split()[0], f"class_{term}")
         st.caption("A profile link means we checked it's the same person. A link with a full name is a likely match "
                    "for a class list that only gives an initial: check it's them. Other links search "
                    "RateMyProfessors for the name at UC Davis. We don't copy ratings into this app.")
@@ -107,7 +112,9 @@ else:
     if info.get("department"):
         st.caption(info["department"])
     rows = teaching.get(name, [])
-    rmp_button(name, rows[0][0] if rows else None)
+    with st.container(horizontal=True):
+        experts.button(name, rows[0][0].split()[0] if rows else None, "lookup", "See papers and grants")
+        rmp_button(name, rows[0][0] if rows else None)
     st.caption(engine.rmp_link(name, rows[0][0] if rows else None)["note"])
     with st.container(width=320):
         professors.difficulty(name, "lookup")

@@ -804,3 +804,53 @@ body:has([data-testid="stDialog"]) [data-testid="stPopoverBody"]:has(.st-key-bel
   color: #21589b;
   cursor: pointer;
 }
+
+/* A professor's name is a button that looks like a link. It opens their papers and grants (planner_app/experts.py). */
+:root [class*="st-key-expert_"] button[data-testid="stBaseButton-tertiary"]:not(.st-key-expert_back button) p {
+  color: #215b9c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The pop-up isn't inside .stApp, so these start with :root. */
+:root .st-key-expert_body h2 {
+  padding: 0;
+  font-size: 26px;
+  line-height: 32px;
+}
+:root .st-key-expert_body h3 {
+  padding: 8px 0 0;
+  font-size: 19px;
+  line-height: 26px;
+}
+:root .expert p {
+  margin: 0 0 2px;
+  font-size: 15px;
+  line-height: 23px;
+  overflow-wrap: anywhere;
+}
+:root .expert a {
+  color: #215b9c;
+}
+:root ul.expert {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root ul.expert li {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #dfe6ef;
+}
+:root .expert .expert-note {
+  color: #586a81;
+  font-size: 14px;
+  line-height: 21px;
+}
+:root .expert .expert-active {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: #dfece8;
+  color: #12633f;
+  font-size: 13px;
+  font-weight: 650;
+}
