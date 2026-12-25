@@ -1,6 +1,6 @@
 # Degree routes in the 2026–27 catalog
 
-The route planner uses 11 scoped academic models. The other 114 of 125 catalog entries offer reference-only comparisons. A matching catalog code can indicate a possible carryover even when a department must decide which choices count. The planner leaves those groups under review and does not produce an automatic path for that entry.
+The route planner has the rules of 116 of the 125 majors. This page explains the planner, and the 11 majors checked by hand in detail. [The other 105](majors.md) use the same planner with rules read from their catalog pages. The last nine catalog entries offer reference-only comparisons. A matching catalog code can indicate a possible carryover even when a department must decide which choices count. The planner leaves those groups under review and does not produce an automatic path for that entry.
 
 The [versioned rules](../data/rules.v2.json) were checked against the General Catalog and the following advising resources on December 20, 2026. Each modeled degree links to its program page. The [catalog import](catalog-import.md) retains the subject source, units, prerequisite text and published credit restrictions. The route engine uses 166 supplemental prerequisite expressions including two cross-listed copies. Together with the original 32 course records, 191 distinct course records have individually curated handling. This includes explicit placement and review cases. Unparsed prerequisite text requires review.
 
@@ -27,7 +27,7 @@ On an edited plan, the board keeps every registration, including blocked courses
 
 ## Which rules are modeled
 
-The executable requirements are selected pathways through 11 programs from the 2026–27 catalog. A suggested sequence can be narrower than the full list of ways to meet a requirement. Course selections outside the listed pathways and unsupported catalog years need individual review. Every target receives a separate calculation. All four Statistics B.S. tracks, both plans of Mathematics B.S. and the seven specializations of Economics A.B. are selectable.
+These are the 11 programs checked by hand. Their requirements are selected pathways from the 2026–27 catalog. A suggested sequence can be narrower than the full list of ways to meet a requirement. Course selections outside the listed pathways and unsupported catalog years need individual review. Every target receives a separate calculation. All four Statistics B.S. tracks, both plans of Mathematics B.S. and the seven specializations of Economics A.B. are selectable.
 
 | Program | Selected planning path | Checks requiring advising |
 | --- | --- | --- |

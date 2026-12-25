@@ -11,7 +11,7 @@ The backend engine is solid. All 142 tests passed before any changes.
 
 | Piece | What it already did |
 | --- | --- |
-| Degree rules | Eleven majors with real rules: Data Science B.S. (Foundations), Statistics A.B. and B.S., CS, CSE, CE, EE, Economics A.B. (seven specializations), Mathematics B.S. (two plans), Applied Mathematics B.S. and Psychology A.B. The other 114 majors have their preparatory course lists from the catalog. |
+| Degree rules | 116 of the 125 majors, with every track: eleven checked by hand and 105 read from their catalog pages ([the list](majors.md)). The other nine have no set list of classes. |
 | Credit ledger | UC Davis units, AP/IB/transfer credit, repeats (the 16-unit grade-replacement rule), P/NP and withdrawals. |
 | GE check | Every GE area, writing, American History, residence and college rules, using dated GE designations for 5,602 courses. |
 | Route search | Builds a quarter-by-quarter plan to graduation around locks, breaks, unit caps and prerequisites. It schedules a retake after an F. |
@@ -121,7 +121,8 @@ Dockerfile, compose.yaml                                                     (ne
 - [ ] Drag and drop between quarters (today you click a class and choose "Move to another quarter")
 - [ ] Transcript import: paste your OASIS unofficial transcript text and have it parsed into My grades (UWDegreeExplorer parses PDFs the same way)
 - [ ] Workload estimate per quarter (hours per week), like UWDegreeExplorer's workload calculator
-- [ ] Model the other Data Science tracks, plus more majors' full rules, starting with whichever ones you're considering switching to
+- [x] Every major's full rules, from the catalog
+- [ ] The other Data Science tracks, and each department's rules for changing into its major
 - [ ] Export your schedule to a calendar file (.ics) for Google Calendar or Apple Calendar
 - [ ] Sign-in with `st.login` so a shared copy keeps a plan per person
 
@@ -131,4 +132,4 @@ Dockerfile, compose.yaml                                                     (ne
 - **Future quarters assume you pass** and that classes are offered when expected.
 - **RateMyProfessors is crowd-sourced** and lives on their site. A profile link means we checked the identity; a search link means we didn't, so check the department.
 - **Section times** exist only for classes in the bundled Fall 2026 to Spring 2027 snapshot (mostly MAT and EDU), plus any you type in.
-- **Eleven majors have full rules** (including Data Science B.S. Foundations). The other 114 show their catalog prep classes only.
+- **116 majors have full rules.** The other nine show their catalog prep classes only.
