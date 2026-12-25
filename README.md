@@ -34,17 +34,17 @@ Not sure where to start? Open the app and click **Try a sample student**. It sho
 | **Advisor** | Under **More**. Get one sheet to bring to an advising meeting: what to ask first, the classes coming up that the app couldn't fully check, your plan by quarter and room for notes. Add your own questions. Download it to print, or copy it as text to email. |
 | **Look up** | Under **More**. Any class's prerequisites and sections, or any professor. Add a class to your plan right under its prerequisites. **Professors** opens with the ones teaching your next quarter's classes. **See papers and grants** shows a professor's research. |
 
-## Accounts and reminder emails
+## Accounts and your schedule by email
 
 Press **Sign in** at the top right and type your email. That's the whole sign-up: no password, name or form.
 
 - **Your own plan.** Each email has its own classes, grades and GE picks, saved as you work. Sign in on any device to open them. **Sign out** clears that browser, so the next person starts with their own plan.
 - **Nothing is replaced without asking.** If your account and the browser hold different plans, or you changed the plan on two devices, the app asks which one to keep.
-- **The bell.** Once you're signed in, it reminds you the day before the last day to add a class, for each quarter you've planned. If you're still watching a full class, it names that too.
-- **Reminder emails.** The same reminder by email, at 8 in the morning. Turn them off under the bell or with the link in every email. Emails are set up about four weeks ahead each time you open the app, so open it at least once a month.
-- **What to know.** With no password, anyone who types your email can open your plan and change it. **Delete my account** under the bell deletes the saved plan and cancels the emails.
+- **Your schedule by email.** Signing up sends your course schedule to your inbox right away: every quarter you've planned, with the days and times we know. No plan yet? It's sent once you add classes.
+- **Send it again.** Changed your plan? Press the bell, then **Email me my schedule**. Every email has a link that stops them. If one doesn't show up, check your spam folder.
+- **What to know.** With no password, anyone who types your email can open your plan and change it. **Delete my account** under the bell deletes the saved plan.
 
-You can use everything else without an account. The owner turns accounts and emails on: see [Accounts and reminder emails](docs/self-hosting.md#accounts-and-reminder-emails).
+You can use everything else without an account. The owner turns accounts and emails on: see [Accounts and schedule emails](docs/self-hosting.md#accounts-and-schedule-emails).
 
 ## Your plan stays with you
 

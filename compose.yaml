@@ -11,7 +11,7 @@ services:
       APP_PASSWORD: ${APP_PASSWORD:-}
       # Optional: lets students sign in and share course ratings. See docs/self-hosting.md.
       RATINGS_DATABASE_URL: ${RATINGS_DATABASE_URL:-}
-      # Optional: reminder emails for students who signed in.
+      # Optional: emails students their schedule when they sign up.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       REMINDERS_FROM: ${REMINDERS_FROM:-}
       APP_URL: ${APP_URL:-}

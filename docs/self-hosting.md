@@ -8,7 +8,7 @@ There are three ways to run the planner. All three run the same app.
 | Docker | A home server, a NAS or a small cloud machine | Docker with Compose |
 | Plain Python | Trying it on your own computer | Python 3.12 or 3.13 |
 
-Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades unless the owner adds a database. Then two things can leave a student's browser, and only if the student chooses to: their plan, by [signing in](#accounts-and-reminder-emails), and their course ratings, by turning on **Share my ratings** ([shared ratings](#shared-course-ratings)). The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
+Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades unless the owner adds a database. Then two things can leave a student's browser, and only if the student chooses to: their plan, by [signing in](#accounts-and-schedule-emails), and their course ratings, by turning on **Share my ratings** ([shared ratings](#shared-course-ratings)). The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
 
 When a student presses a professor's name, the server asks `experts.ucdavis.edu` for that professor's public profile, with no key. It sends a letter of the alphabet and the profile's ID, nothing about the student, and keeps the answer in memory for a day. If your network blocks that address, the pop-up says it couldn't reach Aggie Experts and the rest of the app works as before.
 
@@ -25,7 +25,7 @@ To add a password, open the app's **Settings**, then **Secrets**, and add
 APP_PASSWORD = "pick-a-long-password"
 ```
 
-To let students sign in, get reminder emails and share how hard their classes were, see [Shared course ratings](#shared-course-ratings) for the database, then [Accounts and reminder emails](#accounts-and-reminder-emails).
+To let students sign in, get their schedule by email and share how hard their classes were, see [Shared course ratings](#shared-course-ratings) for the database, then [Accounts and schedule emails](#accounts-and-schedule-emails).
 
 ## Docker
 
@@ -82,7 +82,7 @@ The password keeps strangers out of a small, personal copy. It is one shared pas
 
 ## Shared course ratings
 
-This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same. The same database also turns on [accounts](#accounts-and-reminder-emails).
+This is optional. Without it, a student's ratings stay with their own plan, and **Course ratings** works the same. The same database also turns on [accounts](#accounts-and-schedule-emails).
 
 With it, a student can turn on **Share my ratings**. Everyone then sees each rating on a page of its own, **Everyone's ratings** (`/everyones-ratings`), with the class and quarter but no name. Other pages show how hard a class is on average, once 5 students have rated it. It needs a Postgres database. These steps use [Neon](https://neon.com), which has a free plan:
 
@@ -125,38 +125,37 @@ A browser that shared one of those sends it again only when its student changes 
 
 To run the tests on a real Postgres, set `TEST_DATABASE_URL` to an empty test database. Its ratings table is deleted.
 
-## Accounts and reminder emails
+## Accounts and schedule emails
 
 **Accounts** turn on by themselves once `RATINGS_DATABASE_URL` is set, with the steps in [Shared course ratings](#shared-course-ratings). A **Sign in** button shows up at the top right. The app makes its two tables, `accounts` and `reminder_emails`, by itself.
 
 **Emails** need a [Resend](https://resend.com) account and a domain name you own. Without your own domain, Resend only delivers to the address you signed up to Resend with. You can't use `ucdavis.edu` or `streamlit.app`.
 
 1. In Resend, open **Domains**, add your domain, and copy the DNS records it shows to the site where you bought the domain. Wait until Resend says **Verified**.
-2. Open **API Keys** and make a key with **Full access**. The app cancels a waiting email when the plan changes, and a key that can only send isn't allowed to do that.
+2. Open **API Keys** and make a key with **Sending access**. The app only sends. A key with **Full access** works too.
 3. On Streamlit Community Cloud, open the app's **Settings**, then **Secrets**, and add
 
    ```toml
    RESEND_API_KEY = "re_..."
-   REMINDERS_FROM = "Aggie Course Planner <reminders@your-domain.com>"
+   REMINDERS_FROM = "Aggie Course Planner <schedule@your-domain.com>"
    ```
 
    With Docker, put the same names in `.env` without quotes. If your copy isn't at `aggie-course-planner.streamlit.app`, add `APP_URL` with its address, so the links in the emails open it.
-4. Sign in with your own email, plan a class in a quarter whose last day to add a class is less than four weeks away, and wait about 20 seconds. The emails waiting to go out are in Resend under **Emails**.
+4. Sign in with your own email and add a class to your plan. Your schedule is in your inbox within a minute. If it isn't, check your spam folder, then look for it in Resend under **Emails**. To send another, press the bell, then **Email me my schedule**.
 
-**What is stored:** the email, the saved plan (classes and grades, and any due dates typed before that page was removed), whether reminders are on, a random code for the link that stops them, the random ID for shared ratings, and the IDs of the emails waiting at Resend. Resend gets the email address and what each reminder says.
+**What is stored:** the email, the saved plan (classes and grades, and any due dates typed before that page was removed), whether we may email them, a random code for the link that stops the emails, the random ID for shared ratings, and the ID of the last email sent. Resend gets the email address and the schedule in the email.
 
 **What to know:**
 
 - **There's no password.** Anyone who types a student's email can open and change that student's plan. The app says so where you sign in. That was the owner's choice, to keep signing in simple.
-- **Limits.** Resend's free plan sends 100 emails a day and 3,000 a month (checked December 24, 2026). When that runs out, the soonest reminders are already set, and the rest are added the next time the student opens the app. An email counts on the day it's scheduled, not the day it's sent (checked December 25, 2026), so about 100 students a day can get their reminder set.
-- **Four weeks ahead.** The app sleeps when nobody uses it, so it can't send emails itself. It hands Resend the next four weeks each time a student opens the app or changes something. A student who stays away longer gets no emails until they come back.
-- **The last day to add a class** comes from our copy of the academic calendar, which is marked `needs review`. The email says to confirm it with the registrar.
+- **Limits.** Resend's free plan sends 100 emails a day and 3,000 a month (checked December 24, 2026). Each student gets one email when they sign up, and one each time they ask for it again, up to 10 a day. When the limit runs out, the app says so, and a new student's first email is tried again the next time they open the app.
+- **One email, not a series.** Nothing is scheduled for later, and no email has a deadline in it. The class times are the ones **Weekly schedule** shows, and the email says to check them in Schedule Builder.
 - If the database can't be reached, changes stay in the student's browser and are saved when it's back.
 
 To see how many accounts there are, run this in Neon's **SQL Editor**:
 
 ```sql
-SELECT count(*) AS students, count(*) FILTER (WHERE reminders) AS with_reminders FROM accounts;
+SELECT count(*) AS students, count(*) FILTER (WHERE reminders) AS with_emails_on FROM accounts;
 ```
 
 ## Plain Python

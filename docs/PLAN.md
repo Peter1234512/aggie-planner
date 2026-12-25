@@ -73,7 +73,8 @@ planner_app/
   engine.py            cached calls into the backend engine
   state.py             the plan in session state, with checked edits, save and open
   device.py            remembers the plan in this browser (localStorage)
-  account.py           the bell: sign in with an email, save the plan to the account, reminder emails
+  account.py           the bell: sign in with an email, save the plan to the account, email the schedule
+  schedule_email.py    what the schedule email says
   sharing.py           shared course ratings: the switch, sending changes, reading everyone's
   calendar.py          FullCalendar week view (Streamlit custom component)
   pictures.py          Home's path and the graduation plan board (Streamlit custom components)
