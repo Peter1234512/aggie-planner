@@ -62,7 +62,8 @@ def _content():
     return json.dumps(snap, ensure_ascii=False, sort_keys=True)
 
 
-def _same(text):
+def is_shown(text):
+    """Is this saved plan the one on the screen?"""
     try:
         saved = json.loads(text)
         saved.pop("saved", None)
@@ -144,7 +145,7 @@ def _sign_in():
         _hold(row)
         ss.device_note = (f"You're signed in as {_plain(email)}. This is a new account, so check the spelling." if made else
                           f"You're signed in as {_plain(email)}.")
-    elif _own_plan() and not _same(row["plan"]):
+    elif _own_plan() and not is_shown(row["plan"]):
         ss.choose = dict(row=row, why="sign in")
     else:
         ss.device_note = "We couldn't open the plan in your account. Get a copy of it under Your plan." if _open(row) else \
@@ -224,7 +225,7 @@ def sync(again=False):
         a["note"] = DOWN
         return
     version, row = done
-    if row and not _same(row["plan"]):
+    if row and not is_shown(row["plan"]):
         ss.choose = dict(row=row, why="changed")
     elif row or version:
         a.update(version=version or row["version"], content=content, share=share if version else row["share"], note=None)
@@ -242,15 +243,22 @@ def kept():
     return json.dumps(dict(email=a["email"], version=a["version"], clean=state.is_sample() or a["content"] == _content()))
 
 
-def restore(raw):
-    """After a refresh: open the account this browser was signed in to. The browser's own copy is already on the screen."""
+def read_kept(raw):
+    """What kept() saved: dict(email, version, clean), or None."""
     try:
         old = json.loads(raw or "null")
-        email, version, clean = accounts.tidy(old["email"]), int(old["version"]), bool(old["clean"])
+        old = dict(email=accounts.tidy(old["email"]), version=int(old["version"]), clean=bool(old["clean"]))
     except (ValueError, TypeError, KeyError):
+        return None
+    return old if old["email"] else None
+
+
+def restore(raw):
+    """After a refresh: open the account this browser was signed in to. The browser's own copy is already on the screen."""
+    old = read_kept(raw)
+    if not old or not ready():
         return
-    if not email or not ready():
-        return
+    email, version, clean = old["email"], old["version"], old["clean"]
     ss = st.session_state
     found = sharing.run(sharing.url(), lambda con: (accounts.get(con, email),))
     if not found:
@@ -260,7 +268,7 @@ def restore(raw):
     row = found[0]
     if not row:
         ss.device_note = "The account this browser used was deleted. Your plan is still here."
-    elif _own_plan() and _same(row["plan"]):
+    elif _own_plan() and is_shown(row["plan"]):
         _adopt_share(row)
         _hold(row, _content())
         soon(email)

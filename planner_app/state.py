@@ -198,9 +198,9 @@ def bump():
     _bump()
 
 
-def forget_widgets():
-    """Drop form values so every form re-reads the (new) saved data."""
-    for key in [k for k in st.session_state if isinstance(k, str) and k.startswith(WIDGET_PREFIX)]:
+def forget_widgets(keep=()):
+    """Drop form values so every form re-reads the (new) saved data. keep: starts of keys to leave alone."""
+    for key in [k for k in st.session_state if isinstance(k, str) and k.startswith(WIDGET_PREFIX) and not k.startswith(tuple(keep))]:
         del st.session_state[key]
 
 
@@ -747,8 +747,8 @@ def export_text():
     return json.dumps(snapshot(), ensure_ascii=False, indent=1)
 
 
-def import_text(text):
-    """Replace everything with a saved plan. None on success, else a message.
+def import_text(text, keep=()):
+    """Replace everything with a saved plan. None on success, else a message. keep: for forget_widgets.
 
     The whole file is read and checked first, so one that can't be opened changes nothing.
     """
@@ -763,7 +763,7 @@ def import_text(text):
         st.session_state[key] = value
     _set_skipped(profile().get("skipped") or [])
     st.session_state.before = before
-    forget_widgets()
+    forget_widgets(keep)
     _bump()
     return None
 
