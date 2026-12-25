@@ -92,6 +92,10 @@ def card(term, courses, untimed, week, save_week):
             st.caption(f"That's every class in your {term} plan. We already have times for {words.join_and(timed)}, and newer ones "
                        f"you paste take {'their' if len(timed) > 1 else 'its'} place." if untimed else
                        "We already have times for " + ("all of these" if many else "it") + ". Paste newer ones any time to replace them.")
+        if spots := [c for c in courses if c in (st.session_state.meta.get("slots") or {})]:
+            one = len(spots) == 1
+            st.caption(f":material/interests: {words.join_and(spots)} {'is' if one else 'are'} only holding {'a GE spot' if one else 'GE spots'} "
+                       f"for now. Pick {'yours' if one else 'your own'} on **Pick GEs** first, and this list changes to match.")
         st.markdown("**2.** Press **Search**. When the results show, select the whole page (Ctrl+A, or Cmd+A on a Mac) "
                     "and copy it (Ctrl+C or Cmd+C).")
         st.markdown("**3.** Paste it here and press **Add class times**.")

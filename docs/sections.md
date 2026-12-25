@@ -12,7 +12,7 @@ The snapshot has 494 CRNs across 81 distinct courses. Of those, 481 bundles cove
 
 ## Paste class times into your own plan
 
-**Weekly schedule** has **Get class times** for each quarter. It's open while a class has no times, and closed after that. It lists every class planned for the quarter, with or without times. The student searches them on Class Search, copies the whole results page and pastes it. `backend/class_search.py` reads the text; nothing contacts the site.
+**Weekly schedule** has **Get class times** for each quarter. It's open while a class has no times, and closed after that. It lists every class planned for the quarter, with or without times. The list is always the plan as it is now, also when the plan changes in another tab (`planner_app/device.py`), and it says which classes are only holding a GE spot. The student searches them on Class Search, copies the whole results page and pastes it. `backend/class_search.py` reads the text; nothing contacts the site.
 
 - Only classes in that quarter of the plan are kept, in the student's own plan. The shared snapshot below doesn't change.
 - Each section keeps its CRN, its teacher and the day it was copied. Its source is Class Search.

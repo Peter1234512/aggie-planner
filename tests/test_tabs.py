@@ -1,5 +1,6 @@
 """The plan open in two tabs of one browser: a change in one shows in the other, and an old copy is never saved over a newer one."""
 import json
+import re
 import shutil
 import subprocess
 import unittest
@@ -8,6 +9,7 @@ from unittest import mock
 from backend import accounts
 from planner_app import account, device, state
 from tests.test_accounts import ANA, BEN, AccountCase, _Session
+from tests.test_phone import PhoneTest, sample
 
 KEPT = ("profile", "plan", "kept", "locks", "week", "meta", "due", "ge_likes", "before", "revision", "restored")
 # A browser with two tabs. Each has its own copy of the page's code, and hears about what the other one saves.
@@ -155,6 +157,34 @@ class FollowTest(AccountCase):
     def text(self, there):
         with mock.patch.object(state.st, "session_state", _Session(there)):
             return state.export_text()
+
+
+class ListTest(PhoneTest):
+    """Get class times always lists the classes in the plan as it is now."""
+
+    def test_the_list_follows_the_plan(self):
+        at = sample("schedule")
+        for codes in (["MAT 021B", "SOC 002"], ["SOC 002"], ["CHE 002A", "SOC 002", "PSC 001"]):
+            with self.subTest(codes=codes):
+                plan = json.loads(json.dumps(at.session_state["plan"]))
+                plan["quarters"]["Winter 2027"] = codes
+                at.session_state["plan"] = plan
+                at.run()
+                self.assertFalse(at.exception)
+                box = next(e for e in at.expander if e.label.startswith("Get class times for "))
+                self.assertEqual(box.code[0].value.split(", "), codes)
+                self.assertEqual(set(re.findall(r"[A-Z]{3} \d{3}[A-Z]?", box.label)), set(codes))
+                self.assertFalse(any("holding" in c.value for c in box.caption))
+
+    def test_a_class_that_only_holds_a_ge_spot_is_said(self):
+        at = sample("schedule")
+        plan = json.loads(json.dumps(at.session_state["plan"]))
+        plan["quarters"]["Winter 2027"] = ["MAT 021B", "SOC 002"]
+        at.session_state["plan"] = plan
+        at.session_state["meta"] = {**at.session_state["meta"], "slots": {"SOC 002": ["SS"]}}
+        at.run()
+        box = next(e for e in at.expander if e.label.startswith("Get class times for "))
+        self.assertTrue(any("SOC 002 is only holding a GE spot" in c.value for c in box.caption))
 
 
 if __name__ == "__main__":
