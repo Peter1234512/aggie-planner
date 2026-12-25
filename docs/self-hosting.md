@@ -10,6 +10,8 @@ There are three ways to run the planner. All three run the same app.
 
 Your plan is stored in your browser and in the file you save with **Save my plan**. None of these servers keep your classes or grades unless the owner adds a database. Then two things can leave a student's browser, and only if the student chooses to: their plan, by [signing in](#accounts-and-reminder-emails), and their course ratings, by turning on **Share my ratings** ([shared ratings](#shared-course-ratings)). The app never contacts RateMyProfessors: it only shows links that your browser opens when you press them.
 
+When a student presses a professor's name, the server asks `experts.ucdavis.edu` for that professor's public profile, with no key. It sends a letter of the alphabet and the profile's ID, nothing about the student, and keeps the answer in memory for a day. If your network blocks that address, the pop-up says it couldn't reach Aggie Experts and the rest of the app works as before.
+
 ## Streamlit Community Cloud
 
 1. Go to [share.streamlit.io](https://share.streamlit.io) and choose **Create app**.
