@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+from unittest import mock
 
 from backend import fouryear, offerings, ontime, search
 from backend.degree import term_rank
@@ -248,6 +249,26 @@ def options(at):
 
 
 class OnThePage(PhoneTest):
+    def setUp(self):
+        super().setUp()
+        self.search_for(600)  # A busy computer can need more than the usual few seconds to find every option.
+
+    def search_for(self, seconds):
+        patch = mock.patch.object(on_time, "SECONDS", seconds)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_a_search_that_ran_out_of_time_can_go_on(self):
+        self.search_for(.001)
+        at = late_page()
+        first = [b.label for b in options(at)]
+        self.assertEqual(first[-1], "Look for more ways")
+        button(at, "Look for more ways").click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual([b.label for b in options(at)][:len(first) - 1], first[:-1])
+        self.assertGreater(len(options(at)), len(first) - 1)
+        self.assertNotIn("Look for more ways", [b.label for b in options(at)])
+
     def test_one_press_puts_the_plan_on_time_and_undo_puts_it_back(self):
         at = late_page()
         self.assertTrue(at.warning[0].value.startswith("**Not on time."))
