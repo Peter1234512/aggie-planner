@@ -147,7 +147,7 @@ class FirstMajorTest(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         # The top row of a laptop fits eight and "More" (theme.css). Check there before adding one.
         row, more = source.split("more = [")
-        self.assertEqual((row.count("st.Page("), re.findall(r'title="(.+?)"', more)), (8, ["Advisor", "Look up"]))
+        self.assertEqual((row.count("st.Page("), re.findall(r'title="(.+?)"', more)), (8, ["Advisor", "Look up", "Watch the video"]))  # The menu hides the last one.
         self.assertIn('st.navigation({"": pages, "More": more}, position="top")', source)
 
 

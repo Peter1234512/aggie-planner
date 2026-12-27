@@ -56,6 +56,7 @@ more = [
             help="One sheet of questions to bring to an advising meeting"),
     st.Page("app_pages/lookup.py", title="Look up", icon=":material/search:",
             help="Any UC Davis class or professor"),
+    st.Page("app_pages/video.py", title="Watch the video", url_path="video", visibility="hidden"),  # The README links to it.
 ]
 if not gate.unlocked():
     st.navigation(pages + more, position="hidden")  # Keeps the link they opened, without showing pages.
