@@ -15,7 +15,7 @@
 
 Plan your UC Davis classes all the way to graduation. It was built for a Data Science B.S. student and works for any major.
 
-**Open the app: [aggie-course-planner.streamlit.app](https://aggie-course-planner.streamlit.app/)**. Nothing to install; it works on a phone or laptop.
+**Open the app: [aggie-course-planner.streamlit.app](https://aggie-course-planner.streamlit.app/)**. Nothing to install; it works on a phone or laptop. If it says it went to sleep, press **Yes, get this app back up!** and give it about a minute.
 
 Not sure where to start? Open the app and click **Try a sample student**. It shows a made-up Data Science student who failed one class.
 

@@ -19,6 +19,22 @@ When a student presses a professor's name, the server asks `experts.ucdavis.edu`
 3. Under **Advanced settings**, choose Python 3.13.
 4. Choose **Deploy**. Every new commit pushed to that branch redeploys the app by itself.
 
+### Keep it awake
+
+Streamlit [puts an app to sleep after 12 hours without a visitor](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app). Then a visitor sees **Yes, get this app back up!** and waits about a minute.
+
+[`visit.yml`](../.github/workflows/visit.yml) makes that rare. Every 6 hours, GitHub opens the live app in a browser, wakes it if it's asleep and checks that it shows. It's a visit and nothing else: it doesn't sign in, save or send anything. To visit now, open **Actions** on GitHub, then **Visit the live app**, then **Run workflow**.
+
+- It can't promise the app never sleeps. GitHub can run a visit late or skip one, and Streamlit can change its rules.
+- GitHub [turns the schedule off after 60 days without a change to the repository](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). To turn it back on, open **Visit the live app** under **Actions** and choose **Enable workflow**.
+- A red run means the app didn't open. Open it yourself, then look at its log on [share.streamlit.io](https://share.streamlit.io).
+- Needs review: we haven't checked Streamlit's [terms](https://streamlit.io/terms-of-use) on automatic visits. If they ask you to stop, delete `visit.yml`.
+- In your own copy, change the owner's name in `visit.yml` and the address in [`scripts/visit.py`](../scripts/visit.py).
+
+An app that must never sleep needs a server that's always on, like the Docker way below on a small paid machine.
+
+### Add a password
+
 To add a password, open the app's **Settings**, then **Secrets**, and add
 
 ```toml

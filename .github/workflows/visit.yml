@@ -1,0 +1,30 @@
+# Opens the live app every 6 hours, because Streamlit puts it to sleep after 12 hours without a visitor.
+# A run fails when the app doesn't open. See docs/self-hosting.md#keep-it-awake.
+name: Visit the live app
+
+on:
+  schedule:
+    - cron: "23 1,7,13,19 * * *"  # UTC. Not on the hour, when GitHub is busiest and runs late.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visit
+
+jobs:
+  visit:
+    if: github.repository_owner == 'Peter1234512'  # Not in other people's copies.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Open the app, and wake it if it's asleep
+        run: |
+          python3 -m venv "$RUNNER_TEMP/visit"
+          "$RUNNER_TEMP/visit/bin/pip" install --quiet playwright==1.66.1
+          "$RUNNER_TEMP/visit/bin/python" scripts/visit.py
